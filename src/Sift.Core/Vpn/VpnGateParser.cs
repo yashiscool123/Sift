@@ -101,7 +101,9 @@ public static partial class VpnGateParser
             try
             {
                 var config = Encoding.UTF8.GetString(Convert.FromBase64String(base64));
+                server.OpenVpnConfig = config;
                 server.HasOpenVpnConfig = config.Length > 0;
+                server.SupportsOpenVpn = server.HasOpenVpnConfig;
                 var remote = RemoteRegex.Match(config);
                 if (remote.Success)
                 {

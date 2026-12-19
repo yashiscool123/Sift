@@ -115,6 +115,7 @@ public static class VpnServerScanner
         Message = s.Message,
         OpenVpnRemote = s.OpenVpnRemote,
         OpenVpnPort = s.OpenVpnPort,
+        OpenVpnConfig = s.OpenVpnConfig,
         HasOpenVpnConfig = s.HasOpenVpnConfig,
         SupportsL2tp = s.SupportsL2tp,
         SupportsOpenVpn = s.SupportsOpenVpn,

@@ -8,7 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Sift.Desktop.ViewModels.Pages;
 
-/// <summary>Lists free public VPN Gate servers, scans them, and controls the Windows L2TP/IPsec tunnel.</summary>
+/// <summary>Lists free public VPN Gate servers, scans them, and controls the selected VPN tunnel.</summary>
 public sealed partial class VpnViewModel : PageViewModel
 {
     private readonly VpnServerStore _store;
@@ -21,6 +21,9 @@ public sealed partial class VpnViewModel : PageViewModel
 
     [ObservableProperty]
     private string _selectedFilter;
+
+    [ObservableProperty]
+    private string _selectedProtocolChoice = "Auto";
 
     [ObservableProperty]
     private string _catalogNote = "Loading VPN Gate servers…";
@@ -64,13 +67,16 @@ public sealed partial class VpnViewModel : PageViewModel
     }
 
     public ObservableCollection<VpnServerRow> Servers { get; } = [];
-    public IReadOnlyList<string> Filters { get; } = ["All", "L2TP", "Online"];
+    public IReadOnlyList<string> Filters { get; } = ["All", "SSTP", "L2TP", "OpenVPN", "SSL-VPN", "Online"];
+    public IReadOnlyList<string> ProtocolChoices { get; } = ["Auto", "MS-SSTP", "L2TP/IPsec", "OpenVPN", "SoftEther SSL-VPN"];
     public bool IsEmpty => Servers.Count == 0 && !IsBusy;
-    public string HowItWorks => "Sift downloads the live list of free public VPN Gate servers (University of Tsukuba) and scans each server for reachability and latency. Connect uses the Windows built-in L2TP/IPsec VPN client with username vpn, password vpn and pre-shared key vpn. When connected, all Windows internet traffic goes through the full-tunnel VPN. Sift checks internet access through the tunnel and compares the public IP before and after connect. Servers without L2TP cannot connect with the Windows client.";
+    public string HowItWorks => "Sift downloads the live list of free public VPN Gate servers (University of Tsukuba) and scans each server for reachability and latency. Connect picks the first protocol the server offers that this PC can use: MS-SSTP or L2TP/IPsec through the built-in Windows VPN client (username vpn, password vpn; L2TP also uses pre-shared key vpn), OpenVPN through openvpn.exe when installed, and SoftEther SSL-VPN through vpncmd.exe when installed. SSTP uses the server .opengw.net host name. When connected, all Windows internet traffic goes through the full-tunnel VPN. Sift checks internet access through the tunnel and compares the public IP before and after connect.";
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();
 
     partial void OnSelectedFilterChanged(string value) => ApplyFilter();
+
+    partial void OnSelectedProtocolChoiceChanged(string value) => ApplyFilter();
 
     partial void OnIsBusyChanged(bool value) => OnPropertyChanged(nameof(IsEmpty));
 
@@ -96,8 +102,11 @@ public sealed partial class VpnViewModel : PageViewModel
 
     private void UpdateCatalogNote()
     {
+        var sstp = _all.Count(s => s.SupportsSstp && VpnProtocolPlanner.SstpHost(s).Length > 0);
         var l2tp = _all.Count(s => s.SupportsL2tp);
-        CatalogNote = $"{_all.Count} VPN Gate servers · {l2tp} support L2TP/IPsec";
+        var openVpn = _all.Count(s => s.SupportsOpenVpn || s.HasOpenVpnConfig);
+        var softEther = _all.Count(s => s.SupportsSoftEther);
+        CatalogNote = $"{_all.Count} VPN Gate servers · {sstp} SSTP · {l2tp} L2TP · {openVpn} OpenVPN · {softEther} SSL-VPN";
     }
 
     [RelayCommand]
@@ -176,13 +185,13 @@ public sealed partial class VpnViewModel : PageViewModel
         if (row is null || IsBusy) return;
         if (!row.CanConnect)
         {
-            Host.ShowSnackbar("This server does not offer L2TP/IPsec, so the Windows VPN client cannot connect to it.");
+            Host.ShowSnackbar(row.ConnectProtocolLine + " · " + VpnClientTools.UnavailableReason(row.Server, PreferredProtocol));
             return;
         }
         IsBusy = true;
         try
         {
-            var status = await _vpn.ConnectAsync(row.Server);
+            var status = await _vpn.ConnectAsync(row.Server, row.SelectedProtocol);
             ApplyStatus(status);
             if (status.State == VpnConnectionState.Connected)
             {
@@ -249,11 +258,23 @@ public sealed partial class VpnViewModel : PageViewModel
         }
     }
 
+    private VpnProtocol? PreferredProtocol => SelectedProtocolChoice switch
+    {
+        "MS-SSTP" => VpnProtocol.Sstp,
+        "L2TP/IPsec" => VpnProtocol.L2tp,
+        "OpenVPN" => VpnProtocol.OpenVpn,
+        "SoftEther SSL-VPN" => VpnProtocol.SoftEther,
+        _ => null,
+    };
+
     private void ApplyFilter()
     {
         var text = SearchText.Trim();
         IEnumerable<VpnServer> query = _all;
         if (SelectedFilter == "L2TP") query = query.Where(s => s.SupportsL2tp);
+        else if (SelectedFilter == "SSTP") query = query.Where(s => s.SupportsSstp && VpnProtocolPlanner.SstpHost(s).Length > 0);
+        else if (SelectedFilter == "OpenVPN") query = query.Where(s => s.SupportsOpenVpn || s.HasOpenVpnConfig);
+        else if (SelectedFilter == "SSL-VPN") query = query.Where(s => s.SupportsSoftEther);
         else if (SelectedFilter == "Online") query = query.Where(s => s.IsOnline == true);
         if (text.Length > 0)
         {
@@ -265,8 +286,9 @@ public sealed partial class VpnViewModel : PageViewModel
                 s.Operator.Contains(text, StringComparison.OrdinalIgnoreCase));
         }
         Servers.Clear();
+        var preferred = PreferredProtocol;
         foreach (var server in query.OrderByDescending(s => s.Score))
-            Servers.Add(new VpnServerRow(server));
+            Servers.Add(new VpnServerRow(server, preferred));
         OnPropertyChanged(nameof(IsEmpty));
     }
 
@@ -290,11 +312,15 @@ public sealed partial class VpnViewModel : PageViewModel
         IsConnected = status.State == VpnConnectionState.Connected;
         CanDisconnect = status.State == VpnConnectionState.Connected;
         CanCheckInternet = status.State == VpnConnectionState.Connected;
-        StatusServer = status.Server is null ? "" : $"Server: {status.Server.CountryLong} · {status.Server.IP}";
+        StatusServer = status.Server is null
+            ? ""
+            : status.Protocol is { } protocol
+                ? $"Server: {status.Server.CountryLong} · {status.Server.IP} · {VpnProtocolPlanner.DisplayName(protocol)}"
+                : $"Server: {status.Server.CountryLong} · {status.Server.IP}";
         InternetStatus = (status.State, status.InternetOk, status.TunnelVerified) switch
         {
             (VpnConnectionState.Disconnected, _, _) => "Internet check runs after connect.",
-            (VpnConnectionState.Connecting, _, _) => "Checking internet through the VPN tunnel…",
+            (VpnConnectionState.Connecting, _, _) => "Connecting the VPN and checking the direct IP…",
             (VpnConnectionState.Connected, true, true) => $"Internet OK · traffic exits through the VPN ({status.ExitIp})",
             (VpnConnectionState.Connected, true, false) => "Internet OK · exit IP did not change, tunnel not verified",
             (VpnConnectionState.Connected, false, _) => "Internet is not reachable through the VPN",

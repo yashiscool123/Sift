@@ -45,7 +45,7 @@ public sealed class VpnTests
             "LogPolicy": "1week",
             "Operator": "Other operator",
             "SupportsL2tp": false,
-            "SupportsOpenVpn": true,
+            "SupportsOpenVpn": false,
             "IsOnline": false,
             "ScanNote": "No reply"
           }
@@ -70,10 +70,11 @@ public sealed class VpnTests
         app.WaitText("Germany · 198.51.100.20");
         app.WaitTextContaining("Scan: online · 42 ms");
         app.WaitTextContaining("L2TP/IPsec · OpenVPN · SSTP · SSL-VPN");
-        app.WaitTextContaining("2 VPN Gate servers · 1 support L2TP/IPsec");
+        app.WaitTextContaining("2 VPN Gate servers · 1 SSTP · 1 L2TP · 1 OpenVPN · 1 SSL-VPN");
+        app.WaitTextContaining("Connect with: SSTP");
         app.WaitButton("Disconnect");
         Assert.True(app.Find(FlaUI.Core.Definitions.ControlType.Button, "Connect")!.IsEnabled);
-        Assert.False(app.Find(FlaUI.Core.Definitions.ControlType.Button, "No L2TP")!.IsEnabled);
+        Assert.False(app.Find(FlaUI.Core.Definitions.ControlType.Button, "No protocol")!.IsEnabled);
     }
 
     [Fact]
@@ -93,6 +94,14 @@ public sealed class VpnTests
         app.WaitFor(() => app.HasText("Japan · 203.0.113.10") && !app.HasText("Germany · 198.51.100.20"),
             "L2TP filter to hide servers without L2TP");
 
+        app.SelectListItem("SSTP");
+        app.WaitFor(() => app.HasText("Japan · 203.0.113.10") && !app.HasText("Germany · 198.51.100.20"),
+            "SSTP filter to hide servers without SSTP");
+
+        app.SelectListItem("L2TP/IPsec");
+        app.WaitTextContaining("Connect with: L2TP/IPsec");
+        app.SelectListItem("Auto");
+        app.WaitTextContaining("Connect with: SSTP");
         app.SelectListItem("Online");
         app.WaitFor(() => app.HasText("Japan · 203.0.113.10") && !app.HasText("Germany · 198.51.100.20"),
             "Online filter to show only online servers");

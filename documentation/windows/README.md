@@ -52,12 +52,14 @@ list of free public VPN Gate servers (University of Tsukuba), saves scan results
 speed, sessions, uptime, users, traffic, protocols, logging policy, operator, and scan result.
 **Scan all** sends a real TCP 443 connect and ICMP ping to each server.
 
-**Connect** uses the Windows built-in L2TP/IPsec client with a temporary per-user profile
-(username `vpn`, password `vpn`, PSK `vpn`, full tunnel). No administrator prompt is needed.
+**Connect** picks the first protocol the server offers that this PC can use:
+- **MS-SSTP** or **L2TP/IPsec** through the built-in Windows VPN client (username `vpn`, password `vpn`; L2TP uses PSK `vpn`; full tunnel). SSTP uses the server `.opengw.net` host name. No extra client is needed.
+- **OpenVPN** through `openvpn.exe` when installed (or set `SIFT_OPENVPN_PATH`). Sift writes the server profile from the VPN Gate catalog, adds full-tunnel routing, and runs OpenVPN.
+- **SoftEther SSL-VPN** through the SoftEther VPN Client `vpncmd.exe` when installed (or set `SIFT_VPNCMD_PATH`).
+
 After connect, Sift sends a fresh HTTPS request to check internet access and compares the
 public exit IP with the direct IP. The status card shows Internet OK and the exit IP only when
-the check succeeds. Disconnect and app exit remove the temporary profile and its routes.
-Only servers that advertise L2TP/IPsec can connect with the Windows client.
+the check succeeds. Disconnect and app exit remove temporary profiles, accounts and routes.
 
 Note: this PC needed the hidden `WAN Miniport (IP)` device re-scanned once to restore its
 TCP/IPv4 binding before L2TP could assign an IP address (RAS error 720). If another PC shows

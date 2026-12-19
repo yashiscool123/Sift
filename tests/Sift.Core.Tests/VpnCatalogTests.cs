@@ -55,6 +55,7 @@ public class VpnCatalogTests : IDisposable
         Assert.Equal("2weeks", server.LogPolicy);
         Assert.Equal("Daiyuu Nobori", server.Operator);
         Assert.True(server.HasOpenVpnConfig);
+        Assert.Contains("remote 203.0.113.5 1194", server.OpenVpnConfig);
         Assert.Equal("203.0.113.5", server.OpenVpnRemote);
         Assert.Equal(1194, server.OpenVpnPort);
         Assert.True(server.SupportsL2tp);
@@ -87,6 +88,46 @@ public class VpnCatalogTests : IDisposable
         Assert.Equal(1.0, server.UptimeDays, 3);
         Assert.Equal(50.0, server.SpeedMbps, 3);
         Assert.False(server.SupportsL2tp);
+    }
+
+    [Fact]
+    public void ProtocolPlanner_PrefersSstpThenL2tpAndUsesHostName()
+    {
+        var server = new VpnServer
+        {
+            HostName = "public-vpn-1",
+            IP = "203.0.113.5",
+            SupportsSstp = true,
+            SupportsL2tp = true,
+            SupportsOpenVpn = true,
+            HasOpenVpnConfig = true,
+            OpenVpnConfig = "client\nremote 203.0.113.5 1194\n",
+            SupportsSoftEther = true,
+        };
+
+        Assert.Equal("public-vpn-1.opengw.net", VpnProtocolPlanner.SstpHost(server));
+        var withTools = VpnProtocolPlanner.Select(server, hasOpenVpnTool: true, hasSoftEtherTool: true);
+        Assert.Equal(new[] { VpnProtocol.Sstp, VpnProtocol.L2tp, VpnProtocol.OpenVpn, VpnProtocol.SoftEther }, withTools);
+        var builtInOnly = VpnProtocolPlanner.Select(server, hasOpenVpnTool: false, hasSoftEtherTool: false);
+        Assert.Equal(new[] { VpnProtocol.Sstp, VpnProtocol.L2tp }, builtInOnly);
+    }
+
+    [Fact]
+    public void ProtocolPlanner_SkipsOpenVpnWithoutConfigAndSoftEtherWithoutTool()
+    {
+        var server = new VpnServer
+        {
+            HostName = "public-vpn-2.opengw.net",
+            IP = "198.51.100.20",
+            SupportsOpenVpn = true,
+            SupportsSoftEther = true,
+        };
+
+        Assert.Empty(VpnProtocolPlanner.Select(server, hasOpenVpnTool: true, hasSoftEtherTool: false));
+        server.OpenVpnConfig = "client\nremote 198.51.100.20 443\n";
+        server.SupportsSstp = false;
+        Assert.Equal(new[] { VpnProtocol.OpenVpn }, VpnProtocolPlanner.Select(server, hasOpenVpnTool: true, hasSoftEtherTool: false));
+        Assert.Equal(new[] { VpnProtocol.OpenVpn, VpnProtocol.SoftEther }, VpnProtocolPlanner.Select(server, hasOpenVpnTool: true, hasSoftEtherTool: true));
     }
 
     [Fact]

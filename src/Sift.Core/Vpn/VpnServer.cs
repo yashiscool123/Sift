@@ -20,6 +20,7 @@ public sealed class VpnServer
     public string Message { get; set; } = "";
     public string OpenVpnRemote { get; set; } = "";
     public int OpenVpnPort { get; set; }
+    public string OpenVpnConfig { get; set; } = "";
     public bool HasOpenVpnConfig { get; set; }
     public bool SupportsL2tp { get; set; }
     public bool SupportsOpenVpn { get; set; }
