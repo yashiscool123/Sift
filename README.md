@@ -1,23 +1,24 @@
 <div align="center">      
   <img src="fastlane/metadata/android/en-US/images/icon.png" width="128" height="128">
   <h1>Sift</h1>
-  <p><strong>Sift</strong> is a free, open-source ad blocker for Android.</p>
+  <p><strong>Sift</strong> is a free, open-source ad blocker for Android, Android TV, and Windows.</p>
 <p>It blocks ads, trackers, and malware system-wide using local VPN-based DNS filtering — no root required, no data collection.</p>
-<p>Built with Jetpack Compose and Material 3 for a modern, premium experience.</p>
+<p>Built with Jetpack Compose and Material 3 on Android and Android TV, and WPF on Windows, with a milky glass look and glossy labels.</p>
+<p>Current release: <strong>v8.4.0</strong> (<code>app.pwhs.blockads</code>).</p>
 <p><em>A fork of <a href="https://github.com/pass-with-high-score/blockads-android">pass-with-high-score/blockads-android</a>, baselined at v7.2.2 and further developed by <a href="https://github.com/yashiscool123">yashiscool123</a>.</em></p>
   <br><br>
-  <a href="https://github.com/pass-with-high-score/blockads-android/releases">
-    <img src="https://img.shields.io/github/v/release/pass-with-high-score/blockads-android?filter=v*">
+  <a href="https://github.com/yashiscool123/Sift/releases">
+    <img src="https://img.shields.io/github/v/release/yashiscool123/Sift">
   </a>
-  <a href="https://github.com/pass-with-high-score/blockads-android/releases">
-    <img src="https://img.shields.io/github/downloads/pass-with-high-score/blockads-android/total">
+  <a href="https://github.com/yashiscool123/Sift/releases">
+    <img src="https://img.shields.io/github/downloads/yashiscool123/Sift/total">
   </a>
   <br><br>
   <h4>Download</h4>
   <a href="https://f-droid.org/packages/app.pwhs.blockads">
     <img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" height="80" alt="Get it on F-Droid">
   </a>
-  <a href="https://github.com/pass-with-high-score/blockads-android/releases">
+  <a href="https://github.com/yashiscool123/Sift/releases">
     <img src="https://raw.githubusercontent.com/NeoApplications/Neo-Backup/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" height="80">
   </a>
   <br><br>
@@ -28,18 +29,29 @@
 
 ---  
 
+## Applications
+
+* **Sift for Android** (`app/`) — phone and tablet app with local VPN filtering, root proxy mode, HTTPS filtering, firewall, per-app rules, ML domain classifier, DNS provider catalog, VPN server catalog, widgets and Quick Settings tile.
+* **Sift TV** (`blockadstv/`) — Android TV app with D-pad navigation, glass cards, DNS setup, filter updates, proxy profiles, port firewall and query logs.
+* **Sift for Windows** (`src/`, `Sift.slnx`) — WPF app with local DNS test engine, live logs, rules, GeoIP filters, firewall, in-app browser, HTTPS filtering, Tailscale and Proxy & VPN tools.
+
 ## Screenshots
 
+Latest Android phone screenshots (December 2026):
+
 <div align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="200">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="200">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="200">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="200">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="200">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="200">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" width="200">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8.png" width="200">
+  <img src="documentation/screenshots/02_home.png" width="200" alt="Sift Home screen">
+  <img src="documentation/screenshots/04_home_protected.png" width="200" alt="Sift Home screen while connecting">
+  <img src="documentation/screenshots/24_logs.png" width="200" alt="Sift query logs">
+  <img src="documentation/screenshots/22_statistics.png" width="200" alt="Sift statistics">
+  <br>
+  <img src="documentation/screenshots/13_settings.png" width="200" alt="Sift settings">
+  <img src="documentation/screenshots/21_browser.png" width="200" alt="Sift in-app browser">
+  <img src="documentation/screenshots/38_filter_detail.png" width="200" alt="Sift filter details">
+  <img src="documentation/screenshots/27_ml_classifier.png" width="200" alt="Sift ML domain classifier">
 </div>
+
+More captures, including onboarding, DNS, firewall, rule presets, appearance and ML classifier flows, are in [`documentation/screenshots/`](documentation/screenshots/). Store screenshots live in [`fastlane/metadata/android/en-US/images/`](fastlane/metadata/android/en-US/images/).
 
 ---
 
@@ -56,8 +68,12 @@
 * Region-aware defaults — auto-enables filters for your language
 * Real-time DNS query logs with search & filtering
 * Security protection — blocks phishing, malware, and malvertising domains
-* Dark / Light / System theme with Material 3 dynamic colors
+* Dark / Light / OLED / System theme with Material 3 dynamic colors and a milky glass look with glossy labels
 * 7 accent color options + Material You dynamic theming
+* Sift TV app for Android TV with remote-friendly navigation
+* Sift for Windows (WPF) with local DNS test engine, firewall, in-app browser, HTTPS filtering, Tailscale and Proxy & VPN tools
+* On-device ML domain classifier for ads, telemetry, trackers, phishing and DGA domains
+* VPN server catalog with OpenVPN, WireGuard, SOCKS5 and MASQUE profiles
 * Quick Settings tile & home screen widget
 * Custom block/allow rules and whitelisting
 * Per-app filtering (bypass VPN for selected apps)
@@ -149,10 +165,10 @@ improve the app.
 
 1. Clone the repository:
    ```bash
-   git clone --filter=blob:limit=1m https://github.com/pass-with-high-score/blockads-android.git
-   cd blockads-android
+   git clone --filter=blob:limit=1m https://github.com/yashiscool123/Sift.git
+   cd Sift
    ```
-   *(Or for a shallow clone: `git clone --depth=1 https://github.com/pass-with-high-score/blockads-android.git`)*
+   *(Or for a shallow clone: `git clone --depth=1 https://github.com/yashiscool123/Sift.git`)*
 
 2. **(Optional)** Build the Go tunnel AAR/JAR from source (with Android 15 16KB page size support):
    ```bash
@@ -168,8 +184,17 @@ improve the app.
 
 5. Build from command line:
    ```bash
-   ./gradlew assembleDebug
+   ./gradlew :app:assembleDebug
+   ./gradlew :blockadstv:assembleDebug
+   ./gradlew :app:lintFdroidDebug :blockadstv:lintFdroidDebug
    ./gradlew bundleRelease   # requires signing key
+   ```
+
+6. Build and test the Windows app (optional, .NET 10):
+   ```bash
+   dotnet build Sift.slnx
+   dotnet test tests/Sift.Core.Tests/Sift.Core.Tests.csproj
+   dotnet run --project src/Sift.Desktop
    ```
 
 ---  
@@ -223,4 +248,4 @@ Open an issue or submit a PR with your translations.
 
 ## Star History
 
-[![Star History Chart](https://star-history.dera.page/svg?repos=pass-with-high-score/blockads-android&type=Date)](https://star-history.dera.page/#pass-with-high-score/blockads-android&Date)
+[![Star History Chart](https://star-history.dera.page/svg?repos=yashiscool123/Sift&type=Date)](https://star-history.dera.page/#yashiscool123/Sift&Date)
