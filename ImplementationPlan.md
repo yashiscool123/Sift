@@ -158,6 +158,7 @@ the temporary profile and routes.
 | 5 Live settings, rule sync, DNS ping | `3bea9cd4` | Debug build 0 warnings; Core 79 pass; UI 12 pass; Go tests pass |
 | 6 Hardening and release build | `25f481f8` | Debug and Release build 0 warnings; Release publish to `build/sift-win`; Core 79 pass (Debug + Release); UI 12 pass (Debug + Release, opens real app window); Go tests pass |
 | 7 Free VPN Gate catalog and L2TP tunnel | this commit | Debug build 0 warnings; Core 86 pass; UI 15 pass; live VPN Gate fetch 98 servers (15 L2TP), scan 43 online, tunnel test connected via 219.100.37.208 with exit IP 219.100.37.245 (direct 106.213.86.70), internet check passed, profile removed and direct IP restored |
+| 8 Windows modules (filters/GeoIP, service/DNS, firewall, WebView2 browser, HTTPS filtering, Tailscale, installer/signing) | this commit | Debug build 0 warnings; Core tests pass; UI tests pass; Release publish via build-installer script; live UAC/service/firewall/Tailscale/installer compile not run where tools or approval were unavailable |
 
 Notes:
 - Tests that need `sift-engine.exe` find it at `native/sift-engine/bin/sift-engine.exe` (gitignored, built with `go build`). Without it, those tests return early and the app shows an honest engine error.

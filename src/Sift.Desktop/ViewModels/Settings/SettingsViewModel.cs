@@ -74,6 +74,8 @@ public sealed partial class SettingsViewModel : PageViewModel
         Items.Clear();
 
         Items.Add(new SettingsHeaderItem("Protection"));
+        Items.Add(Nav(Glyphs.Lock, Palette.Green, "System protection", "Windows service, system DNS, boot recovery",
+            () => new SystemProtectionViewModel(Host, State)));
         _dnsRow = Nav(Glyphs.Globe, Palette.Blue, "DNS Server", DnsSubtitle(), () => new DnsServerViewModel(Host, State));
         Items.Add(_dnsRow);
         _dnsResponseRow = new SettingsActionItem(Glyphs.Info, Palette.Orange, "DNS response type",
@@ -91,12 +93,10 @@ public sealed partial class SettingsViewModel : PageViewModel
             () => Settings.YouTubeRestricted, v => Settings.YouTubeRestricted = v));
 
         Items.Add(new SettingsHeaderItem("Advanced & Proxy"));
-        Items.Add(Unavailable(Glyphs.Lock, Palette.Purple, "HTTPS Filtering (BETA)",
-            "HTTPS filtering needs a Windows proxy and a trusted certificate. It is deferred to a later stage."));
+        Items.Add(Nav(Glyphs.Lock, Palette.Purple, "HTTPS Filtering (BETA)", "Local proxy, root certificate, URL blocking", () => new HttpsFilteringViewModel(Host, State)));
         Items.Add(Nav(Glyphs.Globe, Palette.Blue, "Proxy & VPN", "Free public VPN Gate servers",
             () => new VpnViewModel(Host, State)));
-        Items.Add(Unavailable(Glyphs.Globe, Palette.Teal, "Tailscale",
-            "Tailscale needs a tunnel driver and account sign-in. It is not included in this build."));
+        Items.Add(Nav(Glyphs.Globe, Palette.Teal, "Tailscale", "Status, connect, exit nodes via tailscale.exe", () => new TailscaleViewModel(Host, State)));
         Items.Add(Unavailable(Glyphs.Power, Palette.Orange, "Root Proxy Mode",
             "Root proxy mode is Android-only. Windows uses administrator-approved firewall rules in a later stage."));
         Items.Add(Unavailable(Glyphs.Info, Palette.Purple, "Automation Intent Control",
@@ -118,8 +118,8 @@ public sealed partial class SettingsViewModel : PageViewModel
         Items.Add(new SettingsActionItem(Glyphs.Info, Palette.Orange, "Update frequency", Settings.FilterUpdateFrequency,
             new CommunityToolkit.Mvvm.Input.RelayCommand(() => Info("Update frequency",
                 "Frequency options are not included in this build. No list is downloaded."))));
-        Items.Add(Unavailable(Glyphs.Globe, Palette.Purple, "GeoIP Database",
-            "The GeoIP database is not included in this build, so Traffic Destinations stays empty."));
+        Items.Add(Nav(Glyphs.Globe, Palette.Purple, "GeoIP Database", "Country lookup for Traffic Destinations",
+            () => new GeoIpViewModel(Host, State)));
 
         Items.Add(new SettingsHeaderItem("Interface"));
         Items.Add(Nav(Glyphs.Theme, Palette.Purple, "Theme & Colors", "Theme, accent color", () => new ThemeViewModel(Host, State)));

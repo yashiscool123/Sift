@@ -21,6 +21,10 @@ public static class AppPaths
     public static string RulesFile => Path.Combine(DataDirectory, "rules.json");
     public static string EngineRulesFile => Path.Combine(DataDirectory, "engine-rules.txt");
     public static string VpnServersFile => Path.Combine(DataDirectory, "vpn-servers.json");
+    public static string FirewallRulesFile => Path.Combine(DataDirectory, "firewall-rules.json");
+    public static string HttpsFilteringFile => Path.Combine(DataDirectory, "https-filtering.json");
+    public static string ProxyBackupFile => Path.Combine(DataDirectory, "proxy-backup.json");
+    public static string HttpsCaFile => Path.Combine(DataDirectory, "https-ca.pfx");
 }
 
 public static class JsonFileStore

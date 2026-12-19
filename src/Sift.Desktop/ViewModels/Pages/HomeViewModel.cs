@@ -110,9 +110,7 @@ public sealed partial class HomeViewModel : PageViewModel
     private void OpenLogs() => Host.Navigate(new LogsViewModel(Host, State));
 
     [RelayCommand]
-    private void OpenBrowser() =>
-        Host.ShowOverlay(new InfoSheetViewModel("In-app browser",
-            "The in-app browser needs system-level filtering. It arrives in a later stage."));
+    private void OpenBrowser() => Host.Navigate(new BrowserViewModel(Host, State));
 
     [RelayCommand]
     private void OpenTestPage() =>

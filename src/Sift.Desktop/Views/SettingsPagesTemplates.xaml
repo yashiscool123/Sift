@@ -349,6 +349,153 @@
         </StackPanel>
     </DataTemplate>
 
+    <!-- System protection -->
+    <DataTemplate DataType="{x:Type pages:SystemProtectionViewModel}">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
+            <TextBlock Text="System protection" Style="{StaticResource TextTitle}" />
+            <TextBlock Text="Windows service, system DNS change, UAC install and uninstall, reboot recovery." Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,12" />
+            <Border Style="{StaticResource Card}" Background="{DynamicResource SecondarySoftBrush}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="SERVICE STATUS" Style="{StaticResource TextLabel}" />
+                    <TextBlock Text="{Binding StatusTitle}" Style="{StaticResource TextSection}" Margin="0,4,0,2" />
+                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    <TextBlock Text="{Binding DnsText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <WrapPanel Margin="0,0,0,6">
+                <Button Content="Install and enable system protection" Style="{StaticResource PrimaryButton}" Command="{Binding EnableCommand}"
+                        Margin="0,0,8,8" Padding="14,8" MinHeight="38" />
+                <Button Content="Disable and restore DNS" Style="{StaticResource TonalButton}" Command="{Binding DisableCommand}"
+                        Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+                <Button Content="Uninstall service" Style="{StaticResource TonalButton}" Command="{Binding UninstallCommand}"
+                        Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+                <Button Content="Refresh status" Style="{StaticResource TonalButton}" Command="{Binding RefreshStatusCommand}"
+                        Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+            </WrapPanel>
+            <TextBlock Text="{Binding Message}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="2,0,0,8" />
+            <Border Style="{StaticResource Card}">
+                <TextBlock Text="{Binding WhatItDoes}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- HTTPS Filtering -->
+    <DataTemplate DataType="{x:Type pages:HttpsFilteringViewModel}">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
+            <TextBlock Text="HTTPS Filtering (BETA)" Style="{StaticResource TextTitle}" />
+            <TextBlock Text="Local HTTP/HTTPS filtering proxy, user root certificate and Windows proxy settings." Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,12" />
+            <Border Style="{StaticResource Card}" Background="{DynamicResource SecondarySoftBrush}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="STATUS" Style="{StaticResource TextLabel}" />
+                    <TextBlock Text="{Binding StatusTitle}" Style="{StaticResource TextSection}" Margin="0,4,0,2" />
+                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding CertText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding CountText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <WrapPanel Margin="0,0,0,6">
+                <Button Content="Enable HTTPS filtering" Style="{StaticResource PrimaryButton}" Command="{Binding EnableCommand}"
+                        Margin="0,0,8,8" Padding="14,8" MinHeight="38" />
+                <Button Content="Disable and restore proxy" Style="{StaticResource TonalButton}" Command="{Binding DisableCommand}"
+                        Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+                <Button Content="Remove certificate" Style="{StaticResource TonalButton}" Command="{Binding RemoveCertificateCommand}"
+                        Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+                <Button Content="Refresh status" Style="{StaticResource TonalButton}" Command="{Binding RefreshStatusCommand}"
+                        Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+            </WrapPanel>
+            <TextBlock Text="{Binding Message}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="2,0,0,8" />
+            <Border Style="{StaticResource Card}">
+                <TextBlock Text="{Binding HowItWorks}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- Tailscale -->
+    <DataTemplate DataType="{x:Type pages:TailscaleViewModel}">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
+            <TextBlock Text="Tailscale" Style="{StaticResource TextTitle}" />
+            <TextBlock Text="Front end for the installed Tailscale CLI (tailscale.exe)." Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,12" />
+            <Border Style="{StaticResource Card}" Background="{DynamicResource SecondarySoftBrush}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="STATUS" Style="{StaticResource TextLabel}" />
+                    <TextBlock Text="{Binding StatusTitle}" Style="{StaticResource TextSection}" Margin="0,4,0,2" />
+                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding SelfText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12"
+                    Visibility="{Binding ShowInstallHelp, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <TextBlock Text="NOT INSTALLED" Style="{StaticResource TextLabel}" />
+                    <TextBlock Text="{Binding InstallHelp}" Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,6,0,10" />
+                    <Button Content="Open Tailscale download page" Style="{StaticResource PrimaryButton}" Command="{Binding OpenDownloadCommand}"
+                            HorizontalAlignment="Left" Padding="14,8" MinHeight="38" />
+                </StackPanel>
+            </Border>
+            <WrapPanel Margin="0,0,0,6">
+                <Button Content="Connect" Style="{StaticResource PrimaryButton}" Command="{Binding ConnectCommand}"
+                        IsEnabled="{Binding IsInstalled}" Margin="0,0,8,8" Padding="14,8" MinHeight="38" />
+                <Button Content="Disconnect" Style="{StaticResource TonalButton}" Command="{Binding DisconnectCommand}"
+                        IsEnabled="{Binding IsInstalled}" Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+                <Button Content="Logout" Style="{StaticResource TonalButton}" Command="{Binding LogoutCommand}"
+                        IsEnabled="{Binding IsInstalled}" Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+                <Button Content="Refresh" Style="{StaticResource TonalButton}" Command="{Binding RefreshCommand}"
+                        Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+            </WrapPanel>
+            <TextBlock Text="{Binding Message}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="2,0,0,8" />
+            <TextBlock Text="PEERS &amp; EXIT NODES" Style="{StaticResource TextLabel}" Margin="2,6,0,6" />
+            <Border Style="{StaticResource Card}" Padding="18" Margin="0,0,0,12"
+                    Visibility="{Binding ShowPeerEmpty, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding PeerEmptyText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
+            </Border>
+            <ItemsControl ItemsSource="{Binding Peers}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,0,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{Binding Line}" Style="{StaticResource TextBody}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Content="Use exit node" Style="{StaticResource TonalButton}"
+                                        Visibility="{Binding ExitNodeOption, Converter={StaticResource BoolToVis}}"
+                                        Command="{Binding DataContext.ToggleExitNodeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}" Padding="10,6" MinHeight="34" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Style="{StaticResource Card}">
+                <TextBlock Text="{Binding HowItWorks}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- GeoIP Database -->
+    <DataTemplate DataType="{x:Type pages:GeoIpViewModel}">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
+            <TextBlock Text="GeoIP Database" Style="{StaticResource TextTitle}" />
+            <TextBlock Text="On-device IPv4 country lookup for Traffic Destinations. No IP address leaves this PC." Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,12" />
+            <Border Style="{StaticResource Card}" Background="{DynamicResource SecondarySoftBrush}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="ACTIVE DATABASE" Style="{StaticResource TextLabel}" />
+                    <TextBlock Text="{Binding AvailabilityText}" Style="{StaticResource TextSection}" Margin="0,4,0,2" />
+                    <TextBlock Text="{Binding DetailsText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                </StackPanel>
+            </Border>
+            <WrapPanel Margin="0,0,0,8">
+                <Button Content="Update database" Style="{StaticResource PrimaryButton}" Command="{Binding UpdateCommand}"
+                        Margin="0,0,8,8" Padding="14,8" MinHeight="38" />
+            </WrapPanel>
+            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="2,0,0,8" />
+            <Border Style="{StaticResource Card}">
+                <TextBlock Text="{Binding SourceNote}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
     <!-- About -->
     <DataTemplate DataType="{x:Type pages:AboutViewModel}">
         <StackPanel MaxWidth="700" HorizontalAlignment="Stretch">

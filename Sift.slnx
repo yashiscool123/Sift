@@ -2,6 +2,8 @@
   <Folder Name="/src/">
     <Project Path="src/Sift.Core/Sift.Core.csproj" />
     <Project Path="src/Sift.Desktop/Sift.Desktop.csproj" />
+    <Project Path="src/Sift.Service/Sift.Service.csproj" />
+    <Project Path="src/Sift.Admin/Sift.Admin.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Sift.Core.Tests/Sift.Core.Tests.csproj" />

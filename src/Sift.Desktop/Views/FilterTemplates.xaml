@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:pages="clr-namespace:Sift.Desktop.ViewModels.Pages"
+                    xmlns:filters="clr-namespace:Sift.Core.Filters;assembly=Sift.Core"
                     xmlns:views="clr-namespace:Sift.Desktop.Views">
 
     <!-- Filter page -->
@@ -13,7 +14,7 @@
             <Grid Grid.Row="0" Margin="20,12,16,0">
                 <StackPanel>
                     <TextBlock Text="Filter Setup" Style="{StaticResource TextTitle}" />
-                    <TextBlock Text="{Binding ServiceNote}" Style="{StaticResource TextCaption}" />
+                    <TextBlock Text="{Binding ServiceNote}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <Button Style="{StaticResource IconButton}" Command="{Binding UpdateAllCommand}"
@@ -33,15 +34,100 @@
                              AutomationProperties.Name="Search filter lists" Margin="0,0,0,12" />
                     <ListBox Style="{StaticResource ChipListBox}" ItemsSource="{Binding Chips}"
                              SelectedItem="{Binding SelectedChip, Mode=TwoWay}" AutomationProperties.Name="Filter categories" Margin="0,0,0,4" />
-                    <Border Style="{StaticResource Card}" Padding="24" Margin="0,6,0,0">
-                        <StackPanel HorizontalAlignment="Center" MaxWidth="420">
+                    <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="2,4,0,8" />
+
+                    <Border Style="{StaticResource Card}" Padding="24" Margin="0,0,0,12"
+                            Visibility="{Binding ShowEmpty, Converter={StaticResource BoolToVis}}">
+                        <StackPanel HorizontalAlignment="Center" MaxWidth="460">
                             <Border Style="{StaticResource IconTile}" Width="46" Height="46" CornerRadius="14" HorizontalAlignment="Center">
                                 <views:IconTextBlock Text="&#xE71C;" Style="{StaticResource Glyph}" FontSize="22"
-                                           Foreground="{DynamicResource PrimaryBrush}" />
+                                                     Foreground="{DynamicResource PrimaryBrush}" />
                             </Border>
                             <TextBlock Text="{Binding EmptyTitle}" Style="{StaticResource TextSection}" HorizontalAlignment="Center" Margin="0,12,0,0" />
                             <TextBlock Text="{Binding EmptyText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap"
                                        TextAlignment="Center" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <ListBox Style="{StaticResource PlainListBox}" ItemsSource="{Binding Lists}"
+                             ItemContainerStyle="{StaticResource ListRowItem}" AutomationProperties.Name="Filter lists"
+                             ScrollViewer.VerticalScrollBarVisibility="Disabled" Margin="0,0,0,12">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="4,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,2,0,0">
+                                            <Run Text="{Binding Category, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Detail, Mode=OneWay}" />
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding Url}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                        <TextBlock Text="{Binding Error}" Foreground="{DynamicResource ErrorBrush}" Style="{StaticResource TextCaption}"
+                                                   TextWrapping="Wrap" Margin="0,2,0,0"
+                                                   Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <ToggleButton Style="{StaticResource SwitchToggle}" IsChecked="{Binding Enabled, Mode=TwoWay}"
+                                                      Margin="0,0,8,0" AutomationProperties.Name="{Binding Title}" />
+                                        <Button Content="{Binding UpdateLabel}" Style="{StaticResource TonalButton}"
+                                                Command="{Binding DataContext.UpdateFilterCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                CommandParameter="{Binding}" Padding="12,8" MinHeight="38" Margin="0,0,4,0" />
+                                        <Button Content="Delete" Style="{StaticResource TextButton}"
+                                                Foreground="{DynamicResource ErrorBrush}"
+                                                Visibility="{Binding CanDelete, Converter={StaticResource BoolToVis}}"
+                                                Command="{Binding DataContext.DeleteFilterCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                CommandParameter="{Binding}" MinHeight="38" Padding="8,4" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Add a filter list" Style="{StaticResource TextCardTitle}" />
+                            <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,8"
+                                       Text="Paste an http:// or https:// URL for a hosts or Adblock-style list. Sift downloads it and compiles a trie and bloom filter with the local engine." />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0" Style="{StaticResource InputBox}" Text="{Binding NewFilterUrl, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="Filter list URL" />
+                                <Button Grid.Column="1" Content="Add list" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0"
+                                        Command="{Binding AddCustomCommand}" Padding="14,8" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Recommended lists" Style="{StaticResource TextCardTitle}" />
+                            <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,8"
+                                       Text="Free public filter lists with their licences. Nothing is downloaded until you add a list." />
+                            <ItemsControl ItemsSource="{Binding Recommended}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Description}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Content="Add" Style="{StaticResource TonalButton}" VerticalAlignment="Center"
+                                                    Command="{Binding DataContext.AddRecommendedCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}" Padding="12,8" MinHeight="38" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -72,30 +158,29 @@
             </Grid>
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                 <StackPanel MaxWidth="840" Margin="20,10,20,24">
-                    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
-                        <Grid>
-                            <StackPanel Margin="0,0,64,0">
-                                <TextBlock Text="Firewall" Style="{StaticResource TextCardTitle}" />
-                                <TextBlock Text="{Binding StatusText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                            </StackPanel>
-                            <ToggleButton Style="{StaticResource SwitchToggle}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                          IsChecked="False" IsEnabled="False" AutomationProperties.Name="Firewall master switch" />
-                        </Grid>
-                    </Border>
                     <Border Style="{StaticResource Card}" Background="{DynamicResource SecondarySoftBrush}" Margin="0,0,0,12">
                         <StackPanel>
                             <TextBlock Text="How Windows differs" Style="{StaticResource TextCardTitle}" />
                             <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0"
-                                       Text="Per-app blocking and port rules apply with Windows Filtering Platform (WFP) in a later stage." />
+                                       Text="{Binding HowItWorks}" />
                             <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0"
                                        Text="{Binding MobileDataNote}" />
                         </StackPanel>
                     </Border>
+                    <TextBlock Text="SEARCH APPS" Style="{StaticResource TextLabel}" Margin="2,0,0,4" />
+                    <TextBox Style="{StaticResource InputBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             AutomationProperties.Name="Search apps" Margin="0,0,0,10" />
                     <ListBox Style="{StaticResource ChipListBox}" ItemsSource="{Binding AppTabs}"
                              SelectedItem="{Binding SelectedAppTab, Mode=TwoWay}" AutomationProperties.Name="App tabs" Margin="0,0,0,2" />
                     <ListBox Style="{StaticResource ChipListBox}" ItemsSource="{Binding Filters}"
-                             SelectedItem="{Binding SelectedFilter, Mode=TwoWay}" AutomationProperties.Name="Rule filters" Margin="0,0,0,6" />
-                    <Border Style="{StaticResource Card}" Padding="24">
+                             SelectedItem="{Binding SelectedFilter, Mode=TwoWay}" AutomationProperties.Name="Rule filters" Margin="0,0,0,4" />
+                    <WrapPanel Margin="0,0,0,8">
+                        <Button Content="Browse app..." Style="{StaticResource TonalButton}" Command="{Binding BrowseAppCommand}"
+                                Margin="0,0,8,4" Padding="12,8" MinHeight="38" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="2,0,0,8" />
+                    <Border Style="{StaticResource Card}" Padding="24" Margin="0,0,0,12"
+                            Visibility="{Binding ShowEmpty, Converter={StaticResource BoolToVis}}">
                         <StackPanel HorizontalAlignment="Center" MaxWidth="420">
                             <Border Style="{StaticResource IconTile}" Width="46" Height="46" CornerRadius="14" HorizontalAlignment="Center">
                                 <views:IconTextBlock Text="&#xE72E;" Style="{StaticResource Glyph}" FontSize="22"
@@ -106,6 +191,104 @@
                                        TextAlignment="Center" Margin="0,6,0,0" />
                         </StackPanel>
                     </Border>
+                    <ListBox Style="{StaticResource PlainListBox}" ItemsSource="{Binding Apps}"
+                             ItemContainerStyle="{StaticResource ListRowItem}" AutomationProperties.Name="Installed apps"
+                             ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="4,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Path}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                        <TextBlock Text="{Binding StateText}" Style="{StaticResource TextCaption}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="{Binding ActionLabel}" Style="{StaticResource TonalButton}"
+                                            VerticalAlignment="Center" Command="{Binding DataContext.ToggleBlockCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                            CommandParameter="{Binding}" Padding="12,8" MinHeight="38" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </DataTemplate>
+
+    <!-- Port Rules page -->
+    <DataTemplate DataType="{x:Type pages:PortRulesViewModel}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="14,12,14,4">
+                <Button Style="{StaticResource IconButton}" Command="{Binding Host.GoBackCommand}"
+                        ToolTip="Back" AutomationProperties.Name="Back">
+                    <views:IconTextBlock Text="&#xE72B;" Style="{StaticResource Glyph}" />
+                </Button>
+                <StackPanel Margin="6,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="Port Rules" Style="{StaticResource TextTitle}" />
+                    <TextBlock Text="Block or allow TCP/UDP ports with Windows Firewall (WFP)." Style="{StaticResource TextCaption}" />
+                </StackPanel>
+            </StackPanel>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="760" Margin="20,8,20,24">
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Add a port rule" Style="{StaticResource TextCardTitle}" />
+                            <TextBlock Text="Port (1-65535)" Style="{StaticResource TextLabel}" Margin="0,8,0,4" />
+                            <TextBox Style="{StaticResource InputBox}" Text="{Binding NewPort, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Port number" Width="160" HorizontalAlignment="Left" />
+                            <TextBlock Text="Protocol" Style="{StaticResource TextLabel}" Margin="0,10,0,4" />
+                            <ListBox Style="{StaticResource ChipListBox}" ItemsSource="{Binding Protocols}"
+                                     SelectedItem="{Binding SelectedProtocol, Mode=TwoWay}" AutomationProperties.Name="Protocol" Margin="0,0,0,2" />
+                            <TextBlock Text="Direction" Style="{StaticResource TextLabel}" Margin="0,8,0,4" />
+                            <ListBox Style="{StaticResource ChipListBox}" ItemsSource="{Binding Directions}"
+                                     SelectedItem="{Binding SelectedDirection, Mode=TwoWay}" AutomationProperties.Name="Direction" Margin="0,0,0,2" />
+                            <TextBlock Text="Action" Style="{StaticResource TextLabel}" Margin="0,8,0,4" />
+                            <ListBox Style="{StaticResource ChipListBox}" ItemsSource="{Binding Actions}"
+                                     SelectedItem="{Binding SelectedAction, Mode=TwoWay}" AutomationProperties.Name="Action" Margin="0,0,0,4" />
+                            <WrapPanel Margin="0,8,0,0">
+                                <Button Content="Add port rule" Style="{StaticResource PrimaryButton}" Command="{Binding AddPortRuleCommand}"
+                                        Padding="14,8" MinHeight="38" />
+                            </WrapPanel>
+                            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="2,8,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Padding="24" Margin="0,0,0,12"
+                            Visibility="{Binding ShowEmpty, Converter={StaticResource BoolToVis}}">
+                        <StackPanel HorizontalAlignment="Center" MaxWidth="420">
+                            <TextBlock Text="No port rules yet" Style="{StaticResource TextSection}" HorizontalAlignment="Center" />
+                            <TextBlock Text="Add a TCP or UDP port rule above. Windows Firewall applies it after administrator approval." Style="{StaticResource TextCaption}"
+                                       TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <ListBox Style="{StaticResource PlainListBox}" ItemsSource="{Binding Rules}"
+                             ItemContainerStyle="{StaticResource ListRowItem}" AutomationProperties.Name="Port rules"
+                             ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="4,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="Delete" Style="{StaticResource TextButton}"
+                                            Foreground="{DynamicResource ErrorBrush}" VerticalAlignment="Center"
+                                            Command="{Binding DataContext.DeletePortRuleCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                            CommandParameter="{Binding}" MinHeight="38" Padding="8,4" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
                 </StackPanel>
             </ScrollViewer>
         </Grid>

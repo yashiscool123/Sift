@@ -18,6 +18,8 @@ public sealed partial class StatisticsViewModel : PageViewModel
         _selectedRange = "24 Hours";
         System.Windows.WeakEventManager<QuerySession, EventArgs>.AddHandler(
             state.App.Queries, nameof(QuerySession.Changed), OnQueriesChanged);
+        System.Windows.WeakEventManager<Sift.Core.GeoIp.GeoIpService, EventArgs>.AddHandler(
+            state.App.GeoIp, nameof(Sift.Core.GeoIp.GeoIpService.Changed), OnQueriesChanged);
         Refresh();
     }
 
@@ -35,7 +37,11 @@ public sealed partial class StatisticsViewModel : PageViewModel
     public string EmptyText => HasData
         ? "The activity graph is not included in this build. The counts and lists on this page are real session data."
         : "Statistics appear after you start local test on Home and send DNS queries to 127.0.0.1:53053.";
-    public string DestinationsEmpty => "Traffic destinations need the GeoIP database, which is not included in this build.";
+    public ObservableCollection<string> DestinationLines { get; } = [];
+    public bool HasDestinations => DestinationLines.Count > 0;
+    public string DestinationsEmpty => !State.App.GeoIp.GetStatus().Available
+        ? "Traffic destinations need the GeoIP database. Download it in Settings > GeoIP Database."
+        : "No resolved destination addresses in this session yet.";
     public string ReasonsEmpty => "Block reasons appear after the engine blocks a query.";
 
     private void OnQueriesChanged(object? sender, EventArgs e)
@@ -49,6 +55,22 @@ public sealed partial class StatisticsViewModel : PageViewModel
     {
         ReasonLines.Clear();
         foreach (var line in Session.BlockReasons(5)) ReasonLines.Add(line);
+        DestinationLines.Clear();
+        var db = State.App.GeoIp.GetDatabase();
+        if (db is not null)
+        {
+            var groups = Session.Snapshot(QueryFilter.All, 1000)
+                .Where(r => !r.Blocked && System.Net.IPAddress.TryParse(r.Ip, out _))
+                .Select(r => db.Lookup(r.Ip))
+                .Where(c => c is not null)
+                .GroupBy(c => c!)
+                .OrderByDescending(g => g.Count())
+                .Take(8);
+            foreach (var group in groups)
+                DestinationLines.Add($"{Sift.Core.GeoIp.GeoIpDatabase.CountryName(group.Key)} ({group.Key}) · {group.Count()} queries");
+        }
+        OnPropertyChanged(nameof(HasDestinations));
+        OnPropertyChanged(nameof(DestinationsEmpty));
         OnPropertyChanged(nameof(AllTimeQueries));
         OnPropertyChanged(nameof(AllTimeBlocked));
         OnPropertyChanged(nameof(TodayQueries));
@@ -143,95 +165,6 @@ public sealed partial class LogsViewModel : PageViewModel
         OnPropertyChanged(nameof(EmptyTitle));
         OnPropertyChanged(nameof(EmptyText));
     }
-}
-
-public sealed partial class FilterViewModel : PageViewModel
-{
-    [ObservableProperty]
-    private string _searchText = "";
-
-    [ObservableProperty]
-    private string _selectedChip;
-
-    public FilterViewModel(IShell host, ShellState state) : base(host, state)
-    {
-        _selectedChip = "All";
-        System.Windows.WeakEventManager<EngineProcessHost, EventArgs>.AddHandler(
-            state.App.Engine, nameof(EngineProcessHost.StateChanged), OnEngineChanged);
-    }
-
-    public IReadOnlyList<string> Chips { get; } = ["All", "Starred", "Ad Blocking"];
-    public bool HasLists => false;
-    public bool IsSearching => SearchText.Trim().Length > 0;
-    public string EmptyTitle => IsSearching ? "No matches" : "No filter lists yet";
-    public string EmptyText => IsSearching
-        ? "No filter list matches your search."
-        : "Filter downloads and the built-in catalog are not included in this build. Domain Rules entries are applied in local test mode.";
-    public string ServiceNote => State.App.Engine.State switch
-    {
-        EngineState.Running => $"Engine: local test mode on 127.0.0.1:{State.App.Engine.Port}",
-        EngineState.Starting => "Engine: starting local test mode…",
-        EngineState.Faulted => "Engine: error",
-        _ => "Engine: not running",
-    };
-
-    private void OnEngineChanged(object? sender, EventArgs e)
-    {
-        var dispatcher = System.Windows.Application.Current?.Dispatcher;
-        if (dispatcher is null || dispatcher.CheckAccess()) OnPropertyChanged(nameof(ServiceNote));
-        else dispatcher.BeginInvoke(() => OnPropertyChanged(nameof(ServiceNote)));
-    }
-
-    partial void OnSearchTextChanged(string value)
-    {
-        OnPropertyChanged(nameof(IsSearching));
-        OnPropertyChanged(nameof(EmptyTitle));
-        OnPropertyChanged(nameof(EmptyText));
-    }
-
-    [RelayCommand]
-    private void AddFilter() =>
-        Host.ShowOverlay(new InfoSheetViewModel("Add a filter list",
-            "Custom filter lists and URL downloads are not included in this build. Use Domain Rules to add domains."));
-
-    [RelayCommand]
-    private void UpdateAll() =>
-        Host.ShowOverlay(new InfoSheetViewModel("Update filter lists",
-            "Filter list updates are not included in this build. No list was downloaded."));
-}
-
-public sealed partial class FirewallViewModel : PageViewModel
-{
-    [ObservableProperty]
-    private string _selectedAppTab;
-
-    [ObservableProperty]
-    private string _selectedFilter;
-
-    public FirewallViewModel(IShell host, ShellState state) : base(host, state)
-    {
-        _selectedAppTab = "User Apps";
-        _selectedFilter = "All";
-    }
-
-    public IReadOnlyList<string> AppTabs { get; } = ["User Apps", "System Apps"];
-    public IReadOnlyList<string> Filters { get; } = ["All", "Blocked", "Allowed"];
-    public bool IsFirewallAvailable => false;
-    public bool HasApps => false;
-    public string StatusText => "Not available in this build";
-    public string EmptyTitle => "Windows firewall is not set up";
-    public string EmptyText => "Per-app blocking and port rules apply with Windows Filtering Platform (WFP) in a later stage. No app list is shown because no rules can be applied yet.";
-    public string MobileDataNote => "Windows PCs use Wi-Fi and Ethernet. Android's mobile-data rules have no direct Windows equivalent.";
-
-    [RelayCommand]
-    private void OpenPortRules() =>
-        Host.ShowOverlay(new InfoSheetViewModel("Port Rules",
-            "Port rules arrive with the Windows firewall stage. No rule was added."));
-
-    [RelayCommand]
-    private void RefreshApps() =>
-        Host.ShowOverlay(new InfoSheetViewModel("Refresh apps",
-            "The installed app list arrives with the Windows firewall stage."));
 }
 
 public sealed partial class UnavailableViewModel : PageViewModel

@@ -1,7 +1,11 @@
 using System.IO;
 using Sift.Core.Engine;
+using Sift.Core.Filters;
+using Sift.Core.GeoIp;
 using Sift.Core.Models;
 using Sift.Core.Storage;
+using Sift.Core.SystemIntegration;
+using Sift.Core.Tailscale;
 using Sift.Core.Vpn;
 using Sift.Desktop.Services;
 
@@ -19,6 +23,11 @@ public sealed class AppState
         Settings = _settingsStore.Load();
         VpnStore = new VpnServerStore();
         VpnCatalog = new VpnCatalogService();
+        Filters = new FilterListService();
+        GeoIp = new GeoIpService();
+        FirewallRules = new FirewallRulesStore();
+        Tailscale = new TailscaleClient();
+        HttpsFiltering = new HttpsFilteringRuntime(this);
         Engine.EventReceived += OnEngineEvent;
     }
 
@@ -26,6 +35,11 @@ public sealed class AppState
     public VpnServerStore VpnStore { get; }
     public VpnCatalogService VpnCatalog { get; }
     public VpnConnectionService Vpn { get; } = new();
+    public FilterListService Filters { get; }
+    public GeoIpService GeoIp { get; }
+    public FirewallRulesStore FirewallRules { get; }
+    public TailscaleClient Tailscale { get; }
+    public HttpsFilteringRuntime HttpsFiltering { get; }
 
     private void OnEngineEvent(EngineEvent evt)
     {
@@ -54,7 +68,7 @@ public sealed class AppState
         {
             return false;
         }
-        var options = EngineOptions.FromSettings(Settings, AppPaths.EngineRulesFile, port);
+        var options = BuildEngineOptions(port);
         var started = await Engine.StartAsync(options).ConfigureAwait(false);
         if (started) Queries.Clear();
         return started;
@@ -72,8 +86,15 @@ public sealed class AppState
         {
             return false;
         }
-        var options = EngineOptions.FromSettings(Settings, AppPaths.EngineRulesFile, Engine.Port);
+        var options = BuildEngineOptions(Engine.Port);
         return await Engine.RestartAsync(options).ConfigureAwait(false);
+    }
+
+    private EngineOptions BuildEngineOptions(int port)
+    {
+        var artifacts = Filters.EnabledArtifacts();
+        return EngineOptions.FromSettings(Settings, AppPaths.EngineRulesFile, port,
+            artifacts.Select(a => a.Trie), artifacts.Select(a => a.Bloom));
     }
 
     /// <summary>Fire-and-forget engine refresh for overlays that close before the restart finishes.</summary>
@@ -98,6 +119,8 @@ public sealed class AppState
     public void StopEngineOnExit() => Engine.Dispose();
 
     public void StopVpnOnExit() => Vpn.StopOnExit();
+
+    public void StopHttpsOnExit() => HttpsFiltering.StopOnExit();
 
     public void ResetSettings()
     {

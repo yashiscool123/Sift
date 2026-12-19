@@ -10,6 +10,7 @@
                 <ResourceDictionary Source="/Themes/NavigationStyles.xaml" />
                 <ResourceDictionary Source="/Themes/ScrollBars.xaml" />
                 <ResourceDictionary Source="/Views/HomeTemplates.xaml" />
+                <ResourceDictionary Source="/Views/BrowserTemplates.xaml" />
                 <ResourceDictionary Source="/Views/FilterTemplates.xaml" />
                 <ResourceDictionary Source="/Views/VpnTemplates.xaml" />
                 <ResourceDictionary Source="/Views/RulesTemplates.xaml" />

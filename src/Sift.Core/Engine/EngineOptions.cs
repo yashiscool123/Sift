@@ -13,21 +13,26 @@ public sealed record EngineOptions(
     string Fallback,
     string ResponseType,
     string? RulesFile,
-    bool LogQueries)
+    bool LogQueries,
+    string? TriePaths = null,
+    string? BloomPaths = null)
 {
     public const int DefaultPort = 53053;
     public const string DefaultHost = "127.0.0.1";
     private const string DefaultUpstream = "1.1.1.1";
 
-    public static EngineOptions FromSettings(AppSettings settings, string? rulesFile, int port = DefaultPort)
+    public static EngineOptions FromSettings(AppSettings settings, string? rulesFile, int port = DefaultPort,
+        IEnumerable<string>? triePaths = null, IEnumerable<string>? bloomPaths = null)
     {
         var provider = DnsProviderCatalog.Get(settings.DnsProviderId);
         var address = provider.Address.Trim();
         var upstream = address.Length == 0 || address == "0.0.0.0" ? DefaultUpstream : address;
         var fallback = (settings.FallbackDnsAddress ?? "").Trim();
         if (string.Equals(fallback, upstream, StringComparison.OrdinalIgnoreCase)) fallback = "";
+        var tries = triePaths is null ? "" : string.Join(",", triePaths.Where(p => !string.IsNullOrWhiteSpace(p)));
+        var blooms = bloomPaths is null ? "" : string.Join(",", bloomPaths.Where(p => !string.IsNullOrWhiteSpace(p)));
         return new EngineOptions(DefaultHost, port, upstream, fallback, FormatResponseType(settings.DnsResponseType),
-            rulesFile, true);
+            rulesFile, true, tries.Length == 0 ? null : tries, blooms.Length == 0 ? null : blooms);
     }
 
     public static string FormatResponseType(DnsResponseType type) => type switch
@@ -60,6 +65,16 @@ public static class EngineArguments
         {
             args.Add("-rules");
             args.Add(options.RulesFile);
+        }
+        if (!string.IsNullOrWhiteSpace(options.TriePaths))
+        {
+            args.Add("-trie");
+            args.Add(options.TriePaths);
+        }
+        if (!string.IsNullOrWhiteSpace(options.BloomPaths))
+        {
+            args.Add("-bloom");
+            args.Add(options.BloomPaths);
         }
         return args;
     }

@@ -1,0 +1,246 @@
+using System.Diagnostics;
+using System.IO.Compression;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text.RegularExpressions;
+using Sift.Core.Engine;
+using Sift.Core.Storage;
+
+namespace Sift.Core.Filters;
+
+/// <summary>Downloads raw filter lists and compiles them into engine .trie and .bloom files.</summary>
+public sealed class FilterListService
+{
+    private static readonly Regex CompileCountRegex = new(@"COMPILED rules=(\d+)", RegexOptions.Compiled);
+    private static readonly HttpClient Client = CreateClient();
+    private readonly string _dir;
+    private readonly string _filtersDir;
+    private readonly string _storePath;
+    private readonly string? _enginePath;
+
+    public FilterListService(string? rootDir = null, string? enginePath = null)
+    {
+        _dir = rootDir ?? AppPaths.DataDirectory;
+        _filtersDir = Path.Combine(_dir, "filters");
+        _storePath = Path.Combine(_dir, "filters.json");
+        _enginePath = enginePath;
+    }
+
+    public static IReadOnlyList<RecommendedFilter> Recommended { get; } =
+    [
+        new("adguard-dns", "AdGuard DNS filter", "https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt",
+            "DNS-level ads and trackers from AdGuard. GPL-3.0.", "Ad Blocking"),
+        new("stevenblack", "StevenBlack Unified Hosts", "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts",
+            "Unified hosts blocklist for ads and malware. MIT.", "Ad Blocking"),
+        new("easyprivacy", "EasyPrivacy", "https://easylist.to/easylist/easyprivacy.txt",
+            "Tracking and privacy filter list. CC BY-SA 3.0 / GPL-3.0.", "Privacy"),
+    ];
+
+    public List<FilterListInfo> Load() => JsonFileStore.Load(_storePath, () => new List<FilterListInfo>());
+
+    public void Save(IEnumerable<FilterListInfo> lists) => JsonFileStore.Save(_storePath, lists.ToList());
+
+    public string TriePath(string id) => Path.Combine(_filtersDir, SafeId(id) + ".trie");
+    public string BloomPath(string id) => Path.Combine(_filtersDir, SafeId(id) + ".bloom");
+    public string RawPath(string id) => Path.Combine(_filtersDir, SafeId(id) + ".raw.txt");
+
+    public IReadOnlyList<(string Trie, string Bloom)> EnabledArtifacts(IEnumerable<FilterListInfo>? lists = null)
+    {
+        var result = new List<(string, string)>();
+        foreach (var list in lists ?? Load())
+        {
+            if (!list.Enabled || string.IsNullOrWhiteSpace(list.Id) || list.RuleCount <= 0) continue;
+            var trie = TriePath(list.Id);
+            var bloom = BloomPath(list.Id);
+            if (File.Exists(trie) && File.Exists(bloom)) result.Add((trie, bloom));
+        }
+        return result;
+    }
+
+    public FilterListInfo CreateRecommended(RecommendedFilter recommended) => new()
+    {
+        Id = recommended.Id,
+        Name = recommended.Name,
+        Url = recommended.Url,
+        Category = recommended.Category,
+        Enabled = true,
+        IsBuiltIn = true,
+    };
+
+    public FilterListInfo CreateCustom(string name, string url, string category = "Ad Blocking") => new()
+    {
+        Id = "custom-" + Guid.NewGuid().ToString("N")[..10],
+        Name = string.IsNullOrWhiteSpace(name) ? DeriveName(url) : name.Trim(),
+        Url = url.Trim(),
+        Category = string.IsNullOrWhiteSpace(category) ? "Ad Blocking" : category.Trim(),
+        Enabled = true,
+        IsBuiltIn = false,
+    };
+
+    /// <summary>Downloads the list, compiles it, and swaps in the new artifacts only on success.</summary>
+    public async Task<FilterListInfo> AddOrUpdateAsync(FilterListInfo info, CancellationToken ct = default)
+    {
+        if (!Uri.TryCreate(info.Url, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
+        {
+            info.Error = "Enter a valid http:// or https:// filter list URL.";
+            return info;
+        }
+
+        Directory.CreateDirectory(_filtersDir);
+        var tempBase = Path.Combine(_filtersDir, "tmp-" + Guid.NewGuid().ToString("N"));
+        var tempRaw = tempBase + ".txt";
+        var tempTrie = tempBase + ".trie";
+        var tempBloom = tempBase + ".bloom";
+        try
+        {
+            await DownloadAsync(uri, tempRaw, ct).ConfigureAwait(false);
+            var compile = await CompileAsync(tempRaw, tempTrie, tempBloom, ct).ConfigureAwait(false);
+            if (compile.Error is not null)
+            {
+                info.Error = compile.Error;
+                return info;
+            }
+            File.Move(tempRaw, RawPath(info.Id), overwrite: true);
+            File.Copy(tempTrie, TriePath(info.Id), overwrite: true);
+            File.Copy(tempBloom, BloomPath(info.Id), overwrite: true);
+            info.RuleCount = compile.RuleCount;
+            info.LastUpdatedUtc = DateTimeOffset.UtcNow;
+            info.Error = "";
+            return info;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException or TaskCanceledException or OperationCanceledException)
+        {
+            info.Error = "Filter update failed: " + ex.Message;
+            return info;
+        }
+        finally
+        {
+            TryDelete(tempRaw);
+            TryDelete(tempTrie);
+            TryDelete(tempBloom);
+            TryDelete(tempBase + ".css");
+            TryDelete(tempBase + ".scriptlets");
+            TryDelete(tempBase + ".modules.json");
+            TryDelete(tempBase + ".ips");
+        }
+    }
+
+    /// <summary>Compiles a raw filter file with the Go helper (sift-engine.exe -compile-input).</summary>
+    public async Task<FilterCompileResult> CompileAsync(string rawPath, string triePath, string bloomPath, CancellationToken ct = default)
+    {
+        var engine = _enginePath ?? EngineProcessHost.FindEngine();
+        if (engine is null || !File.Exists(engine))
+            return new FilterCompileResult(0, "Filter compiler not found. Build native/sift-engine first.");
+
+        var psi = new ProcessStartInfo(engine)
+        {
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true,
+        };
+        psi.ArgumentList.Add("-compile-input");
+        psi.ArgumentList.Add(rawPath);
+        psi.ArgumentList.Add("-compile-trie");
+        psi.ArgumentList.Add(triePath);
+        psi.ArgumentList.Add("-compile-bloom");
+        psi.ArgumentList.Add(bloomPath);
+
+        using var process = new Process { StartInfo = psi };
+        try
+        {
+            process.Start();
+        }
+        catch (Exception ex)
+        {
+            return new FilterCompileResult(0, "Filter compiler could not start: " + ex.Message);
+        }
+        var stdoutTask = process.StandardOutput.ReadToEndAsync();
+        var stderrTask = process.StandardError.ReadToEndAsync();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(120));
+        try
+        {
+            await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            try { process.Kill(true); } catch (Exception) { /* best effort */ }
+            return new FilterCompileResult(0, "Filter compile timed out.");
+        }
+        var stdout = await stdoutTask.ConfigureAwait(false);
+        var stderr = await stderrTask.ConfigureAwait(false);
+        if (process.ExitCode != 0)
+        {
+            var detail = stderr.Trim().Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "unknown error";
+            return new FilterCompileResult(0, "Filter compile failed: " + detail);
+        }
+        var match = CompileCountRegex.Match(stdout);
+        return match.Success && int.TryParse(match.Groups[1].Value, out var count)
+            ? new FilterCompileResult(count, null)
+            : new FilterCompileResult(0, "Filter compiler returned an unexpected reply.");
+    }
+
+    public void Delete(string id)
+    {
+        TryDelete(TriePath(id));
+        TryDelete(BloomPath(id));
+        TryDelete(RawPath(id));
+    }
+
+    private static async Task DownloadAsync(Uri uri, string destination, CancellationToken ct)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(60));
+        using var response = await Client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode)
+            throw new HttpRequestException($"The server returned HTTP {(int)response.StatusCode}.");
+        await using var input = await response.Content.ReadAsStreamAsync(timeout.Token).ConfigureAwait(false);
+        await using var output = File.Create(destination);
+        var buffer = new byte[81920];
+        long total = 0;
+        int read;
+        while ((read = await input.ReadAsync(buffer, timeout.Token).ConfigureAwait(false)) > 0)
+        {
+            total += read;
+            if (total > 64L * 1024 * 1024) throw new IOException("The filter list is larger than 64 MB.");
+            await output.WriteAsync(buffer.AsMemory(0, read), timeout.Token).ConfigureAwait(false);
+        }
+        if (total == 0) throw new IOException("The server sent an empty filter list.");
+    }
+
+    private static HttpClient CreateClient()
+    {
+        var handler = new SocketsHttpHandler
+        {
+            AutomaticDecompression = DecompressionMethods.All,
+            PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+        };
+        var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(60) };
+        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Sift", "0.1"));
+        return client;
+    }
+
+    private static string SafeId(string id)
+    {
+        var safe = new string(id.Where(c => char.IsLetterOrDigit(c) || c is '-' or '_').ToArray());
+        return safe.Length == 0 ? "filter" : safe;
+    }
+
+    private static string DeriveName(string url)
+    {
+        if (Uri.TryCreate(url, UriKind.Absolute, out var uri))
+        {
+            var last = uri.AbsolutePath.Split('/').LastOrDefault(p => p.Length > 0);
+            return last is { Length: > 0 }
+                ? Path.GetFileNameWithoutExtension(last).Replace('-', ' ').Replace('_', ' ')
+                : uri.Host;
+        }
+        return "Custom filter";
+    }
+
+    private static void TryDelete(string path)
+    {
+        try { if (File.Exists(path)) File.Delete(path); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+}

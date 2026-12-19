@@ -65,7 +65,24 @@ func main() {
 	logQueries := flag.Bool("log-queries", true, "print QUERY JSON lines for answered queries")
 	engineLogs := flag.Bool("engine-logs", false, "print engine logs to stderr")
 	controlStdin := flag.Bool("control-stdin", false, "stop on STOP line or EOF from stdin")
+	compileInput := flag.String("compile-input", "", "compile a raw filter list file to trie and bloom")
+	compileTrie := flag.String("compile-trie", "", "output .trie path for -compile-input")
+	compileBloom := flag.String("compile-bloom", "", "output .bloom path for -compile-input")
 	flag.Parse()
+
+	if *compileInput != "" {
+		if *compileTrie == "" || *compileBloom == "" {
+			fmt.Fprintln(os.Stderr, "compile error: -compile-trie and -compile-bloom are required")
+			os.Exit(2)
+		}
+		n, err := tunnel.CompileFilterList(*compileInput, *compileTrie, *compileBloom)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "COMPILE ERROR %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("COMPILED rules=%d\n", n)
+		return
+	}
 
 	if !isLoopback(*host) {
 		fmt.Fprintln(os.Stderr, "refusing to listen on a non-loopback address; this spike is loopback only")

@@ -323,7 +323,15 @@
                     <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                         <StackPanel>
                             <TextBlock Text="Traffic Destinations" Style="{StaticResource TextCardTitle}" />
-                            <TextBlock Text="{Binding DestinationsEmpty}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <TextBlock Text="{Binding DestinationsEmpty}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                       Visibility="{Binding HasDestinations, Converter={StaticResource BoolToVisInverted}}" />
+                            <ItemsControl ItemsSource="{Binding DestinationLines}" Focusable="False" Margin="0,6,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Card}">
