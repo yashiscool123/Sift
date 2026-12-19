@@ -1,4 +1,6 @@
+using System.Collections.ObjectModel;
 using Sift.Core.Dns;
+using Sift.Core.Engine;
 using Sift.Core.Models;
 using Sift.Desktop.ViewModels.Overlays;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -14,20 +16,52 @@ public sealed partial class StatisticsViewModel : PageViewModel
     public StatisticsViewModel(IShell host, ShellState state) : base(host, state)
     {
         _selectedRange = "24 Hours";
+        System.Windows.WeakEventManager<QuerySession, EventArgs>.AddHandler(
+            state.App.Queries, nameof(QuerySession.Changed), OnQueriesChanged);
+        Refresh();
     }
 
+    private QuerySession Session => State.App.Queries;
     public IReadOnlyList<string> Ranges { get; } = ["24 Hours", "7 Days", "4 Weeks", "12 Months"];
-    public string AllTimeQueries => "0";
-    public string AllTimeBlocked => "0";
-    public string TodayQueries => "0";
-    public string TodayBlocked => "0";
-    public string BlockRate => "0%";
-    public bool HasData => false;
-    public string EmptyTitle => "No activity yet";
-    public string EmptyText => "Statistics appear after the filtering engine starts. No DNS queries are filtered in this build.";
-    public string DestinationsEmpty => "Traffic destinations need the GeoIP database. It arrives with the engine.";
+    public string AllTimeQueries => Session.Count.ToString();
+    public string AllTimeBlocked => Session.BlockedCount.ToString();
+    public string TodayQueries => AllTimeQueries;
+    public string TodayBlocked => AllTimeBlocked;
+    public string BlockRate => QuerySession.FormatBlockRate(Session.BlockedCount, Session.Count);
+    public bool HasData => Session.Count > 0;
+    public bool HasReasons => ReasonLines.Count > 0;
+    public ObservableCollection<string> ReasonLines { get; } = [];
+    public string EmptyTitle => HasData ? "Session in progress" : "No activity yet";
+    public string EmptyText => HasData
+        ? "The activity graph is not included in this build. The counts and lists on this page are real session data."
+        : "Statistics appear after you start local test on Home and send DNS queries to 127.0.0.1:53053.";
+    public string DestinationsEmpty => "Traffic destinations need the GeoIP database, which is not included in this build.";
     public string ReasonsEmpty => "Block reasons appear after the engine blocks a query.";
+
+    private void OnQueriesChanged(object? sender, EventArgs e)
+    {
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is null || dispatcher.CheckAccess()) Refresh();
+        else dispatcher.BeginInvoke(Refresh);
+    }
+
+    private void Refresh()
+    {
+        ReasonLines.Clear();
+        foreach (var line in Session.BlockReasons(5)) ReasonLines.Add(line);
+        OnPropertyChanged(nameof(AllTimeQueries));
+        OnPropertyChanged(nameof(AllTimeBlocked));
+        OnPropertyChanged(nameof(TodayQueries));
+        OnPropertyChanged(nameof(TodayBlocked));
+        OnPropertyChanged(nameof(BlockRate));
+        OnPropertyChanged(nameof(HasData));
+        OnPropertyChanged(nameof(HasReasons));
+        OnPropertyChanged(nameof(EmptyTitle));
+        OnPropertyChanged(nameof(EmptyText));
+    }
 }
+
+public sealed record LogRow(string Domain, string Status, string Detail);
 
 public sealed partial class LogsViewModel : PageViewModel
 {
@@ -37,14 +71,78 @@ public sealed partial class LogsViewModel : PageViewModel
     public LogsViewModel(IShell host, ShellState state) : base(host, state)
     {
         _selectedFilter = "All";
+        System.Windows.WeakEventManager<QuerySession, EventArgs>.AddHandler(
+            state.App.Queries, nameof(QuerySession.Changed), OnQueriesChanged);
+        Refresh();
     }
 
+    private QuerySession Session => State.App.Queries;
     public IReadOnlyList<string> Filters { get; } = ["All", "Blocked", "Allowed"];
-    public bool HasLogs => false;
-    public string ClearLabel => "No logs to clear";
-    public string EmptyTitle => "No DNS query logs yet";
-    public string EmptyText => "Query logs appear here after the filtering engine starts. Logs are stored on this PC only.";
+    public ObservableCollection<LogRow> Rows { get; } = [];
+    public bool HasLogs => Rows.Count > 0;
+    public bool ShowEmpty => !HasLogs;
+    public bool IsFilterAll => SelectedFilter == "All";
+    public bool IsFilterBlocked => SelectedFilter == "Blocked";
+    public bool IsFilterAllowed => SelectedFilter == "Allowed";
+    public string ClearLabel => Session.Count == 0
+        ? "No logs to clear"
+        : $"{Session.Count} session {(Session.Count == 1 ? "entry" : "entries")} · memory only";
+    public string EmptyTitle => Session.Count == 0 ? "No DNS query logs yet" : "No matching entries";
+    public string EmptyText => Session.Count == 0
+        ? "Start local test on Home, then send DNS queries to 127.0.0.1:53053. Logs stay in memory on this PC and clear when the app closes."
+        : "Choose another filter to see other entries.";
     public string SortLabel => "Newest first";
+
+    partial void OnSelectedFilterChanged(string value) => Refresh();
+
+    [RelayCommand]
+    private void SetFilter(string? filter)
+    {
+        if (filter is "All" or "Blocked" or "Allowed") SelectedFilter = filter;
+    }
+
+    [RelayCommand]
+    private void ClearLogs()
+    {
+        if (Session.Count == 0) return;
+        Session.Clear();
+        Host.ShowSnackbar("Logs cleared.");
+    }
+
+    private QueryFilter Filter => SelectedFilter switch
+    {
+        "Blocked" => QueryFilter.Blocked,
+        "Allowed" => QueryFilter.Allowed,
+        _ => QueryFilter.All,
+    };
+
+    private void OnQueriesChanged(object? sender, EventArgs e)
+    {
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is null || dispatcher.CheckAccess()) Refresh();
+        else dispatcher.BeginInvoke(Refresh);
+    }
+
+    private void Refresh()
+    {
+        Rows.Clear();
+        foreach (var r in Session.Snapshot(Filter, 300))
+        {
+            var status = r.Blocked ? "Blocked" : "Allowed";
+            var detail = r.Blocked
+                ? $"{r.Time:HH:mm:ss} · {r.Ms} ms · {QuerySession.BlockReasonLabel(r.BlockedBy)}"
+                : $"{r.Time:HH:mm:ss} · {r.Ms} ms · {(r.Ip.Length > 0 ? r.Ip : "no answer")}";
+            Rows.Add(new LogRow(r.Domain, status, detail));
+        }
+        OnPropertyChanged(nameof(HasLogs));
+        OnPropertyChanged(nameof(ShowEmpty));
+        OnPropertyChanged(nameof(IsFilterAll));
+        OnPropertyChanged(nameof(IsFilterBlocked));
+        OnPropertyChanged(nameof(IsFilterAllowed));
+        OnPropertyChanged(nameof(ClearLabel));
+        OnPropertyChanged(nameof(EmptyTitle));
+        OnPropertyChanged(nameof(EmptyText));
+    }
 }
 
 public sealed partial class FilterViewModel : PageViewModel
@@ -145,7 +243,8 @@ public sealed partial class DnsServerViewModel : PageViewModel
     public DnsServerViewModel(IShell host, ShellState state) : base(host, state)
     {
         _selectedProvider = DnsProviderCatalog.Get(Settings.DnsProviderId);
-        State.App.Engine.StateChanged += OnEngineChanged;
+        System.Windows.WeakEventManager<Sift.Core.Engine.EngineProcessHost, EventArgs>.AddHandler(
+            State.App.Engine, nameof(Sift.Core.Engine.EngineProcessHost.StateChanged), OnEngineChanged);
     }
 
     public IReadOnlyList<DnsProvider> Providers => DnsProviderCatalog.All;
@@ -157,7 +256,7 @@ public sealed partial class DnsServerViewModel : PageViewModel
         _ => "Filtering engine: not running",
     };
 
-    private void OnEngineChanged()
+    private void OnEngineChanged(object? sender, EventArgs e)
     {
         var dispatcher = System.Windows.Application.Current?.Dispatcher;
         if (dispatcher is null || dispatcher.CheckAccess()) OnPropertyChanged(nameof(EngineNote));

@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+using System.Windows;
 using Sift.Core.Engine;
 using Sift.Desktop.ViewModels.Overlays;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,9 +15,12 @@ public sealed partial class HomeViewModel : PageViewModel
     public HomeViewModel(IShell host, ShellState state) : base(host, state)
     {
         State.App.Engine.StateChanged += OnEngineChanged;
+        State.App.Queries.Changed += OnQueriesChanged;
+        RefreshQueries();
     }
 
     private EngineProcessHost Engine => State.App.Engine;
+    private QuerySession Session => State.App.Queries;
 
     public string StatusTitle => Engine.State switch
     {
@@ -51,10 +56,15 @@ public sealed partial class HomeViewModel : PageViewModel
     };
 
     public string BrandTag => "Private ad blocking for Windows";
-    public string QueriesText => "0";
-    public string BlockedText => "0";
-    public string BlockRateText => "0%";
-    public string RuleCountText => "0";
+    public string QueriesText => Session.Count.ToString();
+    public string BlockedText => Session.BlockedCount.ToString();
+    public string BlockRateText => QuerySession.FormatBlockRate(Session.BlockedCount, Session.Count);
+    public string RuleCountText => Engine.State == EngineState.Running ? (Engine.LastRules?.Loaded ?? 0).ToString() : "0";
+
+    public ObservableCollection<string> TrafficLines { get; } = [];
+    public ObservableCollection<string> TopBlockedLines { get; } = [];
+    public bool HasTraffic => TrafficLines.Count > 0;
+    public bool HasTopBlocked => TopBlockedLines.Count > 0;
 
     public bool ShowTip => Settings.HomeTips;
     public bool ShowOverview => Settings.DashboardWidgets.Contains("overview");
@@ -152,11 +162,34 @@ public sealed partial class HomeViewModel : PageViewModel
         }
     }
 
-    private void OnEngineChanged()
+    private void OnEngineChanged(object? sender, EventArgs e) => RunOnUi(RaiseEngineState);
+
+    private void OnQueriesChanged(object? sender, EventArgs e) => RunOnUi(RefreshQueries);
+
+    private static void RunOnUi(Action action)
     {
-        var dispatcher = System.Windows.Application.Current?.Dispatcher;
-        if (dispatcher is null || dispatcher.CheckAccess()) RaiseEngineState();
-        else dispatcher.BeginInvoke(RaiseEngineState);
+        var dispatcher = Application.Current?.Dispatcher;
+        if (dispatcher is null || dispatcher.CheckAccess()) action();
+        else dispatcher.BeginInvoke(action);
+    }
+
+    private void RefreshQueries()
+    {
+        TrafficLines.Clear();
+        foreach (var record in Session.Snapshot(QueryFilter.All, 5))
+        {
+            var state = record.Blocked ? "Blocked" : "Allowed";
+            TrafficLines.Add($"{record.Domain} — {state} · {record.Ms} ms");
+        }
+        TopBlockedLines.Clear();
+        foreach (var line in Session.TopBlocked(5)) TopBlockedLines.Add(line);
+
+        OnPropertyChanged(nameof(QueriesText));
+        OnPropertyChanged(nameof(BlockedText));
+        OnPropertyChanged(nameof(BlockRateText));
+        OnPropertyChanged(nameof(RuleCountText));
+        OnPropertyChanged(nameof(HasTraffic));
+        OnPropertyChanged(nameof(HasTopBlocked));
     }
 
     private void RaiseEngineState()
@@ -165,6 +198,7 @@ public sealed partial class HomeViewModel : PageViewModel
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(PowerCaption));
         OnPropertyChanged(nameof(RoutingPill));
+        OnPropertyChanged(nameof(RuleCountText));
     }
 
     private void RaiseWidgetState()

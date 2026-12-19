@@ -145,6 +145,12 @@ public sealed class AppSession : IDisposable
 
     public bool HasButton(string name) => Find(ControlType.Button, name) is not null;
 
+    public bool HasTextContaining(string part) =>
+        Window.FindAllDescendants().Any(e => e.ControlType == ControlType.Text && (e.Properties.Name.ValueOrDefault ?? "").Contains(part, StringComparison.Ordinal));
+
+    public void WaitTextContaining(string part, int timeoutMs = 10000) =>
+        WaitFor(() => HasTextContaining(part), $"text containing '{part}'", timeoutMs);
+
     public void WaitText(string text, int timeoutMs = 10000) =>
         WaitFor(() => HasText(text), $"text '{text}'", timeoutMs);
 

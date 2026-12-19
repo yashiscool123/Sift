@@ -154,11 +154,22 @@
                                 Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}" MinHeight="32" Padding="8,4" />
                     </Grid>
                     <Border Background="{DynamicResource SurfaceVariantBrush}" CornerRadius="12" Padding="16" Margin="0,10,0,0" MinHeight="120">
-                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                            <TextBlock Text="No traffic yet" Style="{StaticResource TextCardTitle}" HorizontalAlignment="Center" />
-                            <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"
-                                       Text="The engine is not connected. This panel shows real data only." />
-                        </StackPanel>
+                        <Grid>
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                                        Visibility="{Binding HasTraffic, Converter={StaticResource BoolToVisInverted}}">
+                                <TextBlock Text="No traffic yet" Style="{StaticResource TextCardTitle}" HorizontalAlignment="Center" />
+                                <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"
+                                           Text="Start local test on Home and send DNS queries to 127.0.0.1:53053. This panel shows real session data only." />
+                            </StackPanel>
+                            <ItemsControl ItemsSource="{Binding TrafficLines}"
+                                          Visibility="{Binding HasTraffic, Converter={StaticResource BoolToVis}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,2,0,2" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
                     </Border>
                 </StackPanel>
             </Border>
@@ -172,8 +183,19 @@
                                 Foreground="{DynamicResource ErrorBrush}" Command="{Binding RemoveWidgetCommand}" CommandParameter="top-blocked"
                                 Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}" MinHeight="32" Padding="8,4" />
                     </Grid>
-                    <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,8,0,0"
-                               Text="No blocked domains yet. Blocked domains appear here after the engine starts." />
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                   Visibility="{Binding HasTopBlocked, Converter={StaticResource BoolToVisInverted}}"
+                                   Text="No blocked domains yet. Start local test to see blocked domains here." />
+                        <ItemsControl ItemsSource="{Binding TopBlockedLines}" Margin="0,6,0,0"
+                                      Visibility="{Binding HasTopBlocked, Converter={StaticResource BoolToVis}}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" Style="{StaticResource TextBody}" Margin="0,2,0,2" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                 </StackPanel>
             </Border>
 
@@ -307,7 +329,16 @@
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <TextBlock Text="Reasons for Blocking" Style="{StaticResource TextCardTitle}" />
-                            <TextBlock Text="{Binding ReasonsEmpty}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <TextBlock Text="{Binding ReasonsEmpty}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                       Visibility="{Binding HasReasons, Converter={StaticResource BoolToVisInverted}}" />
+                            <ItemsControl ItemsSource="{Binding ReasonLines}" Margin="0,6,0,0"
+                                          Visibility="{Binding HasReasons, Converter={StaticResource BoolToVis}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" Style="{StaticResource TextCaption}" Margin="0,1,0,1" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -333,9 +364,12 @@
                 <StackPanel MaxWidth="840" Margin="20,8,20,24">
                     <Border Style="{StaticResource SegmentedHost}" HorizontalAlignment="Left" Margin="0,0,0,12">
                         <StackPanel Orientation="Horizontal">
-                            <RadioButton Content="All" GroupName="LogsFilter" Style="{StaticResource SegmentRadio}" />
-                            <RadioButton Content="Blocked" GroupName="LogsFilter" Style="{StaticResource SegmentRadio}" />
-                            <RadioButton Content="Allowed" GroupName="LogsFilter" Style="{StaticResource SegmentRadio}" />
+                            <RadioButton Content="All" GroupName="LogsFilter" Style="{StaticResource SegmentRadio}"
+                                         IsChecked="{Binding IsFilterAll, Mode=OneWay}" Command="{Binding SetFilterCommand}" CommandParameter="All" />
+                            <RadioButton Content="Blocked" GroupName="LogsFilter" Style="{StaticResource SegmentRadio}"
+                                         IsChecked="{Binding IsFilterBlocked, Mode=OneWay}" Command="{Binding SetFilterCommand}" CommandParameter="Blocked" />
+                            <RadioButton Content="Allowed" GroupName="LogsFilter" Style="{StaticResource SegmentRadio}"
+                                         IsChecked="{Binding IsFilterAllowed, Mode=OneWay}" Command="{Binding SetFilterCommand}" CommandParameter="Allowed" />
                         </StackPanel>
                     </Border>
                     <WrapPanel Margin="0,0,0,4">
@@ -344,18 +378,36 @@
                     </WrapPanel>
                     <TextBlock Style="{StaticResource TextLabel}" Text="LOG ENTRIES" Margin="2,4,0,8" />
                     <Border Style="{StaticResource Card}" Padding="24">
-                        <StackPanel HorizontalAlignment="Center" MaxWidth="420">
-                            <Border Style="{StaticResource IconTile}" Width="46" Height="46" CornerRadius="14" HorizontalAlignment="Center">
-                                <views:IconTextBlock Text="&#xE8A5;" Style="{StaticResource Glyph}" FontSize="22"
-                                           Foreground="{DynamicResource PrimaryBrush}" />
-                            </Border>
-                            <TextBlock Text="{Binding EmptyTitle}" Style="{StaticResource TextSection}" HorizontalAlignment="Center" Margin="0,12,0,0" />
-                            <TextBlock Text="{Binding EmptyText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap"
-                                       TextAlignment="Center" Margin="0,6,0,0" />
-                        </StackPanel>
+                        <Grid>
+                            <StackPanel HorizontalAlignment="Center" MaxWidth="420"
+                                        Visibility="{Binding ShowEmpty, Converter={StaticResource BoolToVis}}">
+                                <Border Style="{StaticResource IconTile}" Width="46" Height="46" CornerRadius="14" HorizontalAlignment="Center">
+                                    <views:IconTextBlock Text="&#xE8A5;" Style="{StaticResource Glyph}" FontSize="22"
+                                               Foreground="{DynamicResource PrimaryBrush}" />
+                                </Border>
+                                <TextBlock Text="{Binding EmptyTitle}" Style="{StaticResource TextSection}" HorizontalAlignment="Center" Margin="0,12,0,0" />
+                                <TextBlock Text="{Binding EmptyText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap"
+                                           TextAlignment="Center" Margin="0,6,0,0" />
+                            </StackPanel>
+                            <ItemsControl ItemsSource="{Binding Rows}"
+                                          Visibility="{Binding HasLogs, Converter={StaticResource BoolToVis}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,4,0,8">
+                                            <TextBlock Text="{Binding Domain}" Style="{StaticResource TextBody}" TextWrapping="Wrap" />
+                                            <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                                <TextBlock Text="{Binding Status}" Style="{StaticResource TextCaption}" Margin="0,0,8,0" />
+                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource TextCaption}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
                     </Border>
                     <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                        <Button Content="Clear logs" Style="{StaticResource OutlineButton}" IsEnabled="{Binding HasLogs}" />
+                        <Button Content="Clear logs" Style="{StaticResource OutlineButton}" IsEnabled="{Binding HasLogs}"
+                                Command="{Binding ClearLogsCommand}" />
                         <TextBlock Text="{Binding ClearLabel}" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="10,0,0,0" />
                     </StackPanel>
                 </StackPanel>

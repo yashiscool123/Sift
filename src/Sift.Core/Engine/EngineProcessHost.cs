@@ -17,7 +17,7 @@ public sealed class EngineProcessHost : IDisposable
     private bool _disposed;
 
     public event Action<EngineEvent>? EventReceived;
-    public event Action? StateChanged;
+    public event EventHandler? StateChanged;
 
     public EngineState State { get { lock (_gate) return _state; } }
     public int Port { get { lock (_gate) return _port; } }
@@ -271,7 +271,7 @@ public sealed class EngineProcessHost : IDisposable
 
     private void SetState(EngineState state) => _state = state;
 
-    private void RaiseStateChanged() => StateChanged?.Invoke();
+    private void RaiseStateChanged() => StateChanged?.Invoke(this, EventArgs.Empty);
 
     public void Dispose()
     {

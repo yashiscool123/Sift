@@ -53,22 +53,24 @@ button stops the helper, `sift-engine.exe` exits cleanly (no leftover process), 
 
 ## Stage 4 — Live query logs and statistics
 
+**Status: Done.**
+
 Goal: show real query events and session counts from the running engine.
 
 Tasks:
-- [ ] Core: `QueryRecord` and `QuerySession` (thread-safe ring buffer, counters, block rate,
+- [x] Core: `QueryRecord` and `QuerySession` (thread-safe ring buffer, counters, block rate,
       top blocked domains, block reasons, filter All / Blocked / Allowed, clear).
-- [ ] AppState: collect `QUERY` events from the engine into the session; clear on engine start.
-- [ ] Home: live counters (queries, blocked, block rate, loaded rule count), Traffic widget
+- [x] AppState: collect `QUERY` events from the engine into the session; clear on engine start.
+- [x] Home: live counters (queries, blocked, block rate, loaded rule count), Traffic widget
       shows the latest real queries, Top blocked widget lists real blocked domains.
-- [ ] Logs page: real log list with All / Blocked / Allowed filter and working Clear logs.
-- [ ] Statistics page: real session numbers, block reasons list, honest GeoIP note.
-- [ ] Tests: Core unit tests for the query session, Core integration test that sends DNS queries
+- [x] Logs page: real log list with All / Blocked / Allowed filter and working Clear logs.
+- [x] Statistics page: real session numbers, block reasons list, honest GeoIP note.
+- [x] Tests: Core unit tests for the query session, Core integration test that sends DNS queries
       to the running helper and checks block / allow results and counters, UI smoke test for
       logs page (query appears, filter works, clear works).
-- [ ] Defect scan and fixes.
-- [ ] Validate: build, Core tests, UI tests, helper Go tests.
-- [ ] Commit stage 4.
+- [x] Defect scan and fixes.
+- [x] Validate: build, Core tests, UI tests, helper Go tests.
+- [x] Commit stage 4.
 
 Exit check: a DNS query to the local test server appears in Logs, counts update on Home and
 Statistics, filter and clear work, no sample data is shown.

@@ -15,6 +15,14 @@ public sealed class AppState
         _settingsStore = settingsStore ?? new SettingsStore();
         RuleStore = ruleStore ?? new RuleStore();
         Settings = _settingsStore.Load();
+        Engine.EventReceived += OnEngineEvent;
+    }
+
+    public QuerySession Queries { get; } = new();
+
+    private void OnEngineEvent(EngineEvent evt)
+    {
+        if (evt is EngineQueryEvent query) Queries.Add(query);
     }
 
     public AppSettings Settings { get; }
@@ -40,7 +48,9 @@ public sealed class AppState
             return false;
         }
         var options = EngineOptions.FromSettings(Settings, AppPaths.EngineRulesFile, port);
-        return await Engine.StartAsync(options).ConfigureAwait(false);
+        var started = await Engine.StartAsync(options).ConfigureAwait(false);
+        if (started) Queries.Clear();
+        return started;
     }
 
     public Task StopLocalEngineAsync() => Engine.StopAsync();
