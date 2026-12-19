@@ -4,6 +4,7 @@
 package main
 
 import (
+	"bufio"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -63,6 +64,7 @@ func main() {
 	bloomPaths := flag.String("bloom", "", "compiled ad filter .bloom paths, comma separated")
 	logQueries := flag.Bool("log-queries", true, "print QUERY JSON lines for answered queries")
 	engineLogs := flag.Bool("engine-logs", false, "print engine logs to stderr")
+	controlStdin := flag.Bool("control-stdin", false, "stop on STOP line or EOF from stdin")
 	flag.Parse()
 
 	if !isLoopback(*host) {
@@ -109,7 +111,22 @@ func main() {
 
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, os.Interrupt)
-	<-sig
+	control := make(chan struct{}, 1)
+	if *controlStdin {
+		go func() {
+			scanner := bufio.NewScanner(os.Stdin)
+			for scanner.Scan() {
+				if strings.EqualFold(strings.TrimSpace(scanner.Text()), "STOP") {
+					break
+				}
+			}
+			control <- struct{}{}
+		}()
+	}
+	select {
+	case <-sig:
+	case <-control:
+	}
 
 	engine.Stop()
 	fmt.Printf("STATS %s\n", engine.GetStats())

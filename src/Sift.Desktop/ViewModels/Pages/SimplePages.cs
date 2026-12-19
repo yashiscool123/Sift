@@ -145,10 +145,24 @@ public sealed partial class DnsServerViewModel : PageViewModel
     public DnsServerViewModel(IShell host, ShellState state) : base(host, state)
     {
         _selectedProvider = DnsProviderCatalog.Get(Settings.DnsProviderId);
+        State.App.Engine.StateChanged += OnEngineChanged;
     }
 
     public IReadOnlyList<DnsProvider> Providers => DnsProviderCatalog.All;
-    public string EngineNote => "Filtering engine: not running (arrives in Stage 2)";
+    public string EngineNote => State.App.Engine.State switch
+    {
+        Sift.Core.Engine.EngineState.Running => $"Filtering engine: local test mode on 127.0.0.1:{State.App.Engine.Port}",
+        Sift.Core.Engine.EngineState.Starting => "Filtering engine: starting local test mode…",
+        Sift.Core.Engine.EngineState.Faulted => "Filtering engine: error (" + (State.App.Engine.LastError ?? "unknown") + ")",
+        _ => "Filtering engine: not running",
+    };
+
+    private void OnEngineChanged()
+    {
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is null || dispatcher.CheckAccess()) OnPropertyChanged(nameof(EngineNote));
+        else dispatcher.BeginInvoke(() => OnPropertyChanged(nameof(EngineNote)));
+    }
     public string ActiveName => SelectedProvider.Name;
     public string ActiveProtocol => "Plain UDP";
     public string ActiveAddress => SelectedProvider.Address;

@@ -57,6 +57,16 @@ public sealed class AppSession : IDisposable
         }
     }
 
+    private static string? EnginePath()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Sift.slnx")))
+            dir = dir.Parent;
+        if (dir is null) return null;
+        var exe = Path.Combine(dir.FullName, "native", "sift-engine", "bin", "sift-engine.exe");
+        return File.Exists(exe) ? exe : null;
+    }
+
     /// <summary>Starts Sift with a fresh data folder and optional seeded settings / rules.</summary>
     public static AppSession Launch(string? settingsJson = null, string? rulesJson = null)
     {
@@ -71,6 +81,8 @@ public sealed class AppSession : IDisposable
             WorkingDirectory = Path.GetDirectoryName(ExePath)!,
         };
         psi.Environment["SIFT_DATA_DIR"] = dataDir;
+        var engine = EnginePath();
+        if (engine is not null) psi.Environment["SIFT_ENGINE_PATH"] = engine;
 
         var app = Application.Launch(psi);
         var automation = new UIA3Automation();

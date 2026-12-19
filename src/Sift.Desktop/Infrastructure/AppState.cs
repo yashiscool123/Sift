@@ -1,3 +1,5 @@
+using System.IO;
+using Sift.Core.Engine;
 using Sift.Core.Models;
 using Sift.Core.Storage;
 
@@ -17,6 +19,7 @@ public sealed class AppState
 
     public AppSettings Settings { get; }
     public RuleStore RuleStore { get; }
+    public EngineProcessHost Engine { get; } = new();
     public event Action? SettingsChanged;
 
     public void Save()
@@ -24,6 +27,25 @@ public sealed class AppState
         _settingsStore.Save(Settings);
         SettingsChanged?.Invoke();
     }
+
+    /// <summary>Writes the current Domain Rules and starts the loopback test engine.</summary>
+    public async Task<bool> StartLocalEngineAsync(int port = EngineOptions.DefaultPort)
+    {
+        try
+        {
+            EngineRuleFile.Write(AppPaths.EngineRulesFile, RuleStore.Load());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+        var options = EngineOptions.FromSettings(Settings, AppPaths.EngineRulesFile, port);
+        return await Engine.StartAsync(options).ConfigureAwait(false);
+    }
+
+    public Task StopLocalEngineAsync() => Engine.StopAsync();
+
+    public void StopEngineOnExit() => Engine.Dispose();
 
     public void ResetSettings()
     {

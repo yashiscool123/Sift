@@ -1,0 +1,109 @@
+# Sift Windows — Implementation Plan
+
+This plan lists every stage and its detailed tasks for the Sift Windows app.
+It continues from the existing Windows work in `documentation/windows/`:
+
+- **Stage 0 — Approval** (done): plan accepted, brand set to Sift.
+- **Stage 1 — UI foundation** (done): WPF shell, pages, themes, glass design, settings, rules, tests.
+- **Stage 2 — Engine spike** (done): Go DNS helper (`native/sift-engine`) runs loopback DNS on Windows.
+
+Each stage below ends with: code scan for defects and fixes, full build, all tests, a status
+update in this file, and one git commit.
+
+## Not in this plan
+
+These need an administrator test VM or a separate approval, so they are not started here:
+
+- System DNS change, Windows service, UAC install and uninstall, reboot recovery.
+- Windows Filtering Platform firewall (per-app and port rules).
+- WebView2 in-app browser, HTTPS filtering, Proxy/VPN, Tailscale modules.
+- Filter list download and compilation, GeoIP database, installer signing.
+
+The app keeps honest labels for all of the above. No status is faked.
+
+---
+
+## Stage 3 — Local engine connection (local test mode)
+
+**Status: Done.**
+
+Goal: start and stop the real Go DNS helper from the app on loopback `127.0.0.1` and show the
+true state. System DNS is not changed. The engine runs only after the user clicks the button.
+
+Tasks:
+- [x] Helper: add `-control-stdin` flag. On stdin `STOP` or EOF, stop the engine, print `STATS`
+      and `STOPPED`, and exit with code 0. Without the flag, keep the current behaviour.
+- [x] Core: `EngineEvents` (`EngineState`, rules, ready, query, stats, stopped events).
+- [x] Core: `EngineLineParser` for `RULES`, `READY`, `QUERY {json}`, `STATS`, `STOPPED` lines.
+- [x] Core: `EngineOptions` factory from settings (DNS provider, fallback, block response,
+      rules file path) and `EngineRuleFile` writer (enabled `HOST` / `HOST-SUFFIX` rules only).
+- [x] Core: `EngineProcessHost` to find `sift-engine.exe`, start it with redirection, parse
+      stdout lines, track state and last error, stop it cleanly, and dispose it.
+- [x] App: `AppState.Engine`; stop the helper on app exit.
+- [x] Home: real Start / Stop command and honest state texts:
+      stopped = "Not connected", running = "Local test mode" with port and the manual test command.
+- [x] DNS settings page: live engine note from the real engine state.
+- [x] Tests: Core unit tests (parser, options, rule file), Core integration test against the built
+      helper, UI smoke test for start and stop.
+- [x] Validate: Go tests in `native/sift-engine`, build helper exe, run Core and UI tests.
+- [x] Commit stage 3.
+
+Exit check: button starts the helper, Home shows "Local test mode" with real ready state,
+button stops the helper, `sift-engine.exe` exits cleanly (no leftover process), all tests pass.
+
+## Stage 4 — Live query logs and statistics
+
+Goal: show real query events and session counts from the running engine.
+
+Tasks:
+- [ ] Core: `QueryRecord` and `QuerySession` (thread-safe ring buffer, counters, block rate,
+      top blocked domains, block reasons, filter All / Blocked / Allowed, clear).
+- [ ] AppState: collect `QUERY` events from the engine into the session; clear on engine start.
+- [ ] Home: live counters (queries, blocked, block rate, loaded rule count), Traffic widget
+      shows the latest real queries, Top blocked widget lists real blocked domains.
+- [ ] Logs page: real log list with All / Blocked / Allowed filter and working Clear logs.
+- [ ] Statistics page: real session numbers, block reasons list, honest GeoIP note.
+- [ ] Tests: Core unit tests for the query session, Core integration test that sends DNS queries
+      to the running helper and checks block / allow results and counters, UI smoke test for
+      logs page (query appears, filter works, clear works).
+- [ ] Defect scan and fixes.
+- [ ] Validate: build, Core tests, UI tests, helper Go tests.
+- [ ] Commit stage 4.
+
+Exit check: a DNS query to the local test server appears in Logs, counts update on Home and
+Statistics, filter and clear work, no sample data is shown.
+
+## Stage 5 — Live settings, rule sync and DNS latency test
+
+Goal: engine follows DNS, block response and rule changes while it runs; DNS latency test is real.
+
+Tasks:
+- [ ] Core/App: `AppState.RefreshEngineAsync()` restarts the local test engine with current
+      settings and rules when it is running; called after rule add / edit / delete / import and
+      after DNS provider / response type changes.
+- [ ] Core: `DnsPinger` sends a real UDP DNS query and measures the reply time; timeout returns null.
+- [ ] DNS settings page: "Ping all DNS servers" shows real latency lines; "Fastest DNS" picks the
+      fastest reachable provider; honest messages when all fail.
+- [ ] Tests: Core unit tests for rule file sync and options rebuild, Core loopback test for
+      `DnsPinger` (local UDP responder, timeout, bad address), Core integration test for rule
+      reload while the engine runs, UI test for DNS page response sheet already exists.
+- [ ] Defect scan and fixes (file length limit 500 lines, TODO check, warnings).
+- [ ] Validate: build, Core tests, UI tests, helper Go tests.
+- [ ] Commit stage 5.
+
+Exit check: changing a rule or DNS setting while running restarts the engine with the new
+options; ping results come from real DNS replies.
+
+## Stage 6 — Hardening, docs and release build
+
+Goal: clean tree, stale copy fixed, release build verified, docs current.
+
+Tasks:
+- [ ] Fix stale UI copy ("arrives in Stage 2", footer/version texts) to match real state.
+- [ ] Full code scan: file lengths, build warnings, dead links in buttons, docs update.
+- [ ] Release build: `dotnet publish src/Sift.Desktop/Sift.Desktop.csproj -c Release`.
+- [ ] Run all tests: Core xUnit, UI FlaUI, Go helper tests; start the Release exe once.
+- [ ] Update `ImplementationPlan.md` statuses, `documentation/windows/README.md` short notes.
+- [ ] Commit stage 6.
+
+Exit check: release build runs, all tests pass, working tree clean, plan fully checked.

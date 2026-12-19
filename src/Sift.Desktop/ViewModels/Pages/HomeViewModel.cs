@@ -1,3 +1,4 @@
+using Sift.Core.Engine;
 using Sift.Desktop.ViewModels.Overlays;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,12 +12,44 @@ public sealed partial class HomeViewModel : PageViewModel
 
     public HomeViewModel(IShell host, ShellState state) : base(host, state)
     {
+        State.App.Engine.StateChanged += OnEngineChanged;
     }
 
-    public string StatusTitle => "Not connected";
-    public string StatusText => "Protection is not set up yet. This build does not change DNS or filter traffic.";
-    public string PowerCaption => "Set up protection";
-    public string RoutingPill => "Local DNS · not running";
+    private EngineProcessHost Engine => State.App.Engine;
+
+    public string StatusTitle => Engine.State switch
+    {
+        EngineState.Running => "Local test mode",
+        EngineState.Starting => "Starting local test",
+        EngineState.Faulted => "Engine error",
+        _ => "Not connected",
+    };
+
+    public string StatusText => Engine.State switch
+    {
+        EngineState.Running =>
+            $"DNS filtering runs on {EngineOptions.DefaultHost}:{Engine.Port} for manual tests. " +
+            "Only Domain Rules entries are blocked. Windows DNS is not changed.",
+        EngineState.Starting => "Starting the local DNS helper on the loopback address.",
+        EngineState.Faulted => Engine.LastError ?? "The local engine could not start.",
+        _ => "Protection is not set up yet. This build does not change DNS or filter traffic.",
+    };
+
+    public string PowerCaption => Engine.State switch
+    {
+        EngineState.Running => "Stop local test",
+        EngineState.Starting => "Starting…",
+        _ => "Start local test",
+    };
+
+    public string RoutingPill => Engine.State switch
+    {
+        EngineState.Running => $"Local DNS · {EngineOptions.DefaultHost}:{Engine.Port} · running",
+        EngineState.Starting => "Local DNS · starting",
+        EngineState.Faulted => "Local DNS · error",
+        _ => "Local DNS · not running",
+    };
+
     public string BrandTag => "Private ad blocking for Windows";
     public string QueriesText => "0";
     public string BlockedText => "0";
@@ -33,10 +66,28 @@ public sealed partial class HomeViewModel : PageViewModel
     public bool HasWidgets => ShowOverview || ShowTraffic || ShowTopBlocked;
 
     [RelayCommand]
-    private void SetupProtection()
+    private async Task ToggleEngineAsync()
     {
-        Host.ShowOverlay(new InfoSheetViewModel("Protection is not connected",
-            "This build contains the interface only. The local filtering engine arrives in Stage 2. The Windows service and system DNS connection arrive in Stage 3. No DNS setting and no network traffic are changed in this build."));
+        if (Engine.State == EngineState.Starting) return;
+        if (Engine.State == EngineState.Running)
+        {
+            await State.App.StopLocalEngineAsync();
+            RaiseEngineState();
+            Host.ShowSnackbar("Local test mode stopped.");
+            return;
+        }
+
+        var started = await State.App.StartLocalEngineAsync();
+        RaiseEngineState();
+        if (started)
+        {
+            Host.ShowSnackbar($"Local test mode started on {EngineOptions.DefaultHost}:{Engine.Port}.");
+        }
+        else
+        {
+            var reason = Engine.LastError ?? "unknown error";
+            Host.ShowSnackbar("Engine could not start: " + reason);
+        }
     }
 
     [RelayCommand]
@@ -51,12 +102,12 @@ public sealed partial class HomeViewModel : PageViewModel
     [RelayCommand]
     private void OpenBrowser() =>
         Host.ShowOverlay(new InfoSheetViewModel("In-app browser",
-            "The in-app browser needs the filtering engine. It arrives in a later stage."));
+            "The in-app browser needs system-level filtering. It arrives in a later stage."));
 
     [RelayCommand]
     private void OpenTestPage() =>
         Host.ShowOverlay(new InfoSheetViewModel("Test ad blocking",
-            "The test page opens in your default browser. Ad blocking is not active in this build, so the test page would show no blocked ads. This action is enabled after the engine is connected."));
+            "Local test mode runs a DNS server on 127.0.0.1 only. The test page in a browser needs system DNS, which is not connected in this build."));
 
     [RelayCommand]
     private void OpenDns() => Host.OpenSettingsPage(new DnsServerViewModel(Host, State));
@@ -99,6 +150,21 @@ public sealed partial class HomeViewModel : PageViewModel
             State.Save();
             RaiseWidgetState();
         }
+    }
+
+    private void OnEngineChanged()
+    {
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is null || dispatcher.CheckAccess()) RaiseEngineState();
+        else dispatcher.BeginInvoke(RaiseEngineState);
+    }
+
+    private void RaiseEngineState()
+    {
+        OnPropertyChanged(nameof(StatusTitle));
+        OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(PowerCaption));
+        OnPropertyChanged(nameof(RoutingPill));
     }
 
     private void RaiseWidgetState()

@@ -7,11 +7,14 @@ namespace Sift.Desktop;
 
 public partial class App : Application
 {
+    private AppState? _state;
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
         var state = new AppState();
+        _state = state;
         ThemeManager.Apply(state.Settings);
         state.SettingsChanged += () => ThemeManager.Apply(state.Settings);
         SystemParameters.StaticPropertyChanged += (_, args) =>
@@ -24,5 +27,11 @@ public partial class App : Application
         var window = new MainWindow(viewModel);
         MainWindow = window;
         window.Show();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _state?.StopEngineOnExit();
+        base.OnExit(e);
     }
 }

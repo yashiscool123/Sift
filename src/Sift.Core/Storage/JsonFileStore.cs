@@ -19,6 +19,7 @@ public static class AppPaths
 
     public static string SettingsFile => Path.Combine(DataDirectory, "settings.json");
     public static string RulesFile => Path.Combine(DataDirectory, "rules.json");
+    public static string EngineRulesFile => Path.Combine(DataDirectory, "engine-rules.txt");
 }
 
 public static class JsonFileStore

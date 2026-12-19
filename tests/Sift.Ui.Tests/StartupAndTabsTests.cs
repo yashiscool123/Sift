@@ -62,7 +62,7 @@ public sealed class StartupAndTabsTests
         using var app = AppSession.Launch(AppSession.SeededSettings);
 
         app.WaitText("Not connected");
-        app.WaitButton("Set up protection");
+        app.WaitButton("Start local test");
         app.WaitFor(() => app.IsListItemSelected("Home"), "Home tab selected");
         Assert.False(app.HasButton("Skip onboarding"));
     }
