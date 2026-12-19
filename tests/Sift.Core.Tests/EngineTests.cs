@@ -184,6 +184,44 @@ public class EngineProcessHostTests
     }
 
     [Fact]
+    public async Task Stop_WhenAlreadyStopped_DoesNotRaiseStateChanged()
+    {
+        using var host = new EngineProcessHost();
+        var changes = 0;
+        host.StateChanged += (_, _) => changes++;
+        await host.StopAsync();
+        Assert.Equal(0, changes);
+        Assert.Equal(EngineState.Stopped, host.State);
+    }
+
+    [Fact]
+    public async Task RestartIfRunning_WhileStopped_ReturnsFalse()
+    {
+        using var host = new EngineProcessHost();
+        var options = new EngineOptions("127.0.0.1", 53053, "1.1.1.1", "", "NXDOMAIN", null, true);
+        Assert.False(await host.RestartIfRunningAsync(options));
+        Assert.Equal(EngineState.Stopped, host.State);
+    }
+
+    [Fact]
+    public async Task ConcurrentStart_StartsOnlyOneProcess()
+    {
+        var exe = EngineProcessHost.FindEngine();
+        if (exe is null) return;
+        var port = FreeUdpPort();
+        var options = new EngineOptions("127.0.0.1", port, "127.0.0.1:9", "", "NXDOMAIN", null, true);
+        using var host = new EngineProcessHost();
+        var first = host.StartAsync(options, exe);
+        var second = host.StartAsync(options, exe);
+        var results = await Task.WhenAll(first, second);
+        Assert.Equal(1, results.Count(r => r));
+        Assert.Equal(EngineState.Running, host.State);
+        Assert.Equal(port, host.Port);
+        await host.StopAsync();
+        Assert.Equal(EngineState.Stopped, host.State);
+    }
+
+    [Fact]
     public async Task Start_MissingPath_ReportsFault()
     {
         using var host = new EngineProcessHost();

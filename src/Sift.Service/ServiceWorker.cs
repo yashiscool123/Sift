@@ -10,6 +10,7 @@ namespace Sift.Service;
 public sealed class ServiceWorker
 {
     private readonly CancellationTokenSource _cts = new();
+    private readonly object _engineSync = new();
     private TaskCompletionSource<bool> _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private Process? _engine;
     private volatile bool _restoreDnsOnStop = true;
@@ -122,7 +123,8 @@ public sealed class ServiceWorker
             try
             {
                 await StopEngineAsync().ConfigureAwait(false);
-                _ready = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                var ready = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                lock (_engineSync) _ready = ready;
                 var psi = new ProcessStartInfo(config.EngineExePath)
                 {
                     UseShellExecute = false,
@@ -133,23 +135,41 @@ public sealed class ServiceWorker
                 };
                 foreach (var arg in EngineArguments.Build(config.Engine)) psi.ArgumentList.Add(arg);
                 var process = new Process { StartInfo = psi };
-                process.OutputDataReceived += (_, e) => OnEngineLine(e.Data);
+                process.OutputDataReceived += (_, e) => OnEngineLine(process, e.Data);
                 process.ErrorDataReceived += (_, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) Log("engine: " + e.Data.Trim()); };
-                _engine = process;
                 process.Start();
+                var discarded = false;
+                lock (_engineSync)
+                {
+                    if (ct.IsCancellationRequested) discarded = true;
+                    else _engine = process;
+                }
+                if (discarded)
+                {
+                    try { process.Kill(true); } catch (Exception) { }
+                    process.Dispose();
+                    return false;
+                }
                 process.BeginOutputReadLine();
                 process.BeginErrorReadLine();
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 timeout.CancelAfter(TimeSpan.FromSeconds(12));
-                var readyTask = await Task.WhenAny(_ready.Task, process.WaitForExitAsync(timeout.Token), Task.Delay(Timeout.Infinite, timeout.Token)).ConfigureAwait(false);
-                if (readyTask == _ready.Task && _ready.Task.IsCompletedSuccessfully && _ready.Task.Result)
+                var exitTask = process.WaitForExitAsync(timeout.Token);
+                var timeoutTask = Task.Delay(Timeout.Infinite, timeout.Token);
+                var completed = await Task.WhenAny(ready.Task, exitTask, timeoutTask).ConfigureAwait(false);
+                if (completed == ready.Task && ready.Task.IsCompletedSuccessfully && ready.Task.Result)
                 {
+                    timeout.Cancel();
                     _ = Task.Run(() => MonitorEngineAsync(process, config, ct));
                     return true;
                 }
                 Log("Engine did not become ready; retrying.");
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+            catch (Exception ex)
             {
                 Log("Engine start error: " + ex.Message);
             }
@@ -177,17 +197,25 @@ public sealed class ServiceWorker
         }
     }
 
-    private void OnEngineLine(string? line)
+    private void OnEngineLine(Process source, string? line)
     {
         if (string.IsNullOrWhiteSpace(line)) return;
         Log("engine: " + line);
-        if (line.StartsWith("READY ", StringComparison.Ordinal)) _ready.TrySetResult(true);
+        if (!line.StartsWith("READY ", StringComparison.Ordinal)) return;
+        lock (_engineSync)
+        {
+            if (ReferenceEquals(_engine, source)) _ready.TrySetResult(true);
+        }
     }
 
     private async Task StopEngineAsync()
     {
-        var process = _engine;
-        _engine = null;
+        Process? process;
+        lock (_engineSync)
+        {
+            process = _engine;
+            _engine = null;
+        }
         if (process is null) return;
         try
         {

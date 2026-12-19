@@ -14,8 +14,10 @@ public sealed partial class HomeViewModel : PageViewModel
 
     public HomeViewModel(IShell host, ShellState state) : base(host, state)
     {
-        State.App.Engine.StateChanged += OnEngineChanged;
-        State.App.Queries.Changed += OnQueriesChanged;
+        WeakEventManager<EngineProcessHost, EventArgs>.AddHandler(
+            State.App.Engine, nameof(EngineProcessHost.StateChanged), OnEngineChanged);
+        WeakEventManager<QuerySession, EventArgs>.AddHandler(
+            State.App.Queries, nameof(QuerySession.Changed), OnQueriesChanged);
         RefreshQueries();
     }
 
@@ -167,7 +169,7 @@ public sealed partial class HomeViewModel : PageViewModel
     private static void RunOnUi(Action action)
     {
         var dispatcher = Application.Current?.Dispatcher;
-        if (dispatcher is null || dispatcher.CheckAccess()) action();
+        if (dispatcher is null || dispatcher.HasShutdownStarted || dispatcher.CheckAccess()) action();
         else dispatcher.BeginInvoke(action);
     }
 

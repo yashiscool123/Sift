@@ -7,9 +7,11 @@ namespace Sift.Core.Engine;
 public sealed class EngineProcessHost : IDisposable
 {
     private readonly object _gate = new();
+    private readonly SemaphoreSlim _lifecycle = new(1, 1);
     private readonly StringBuilder _stderr = new();
     private Process? _process;
     private TaskCompletionSource<bool>? _ready;
+    private EngineRulesEvent? _lastRules;
     private EngineState _state = EngineState.Stopped;
     private int _port;
     private string? _lastError;
@@ -22,7 +24,7 @@ public sealed class EngineProcessHost : IDisposable
     public EngineState State { get { lock (_gate) return _state; } }
     public int Port { get { lock (_gate) return _port; } }
     public string? LastError { get { lock (_gate) return _lastError; } }
-    public EngineRulesEvent? LastRules { get; private set; }
+    public EngineRulesEvent? LastRules { get { lock (_gate) return _lastRules; } }
 
     /// <summary>Find sift-engine.exe: SIFT_ENGINE_PATH, app folder, then the repository helper build.</summary>
     public static string? FindEngine()
@@ -44,10 +46,23 @@ public sealed class EngineProcessHost : IDisposable
 
     public async Task<bool> StartAsync(EngineOptions options, string? enginePath = null, CancellationToken ct = default)
     {
+        await _lifecycle.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            return await StartCoreAsync(options, enginePath, ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            _lifecycle.Release();
+        }
+    }
+
+    private async Task<bool> StartCoreAsync(EngineOptions options, string? enginePath, CancellationToken ct)
+    {
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (_state is EngineState.Starting or EngineState.Running) return false;
+            if (_state is EngineState.Starting or EngineState.Running || _process is not null) return false;
         }
 
         var exe = enginePath ?? FindEngine();
@@ -79,7 +94,7 @@ public sealed class EngineProcessHost : IDisposable
         {
             _stderr.Clear();
             _lastError = null;
-            LastRules = null;
+            _lastRules = null;
             _port = options.Port;
             _stopping = false;
             _process = process;
@@ -102,8 +117,15 @@ public sealed class EngineProcessHost : IDisposable
             return false;
         }
 
-        process.BeginOutputReadLine();
-        process.BeginErrorReadLine();
+        try
+        {
+            process.BeginOutputReadLine();
+            process.BeginErrorReadLine();
+        }
+        catch (InvalidOperationException)
+        {
+            // The process may exit before async output starts; OnExited or the ready wait handles it.
+        }
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(8));
@@ -113,31 +135,37 @@ public sealed class EngineProcessHost : IDisposable
         }
         catch (TimeoutException)
         {
+            await StopCoreAsync(raiseStateChanged: false).ConfigureAwait(false);
             Fault("Engine did not become ready in time.");
-            await StopAsync().ConfigureAwait(false);
             return false;
         }
         catch (OperationCanceledException)
         {
-            await StopAsync().ConfigureAwait(false);
+            await StopCoreAsync(raiseStateChanged: true).ConfigureAwait(false);
             return false;
         }
     }
 
     public async Task StopAsync()
     {
+        await _lifecycle.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            await StopCoreAsync(raiseStateChanged: true).ConfigureAwait(false);
+        }
+        finally
+        {
+            _lifecycle.Release();
+        }
+    }
+
+    private async Task StopCoreAsync(bool raiseStateChanged)
+    {
         Process? process;
         lock (_gate)
         {
             process = _process;
-            if (process is null)
-            {
-                if (_state is EngineState.Starting or EngineState.Running or EngineState.Stopped)
-                {
-                    if (_state != EngineState.Stopped) SetState(EngineState.Stopped);
-                }
-                return;
-            }
+            if (process is null) return;
             _stopping = true;
         }
 
@@ -163,29 +191,66 @@ public sealed class EngineProcessHost : IDisposable
                     try { process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
                     try { await process.WaitForExitAsync().ConfigureAwait(false); } catch (InvalidOperationException) { }
                 }
+                catch (InvalidOperationException) { /* process already exited */ }
             }
+            try { process.WaitForExit(); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
         }
         finally
         {
+            var stateChanged = false;
             lock (_gate)
             {
                 if (ReferenceEquals(_process, process))
                 {
                     _process = null;
                     _ready = null;
+                    _stopping = false;
+                    if (_state is EngineState.Running or EngineState.Starting)
+                    {
+                        _state = EngineState.Stopped;
+                        stateChanged = true;
+                    }
                 }
-                _stopping = false;
-                if (_state is EngineState.Running or EngineState.Starting) _state = EngineState.Stopped;
             }
-            process.Dispose();
-            RaiseStateChanged();
+            Detach(process);
+            try { process.Dispose(); } catch (InvalidOperationException) { }
+            if (raiseStateChanged && stateChanged) RaiseStateChanged();
         }
     }
 
     public async Task<bool> RestartAsync(EngineOptions options, string? enginePath = null, CancellationToken ct = default)
     {
-        await StopAsync().ConfigureAwait(false);
-        return await StartAsync(options, enginePath, ct).ConfigureAwait(false);
+        await _lifecycle.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            lock (_gate) ObjectDisposedException.ThrowIf(_disposed, this);
+            await StopCoreAsync(raiseStateChanged: true).ConfigureAwait(false);
+            return await StartCoreAsync(options, enginePath, ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            _lifecycle.Release();
+        }
+    }
+
+    /// <summary>Restarts only if the engine is still running, so a queued refresh cannot undo a user stop.</summary>
+    public async Task<bool> RestartIfRunningAsync(EngineOptions options, string? enginePath = null, CancellationToken ct = default)
+    {
+        await _lifecycle.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            lock (_gate)
+            {
+                ObjectDisposedException.ThrowIf(_disposed, this);
+                if (_state != EngineState.Running || _process is null) return false;
+            }
+            await StopCoreAsync(raiseStateChanged: true).ConfigureAwait(false);
+            return await StartCoreAsync(options, enginePath, ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            _lifecycle.Release();
+        }
     }
 
     private void OnOutput(object sender, DataReceivedEventArgs e)
@@ -193,19 +258,22 @@ public sealed class EngineProcessHost : IDisposable
         var evt = EngineLineParser.Parse(e.Data);
         if (evt is null) return;
 
-        if (evt is EngineRulesEvent rules) LastRules = rules;
-        if (evt is EngineReadyEvent)
+        TaskCompletionSource<bool>? ready = null;
+        var stateChanged = false;
+        lock (_gate)
         {
-            TaskCompletionSource<bool>? ready;
-            lock (_gate)
+            if (!ReferenceEquals(sender, _process)) return;
+            if (evt is EngineRulesEvent rules) _lastRules = rules;
+            if (evt is EngineReadyEvent)
             {
-                if (!ReferenceEquals(sender, _process) || _stopping) return;
+                if (_stopping) return;
                 SetState(EngineState.Running);
                 ready = _ready;
+                stateChanged = true;
             }
-            ready?.TrySetResult(true);
-            RaiseStateChanged();
         }
+        ready?.TrySetResult(true);
+        if (stateChanged) RaiseStateChanged();
         EventReceived?.Invoke(evt);
     }
 
@@ -225,26 +293,35 @@ public sealed class EngineProcessHost : IDisposable
 
     private void OnExited(object? sender, EventArgs e)
     {
-        TaskCompletionSource<bool>? ready = null;
+        if (sender is not Process process) return;
+        TaskCompletionSource<bool>? ready;
+        var faulted = false;
         lock (_gate)
         {
             if (!ReferenceEquals(sender, _process)) return;
             ready = _ready;
-            _process = null;
-            _ready = null;
-            if (_stopping)
+            if (!_stopping)
             {
-                if (_state is EngineState.Running or EngineState.Starting) SetState(EngineState.Stopped);
-            }
-            else
-            {
+                _process = null;
+                _ready = null;
                 var detail = _stderr.Length > 0 ? " " + _stderr.ToString().Trim() : "";
                 _lastError = "Engine stopped unexpectedly." + detail;
                 SetState(EngineState.Faulted);
+                faulted = true;
             }
         }
         ready?.TrySetResult(false);
+        if (!faulted) return;
+        ThreadPool.QueueUserWorkItem(_ => CleanupExitedProcess(process));
         RaiseStateChanged();
+    }
+
+    private void CleanupExitedProcess(Process process)
+    {
+        try { process.WaitForExit(); }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+        Detach(process);
+        try { process.Dispose(); } catch (InvalidOperationException) { }
     }
 
     private void Fault(string message, Process? process = null)
@@ -263,10 +340,18 @@ public sealed class EngineProcessHost : IDisposable
         }
         if (process is not null)
         {
+            Detach(process);
             try { process.Dispose(); } catch (InvalidOperationException) { }
         }
         ready?.TrySetResult(false);
         RaiseStateChanged();
+    }
+
+    private void Detach(Process process)
+    {
+        process.OutputDataReceived -= OnOutput;
+        process.ErrorDataReceived -= OnError;
+        process.Exited -= OnExited;
     }
 
     private void SetState(EngineState state) => _state = state;
@@ -275,8 +360,11 @@ public sealed class EngineProcessHost : IDisposable
 
     public void Dispose()
     {
-        if (_disposed) return;
-        _disposed = true;
+        lock (_gate)
+        {
+            if (_disposed) return;
+            _disposed = true;
+        }
         try
         {
             StopAsync().GetAwaiter().GetResult();
@@ -285,5 +373,7 @@ public sealed class EngineProcessHost : IDisposable
         {
             // App exit must not fail.
         }
+        EventReceived = null;
+        StateChanged = null;
     }
 }

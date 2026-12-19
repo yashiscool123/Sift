@@ -225,7 +225,7 @@ public sealed partial class DnsServerViewModel : PageViewModel
     private void OnEngineChanged(object? sender, EventArgs e)
     {
         var dispatcher = System.Windows.Application.Current?.Dispatcher;
-        if (dispatcher is null || dispatcher.CheckAccess()) OnPropertyChanged(nameof(EngineNote));
+        if (dispatcher is null || dispatcher.HasShutdownStarted || dispatcher.CheckAccess()) OnPropertyChanged(nameof(EngineNote));
         else dispatcher.BeginInvoke(() => OnPropertyChanged(nameof(EngineNote)));
     }
 
@@ -245,7 +245,8 @@ public sealed partial class DnsServerViewModel : PageViewModel
         try
         {
             var ok = await State.App.RefreshEngineIfRunningAsync();
-            if (!ok) Host.ShowSnackbar("Local test could not restart: " + (State.App.Engine.LastError ?? "unknown error"));
+            if (!ok && State.App.Engine.State == EngineState.Faulted)
+                Host.ShowSnackbar("Local test could not restart: " + (State.App.Engine.LastError ?? "unknown error"));
         }
         catch (Exception ex)
         {

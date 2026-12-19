@@ -87,7 +87,7 @@ public sealed class AppState
             return false;
         }
         var options = BuildEngineOptions(Engine.Port);
-        return await Engine.RestartAsync(options).ConfigureAwait(false);
+        return await Engine.RestartIfRunningAsync(options).ConfigureAwait(false);
     }
 
     private EngineOptions BuildEngineOptions(int port)
