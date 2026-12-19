@@ -77,21 +77,23 @@ Statistics, filter and clear work, no sample data is shown.
 
 ## Stage 5 — Live settings, rule sync and DNS latency test
 
+**Status: Done.**
+
 Goal: engine follows DNS, block response and rule changes while it runs; DNS latency test is real.
 
 Tasks:
-- [ ] Core/App: `AppState.RefreshEngineAsync()` restarts the local test engine with current
+- [x] Core/App: `AppState.RefreshEngineAsync()` restarts the local test engine with current
       settings and rules when it is running; called after rule add / edit / delete / import and
       after DNS provider / response type changes.
-- [ ] Core: `DnsPinger` sends a real UDP DNS query and measures the reply time; timeout returns null.
-- [ ] DNS settings page: "Ping all DNS servers" shows real latency lines; "Fastest DNS" picks the
+- [x] Core: `DnsPinger` sends a real UDP DNS query and measures the reply time; timeout returns null.
+- [x] DNS settings page: "Ping all DNS servers" shows real latency lines; "Fastest DNS" picks the
       fastest reachable provider; honest messages when all fail.
-- [ ] Tests: Core unit tests for rule file sync and options rebuild, Core loopback test for
+- [x] Tests: Core unit tests for rule file sync and options rebuild, Core loopback test for
       `DnsPinger` (local UDP responder, timeout, bad address), Core integration test for rule
       reload while the engine runs, UI test for DNS page response sheet already exists.
-- [ ] Defect scan and fixes (file length limit 500 lines, TODO check, warnings).
-- [ ] Validate: build, Core tests, UI tests, helper Go tests.
-- [ ] Commit stage 5.
+- [x] Defect scan and fixes (file sizes, TODO check, build warnings). Fixed a heredoc-escaped newline bug in the ping sheet text; added a UI test for live rule reload.
+- [x] Validate: build, Core tests, UI tests, helper Go tests.
+- [x] Commit stage 5.
 
 Exit check: changing a rule or DNS setting while running restarts the engine with the new
 options; ping results come from real DNS replies.

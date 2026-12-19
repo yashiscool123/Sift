@@ -53,6 +53,39 @@ public sealed class AppState
         return started;
     }
 
+    /// <summary>Restarts a running local test engine with the current settings and rules.</summary>
+    public async Task<bool> RefreshEngineIfRunningAsync()
+    {
+        if (Engine.State != EngineState.Running) return false;
+        try
+        {
+            EngineRuleFile.Write(AppPaths.EngineRulesFile, RuleStore.Load());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+        var options = EngineOptions.FromSettings(Settings, AppPaths.EngineRulesFile, Engine.Port);
+        return await Engine.RestartAsync(options).ConfigureAwait(false);
+    }
+
+    /// <summary>Fire-and-forget engine refresh for overlays that close before the restart finishes.</summary>
+    public void RefreshEngineInBackground()
+    {
+        if (Engine.State != EngineState.Running) return;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await RefreshEngineIfRunningAsync().ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                // The engine state exposes the error.
+            }
+        });
+    }
+
     public Task StopLocalEngineAsync() => Engine.StopAsync();
 
     public void StopEngineOnExit() => Engine.Dispose();

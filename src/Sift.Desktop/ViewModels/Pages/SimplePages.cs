@@ -240,28 +240,27 @@ public sealed partial class DnsServerViewModel : PageViewModel
     [ObservableProperty]
     private DnsProvider _selectedProvider;
 
+    [ObservableProperty]
+    private string _pingNote = "";
+
+    [ObservableProperty]
+    private bool _isPinging;
+
     public DnsServerViewModel(IShell host, ShellState state) : base(host, state)
     {
         _selectedProvider = DnsProviderCatalog.Get(Settings.DnsProviderId);
-        System.Windows.WeakEventManager<Sift.Core.Engine.EngineProcessHost, EventArgs>.AddHandler(
-            State.App.Engine, nameof(Sift.Core.Engine.EngineProcessHost.StateChanged), OnEngineChanged);
+        System.Windows.WeakEventManager<EngineProcessHost, EventArgs>.AddHandler(
+            State.App.Engine, nameof(EngineProcessHost.StateChanged), OnEngineChanged);
     }
 
     public IReadOnlyList<DnsProvider> Providers => DnsProviderCatalog.All;
     public string EngineNote => State.App.Engine.State switch
     {
-        Sift.Core.Engine.EngineState.Running => $"Filtering engine: local test mode on 127.0.0.1:{State.App.Engine.Port}",
-        Sift.Core.Engine.EngineState.Starting => "Filtering engine: starting local test mode…",
-        Sift.Core.Engine.EngineState.Faulted => "Filtering engine: error (" + (State.App.Engine.LastError ?? "unknown") + ")",
+        EngineState.Running => $"Filtering engine: local test mode on 127.0.0.1:{State.App.Engine.Port}",
+        EngineState.Starting => "Filtering engine: starting local test mode…",
+        EngineState.Faulted => "Filtering engine: error (" + (State.App.Engine.LastError ?? "unknown") + ")",
         _ => "Filtering engine: not running",
     };
-
-    private void OnEngineChanged(object? sender, EventArgs e)
-    {
-        var dispatcher = System.Windows.Application.Current?.Dispatcher;
-        if (dispatcher is null || dispatcher.CheckAccess()) OnPropertyChanged(nameof(EngineNote));
-        else dispatcher.BeginInvoke(() => OnPropertyChanged(nameof(EngineNote)));
-    }
     public string ActiveName => SelectedProvider.Name;
     public string ActiveProtocol => "Plain UDP";
     public string ActiveAddress => SelectedProvider.Address;
@@ -275,6 +274,13 @@ public sealed partial class DnsServerViewModel : PageViewModel
     public string SortLabel => "Sort: Fastest";
     public string ProviderCountLabel => $"{Providers.Count} providers";
 
+    private void OnEngineChanged(object? sender, EventArgs e)
+    {
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is null || dispatcher.CheckAccess()) OnPropertyChanged(nameof(EngineNote));
+        else dispatcher.BeginInvoke(() => OnPropertyChanged(nameof(EngineNote)));
+    }
+
     partial void OnSelectedProviderChanged(DnsProvider value)
     {
         if (value is null) return;
@@ -282,6 +288,21 @@ public sealed partial class DnsServerViewModel : PageViewModel
         State.Save();
         OnPropertyChanged(nameof(ActiveName));
         OnPropertyChanged(nameof(ActiveAddress));
+        _ = RestartIfRunningAsync();
+    }
+
+    private async Task RestartIfRunningAsync()
+    {
+        if (State.App.Engine.State != EngineState.Running) return;
+        try
+        {
+            var ok = await State.App.RefreshEngineIfRunningAsync();
+            if (!ok) Host.ShowSnackbar("Local test could not restart: " + (State.App.Engine.LastError ?? "unknown error"));
+        }
+        catch (Exception ex)
+        {
+            Host.ShowSnackbar("Local test could not restart: " + ex.Message);
+        }
     }
 
     [RelayCommand]
@@ -291,17 +312,54 @@ public sealed partial class DnsServerViewModel : PageViewModel
     [RelayCommand]
     private void CheckLeak() =>
         Host.ShowOverlay(new InfoSheetViewModel("Check DNS leak",
-            "The DNS leak test needs the filtering engine and an authorized leak-test endpoint. It is not available in this build."));
+            "The DNS leak test needs system DNS and an authorized leak-test endpoint. It is not available in this build."));
 
     [RelayCommand]
-    private void PingAll() =>
-        Host.ShowOverlay(new InfoSheetViewModel("Ping all DNS servers",
-            "Latency tests run when the filtering engine is connected in Stage 2. No server was contacted."));
+    private async Task PingAllAsync()
+    {
+        if (IsPinging) return;
+        IsPinging = true;
+        PingNote = "Testing DNS servers…";
+        try
+        {
+            var results = await DnsPinger.PingAllAsync(Providers);
+            var lines = results.Select(r => r.Line).ToList();
+            lines.Add("");
+            lines.Add("Test query: example.com over UDP port 53. No reply means a timeout or blocked network. System Default is not tested.");
+            Host.ShowOverlay(new InfoSheetViewModel("Ping all DNS servers", string.Join(Environment.NewLine, lines)));
+        }
+        finally
+        {
+            IsPinging = false;
+            PingNote = "";
+        }
+    }
 
     [RelayCommand]
-    private void FastestDns() =>
-        Host.ShowOverlay(new InfoSheetViewModel("Fastest DNS",
-            "Latency tests run when the filtering engine is connected in Stage 2. No server was contacted."));
+    private async Task FastestDnsAsync()
+    {
+        if (IsPinging) return;
+        IsPinging = true;
+        PingNote = "Testing DNS servers…";
+        try
+        {
+            var results = await DnsPinger.PingAllAsync(Providers);
+            var fastest = DnsPinger.Fastest(results);
+            if (fastest is null)
+            {
+                Host.ShowOverlay(new InfoSheetViewModel("Fastest DNS",
+                    "No DNS server replied. Check the network connection and try again. No setting was changed."));
+                return;
+            }
+            SelectedProvider = fastest.Provider;
+            Host.ShowSnackbar($"Fastest DNS: {fastest.Provider.Name} ({fastest.LatencyMs} ms).");
+        }
+        finally
+        {
+            IsPinging = false;
+            PingNote = "";
+        }
+    }
 }
 
 public sealed class LanguageViewModel : PageViewModel

@@ -179,5 +179,21 @@ public sealed partial class DomainRulesViewModel : PageViewModel
     {
         State.RuleStore.Save(_allRules);
         Refresh();
+        _ = RestartEngineAsync();
+    }
+
+    private async Task RestartEngineAsync()
+    {
+        if (State.App.Engine.State != Sift.Core.Engine.EngineState.Running) return;
+        try
+        {
+            var ok = await State.App.RefreshEngineIfRunningAsync();
+            if (ok) Host.ShowSnackbar("Local test restarted with new rules.");
+            else Host.ShowSnackbar("Local test could not restart: " + (State.App.Engine.LastError ?? "unknown error"));
+        }
+        catch (Exception ex)
+        {
+            Host.ShowSnackbar("Local test could not restart: " + ex.Message);
+        }
     }
 }

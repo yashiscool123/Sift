@@ -121,6 +121,7 @@ public sealed partial class DnsResponseSheetViewModel : OverlayViewModel
         Settings.DnsResponseType = Option;
         _state.Save();
         _host.ShowSnackbar("DNS response type saved.");
+        _state.App.RefreshEngineInBackground();
         RequestClose();
     }
 
