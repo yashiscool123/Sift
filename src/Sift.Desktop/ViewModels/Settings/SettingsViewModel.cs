@@ -28,7 +28,7 @@ public sealed partial class SettingsViewModel : PageViewModel
     }
 
     public ObservableCollection<SettingsItem> Items { get; } = [];
-    public string Footer => "Sift v0.1.0 · Stage 1";
+    public string Footer => "Sift v0.1.0 · Local test build";
     public bool IsListVisible => State.IsWide || Detail is null;
     public bool IsDetailVisible => Detail is not null;
     public bool ShowCompactBack => Detail is not null && !State.IsWide;
@@ -117,9 +117,9 @@ public sealed partial class SettingsViewModel : PageViewModel
             () => Settings.FilterAutoUpdate, v => Settings.FilterAutoUpdate = v));
         Items.Add(new SettingsActionItem(Glyphs.Info, Palette.Orange, "Update frequency", Settings.FilterUpdateFrequency,
             new CommunityToolkit.Mvvm.Input.RelayCommand(() => Info("Update frequency",
-                "Frequency options arrive with filter updates in Stage 2. No list is downloaded in this build."))));
+                "Frequency options are not included in this build. No list is downloaded."))));
         Items.Add(Unavailable(Glyphs.Globe, Palette.Purple, "GeoIP Database",
-            "The GeoIP database is used by Statistics destinations. It arrives with the engine."));
+            "The GeoIP database is not included in this build, so Traffic Destinations stays empty."));
 
         Items.Add(new SettingsHeaderItem("Interface"));
         Items.Add(Nav(Glyphs.Theme, Palette.Purple, "Theme & Colors", "Theme, accent color", () => new ThemeViewModel(Host, State)));
@@ -142,32 +142,32 @@ public sealed partial class SettingsViewModel : PageViewModel
             () => Settings.LocalDebugLogging, v => Settings.LocalDebugLogging = v));
         Items.Add(new SettingsActionItem(Glyphs.Download, Palette.Blue, "Export Local Logs",
             new CommunityToolkit.Mvvm.Input.RelayCommand(() => Info("Export local logs",
-                "Log export arrives with the query log in Stage 2."))));
+                "Log export is not included in this build. Session logs are in memory only."))));
 
         Items.Add(new SettingsHeaderItem("Data"));
         Items.Add(new SettingsActionItem(Glyphs.Download, Palette.Green, "Export",
             new CommunityToolkit.Mvvm.Input.RelayCommand(() => Info("Export settings",
-                "Backup export arrives in Stage 4. It will use a Windows JSON format with optional encryption."))));
+                "Backup export is not included in this build."))));
         Items.Add(new SettingsActionItem(Glyphs.Download, Palette.Blue, "Import",
             new CommunityToolkit.Mvvm.Input.RelayCommand(() => Info("Import settings",
-                "Backup import arrives in Stage 4. Android backup format is not imported in this build."))));
+                "Backup import is not included in this build."))));
         Items.Add(new SettingsActionItem(Glyphs.History, Palette.Orange, "Auto-delete old logs", $"Keep logs for {Settings.LogRetentionDays} days",
             new CommunityToolkit.Mvvm.Input.RelayCommand(() => Info("Auto-delete old logs",
-                "Log retention options arrive with the query log in Stage 2."))));
+                "Log retention is fixed for this build. Session logs are in memory only."))));
         Items.Add(new SettingsActionItem(Glyphs.Delete, Palette.Red, "Clear logs", "Delete all query logs",
             new CommunityToolkit.Mvvm.Input.RelayCommand(() => Info("Clear logs",
-                "There are no logs to clear. Query logs arrive in Stage 2."))));
+                "Session logs are in memory only. Use Clear logs on the Logs page."))));
         Items.Add(new SettingsActionItem(Glyphs.Refresh, Palette.Red, "Reset settings", "Restore all settings to their defaults",
             new CommunityToolkit.Mvvm.Input.RelayCommand(ConfirmReset)));
 
         Items.Add(new SettingsHeaderItem("About"));
         Items.Add(new SettingsActionItem(Glyphs.Refresh, Palette.Green, "Check for updates",
             new CommunityToolkit.Mvvm.Input.RelayCommand(() => Info("Check for updates",
-                "Update checks arrive with release packaging in a later stage. No update server was contacted."))));
+                "Update checks are not included in this build. No update server was contacted."))));
         Items.Add(new SettingsActionItem(Glyphs.Info, Palette.Blue, "Update channel", "Stable",
             new CommunityToolkit.Mvvm.Input.RelayCommand(() => Info("Update channel",
                 "Stable is the only channel in this build."))));
-        Items.Add(Nav(Glyphs.Info, Palette.Purple, "About", "Version 0.1.0 · Stage 1", () => new AboutViewModel(Host, State)));
+        Items.Add(Nav(Glyphs.Info, Palette.Purple, "About", "Version 0.1.0 · Local test build", () => new AboutViewModel(Host, State)));
         Items.Add(new SettingsActionItem(Glyphs.Info, Palette.Pink, "Support Us", "Buy me a coffee",
             new CommunityToolkit.Mvvm.Input.RelayCommand(OpenSupport)));
     }

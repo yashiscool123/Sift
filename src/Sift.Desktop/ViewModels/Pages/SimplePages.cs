@@ -156,6 +156,8 @@ public sealed partial class FilterViewModel : PageViewModel
     public FilterViewModel(IShell host, ShellState state) : base(host, state)
     {
         _selectedChip = "All";
+        System.Windows.WeakEventManager<EngineProcessHost, EventArgs>.AddHandler(
+            state.App.Engine, nameof(EngineProcessHost.StateChanged), OnEngineChanged);
     }
 
     public IReadOnlyList<string> Chips { get; } = ["All", "Starred", "Ad Blocking"];
@@ -164,8 +166,21 @@ public sealed partial class FilterViewModel : PageViewModel
     public string EmptyTitle => IsSearching ? "No matches" : "No filter lists yet";
     public string EmptyText => IsSearching
         ? "No filter list matches your search."
-        : "Filter downloads and the built-in catalog arrive in Stage 2. This build does not download or apply filter lists.";
-    public string ServiceNote => "Engine: not connected";
+        : "Filter downloads and the built-in catalog are not included in this build. Domain Rules entries are applied in local test mode.";
+    public string ServiceNote => State.App.Engine.State switch
+    {
+        EngineState.Running => $"Engine: local test mode on 127.0.0.1:{State.App.Engine.Port}",
+        EngineState.Starting => "Engine: starting local test mode…",
+        EngineState.Faulted => "Engine: error",
+        _ => "Engine: not running",
+    };
+
+    private void OnEngineChanged(object? sender, EventArgs e)
+    {
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is null || dispatcher.CheckAccess()) OnPropertyChanged(nameof(ServiceNote));
+        else dispatcher.BeginInvoke(() => OnPropertyChanged(nameof(ServiceNote)));
+    }
 
     partial void OnSearchTextChanged(string value)
     {
@@ -177,12 +192,12 @@ public sealed partial class FilterViewModel : PageViewModel
     [RelayCommand]
     private void AddFilter() =>
         Host.ShowOverlay(new InfoSheetViewModel("Add a filter list",
-            "Custom filter lists and URL downloads arrive with the filtering engine in Stage 2."));
+            "Custom filter lists and URL downloads are not included in this build. Use Domain Rules to add domains."));
 
     [RelayCommand]
     private void UpdateAll() =>
         Host.ShowOverlay(new InfoSheetViewModel("Update filter lists",
-            "Filter updates arrive with the filtering engine in Stage 2. No list was downloaded."));
+            "Filter list updates are not included in this build. No list was downloaded."));
 }
 
 public sealed partial class FirewallViewModel : PageViewModel
@@ -382,7 +397,7 @@ public sealed class AboutViewModel : PageViewModel
     }
 
     public string Brand => AppSettings.PlaceholderBrand;
-    public string Version => "0.1.0 — Stage 1 (UI foundation)";
+    public string Version => "0.1.0 — Local test build";
     public string License => "GPL-3.0";
     public string BrandNotice => "Sift is the app name for this build. It uses a generic mark; the BlockAds logo and app icon are not used.";
     public string Attribution => "Derived from the Sift Android project (GPL-3.0). Modified for Windows.";

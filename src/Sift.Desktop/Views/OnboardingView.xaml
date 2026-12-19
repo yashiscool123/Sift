@@ -80,7 +80,7 @@
                                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
                                    Text="Android uses a local VPN. On Windows, protection needs a background service and administrator approval to change system DNS." />
                         <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,10,0,0"
-                                   Text="This build does not install a service and does not change DNS. That work arrives in Stage 3, and it will ask for your approval first." />
+                                   Text="This build does not install a service and does not change DNS. Local test mode runs the DNS engine on loopback only." />
                     </StackPanel>
 
                     <!-- Step 3: notifications -->
@@ -154,7 +154,7 @@
             </Border>
 
             <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" TextAlignment="Center" Margin="8,14,8,0"
-                       Text="Stage 1 UI foundation. No system changes are made in this build." />
+                       Text="Local test build. No system changes are made in this build." />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

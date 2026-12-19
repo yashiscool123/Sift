@@ -35,7 +35,7 @@ public sealed partial class MlClassifierViewModel : PageViewModel
     public ObservableCollection<string> Exceptions { get; } = [];
     public ObservableCollection<MlDynamicRule> DynamicRules { get; } = [];
 
-    public string EngineNote => "On-device domain classifier · engine connected in Stage 2";
+    public string EngineNote => "On-device domain classifier · not wired to the engine in this build";
     public string EvaluatedText => "0";
     public string BlockedText => "0";
     public string LatencyText => "—";

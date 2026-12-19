@@ -100,14 +100,34 @@ options; ping results come from real DNS replies.
 
 ## Stage 6 — Hardening, docs and release build
 
+**Status: Done.**
+
 Goal: clean tree, stale copy fixed, release build verified, docs current.
 
 Tasks:
-- [ ] Fix stale UI copy ("arrives in Stage 2", footer/version texts) to match real state.
-- [ ] Full code scan: file lengths, build warnings, dead links in buttons, docs update.
-- [ ] Release build: `dotnet publish src/Sift.Desktop/Sift.Desktop.csproj -c Release`.
-- [ ] Run all tests: Core xUnit, UI FlaUI, Go helper tests; start the Release exe once.
-- [ ] Update `ImplementationPlan.md` statuses, `documentation/windows/README.md` short notes.
-- [ ] Commit stage 6.
+- [x] Fix stale UI copy ("arrives in Stage 2", footer/version texts) to match real state.
+- [x] Full code scan: file lengths, build warnings, dead links in buttons, docs update.
+- [x] Release build: `dotnet publish src/Sift.Desktop/Sift.Desktop.csproj -c Release`.
+- [x] Run all tests: Core xUnit, UI FlaUI, Go helper tests; start the Release exe once.
+- [x] Update `ImplementationPlan.md` statuses, `documentation/windows/README.md` short notes.
+- [x] Commit stage 6.
 
 Exit check: release build runs, all tests pass, working tree clean, plan fully checked.
+
+
+---
+
+## Stage results
+
+| Stage | Commit | Checks |
+|---|---|---|
+| 3 Local engine connection | `25047979` | Debug build 0 warnings; Go tests pass; Core 61 pass; UI 10 pass |
+| 4 Live logs and statistics | `4b602499` | Debug build 0 warnings; Core 71 pass (real UDP DNS + helper); UI 11 pass |
+| 5 Live settings, rule sync, DNS ping | `3bea9cd4` | Debug build 0 warnings; Core 79 pass; UI 12 pass; Go tests pass |
+| 6 Hardening and release build | this commit | Debug and Release build 0 warnings; Release publish to `build/sift-win`; Core 79 pass (Debug + Release); UI 12 pass (Debug + Release, opens real app window); Go tests pass |
+
+Notes:
+- Tests that need `sift-engine.exe` find it at `native/sift-engine/bin/sift-engine.exe` (gitignored, built with `go build`). Without it, those tests return early and the app shows an honest engine error.
+- Logs and statistics are in memory for the current local test session only. No file log is written.
+- Query counts are session counts. "Today" and "All time" labels use the same session numbers in this build.
+- No helper process is left running after stop or app exit (checked).

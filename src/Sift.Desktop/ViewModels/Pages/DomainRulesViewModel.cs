@@ -41,7 +41,7 @@ public sealed partial class DomainRulesViewModel : PageViewModel
         ? "Clear the search to see all rules."
         : "Use Add to create a rule, or Import to paste a list. Rules are saved on this PC.";
     public string SniTitle => "SNI proxy rules";
-    public string SniText => "SNI proxy rules arrive with the proxy stage. No SNI rule is stored in this build.";
+    public string SniText => "SNI proxy rules are not included in this build. No SNI rule is stored.";
 
     private RuleListKind CurrentList => SelectedTab == "Whitelist" ? RuleListKind.Whitelist : RuleListKind.Blocklist;
 
@@ -118,17 +118,17 @@ public sealed partial class DomainRulesViewModel : PageViewModel
     [RelayCommand]
     private void Presets() =>
         Host.ShowOverlay(new InfoSheetViewModel("Quick Rule Presets",
-            "The rule presets (QUIC, DoH, telemetry and others) arrive in Stage 4. No rule was added."));
+            "Rule presets (QUIC, DoH, telemetry and others) are not included in this build. No rule was added."));
 
     [RelayCommand]
     private void Reorder() =>
         Host.ShowOverlay(new InfoSheetViewModel("Reorder priority",
-            "Rule priority reorder arrives in Stage 4. The current order is the order in this list."));
+            "Rule priority reorder is not included in this build. The current order is the order in this list."));
 
     [RelayCommand]
     private void Guide() =>
         Host.ShowOverlay(new InfoSheetViewModel("Rule Guide",
-            "The searchable Rule Guide arrives in Stage 4 with the rule engine."));
+            "The searchable Rule Guide is not included in this build."));
 
     /// <summary>Saves a new or edited rule. Returns an error message, or null on success.</summary>
     public string? SaveRule(DomainRule rule, bool isNew)

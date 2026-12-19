@@ -1,6 +1,13 @@
-# Windows Version — Plan and Stage 1
+# Windows Version — Local Test Build
 
-**Status: Stage 1 (UI foundation) is built. Protection is not connected yet. Branding is a placeholder: "Sift".**
+**Status: local test mode works. The Go DNS engine runs on `127.0.0.1:53053` after you click Start local test. System DNS is not changed and no Windows service is installed. Branding: "Sift".**
+
+Stages 3 to 6 of the Windows implementation plan are done: local engine control,
+live query logs and statistics from real events, live reload on rule and DNS setting
+changes, real DNS latency ping, and the Release build. See
+[`../../ImplementationPlan.md`](../../ImplementationPlan.md) for every task and status.
+Not included: system DNS/service, WFP firewall, WebView2 browser, HTTPS filter,
+filter list download, GeoIP, signed installer.
 
 The plan was approved with defaults: WPF on .NET 10 (C#), Windows 11 x64 primary with Windows 10 22H2 x64 best-effort, neutral placeholder brand until permission is confirmed, English first (Vietnamese planned), no app-specific endpoint calls without approval.
 
@@ -9,7 +16,7 @@ See [`STAGE1_REPORT.md`](STAGE1_REPORT.md) for what Stage 1 contains, how to run
 | File | Purpose |
 |---|---|
 | [`STAGE1_REPORT.md`](STAGE1_REPORT.md) | Stage 1 deliverables, run instructions, test record, gaps, next stage |
-| [`STAGE2_SPIKE_RESULT.md`](STAGE2_SPIKE_RESULT.md) | Stage 2 Go DNS engine Windows spike: port fixes, headless loopback helper, test results, gaps (not wired into the app yet) |
+| [`STAGE2_SPIKE_RESULT.md`](STAGE2_SPIKE_RESULT.md) | Stage 2 Go DNS engine Windows spike: port fixes, headless loopback helper, test results |
 | [`WINDOWS_PLAN.md`](WINDOWS_PLAN.md) | Recommended framework, backend reuse and gaps, Windows UI/UX plan, accessibility, architecture, stages, tests, risks |
 | [`FEATURE_INVENTORY.md`](FEATURE_INVENTORY.md) | Complete feature and screen inventory from screenshots, walkthrough, and Android source; permissions map; visual tokens |
 | [`SCREEN_MAP.md`](SCREEN_MAP.md) | Navigation tree, sub-flows, wide-screen behavior, Windows interaction mapping |
@@ -19,11 +26,23 @@ See [`STAGE1_REPORT.md`](STAGE1_REPORT.md) for what Stage 1 contains, how to run
 ## Quick start
 
 ```powershell
+# 1. Build the Go helper (needed by Start local test)
+cd native/sift-engine; go build -o bin/sift-engine.exe .; cd ../..
+
+# 2. Build and test the Windows app
 dotnet build Sift.slnx
 dotnet test tests/Sift.Core.Tests/Sift.Core.Tests.csproj
-dotnet test tests/Sift.Ui.Tests/Sift.Ui.Tests.csproj   # FlaUI smoke tests; opens the app window
+dotnet test tests/Sift.Ui.Tests/Sift.Ui.Tests.csproj   # FlaUI tests; opens the app window
 dotnet run --project src/Sift.Desktop
 ```
+
+The app finds the helper at `native/sift-engine/bin/sift-engine.exe`, next to `Sift.exe`,
+or from the `SIFT_ENGINE_PATH` environment variable. Without the helper, Start local test
+shows an honest engine error.
+
+To test blocking: add a Blocklist rule (for example `doubleclick.net`), click
+**Start local test** on Home, then run `nslookup -port=53053 doubleclick.net 127.0.0.1`.
+Logs, Home widgets and Statistics show real session data. Logs are in memory only.
 
 ## Source layout
 
@@ -31,9 +50,9 @@ dotnet run --project src/Sift.Desktop
 Sift.slnx
 ├─ src/Sift.Core/            models, settings, rule validation/import, ML exceptions, JSON stores
 ├─ src/Sift.Desktop/         WPF app: themes, views (DataTemplates), view-models, theme manager
-├─ tests/Sift.Core.Tests/    xUnit tests (43 passing)
-├─ tests/Sift.Ui.Tests/      FlaUI UI smoke tests (9 passing; launches Sift.exe with a temp data folder)
-└─ native/sift-engine/     Stage 2 Go DNS engine spike helper (loopback only, not wired to the app)
+├─ tests/Sift.Core.Tests/    xUnit tests (79 passing, includes loopback DNS integration)
+├─ tests/Sift.Ui.Tests/      FlaUI UI tests (12 passing; launch Sift.exe with a temp data folder)
+└─ native/sift-engine/     Go DNS engine helper (loopback only, -control-stdin stop control)
 ```
 
 ## Recommendation in one minute
