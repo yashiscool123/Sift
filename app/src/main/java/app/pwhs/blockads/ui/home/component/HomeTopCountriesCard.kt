@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.milkyGlass
 import app.pwhs.shared.data.entities.CountryStat
 import app.pwhs.blockads.data.geoip.GeoIpLookup
 import app.pwhs.blockads.ui.theme.AccentBlue
@@ -104,8 +105,8 @@ fun HomeTopCountriesCard(
 
         Card(
             onClick = onViewStatsClick,
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            modifier = Modifier.fillMaxWidth().milkyGlass(RoundedCornerShape(16.dp)),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
             shape = RoundedCornerShape(16.dp),
         ) {
             Column(

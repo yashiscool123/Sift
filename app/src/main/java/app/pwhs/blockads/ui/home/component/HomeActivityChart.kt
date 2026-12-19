@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.milkyGlass
 import app.pwhs.shared.data.entities.DailyStat
 import app.pwhs.shared.data.entities.HourlyStat
 import app.pwhs.blockads.ui.theme.AccentBlue
@@ -81,9 +82,9 @@ fun HomeActivityChart(
         }
 
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().milkyGlass(RoundedCornerShape(16.dp)),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
+                containerColor = androidx.compose.ui.graphics.Color.Transparent
             ),
             shape = RoundedCornerShape(16.dp)
         ) {

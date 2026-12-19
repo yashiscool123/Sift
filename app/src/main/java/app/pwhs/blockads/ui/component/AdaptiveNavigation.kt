@@ -141,7 +141,7 @@ fun SiftNavigationBar(
                             onClick = { onSelectTab(screen) },
                             icon = { NavTabIcon(screen = screen, firewallEnabled = firewallEnabled) },
                             label = if (showLabels) {
-                                { NavTabLabel(screen = screen) }
+                                { NavTabLabel(screen = screen, selected = currentTab == screen) }
                             } else null,
                             alwaysShowLabel = showLabels,
                             colors = NavigationBarItemDefaults.colors(
@@ -262,7 +262,8 @@ internal fun NavTabIcon(
 }
 
 @Composable
-internal fun NavTabLabel(screen: BottomBarScreen) {
+internal fun NavTabLabel(screen: BottomBarScreen, selected: Boolean = false) {
+    val glossBrush = rememberGlossTextBrush()
     Text(
         text = stringResource(screen.labelRes),
         textAlign = TextAlign.Center,
@@ -270,7 +271,9 @@ internal fun NavTabLabel(screen: BottomBarScreen) {
         overflow = TextOverflow.Ellipsis,
         style = LocalTextStyle.current.copy(
             fontSize = 10.5.sp,
-            letterSpacing = (-0.2).sp
-        )
+            letterSpacing = (-0.2).sp,
+            brush = glossBrush.takeIf { selected }
+        ),
+        color = if (selected) Color.Unspecified else androidx.compose.material3.LocalContentColor.current
     )
 }

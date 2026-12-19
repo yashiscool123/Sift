@@ -21,12 +21,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
 import app.pwhs.blockads.data.datastore.AppPreferences
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
+import app.pwhs.blockads.ui.component.rememberGlossTextBrush
 import app.pwhs.blockads.ui.theme.AccentBlue
 import app.pwhs.blockads.ui.theme.DangerRed
 import app.pwhs.blockads.ui.theme.SecurityOrange
@@ -44,6 +48,14 @@ fun HomeStatusHeader(
     modifier: Modifier = Modifier,
     onRoutingModeClick: () -> Unit = {}
 ) {
+    val statusColor = when {
+        vpnStopping -> SecurityOrange
+        vpnConnecting -> AccentBlue
+        vpnEnabled -> MaterialTheme.colorScheme.primary
+        showTrustedPause -> SecurityOrange
+        else -> DangerRed
+    }
+    val statusBrush = rememberGlossTextBrush(statusColor)
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
@@ -57,14 +69,8 @@ fun HomeStatusHeader(
                 showTrustedPause -> stringResource(R.string.status_paused)
                 else -> stringResource(R.string.status_unprotected)
             },
-            style = MaterialTheme.typography.headlineMedium,
-            color = when {
-                vpnStopping -> SecurityOrange
-                vpnConnecting -> AccentBlue
-                vpnEnabled -> MaterialTheme.colorScheme.primary
-                showTrustedPause -> SecurityOrange
-                else -> DangerRed
-            },
+            style = glossyTextStyle(MaterialTheme.typography.headlineMedium, statusBrush),
+            color = Color.Unspecified,
             fontWeight = FontWeight.Bold
         )
 
@@ -89,8 +95,7 @@ fun HomeStatusHeader(
             // Trusted-network pill: shows which Wi-Fi paused Sift.
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .milkyGlass(RoundedCornerShape(12.dp), soft = true)
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -112,8 +117,8 @@ fun HomeStatusHeader(
             Surface(
                 onClick = onRoutingModeClick,
                 shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.clip(RoundedCornerShape(12.dp))
+                color = Color.Transparent,
+                modifier = Modifier.milkyGlass(RoundedCornerShape(12.dp), soft = true)
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),

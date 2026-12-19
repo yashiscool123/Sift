@@ -26,6 +26,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
 import app.pwhs.blockads.ui.theme.TextSecondary
 import app.pwhs.blockads.utils.formatCount
 
@@ -44,9 +46,9 @@ fun HomeBlockRateCard(
     )
 
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().milkyGlass(RoundedCornerShape(16.dp)),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = androidx.compose.ui.graphics.Color.Transparent
         ),
         shape = RoundedCornerShape(16.dp)
     ) {
@@ -71,11 +73,13 @@ fun HomeBlockRateCard(
                 )
                 Text(
                     text = "${String.format(androidx.compose.ui.text.intl.Locale.current.platformLocale, "%.1f", animatedBlockRate)}%",
-                    style = MaterialTheme.typography.headlineSmall.copy(
-                        fontFeatureSettings = "tnum"
+                    style = glossyTextStyle(
+                        MaterialTheme.typography.headlineSmall.copy(
+                            fontFeatureSettings = "tnum"
+                        )
                     ),
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
+                    color = androidx.compose.ui.graphics.Color.Unspecified
                 )
             }
             Column(horizontalAlignment = Alignment.End) {

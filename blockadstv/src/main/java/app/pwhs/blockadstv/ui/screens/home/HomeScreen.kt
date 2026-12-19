@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -40,7 +41,11 @@ import androidx.tv.material3.Text
 import app.pwhs.blockadstv.R
 import app.pwhs.blockadstv.service.VpnState
 import app.pwhs.blockadstv.ui.components.bringIntoViewOnFocus
+import app.pwhs.blockadstv.ui.components.rememberTvGlossTextBrush
+import app.pwhs.blockadstv.ui.components.tvGlassButton
 import app.pwhs.blockadstv.ui.components.tvGlassChrome
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
+import app.pwhs.blockadstv.ui.components.tvSoftGlass
 import app.pwhs.blockadstv.ui.theme.AccentBlue
 import app.pwhs.blockadstv.ui.theme.DangerRed
 import app.pwhs.blockadstv.ui.theme.NeonGreen
@@ -69,6 +74,12 @@ fun HomeScreen(
     val vpnEnabled = vpnState == VpnState.RUNNING
     val vpnConnecting = vpnState == VpnState.STARTING || vpnState == VpnState.STOPPING
     val blockRate = if (totalCount > 0) (blockedCount.toFloat() / totalCount * 100) else 0f
+    val statusColor = when {
+        vpnEnabled -> NeonGreen
+        vpnConnecting -> AccentBlue
+        else -> DangerRed
+    }
+    val statusBrush = rememberTvGlossTextBrush(statusColor)
 
     Column(
         modifier = modifier
@@ -83,11 +94,7 @@ fun HomeScreen(
             Icon(
                 painter = painterResource(if (vpnEnabled) R.drawable.ic_shield_on else R.drawable.ic_shield_off),
                 contentDescription = null,
-                tint = when {
-                    vpnEnabled -> NeonGreen
-                    vpnConnecting -> AccentBlue
-                    else -> DangerRed
-                },
+                tint = statusColor,
                 modifier = Modifier.size(26.dp),
             )
             Spacer(modifier = Modifier.width(10.dp))
@@ -98,18 +105,13 @@ fun HomeScreen(
                     VpnState.STOPPING -> "Disconnecting..."
                     VpnState.STOPPED -> stringResource(R.string.home_unprotected)
                 },
-                style = MaterialTheme.typography.headlineMedium,
-                color = when {
-                    vpnEnabled -> NeonGreen
-                    vpnConnecting -> AccentBlue
-                    else -> DangerRed
-                },
+                style = tvGlossyTextStyle(MaterialTheme.typography.headlineMedium, statusBrush),
+                color = Color.Unspecified,
             )
             Spacer(modifier = Modifier.width(12.dp))
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .tvSoftGlass(RoundedCornerShape(6.dp))
                     .padding(horizontal = 8.dp, vertical = 4.dp),
             ) {
                 Text(
@@ -230,8 +232,7 @@ private fun TopBlockedSection(
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .tvGlassChrome(RoundedCornerShape(12.dp), tintAlpha = 0.34f)
+            .tvGlassChrome(RoundedCornerShape(12.dp), tintAlpha = 0.4f)
             .padding(12.dp),
     ) {
         Column {
@@ -245,7 +246,8 @@ private fun TopBlockedSection(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(R.string.home_top_blocked_domains),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = tvGlossyTextStyle(MaterialTheme.typography.titleSmall),
+                    color = Color.Unspecified,
                     fontWeight = FontWeight.Bold,
                 )
             }
@@ -274,13 +276,7 @@ private fun TopBlockedItem(
     // Informational only: no focus target, so the D-pad does not stop here.
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(8.dp),
-            )
+            .tvSoftGlass(RoundedCornerShape(8.dp))
             .padding(8.dp),
     ) {
         Column {
@@ -328,24 +324,34 @@ private fun PowerButton(
 ) {
     var isFocused by remember { mutableStateOf(false) }
 
-    val bgColor = when {
-        vpnEnabled && isFocused -> NeonGreen
-        vpnEnabled -> NeonGreenDim
-        vpnConnecting -> AccentBlue.copy(alpha = 0.3f)
-        isFocused -> MaterialTheme.colorScheme.surface
-        else -> MaterialTheme.colorScheme.surfaceVariant
+    val borderWidth = if (isFocused) 3.dp else 1.dp
+    val powerModifier = when {
+        vpnEnabled -> Modifier.tvGlassButton(
+            shape = CircleShape,
+            tint = if (isFocused) NeonGreen else NeonGreenDim,
+            borderWidth = borderWidth,
+            borderHighlight = if (isFocused) NeonGreen else null,
+        )
+
+        vpnConnecting -> Modifier.tvGlassButton(
+            shape = CircleShape,
+            tint = AccentBlue.copy(alpha = 0.75f),
+            borderWidth = borderWidth,
+            borderHighlight = if (isFocused) AccentBlue else null,
+        )
+
+        else -> Modifier.tvGlassChrome(
+            shape = CircleShape,
+            borderWidth = borderWidth,
+            tintAlpha = if (isFocused) 0.6f else 0.48f,
+            borderHighlight = if (isFocused) NeonGreen else null,
+        )
     }
 
     Box(
         modifier = Modifier
             .size(96.dp)
-            .clip(CircleShape)
-            .background(bgColor)
-            .border(
-                width = if (isFocused) 3.dp else 1.dp,
-                color = if (isFocused) NeonGreen else MaterialTheme.colorScheme.surfaceVariant,
-                shape = CircleShape,
-            )
+            .then(powerModifier)
             .bringIntoViewOnFocus()
             .onFocusChanged { isFocused = it.isFocused }
             // clickable already makes the button focusable and activates it on the
@@ -378,8 +384,7 @@ private fun StatCard(
     // Informational only: no focus target, so the D-pad does not stop here.
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .tvGlassChrome(RoundedCornerShape(10.dp), tintAlpha = 0.30f)
+            .tvGlassChrome(RoundedCornerShape(10.dp), tintAlpha = 0.32f)
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Column {
@@ -403,9 +408,9 @@ private fun StatCard(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = value,
-                style = MaterialTheme.typography.titleLarge,
+                style = tvGlossyTextStyle(MaterialTheme.typography.titleLarge),
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = Color.Unspecified,
             )
         }
     }

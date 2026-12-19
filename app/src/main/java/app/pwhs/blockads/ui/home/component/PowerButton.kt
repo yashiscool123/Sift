@@ -27,7 +27,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -159,6 +161,18 @@ fun PowerButton(
                         )
                     )
                 )
+                .drawBehind {
+                    val sheenHeight = size.height * 0.55f
+                    drawRect(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(Color.White.copy(alpha = 0.28f), Color.Transparent),
+                            startY = 0f,
+                            endY = sheenHeight
+                        ),
+                        topLeft = androidx.compose.ui.geometry.Offset.Zero,
+                        size = Size(size.width, sheenHeight)
+                    )
+                }
                 .border(
                     width = 3.dp,
                     brush = Brush.linearGradient(

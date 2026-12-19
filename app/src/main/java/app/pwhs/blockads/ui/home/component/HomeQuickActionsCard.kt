@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.milkyGlass
 import app.pwhs.blockads.ui.component.dpadFocusRing
 import app.pwhs.blockads.ui.theme.AccentBlue
 import app.pwhs.blockads.ui.theme.DangerRed
@@ -52,8 +53,8 @@ fun HomeQuickActionsCard(
     modifier: Modifier = Modifier,
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = modifier.fillMaxWidth().milkyGlass(RoundedCornerShape(16.dp)),
+        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
         shape = RoundedCornerShape(16.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -135,9 +136,11 @@ private fun QuickActionTile(
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier.dpadFocusRing(RoundedCornerShape(12.dp)),
+        modifier = modifier
+            .milkyGlass(RoundedCornerShape(12.dp), soft = true)
+            .dpadFocusRing(RoundedCornerShape(12.dp)),
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+        color = androidx.compose.ui.graphics.Color.Transparent,
     ) {
         Row(
             modifier = Modifier

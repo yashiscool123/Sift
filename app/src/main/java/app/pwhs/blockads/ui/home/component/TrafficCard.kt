@@ -33,6 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
 import app.pwhs.blockads.ui.theme.TextSecondary
 
 @Composable
@@ -59,16 +61,10 @@ fun TrafficCard(
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
     Card(
-        modifier = modifier,
+        modifier = modifier.milkyGlass(RoundedCornerShape(20.dp)),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = androidx.compose.ui.graphics.Color.Transparent
         ),
-        border = if (!isDark) {
-            BorderStroke(
-                1.dp,
-                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-            )
-        } else null,
         shape = RoundedCornerShape(20.dp)
     ) {
         Column(
@@ -109,12 +105,14 @@ fun TrafficCard(
                 ) {
                     Text(
                         text = speedValue,
-                        style = MaterialTheme.typography.headlineSmall.copy(
-                            fontSize = 24.sp,
-                            fontFeatureSettings = "tnum"
+                        style = glossyTextStyle(
+                            MaterialTheme.typography.headlineSmall.copy(
+                                fontSize = 24.sp,
+                                fontFeatureSettings = "tnum"
+                            )
                         ),
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground,
+                        color = androidx.compose.ui.graphics.Color.Unspecified,
                         maxLines = 1,
                         modifier = Modifier.alignByBaseline()
                     )

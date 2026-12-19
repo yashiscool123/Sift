@@ -31,6 +31,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
 import app.pwhs.blockads.ui.theme.TextSecondary
 
 @Composable
@@ -46,7 +48,7 @@ fun StatCard(
 ) {
     val cardDescription = stringResource(R.string.accessibility_stat_card, label, value)
     val cardColors = CardDefaults.cardColors(
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = Color.Transparent
     )
     val cardShape = RoundedCornerShape(16.dp)
     val content: @Composable ColumnScope.() -> Unit = {
@@ -82,11 +84,13 @@ fun StatCard(
                 ) {
                     Text(
                         text = value,
-                        style = MaterialTheme.typography.headlineSmall.copy(
-                            fontFeatureSettings = "tnum"
+                        style = glossyTextStyle(
+                            MaterialTheme.typography.headlineSmall.copy(
+                                fontFeatureSettings = "tnum"
+                            )
                         ),
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground
+                        color = Color.Unspecified,
+                        fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = label,
@@ -113,14 +117,18 @@ fun StatCard(
     if (onClick != null) {
         Card(
             onClick = onClick,
-            modifier = modifier.semantics { contentDescription = cardDescription },
+            modifier = modifier
+                .milkyGlass(cardShape)
+                .semantics { contentDescription = cardDescription },
             colors = cardColors,
             shape = cardShape,
             content = content
         )
     } else {
         Card(
-            modifier = modifier.semantics { contentDescription = cardDescription },
+            modifier = modifier
+                .milkyGlass(cardShape)
+                .semantics { contentDescription = cardDescription },
             colors = cardColors,
             shape = cardShape,
             content = content

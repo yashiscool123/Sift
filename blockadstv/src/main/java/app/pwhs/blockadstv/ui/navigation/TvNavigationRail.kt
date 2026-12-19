@@ -49,7 +49,10 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import app.pwhs.blockadstv.R
+import app.pwhs.blockadstv.ui.components.TvMilkyBackdrop
+import app.pwhs.blockadstv.ui.components.rememberTvGlossTextBrush
 import app.pwhs.blockadstv.ui.components.tvGlassChrome
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 
 enum class TvScreen(
     @StringRes val labelRes: Int,
@@ -106,8 +109,7 @@ fun TvNavigationDrawer(
             Box(
                 modifier = Modifier
                     .size(40.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                    .tvGlassChrome(CircleShape, borderWidth = 1.dp, tintAlpha = 0.5f),
                 contentAlignment = Alignment.Center,
             ) {
                 Image(
@@ -136,11 +138,8 @@ fun TvNavigationDrawer(
         }
 
         // Content area
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
-        ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            TvMilkyBackdrop(modifier = Modifier.fillMaxSize())
             content()
         }
     }
@@ -157,31 +156,32 @@ private fun NavRailItem(
 ) {
     var isFocused by remember { mutableStateOf(false) }
 
-    val backgroundColor = when {
-        isFocused -> MaterialTheme.colorScheme.surfaceVariant
-        selected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
-        else -> Color.Transparent
-    }
-    val borderColor = when {
-        isFocused -> MaterialTheme.colorScheme.primary
-        selected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
-        else -> Color.Transparent
-    }
     val contentColor = when {
         selected || isFocused -> MaterialTheme.colorScheme.primary
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
+    val itemShape = RoundedCornerShape(12.dp)
+    val glassModifier = if (isFocused || selected) {
+        Modifier.tvGlassChrome(
+            shape = itemShape,
+            borderWidth = if (isFocused) 2.dp else 1.dp,
+            tintAlpha = if (isFocused) 0.62f else 0.45f,
+            borderHighlight = if (isFocused) MaterialTheme.colorScheme.primary else null,
+        )
+    } else {
+        Modifier
+    }
+    val labelBrush = rememberTvGlossTextBrush(contentColor)
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 6.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(backgroundColor)
-            .border(
-                width = if (isFocused) 2.dp else if (selected) 1.dp else 0.dp,
-                color = borderColor,
-                shape = RoundedCornerShape(12.dp),
+            .then(glassModifier)
+            .background(
+                if (selected && !isFocused) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                else Color.Transparent,
+                shape = itemShape,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .clickable(onClick = onClick)
@@ -197,8 +197,12 @@ private fun NavRailItem(
         Spacer(modifier = Modifier.height(3.dp))
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = contentColor,
+            style = if (selected || isFocused) {
+                tvGlossyTextStyle(MaterialTheme.typography.labelSmall, labelBrush)
+            } else {
+                MaterialTheme.typography.labelSmall
+            },
+            color = if (selected || isFocused) Color.Unspecified else contentColor,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,

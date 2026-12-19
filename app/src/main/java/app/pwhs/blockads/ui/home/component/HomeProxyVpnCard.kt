@@ -32,6 +32,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
 import app.pwhs.blockads.data.datastore.AppPreferences
 import app.pwhs.blockads.ui.home.data.ProxyTunnelInfo
 import app.pwhs.blockads.ui.theme.AccentBlue
@@ -73,8 +75,8 @@ fun HomeProxyVpnCard(
 
     Card(
         onClick = onConfigureClick,
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = modifier.fillMaxWidth().milkyGlass(RoundedCornerShape(16.dp)),
+        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
         shape = RoundedCornerShape(16.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -151,9 +153,9 @@ fun HomeProxyVpnCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = titleText,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = glossyTextStyle(MaterialTheme.typography.titleMedium),
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground,
+                        color = androidx.compose.ui.graphics.Color.Unspecified,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

@@ -54,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import app.pwhs.blockads.R
 import app.pwhs.blockads.ui.component.dpadFocusRing
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
 import app.pwhs.blockads.ui.home.HomeViewModel
 import app.pwhs.blockads.ui.theme.DangerRed
 import app.pwhs.blockads.ui.theme.TextSecondary
@@ -83,15 +85,17 @@ fun HomeAppBar(
         navigationIcon = {
             if (!isEditing) {
                 Row {
-                    IconButton(
-                        onClick = {
-                            val intent = Intent(Intent.ACTION_VIEW).apply {
-                                data = testBlockUri
-                            }
-                            context.startActivity(intent)
-                        },
-                        modifier = Modifier.dpadFocusRing(CircleShape),
-                    ) {
+                                            IconButton(
+                            onClick = {
+                                val intent = Intent(Intent.ACTION_VIEW).apply {
+                                    data = testBlockUri
+                                }
+                                context.startActivity(intent)
+                            },
+                            modifier = Modifier
+                                .milkyGlass(CircleShape, soft = true)
+                                .dpadFocusRing(CircleShape),
+                        ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_bug),
                             contentDescription = stringResource(R.string.test_block_ads),
@@ -102,7 +106,9 @@ fun HomeAppBar(
                     Box {
                         IconButton(
                             onClick = { showTelegramMenu = true },
-                            modifier = Modifier.dpadFocusRing(CircleShape),
+                            modifier = Modifier
+                                .milkyGlass(CircleShape, soft = true)
+                                .dpadFocusRing(CircleShape),
                         ) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_telegram),
@@ -163,9 +169,9 @@ fun HomeAppBar(
                     editing -> {
                         Text(
                             text = stringResource(R.string.filter_action_edit),
-                            style = MaterialTheme.typography.headlineSmall,
+                            style = glossyTextStyle(MaterialTheme.typography.headlineSmall),
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onBackground,
+                            color = Color.Unspecified,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -234,12 +240,13 @@ fun HomeAppBar(
                         FilledIconButton(
                             onClick = onToggleEdit,
                             colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                containerColor = Color.Transparent,
                                 contentColor = MaterialTheme.colorScheme.onSurface,
                             ),
                             modifier = Modifier
                                 .padding(end = 8.dp)
                                 .size(42.dp)
+                                .milkyGlass(CircleShape, soft = true)
                                 .dpadFocusRing(CircleShape)
                         ) {
                             Icon(
@@ -251,7 +258,9 @@ fun HomeAppBar(
                     } else {
                         IconButton(
                             onClick = { onNavigateToBrowser("https://m.youtube.com") },
-                            modifier = Modifier.dpadFocusRing(CircleShape),
+                            modifier = Modifier
+                                .milkyGlass(CircleShape, soft = true)
+                                .dpadFocusRing(CircleShape),
                         ) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_browser),
@@ -262,7 +271,9 @@ fun HomeAppBar(
                         }
                         IconButton(
                             onClick = onNavigateToStatisticsScreen,
-                            modifier = Modifier.dpadFocusRing(CircleShape),
+                            modifier = Modifier
+                                .milkyGlass(CircleShape, soft = true)
+                                .dpadFocusRing(CircleShape),
                         ) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_chart_bar),
@@ -273,7 +284,9 @@ fun HomeAppBar(
                         }
                         IconButton(
                             onClick = onNavigateToLogScreen,
-                            modifier = Modifier.dpadFocusRing(CircleShape),
+                            modifier = Modifier
+                                .milkyGlass(CircleShape, soft = true)
+                                .dpadFocusRing(CircleShape),
                         ) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_history),
@@ -284,7 +297,9 @@ fun HomeAppBar(
                         }
                         IconButton(
                             onClick = onToggleEdit,
-                            modifier = Modifier.dpadFocusRing(CircleShape),
+                            modifier = Modifier
+                                .milkyGlass(CircleShape, soft = true)
+                                .dpadFocusRing(CircleShape),
                         ) {
                             Icon(
                                 imageVector = Icons.Default.DashboardCustomize,

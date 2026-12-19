@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.milkyGlass
 import app.pwhs.blockads.ui.home.data.SecurityShieldInfo
 import app.pwhs.blockads.ui.theme.AccentBlue
 import app.pwhs.blockads.ui.theme.SecurityOrange
@@ -52,8 +53,8 @@ fun HomeSecurityShieldCard(
     val statusColor = if (hasAttention) SecurityOrange else MaterialTheme.colorScheme.primary
 
     Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = modifier.fillMaxWidth().milkyGlass(RoundedCornerShape(16.dp)),
+        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
         shape = RoundedCornerShape(16.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -172,9 +173,9 @@ private fun SecurityLayerTile(
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.milkyGlass(RoundedCornerShape(12.dp), soft = true),
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        color = androidx.compose.ui.graphics.Color.Transparent,
     ) {
         Column(
             modifier = Modifier

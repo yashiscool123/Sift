@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.milkyGlass
 import app.pwhs.shared.data.entities.AppStat
 import app.pwhs.blockads.ui.component.rememberAppIconDrawable
 import app.pwhs.blockads.ui.theme.DangerRed
@@ -88,8 +89,8 @@ fun HomeTopAppsCard(
         }
 
         Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            modifier = Modifier.fillMaxWidth().milkyGlass(RoundedCornerShape(16.dp)),
+            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
             shape = RoundedCornerShape(16.dp),
         ) {
             Column(modifier = Modifier.padding(vertical = 6.dp)) {

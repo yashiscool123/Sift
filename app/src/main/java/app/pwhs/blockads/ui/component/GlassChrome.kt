@@ -2,7 +2,6 @@ package app.pwhs.blockads.ui.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
@@ -10,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -24,25 +22,23 @@ data class GlassChromeColors(
 
 /**
  * Keeps chrome translucency in step with the user's liquid-glass preset so docked
- * navigation shares the look of the floating capsule.
+ * navigation shares the milky glass look of the floating capsule.
  */
 @Composable
 fun rememberGlassChromeColors(): GlassChromeColors {
     val preset = LocalLiquidGlassPreset.current
-    val isDark = MaterialTheme.colorScheme.surface.luminance() <= 0.5f
-    val primary = MaterialTheme.colorScheme.primary
-    return remember(preset, isDark, primary) {
-        val tintAlpha = when (preset) {
-            LiquidGlassPreset.CLEAR -> if (isDark) 0.10f else 0.08f
-            LiquidGlassPreset.BALANCED -> if (isDark) 0.26f else 0.20f
-            LiquidGlassPreset.FROSTED -> if (isDark) 0.36f else 0.30f
+    val milky = rememberMilkyGlassStyle()
+    return remember(preset, milky) {
+        val fillScale = when (preset) {
+            LiquidGlassPreset.CLEAR -> 0.65f
+            LiquidGlassPreset.BALANCED -> 1f
+            LiquidGlassPreset.FROSTED -> 1.2f
         }
-        val base = if (isDark) Color(0xFF0E131B) else Color.White
         GlassChromeColors(
-            tintTop = base.copy(alpha = tintAlpha),
-            tintBottom = base.copy(alpha = (tintAlpha * 1.3f).coerceAtMost(0.85f)),
-            rim = Color.White.copy(alpha = if (isDark) 0.16f else 0.55f),
-            sheen = primary.copy(alpha = if (isDark) 0.22f else 0.14f),
+            tintTop = milky.fillTop.copy(alpha = (milky.fillTop.alpha * fillScale).coerceAtMost(0.95f)),
+            tintBottom = milky.fillBottom.copy(alpha = (milky.fillBottom.alpha * fillScale).coerceAtMost(0.95f)),
+            rim = milky.rimBottom,
+            sheen = milky.rimTop,
         )
     }
 }

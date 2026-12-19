@@ -489,7 +489,7 @@ private fun CapsuleTabItem(
             NavTabIcon(screen = screen, firewallEnabled = firewallEnabled)
             if (showLabels) {
                 Spacer(modifier = Modifier.height(2.dp))
-                NavTabLabel(screen = screen)
+                NavTabLabel(screen = screen, selected = selected)
             }
         }
     }

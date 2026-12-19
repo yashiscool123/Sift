@@ -8,7 +8,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -17,7 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.tooling.preview.Preview
+import app.pwhs.blockads.ui.component.rememberMilkyBackdropBrush
 import app.pwhs.blockads.ui.theme.AccentBlue
 import app.pwhs.blockads.ui.theme.AccentOrange
 import app.pwhs.blockads.ui.theme.AccentTeal
@@ -36,8 +37,9 @@ fun HomeAmbientBackground(
     vpnStopping: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val isDark = isSystemInDarkTheme()
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val primaryAccent = MaterialTheme.colorScheme.primary
+    val backdropBrush = rememberMilkyBackdropBrush()
 
     // Dynamic color pairs: Crystal Scan Purple & Pink when inactive, Green/Teal when protected
     val (targetTint, targetSecondaryTint) = when {
@@ -67,6 +69,7 @@ fun HomeAmbientBackground(
     val secondaryAlpha = if (isDark) 0.15f else 0.10f
 
     Canvas(modifier = modifier) {
+        drawRect(brush = backdropBrush)
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(tint.copy(alpha = primaryAlpha), Color.Transparent)

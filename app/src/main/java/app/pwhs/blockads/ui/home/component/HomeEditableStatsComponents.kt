@@ -40,14 +40,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.milkyGlass
 import app.pwhs.blockads.ui.home.data.HomeWidgetId
 import app.pwhs.blockads.ui.theme.TextSecondary
 
 @Composable
 internal fun EmptyWidgetEditPlaceholder(widgetId: HomeWidgetId) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = Modifier.fillMaxWidth().milkyGlass(RoundedCornerShape(16.dp)),
+        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
         shape = RoundedCornerShape(16.dp)
     ) {
         Row(
@@ -137,8 +138,8 @@ internal fun AvailableWidgetsSection(
 private fun AvailableWidgetRow(widget: HomeWidgetId, onAdd: () -> Unit) {
     Card(
         onClick = onAdd,
-        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 68.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 68.dp).milkyGlass(RoundedCornerShape(16.dp)),
+        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
         shape = RoundedCornerShape(16.dp)
     ) {
         Row(
