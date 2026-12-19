@@ -1,6 +1,6 @@
 # What this module is
 
-BlockAds is an open-source, on-device ad-blocking application for Android.
+Sift is an open-source, on-device ad-blocking application for Android.
 The app allows users to filter network traffic via a local VPN tunnel or Root proxy, block tracking domains, inspect DNS logs, manage custom filter rules, and browse the web with an ad-free in-app browser supporting background video playback.
 
 ## Audience & tone
@@ -11,7 +11,7 @@ Direct, clear, concise for mobile UI navigation bars and setting screens.
 
 ## Do not translate
 
-- BlockAds
+- Sift
 - VPN
 - DNS
 

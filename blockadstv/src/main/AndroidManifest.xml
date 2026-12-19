@@ -20,7 +20,7 @@
         android:required="true" />
 
     <application
-        android:name=".BlockAdsTvApplication"
+        android:name=".SiftTvApplication"
         android:allowBackup="true"
         android:banner="@drawable/banner"
         android:icon="@mipmap/ic_launcher"

@@ -235,8 +235,8 @@ func (e *Engine) dialTailscaleUDP(targetIP net.IP, targetPort int) (net.Conn, bo
 }
 
 // SetTailscaleAdBlockEnabled toggles whether DNS queries from Tailscale Exit Node peers
-// are filtered through BlockAds's ad-blocking pipeline. When disabled, queries still use
-// BlockAds's configured upstream DNS resolver without blocklist filtering.
+// are filtered through Sift's ad-blocking pipeline. When disabled, queries still use
+// Sift's configured upstream DNS resolver without blocklist filtering.
 func (e *Engine) SetTailscaleAdBlockEnabled(enabled bool) {
 	e.blockAdsTailscaleDisabled.Store(!enabled)
 }

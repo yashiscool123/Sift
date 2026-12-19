@@ -41,7 +41,7 @@
     <string name="update_channel_beta">Beta</string>
     <string name="update_channel_nightly">Nightly</string>
     <string name="update_available_title">Pembaruan Tersedia (%1$s)</string>
-    <string name="update_available_default_notes">Versi baru BlockAds siap dipasang.</string>
+    <string name="update_available_default_notes">Versi baru Sift siap dipasang.</string>
     <string name="update_action_now">Perbarui Sekarang</string>
     <string name="update_action_later">Nanti</string>
     <string name="update_action_skip">Lewati versi ini</string>

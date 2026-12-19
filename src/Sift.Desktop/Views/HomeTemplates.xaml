@@ -1,0 +1,364 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:pages="clr-namespace:Sift.Desktop.ViewModels.Pages"
+                    xmlns:views="clr-namespace:Sift.Desktop.Views">
+
+    <!-- Home top bar -->
+    <DataTemplate x:Key="HomeTopBarTemplate">
+        <Grid Margin="0,0,0,4">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource PrimarySoftBrush}">
+                    <views:IconTextBlock Text="&#xE72E;" Style="{StaticResource Glyph}" FontSize="20"
+                               Foreground="{DynamicResource PrimaryBrush}" />
+                </Border>
+                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="Sift" Style="{StaticResource TextSection}" />
+                    <TextBlock Text="{Binding BrandTag}" Style="{StaticResource TextCaption}" />
+                </StackPanel>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Style="{StaticResource IconButton}" Command="{Binding OpenTestPageCommand}"
+                        ToolTip="Test ad blocking" AutomationProperties.Name="Test ad blocking">
+                    <views:IconTextBlock Text="&#xE73E;" Style="{StaticResource Glyph}" />
+                </Button>
+                <Button Style="{StaticResource IconButton}" Command="{Binding OpenBrowserCommand}"
+                        ToolTip="Browser" AutomationProperties.Name="Open in-app browser">
+                    <views:IconTextBlock Text="&#xE774;" Style="{StaticResource Glyph}" />
+                </Button>
+                <Button Style="{StaticResource IconButton}" Command="{Binding OpenStatisticsCommand}"
+                        ToolTip="Statistics" AutomationProperties.Name="Open statistics">
+                    <views:IconTextBlock Text="&#xE9D2;" Style="{StaticResource Glyph}" />
+                </Button>
+                <Button Style="{StaticResource IconButton}" Command="{Binding OpenLogsCommand}"
+                        ToolTip="Logs" AutomationProperties.Name="Open logs">
+                    <views:IconTextBlock Text="&#xE8A5;" Style="{StaticResource Glyph}" />
+                </Button>
+                <Button Style="{StaticResource IconButton}" Command="{Binding ToggleEditCommand}"
+                        ToolTip="Edit dashboard" AutomationProperties.Name="Edit dashboard">
+                    <views:IconTextBlock Text="&#xE70F;" Style="{StaticResource Glyph}" />
+                </Button>
+            </StackPanel>
+        </Grid>
+    </DataTemplate>
+
+    <!-- Home hero: power control, chips, tip -->
+    <DataTemplate x:Key="HomeHeroTemplate">
+        <StackPanel>
+            <Border Style="{StaticResource Card}" Padding="20" Margin="0,10,0,12">
+                <StackPanel HorizontalAlignment="Center">
+                    <Border Width="132" Height="132" CornerRadius="66" Background="{DynamicResource ErrorSoftBrush}"
+                            BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1" Margin="0,4,0,14"
+                            ToolTip="Protection is not connected">
+                        <views:IconTextBlock Text="&#xE7E8;" Style="{StaticResource Glyph}" FontSize="52"
+                                   Foreground="{DynamicResource OnSurfaceVariantBrush}" />
+                    </Border>
+                    <TextBlock Text="{Binding StatusTitle}" Style="{StaticResource TextTitle}" HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap"
+                               TextAlignment="Center" MaxWidth="400" Margin="0,6,0,0" />
+                    <Button Content="{Binding PowerCaption}" Style="{StaticResource PrimaryButton}"
+                            Command="{Binding SetupProtectionCommand}" Margin="0,14,0,0" Padding="22,10" />
+                    <Border Background="{DynamicResource SurfaceVariantBrush}" CornerRadius="10" Padding="12,6" Margin="0,12,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <views:IconTextBlock Text="&#xE72E;" Style="{StaticResource Glyph}" FontSize="13" Margin="0,0,6,0" />
+                            <TextBlock Text="{Binding RoutingPill}" Style="{StaticResource TextCaption}"
+                                       Foreground="{DynamicResource OnSurfaceVariantBrush}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <WrapPanel Margin="0,0,0,4">
+                <Button Content="DNS" Style="{StaticResource TonalButton}" Command="{Binding OpenDnsCommand}"
+                        Margin="0,0,8,8" Padding="14,8" MinHeight="38" />
+                <Button Content="Filter Rules" Style="{StaticResource TonalButton}" Command="{Binding OpenFilterCommand}"
+                        Margin="0,0,8,8" Padding="14,8" MinHeight="38" />
+                <Button Content="Firewall" Style="{StaticResource TonalButton}" Command="{Binding OpenFirewallCommand}"
+                        Margin="0,0,8,8" Padding="14,8" MinHeight="38" />
+                <Button Content="Domain Rules" Style="{StaticResource TonalButton}" Command="{Binding OpenDomainRulesCommand}"
+                        Margin="0,0,8,8" Padding="14,8" MinHeight="38" />
+            </WrapPanel>
+
+            <Border Style="{StaticResource Card}" Margin="0,4,0,12"
+                    Visibility="{Binding ShowTip, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource IconTile}" Background="{DynamicResource SecondarySoftBrush}" Width="34" Height="34" CornerRadius="10">
+                            <views:IconTextBlock Text="&#xE946;" Style="{StaticResource Glyph}" FontSize="16"
+                                       Foreground="{DynamicResource SecondaryBrush}" />
+                        </Border>
+                        <TextBlock Text="Background protection" Style="{StaticResource TextCardTitle}"
+                                   VerticalAlignment="Center" Margin="10,0,0,0" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,10,0,0"
+                               Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                               Text="Windows protection needs a background service and administrator approval. It is not active in this build. The engine arrives in Stage 2 and the service in Stage 3." />
+                    <Button Content="Dismiss" HorizontalAlignment="Right" Style="{StaticResource TextButton}"
+                            Command="{Binding DismissTipCommand}" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- Home widgets: stats, activity, edit mode -->
+    <DataTemplate x:Key="HomeWidgetsTemplate">
+        <StackPanel>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12"
+                    Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <TextBlock Text="Edit dashboard" Style="{StaticResource TextCardTitle}" />
+                    <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,10"
+                               Text="Use Remove on a widget to hide it. Add it again with the chips below the widgets." />
+                    <Button Content="OK" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right"
+                            Command="{Binding ToggleEditCommand}" MinHeight="36" Padding="16,6" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12"
+                    Visibility="{Binding ShowOverview, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock Text="Overview" Style="{StaticResource TextCardTitle}" VerticalAlignment="Center" />
+                        <Button Content="Remove" HorizontalAlignment="Right" Style="{StaticResource TextButton}"
+                                Foreground="{DynamicResource ErrorBrush}" Command="{Binding RemoveWidgetCommand}" CommandParameter="overview"
+                                Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}" MinHeight="32" Padding="8,4" />
+                    </Grid>
+                    <UniformGrid Columns="2" Margin="0,10,0,0">
+                        <StackPanel Margin="0,0,8,10">
+                            <TextBlock Text="{Binding QueriesText}" Style="{StaticResource TextMetric}" />
+                            <TextBlock Text="Total Queries" Style="{StaticResource TextCaption}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,10">
+                            <TextBlock Text="{Binding BlockedText}" Style="{StaticResource TextMetric}" />
+                            <TextBlock Text="Blocked" Style="{StaticResource TextCaption}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Text="{Binding BlockRateText}" Style="{StaticResource TextMetric}" />
+                            <TextBlock Text="Block Rate" Style="{StaticResource TextCaption}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="{Binding RuleCountText}" Style="{StaticResource TextMetric}" />
+                            <TextBlock Text="Filter Rules" Style="{StaticResource TextCaption}" />
+                        </StackPanel>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12"
+                    Visibility="{Binding ShowTraffic, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock Text="Traffic" Style="{StaticResource TextCardTitle}" VerticalAlignment="Center" />
+                        <Button Content="Remove" HorizontalAlignment="Right" Style="{StaticResource TextButton}"
+                                Foreground="{DynamicResource ErrorBrush}" Command="{Binding RemoveWidgetCommand}" CommandParameter="traffic"
+                                Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}" MinHeight="32" Padding="8,4" />
+                    </Grid>
+                    <Border Background="{DynamicResource SurfaceVariantBrush}" CornerRadius="12" Padding="16" Margin="0,10,0,0" MinHeight="120">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock Text="No traffic yet" Style="{StaticResource TextCardTitle}" HorizontalAlignment="Center" />
+                            <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"
+                                       Text="The engine is not connected. This panel shows real data only." />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12"
+                    Visibility="{Binding ShowTopBlocked, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock Text="Top blocked domains" Style="{StaticResource TextCardTitle}" VerticalAlignment="Center" />
+                        <Button Content="Remove" HorizontalAlignment="Right" Style="{StaticResource TextButton}"
+                                Foreground="{DynamicResource ErrorBrush}" Command="{Binding RemoveWidgetCommand}" CommandParameter="top-blocked"
+                                Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}" MinHeight="32" Padding="8,4" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,8,0,0"
+                               Text="No blocked domains yet. Blocked domains appear here after the engine starts." />
+                </StackPanel>
+            </Border>
+
+            <WrapPanel Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}" Margin="0,0,0,4">
+                <Button Content="+ Add Overview" Style="{StaticResource OutlineButton}" Command="{Binding AddWidgetCommand}" CommandParameter="overview"
+                        Visibility="{Binding CanAddOverview, Converter={StaticResource BoolToVis}}" Margin="0,0,8,8" Padding="12,6" MinHeight="36" />
+                <Button Content="+ Add Traffic" Style="{StaticResource OutlineButton}" Command="{Binding AddWidgetCommand}" CommandParameter="traffic"
+                        Visibility="{Binding CanAddTraffic, Converter={StaticResource BoolToVis}}" Margin="0,0,8,8" Padding="12,6" MinHeight="36" />
+                <Button Content="+ Add Top blocked" Style="{StaticResource OutlineButton}" Command="{Binding AddWidgetCommand}" CommandParameter="top-blocked"
+                        Visibility="{Binding CanAddTopBlocked, Converter={StaticResource BoolToVis}}" Margin="0,0,8,8" Padding="12,6" MinHeight="36" />
+            </WrapPanel>
+
+            <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="2,0,0,12"
+                       Visibility="{Binding HasWidgets, Converter={StaticResource BoolToVisInverted}}"
+                       Text="All widgets are removed. Use Edit to add widgets again." />
+            <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="2,0,0,12"
+                       Text="Stage 1 shows real zero values. No sample data is used." />
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- Home page -->
+    <DataTemplate DataType="{x:Type pages:HomeViewModel}">
+        <Grid>
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          AutomationProperties.Name="Home"
+                          Visibility="{Binding State.IsWide, Converter={StaticResource BoolToVisInverted}}">
+                <StackPanel MaxWidth="620" Margin="16,10,16,24">
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource HomeTopBarTemplate}" Focusable="False" />
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource HomeHeroTemplate}" Focusable="False" />
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource HomeWidgetsTemplate}" Focusable="False" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <Grid Visibility="{Binding State.IsWide, Converter={StaticResource BoolToVis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <ContentControl Grid.Row="0" Content="{Binding}" ContentTemplate="{StaticResource HomeTopBarTemplate}"
+                                Focusable="False" Margin="20,12,20,0" />
+                <Grid Grid.Row="1" Margin="20,4,20,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="44*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="56*" />
+                    </Grid.ColumnDefinitions>
+                    <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Protection status">
+                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource HomeHeroTemplate}"
+                                        Focusable="False" Margin="0,0,4,20" />
+                    </ScrollViewer>
+                    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Dashboard widgets">
+                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource HomeWidgetsTemplate}"
+                                        Focusable="False" Margin="4,0,0,20" />
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+        </Grid>
+    </DataTemplate>
+
+    <!-- Statistics page -->
+    <DataTemplate DataType="{x:Type pages:StatisticsViewModel}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="14,12,14,4">
+                <Button Style="{StaticResource IconButton}" Command="{Binding Host.GoBackCommand}"
+                        ToolTip="Back" AutomationProperties.Name="Back">
+                    <views:IconTextBlock Text="&#xE72B;" Style="{StaticResource Glyph}" />
+                </Button>
+                <TextBlock Text="Statistics" Style="{StaticResource TextTitle}" VerticalAlignment="Center" Margin="6,0,0,0" />
+            </StackPanel>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="840" Margin="20,8,20,24">
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                        <WrapPanel>
+                            <StackPanel Margin="0,0,26,10">
+                                <TextBlock Text="{Binding AllTimeQueries}" Style="{StaticResource TextMetric}" />
+                                <TextBlock Text="All time queries" Style="{StaticResource TextCaption}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,26,10">
+                                <TextBlock Text="{Binding AllTimeBlocked}" Style="{StaticResource TextMetric}" />
+                                <TextBlock Text="All time blocked" Style="{StaticResource TextCaption}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,26,10">
+                                <TextBlock Text="{Binding TodayQueries}" Style="{StaticResource TextMetric}" />
+                                <TextBlock Text="Today queries" Style="{StaticResource TextCaption}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,26,10">
+                                <TextBlock Text="{Binding TodayBlocked}" Style="{StaticResource TextMetric}" />
+                                <TextBlock Text="Today blocked" Style="{StaticResource TextCaption}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,10">
+                                <TextBlock Text="{Binding BlockRate}" Style="{StaticResource TextMetric}" />
+                                <TextBlock Text="Block rate" Style="{StaticResource TextCaption}" />
+                            </StackPanel>
+                        </WrapPanel>
+                    </Border>
+
+                    <ListBox Style="{StaticResource ChipListBox}" ItemsSource="{Binding Ranges}"
+                             SelectedItem="{Binding SelectedRange, Mode=TwoWay}" AutomationProperties.Name="Statistics range" />
+
+                    <Border Style="{StaticResource Card}" Margin="0,2,0,12">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="Activity" Style="{StaticResource TextCardTitle}" VerticalAlignment="Center" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Content="Zoom Out" Style="{StaticResource OutlineButton}" IsEnabled="{Binding HasData}"
+                                            Padding="10,6" MinHeight="34" Margin="0,0,6,0" />
+                                    <Button Content="Zoom In" Style="{StaticResource OutlineButton}" IsEnabled="{Binding HasData}"
+                                            Padding="10,6" MinHeight="34" />
+                                </StackPanel>
+                            </Grid>
+                            <Border Background="{DynamicResource SurfaceVariantBrush}" CornerRadius="12" Padding="16" Margin="0,10,0,0" MinHeight="190">
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="380">
+                                    <TextBlock Text="{Binding EmptyTitle}" Style="{StaticResource TextSection}" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{Binding EmptyText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap"
+                                               TextAlignment="Center" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Traffic Destinations" Style="{StaticResource TextCardTitle}" />
+                            <TextBlock Text="{Binding DestinationsEmpty}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Reasons for Blocking" Style="{StaticResource TextCardTitle}" />
+                            <TextBlock Text="{Binding ReasonsEmpty}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </DataTemplate>
+
+    <!-- Logs page -->
+    <DataTemplate DataType="{x:Type pages:LogsViewModel}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="14,12,14,4">
+                <Button Style="{StaticResource IconButton}" Command="{Binding Host.GoBackCommand}"
+                        ToolTip="Back" AutomationProperties.Name="Back">
+                    <views:IconTextBlock Text="&#xE72B;" Style="{StaticResource Glyph}" />
+                </Button>
+                <TextBlock Text="Logs" Style="{StaticResource TextTitle}" VerticalAlignment="Center" Margin="6,0,0,0" />
+            </StackPanel>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="840" Margin="20,8,20,24">
+                    <Border Style="{StaticResource SegmentedHost}" HorizontalAlignment="Left" Margin="0,0,0,12">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Content="All" GroupName="LogsFilter" Style="{StaticResource SegmentRadio}" />
+                            <RadioButton Content="Blocked" GroupName="LogsFilter" Style="{StaticResource SegmentRadio}" />
+                            <RadioButton Content="Allowed" GroupName="LogsFilter" Style="{StaticResource SegmentRadio}" />
+                        </StackPanel>
+                    </Border>
+                    <WrapPanel Margin="0,0,0,4">
+                        <ListBox Style="{StaticResource ChipListBox}" ItemsSource="{Binding Filters}"
+                                 SelectedItem="{Binding SelectedFilter, Mode=TwoWay}" AutomationProperties.Name="Log filter" />
+                    </WrapPanel>
+                    <TextBlock Style="{StaticResource TextLabel}" Text="LOG ENTRIES" Margin="2,4,0,8" />
+                    <Border Style="{StaticResource Card}" Padding="24">
+                        <StackPanel HorizontalAlignment="Center" MaxWidth="420">
+                            <Border Style="{StaticResource IconTile}" Width="46" Height="46" CornerRadius="14" HorizontalAlignment="Center">
+                                <views:IconTextBlock Text="&#xE8A5;" Style="{StaticResource Glyph}" FontSize="22"
+                                           Foreground="{DynamicResource PrimaryBrush}" />
+                            </Border>
+                            <TextBlock Text="{Binding EmptyTitle}" Style="{StaticResource TextSection}" HorizontalAlignment="Center" Margin="0,12,0,0" />
+                            <TextBlock Text="{Binding EmptyText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap"
+                                       TextAlignment="Center" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button Content="Clear logs" Style="{StaticResource OutlineButton}" IsEnabled="{Binding HasLogs}" />
+                        <TextBlock Text="{Binding ClearLabel}" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </DataTemplate>
+</ResourceDictionary>

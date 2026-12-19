@@ -84,6 +84,7 @@ fun SettingsScreen(
     var showModeDialog by remember { mutableStateOf(false) }
     var showUpdateChannelDialog by remember { mutableStateOf(false) }
     var showPortRules by remember { mutableStateOf(false) }
+    var showMlClassifier by remember { mutableStateOf(false) }
     val updateController: TvUpdateController = koinInject()
     val updateState by updateController.state.collectAsStateWithLifecycle()
     val storedChannel by tvPrefs.updateChannel.collectAsStateWithLifecycle(initialValue = null)
@@ -97,6 +98,12 @@ fun SettingsScreen(
 
     if (showPortRules) {
         app.pwhs.blockadstv.ui.screens.firewall.PortRulesScreen(onDismiss = { showPortRules = false })
+    }
+
+    if (showMlClassifier) {
+        app.pwhs.blockadstv.ui.screens.mlclassifier.TvMlClassifierScreen(
+            onDismiss = { showMlClassifier = false }
+        )
     }
 
     if (showUpdateChannelDialog) {
@@ -282,6 +289,18 @@ fun SettingsScreen(
                 )
             }
 
+            // On-device ML domain classifier
+            item {
+                SettingListItem(
+                    iconRes = R.drawable.ic_ml_classifier,
+                    title = stringResource(R.string.settings_ml_classifier_title),
+                    subtitle = stringResource(R.string.settings_ml_classifier_desc),
+                    isToggle = false,
+                    isEnabled = false,
+                    onClick = { showMlClassifier = true },
+                )
+            }
+
             // Update filter lists
             item {
                 SettingListItem(
@@ -337,66 +356,6 @@ fun SettingsScreen(
                     onClick = {},
                 )
             }
-        }
-    }
-}
-
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-internal fun SettingListItem(
-    @DrawableRes iconRes: Int,
-    title: String,
-    subtitle: String,
-    isToggle: Boolean,
-    isEnabled: Boolean,
-    onClick: () -> Unit,
-) {
-    var isFocused by remember { mutableStateOf(false) }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(
-                if (isFocused) MaterialTheme.colorScheme.surfaceVariant
-                else MaterialTheme.colorScheme.surface
-            )
-            .border(
-                width = if (isFocused) 2.dp else 1.dp,
-                color = if (isFocused) NeonGreen else MaterialTheme.colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(8.dp),
-            )
-            .onFocusChanged { isFocused = it.isFocused }
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            painter = painterResource(iconRes),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(24.dp),
-        )
-
-        Spacer(modifier = Modifier.width(14.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-
-        if (isToggle) {
-            TvSwitch(
-                checked = isEnabled,
-            )
         }
     }
 }

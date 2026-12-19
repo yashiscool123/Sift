@@ -122,8 +122,15 @@ fun LogActionDialog(
                 }
 
                 if (!entry.blockedBy.isNullOrEmpty()) {
+                    val isMlReason = entry.blockedBy.uppercase().startsWith("ML_") ||
+                        entry.blockedBy.equals("ml_classifier", ignoreCase = true)
+                    val blockedByLabel = if (isMlReason) {
+                        androidx.compose.ui.res.stringResource(R.string.block_reason_ml_classifier)
+                    } else {
+                        entry.blockedBy
+                    }
                     Text(
-                        text = "Blocked by: ${entry.blockedBy}",
+                        text = "Blocked by: $blockedByLabel",
                         style = MaterialTheme.typography.bodyMedium,
                         color = DangerRed,
                     )

@@ -142,7 +142,7 @@ func TestMitmTLSFlowInterceptsAndInjects(t *testing.T) {
 	if err := tc.Handshake(); err != nil {
 		t.Fatalf("client handshake against the MITM cert: %v", err)
 	}
-	if iss := tc.ConnectionState().PeerCertificates[0].Issuer.CommonName; iss != "BlockAds Root CA" {
+	if iss := tc.ConnectionState().PeerCertificates[0].Issuer.CommonName; iss != "Sift Root CA" {
 		t.Fatalf("leaf issued by %q", iss)
 	}
 	io.WriteString(tc, "GET / HTTP/1.1\r\nHost: mitm.test\r\nAccept: text/html\r\nConnection: close\r\n\r\n")

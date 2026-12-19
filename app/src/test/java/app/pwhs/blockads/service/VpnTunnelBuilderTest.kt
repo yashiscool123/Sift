@@ -50,7 +50,7 @@ class VpnTunnelBuilderTest {
     }
     private val service: VpnService = mockk(relaxed = true) {
         every { packageName } returns "app.pwhs.blockads"
-        every { getString(app.pwhs.blockads.R.string.app_name) } returns "BlockAds"
+        every { getString(app.pwhs.blockads.R.string.app_name) } returns "Sift"
     }
     private val tun: ParcelFileDescriptor = mockk(relaxed = true)
     private val sessions = mutableListOf<String>()
@@ -115,7 +115,7 @@ class VpnTunnelBuilderTest {
     fun `direct mode is a full tunnel that routes IPv4 and IPv6 and excludes whitelist`() {
         val result = establish("com.bank", "not.installed") as TunnelResult.Success
         assertEquals("", result.resolvedWgConfigJson)
-        assertEquals(listOf("BlockAds"), sessions)
+        assertEquals(listOf("Sift"), sessions)
         assertEquals(1350, mtu)
         assertTrue(routes.containsAll(listOf("0.0.0.0/0", "::/0", "100.64.100.1/32", "fd00::1/128")))
         assertEquals(listOf("com.bank", "app.pwhs.blockads"), disallowed)
@@ -176,7 +176,7 @@ class VpnTunnelBuilderTest {
         wgJson = wgConfig.toJson()
         val result = establish() as TunnelResult.Success
 
-        assertEquals(listOf("BlockAds WireGuard"), sessions)
+        assertEquals(listOf("Sift WireGuard"), sessions)
         assertEquals(1280, mtu)
         assertTrue(addresses.containsAll(listOf("10.8.0.2/24", "fd00:8::2/128", "100.64.100.2/32")))
         assertTrue(routes.containsAll(listOf("0.0.0.0/0", "::/0")))

@@ -57,11 +57,11 @@ class HttpsFilteringCertActionsTest {
         vm.exportCaCert()
         awaitTrue { events.isNotEmpty() }
 
-        assertEquals(HttpsFilteringEvent.CaCertSavedToDownloads("BlockAds-RootCA.crt"), events.single())
+        assertEquals(HttpsFilteringEvent.CaCertSavedToDownloads("Sift-RootCA.crt"), events.single())
         assertTrue(vm.certExported.value)
         assertEquals(TEST_PEM, vm.caCertPem.value)
         assertEquals(1, media.deletes)
-        assertEquals(listOf("BlockAds-RootCA.crt"), media.displayNames.values.toList())
+        assertEquals(listOf("Sift-RootCA.crt"), media.displayNames.values.toList())
         assertEquals(TEST_PEM, media.files.values.single().readText())
     }
 

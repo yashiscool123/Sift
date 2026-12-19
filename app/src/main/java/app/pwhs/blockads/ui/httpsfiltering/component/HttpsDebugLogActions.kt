@@ -43,7 +43,7 @@ object HttpsDebugLogActions {
         val dir = File(context.cacheDir, "logs").apply { if (!exists()) mkdirs() }
         val file = File(dir, "blockads_http_logs_${System.currentTimeMillis()}.txt")
         file.bufferedWriter().use { out ->
-            out.appendLine("# BlockAds HTTP & Scriptlet Debug Logs (${entries.size} entries)")
+            out.appendLine("# Sift HTTP & Scriptlet Debug Logs (${entries.size} entries)")
             out.appendLine()
             for (e in entries) {
                 out.appendLine("[${fmt.format(Date(e.timestamp))}] [${e.action.name}] [${e.source}] ${e.method} ${e.resourceType} | rule=${e.rule.ifBlank { "-" }} | initiator=${e.initiator.ifBlank { "-" }} | ${e.url}")

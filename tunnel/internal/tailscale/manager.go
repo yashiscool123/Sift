@@ -11,7 +11,7 @@ import (
 )
 
 func logf(format string, args ...interface{}) {
-	log.Printf("[BlockAds/Go] "+format, args...)
+	log.Printf("[Sift/Go] "+format, args...)
 }
 
 // Status represents the current state of the Tailscale connection.

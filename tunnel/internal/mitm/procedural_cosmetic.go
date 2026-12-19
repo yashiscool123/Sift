@@ -120,7 +120,7 @@ func buildProceduralCosmeticJS(rules []string) string {
 		return ""
 	}
 	var b strings.Builder
-	b.WriteString("\n// [BlockAds] Procedural cosmetic runtime (")
+	b.WriteString("\n// [Sift] Procedural cosmetic runtime (")
 	b.WriteString(")\n(function(rules){\n")
 	b.WriteString(proceduralCosmeticRuntimeBody)
 	b.WriteString("\n})(")

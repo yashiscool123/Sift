@@ -55,7 +55,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "blockads"
+rootProject.name = "sift"
 include(":app")
 include(":blockadstv")
 include(":protonvpn")

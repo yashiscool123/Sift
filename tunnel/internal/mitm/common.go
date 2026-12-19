@@ -20,7 +20,7 @@ import (
 const flowDialTimeout = 10 * time.Second
 
 func logf(format string, args ...interface{}) {
-	log.Printf("[BlockAds/Go] "+format, args...)
+	log.Printf("[Sift/Go] "+format, args...)
 }
 
 func protectedControl(protectFn func(fd int) bool) func(network, address string, c syscall.RawConn) error {

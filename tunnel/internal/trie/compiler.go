@@ -181,7 +181,7 @@ func CompileFilterList(inputPath, triePath, bloomPath string) (int, error) {
 		}
 	}
 
-	fmt.Fprintf(os.Stderr, "[BlockAds/Go] Compiled %d domains, %d IPs, %d CSS, %d scriptlets → %s\n",
+	fmt.Fprintf(os.Stderr, "[Sift/Go] Compiled %d domains, %d IPs, %d CSS, %d scriptlets → %s\n",
 		len(domains), len(ips), len(cssRules), len(scriptlets), triePath)
 	return effectiveCount, nil
 }

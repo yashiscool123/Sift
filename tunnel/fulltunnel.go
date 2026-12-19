@@ -6,7 +6,6 @@ import (
 	"net"
 	"os"
 	"strconv"
-	"syscall"
 	"time"
 
 	"github.com/miekg/dns"
@@ -145,13 +144,10 @@ func (e *Engine) StartFull(fd int, protector SocketProtector) {
 
 	// Own the TUN fd (dup to avoid Android fdsan unique_fd crashes when the
 	// ParcelFileDescriptor on the Kotlin side is closed).
-	dupFd, err := syscall.Dup(fd)
+	dupFd, err := dupTunFd(fd)
 	if err != nil {
 		fail("StartFull: dup TUN fd %d failed: %v", fd, err)
 		return
-	}
-	if err := syscall.SetNonblock(dupFd, true); err != nil {
-		logf("StartFull: set nonblock on dup TUN fd %d: %v", dupFd, err)
 	}
 	tunFile := os.NewFile(uintptr(dupFd), "tun")
 	if tunFile == nil {

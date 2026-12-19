@@ -10,7 +10,7 @@ import timber.log.Timber
 /** Pure computation of the tunnel shape; endpoint DNS resolution is injected so tests stay offline. */
 object TunnelPlanner {
 
-    private val APP_NAME = if (BuildConfig.IS_STORE) "ZephyrNG" else "BlockAds"
+    private val APP_NAME = if (BuildConfig.IS_STORE) "Sift" else "Sift"
     private val SESSION_DIRECT = APP_NAME
     private val SESSION_WIREGUARD = "$APP_NAME WireGuard"
     private const val MTU_DIRECT = 1350

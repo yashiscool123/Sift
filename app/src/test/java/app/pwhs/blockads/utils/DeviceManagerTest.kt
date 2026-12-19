@@ -47,7 +47,7 @@ class DeviceManagerTest {
             for (sdk in listOf(Build.VERSION_CODES.R, Build.VERSION_CODES.S, Build.VERSION_CODES.UPSIDE_DOWN_CAKE)) {
                 val steps = DeviceManager.installStepsFor(m, sdk, context)
                 assertTrue("$m/$sdk", steps.size in 4..6)
-                assertTrue("$m/$sdk", steps.last().contains("BlockAds-RootCA.crt"))
+                assertTrue("$m/$sdk", steps.last().contains("Sift-RootCA.crt"))
             }
         }
     }

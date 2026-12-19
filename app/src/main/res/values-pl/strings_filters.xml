@@ -76,7 +76,7 @@
     <string name="https_filtering_ca_desc">Wykonaj poniższe kroki, aby skonfigurować kosmetyczne filtrowanie HTTPS:</string>
     <string name="https_filtering_export_ca">Zapisz w Pobranych</string>
     <string name="https_filtering_cert_saved">Certyfikat zapisany w Pobranych!</string>
-    <string name="https_filtering_install_steps">1. Przejdź do Ustawienia → Zabezpieczenia → Szyfrowanie i dane uwierzytelniające\n2. Dotknij \&quot;Zainstaluj certyfikat\&quot; → \&quot;Certyfikat CA\&quot;\n3. Wybierz \&quot;BlockAds-RootCA.crt\&quot; z folderu Pobrane\n4. Potwierdź instalację</string>
+    <string name="https_filtering_install_steps">1. Przejdź do Ustawienia → Zabezpieczenia → Szyfrowanie i dane uwierzytelniające\n2. Dotknij \&quot;Zainstaluj certyfikat\&quot; → \&quot;Certyfikat CA\&quot;\n3. Wybierz \&quot;Sift-RootCA.crt\&quot; z folderu Pobrane\n4. Potwierdź instalację</string>
     <string name="https_filtering_open_settings">Otwórz ustawienia zabezpieczeń</string>
     <string name="https_filtering_browser_section">Wybór przeglądarki</string>
     <string name="https_filtering_browser_desc">Wybierz przeglądarki, w których ma być stosowane kosmetyczne filtrowanie reklam. Filtrowane są tylko wybrane aplikacje.</string>
@@ -118,9 +118,9 @@
     <string name="https_wizard_title">Konfiguracja certyfikatu</string>
     <string name="https_wizard_step_indicator_format">Krok %1$d z %2$d: %3$s</string>
     <string name="https_wizard_security_title">Bezpieczeństwo i prywatność</string>
-    <string name="https_wizard_security_desc">Certyfikat Root CA jest generowany lokalnie na urządzeniu i nigdy go nie opuszcza. BlockAds używa go wyłącznie do usuwania reklam na stronach internetowych. Wrażliwe usługi, takie jak aplikacje bankowe i konta Google, nigdy nie są przechwytywane.</string>
+    <string name="https_wizard_security_desc">Certyfikat Root CA jest generowany lokalnie na urządzeniu i nigdy go nie opuszcza. Sift używa go wyłącznie do usuwania reklam na stronach internetowych. Wrażliwe usługi, takie jak aplikacje bankowe i konta Google, nigdy nie są przechwytywane.</string>
     <string name="https_wizard_explain_title">Dlaczego filtrowanie HTTPS?</string>
-    <string name="https_wizard_explain_desc">Większość nowoczesnych stron i reklam korzysta z szyfrowanych połączeń HTTPS. Aby ukryć puste miejsca po reklamach, banery i wyskakujące okienka, BlockAds wymaga lokalnego certyfikatu do bezpiecznego sprawdzania i filtrowania stron na Twoim urządzeniu.</string>
+    <string name="https_wizard_explain_desc">Większość nowoczesnych stron i reklam korzysta z szyfrowanych połączeń HTTPS. Aby ukryć puste miejsca po reklamach, banery i wyskakujące okienka, Sift wymaga lokalnego certyfikatu do bezpiecznego sprawdzania i filtrowania stron na Twoim urządzeniu.</string>
     <string name="https_wizard_benefits_title">Kluczowe korzyści</string>
     <string name="https_wizard_benefit_1">Wyeliminuj reklamy na platformach wideo i stronach z wiadomościami</string>
     <string name="https_wizard_benefit_2">Ukryj puste miejsca, banery i natrętne wyskakujące okienka</string>
@@ -139,10 +139,10 @@
     <string name="https_wizard_device_brand_generic">Twoje urządzenie z Androidem</string>
     <string name="https_wizard_install_instructions_title">Przewodnik krok po kroku</string>
     <string name="https_wizard_checking_title">Weryfikowanie certyfikatu…</string>
-    <string name="https_wizard_checking_desc">Skanowanie magazynu zaufanych certyfikatów Androida w poszukiwaniu BlockAds CA…</string>
-    <string name="https_wizard_installed_desc">BlockAds Root CA został zweryfikowany i jest aktywny w magazynie zaufanych certyfikatów. Zaawansowane filtrowanie HTTPS jest gotowe!</string>
+    <string name="https_wizard_checking_desc">Skanowanie magazynu zaufanych certyfikatów Androida w poszukiwaniu Sift CA…</string>
+    <string name="https_wizard_installed_desc">Sift Root CA został zweryfikowany i jest aktywny w magazynie zaufanych certyfikatów. Zaawansowane filtrowanie HTTPS jest gotowe!</string>
     <string name="https_wizard_not_installed_title">Nie wykryto certyfikatu</string>
-    <string name="https_wizard_not_installed_desc">BlockAds nie znalazł jeszcze certyfikatu w magazynie zaufanych certyfikatów. Jeśli właśnie zainstalowałeś go w Ustawieniach, dotknij poniżej, aby sprawdzić ponownie.</string>
+    <string name="https_wizard_not_installed_desc">Sift nie znalazł jeszcze certyfikatu w magazynie zaufanych certyfikatów. Jeśli właśnie zainstalowałeś go w Ustawieniach, dotknij poniżej, aby sprawdzić ponownie.</string>
     <string name="https_wizard_troubleshooting_title">Wskazówki dotyczące rozwiązywania problemów</string>
     <string name="https_wizard_troubleshooting_tip1">Upewnij się, że w Ustawieniach wybrano „Certyfikat CA” (nie Certyfikat użytkownika ani Certyfikat VPN i aplikacji).</string>
     <string name="https_wizard_troubleshooting_tip2">W przypadku instalacji za pośrednictwem modułu Magisk/KernelSU wymagane jest ponowne uruchomienie urządzenia.</string>
@@ -176,7 +176,7 @@
     <string name="filter_category_starred">Oznaczone gwiazdką</string>
     <string name="filter_starred_empty">Brak filtrów oznaczonych gwiazdką. Dotknij ikony gwiazdki na dowolnym filtrze, aby przypiąć go tutaj w celu szybkiego dostępu.</string>
     <string name="filter_supported_formats_title">Obsługiwane formaty</string>
-    <string name="filter_supported_formats_desc">BlockAds obsługuje wszystkie standardowe składnie list blokowania i adblock:</string>
+    <string name="filter_supported_formats_desc">Sift obsługuje wszystkie standardowe składnie list blokowania i adblock:</string>
     <string name="filter_format_adblock_title">AdBlock / uBlock</string>
     <string name="filter_format_adblock_desc">||example.com^, ||*.domain.com^, $all, $important</string>
     <string name="filter_format_hosts_title">Plik Hosts</string>

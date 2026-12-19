@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -29,6 +31,7 @@ fun ProtectionSection(
     onSetLiteMode: (Boolean) -> Unit = {},
     onShowDnsResponseTypeDialog: () -> Unit,
     onNavigateToDNSProvider: () -> Unit,
+    onNavigateToMlClassifier: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val dividerColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.08f)
@@ -76,6 +79,17 @@ fun ProtectionSection(
                     subtitle = stringResource(R.string.settings_lite_mode_desc),
                     isChecked = liteMode,
                     onCheckedChange = onSetLiteMode
+                )
+
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
+
+                // ML domain classifier
+                SettingItem(
+                    icon = Icons.Default.AutoAwesome,
+                    iconTint = Color(0xFF0D9488),
+                    title = stringResource(R.string.settings_ml_classifier_title),
+                    desc = stringResource(R.string.settings_ml_classifier_desc),
+                    onClick = onNavigateToMlClassifier
                 )
 
                 HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)

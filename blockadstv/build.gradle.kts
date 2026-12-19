@@ -152,8 +152,8 @@ android {
 
 // APK names carry the version and the tokens the in-app GitHub updater already
 // matches:
-//   BlockAdsTV_<version>_<flavor>-<abi>-<arm generation>-<build type>.apk
-// e.g. BlockAdsTV_7.7.0_github-arm64-v8a-A8-release.apk. The TV marker keeps TV
+//   SiftTV_<version>_<flavor>-<abi>-<arm generation>-<build type>.apk
+// e.g. SiftTV_7.7.0_github-arm64-v8a-A8-release.apk. The TV marker keeps TV
 // assets apart from the phone ones in the shared GitHub release, and the flavor
 // token keeps fdroid and github builds of one version from colliding.
 androidComponents {
@@ -173,7 +173,7 @@ androidComponents {
             }
             val version = output.versionName.orNull ?: "0"
             (output as? com.android.build.api.variant.impl.VariantOutputImpl)?.outputFileName =
-                "BlockAdsTV_${version}_${variant.flavorName}-${platform}-${generation}-${variant.buildType}.apk"
+                "SiftTV_${version}_${variant.flavorName}-${platform}-${generation}-${variant.buildType}.apk"
         }
     }
 }

@@ -411,7 +411,7 @@ class VpnCatalogRepository(
                 context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
                     ?: throw IllegalStateException("Cannot read vault file")
             }
-            require(VaultCryptoHelper.isEncrypted(raw)) { "Not an encrypted BlockAds VPN vault" }
+            require(VaultCryptoHelper.isEncrypted(raw)) { "Not an encrypted Sift VPN vault" }
             val plain = VaultCryptoHelper.decrypt(raw, passphrase)
             val backup = vaultJson.decodeFromString<VpnVaultBackup>(plain)
             val now = System.currentTimeMillis()

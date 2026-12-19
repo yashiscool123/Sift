@@ -39,7 +39,7 @@ object ProfileUnifiedConfigHelper {
         appLanguage: String = AppPreferences.LANGUAGE_SYSTEM
     ): String {
         val sb = StringBuilder()
-        sb.appendLine("# BlockAds Unified Configuration Profile")
+        sb.appendLine("# Sift Unified Configuration Profile")
         sb.appendLine("#")
         sb.appendLine()
 

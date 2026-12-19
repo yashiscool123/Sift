@@ -57,7 +57,7 @@ func (b *BlocklistInterceptor) OnRequest(req *http.Request) (bool, *http.Respons
 				ProtoMinor:    1,
 				ContentLength: 19,
 				Header:        make(http.Header),
-				Body:          io.NopCloser(strings.NewReader("Blocked by BlockAds")),
+				Body:          io.NopCloser(strings.NewReader("Blocked by Sift")),
 			}
 			resp.Header.Set("Connection", "keep-alive")
 			resp.Header.Set("Content-Length", "19")

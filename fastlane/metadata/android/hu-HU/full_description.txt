@@ -1,5 +1,5 @@
 Elege van a tolakodó reklámokból, amelyek lelassítják a telefonját?
-A BlockAds egyetlen koppintással blokkolja a reklámokat minden alkalmazásban és böngészőben — root nélkül.
+A Sift egyetlen koppintással blokkolja a reklámokat minden alkalmazásban és böngészőben — root nélkül.
 
 <b>FŐBB FUNKCIÓK</b>
 
@@ -15,21 +15,21 @@ A BlockAds egyetlen koppintással blokkolja a reklámokat minden alkalmazásban 
 
 <b>HASZNÁLAT</b>
 
-- Nyissa meg a BlockAds alkalmazást.
+- Nyissa meg a Sift alkalmazást.
 - Koppintson a bekapcsológombra, és engedélyezze a VPN-kapcsolatot.
 - Élvezze a reklámmentes internetet! (A védelmet a Gyorsbeállítások csempével vagy a widgettel is be- és kikapcsolhatja.)
 
 <b>GYIK</b>
 
-- Biztonságos a BlockAds?
-Igen. A BlockAds csak helyben szűri a DNS-lekérdezéseket. Semmilyen személyes adatot nem fog el, és nem továbbít külső szerverekre.
+- Biztonságos a Sift?
+Igen. A Sift csak helyben szűri a DNS-lekérdezéseket. Semmilyen személyes adatot nem fog el, és nem továbbít külső szerverekre.
 - Miért kell neki VPN-engedély?
 Egy helyi VPN-alagutat hoz létre az eszközén, hogy a DNS-kéréseket helyben irányítsa és szűrje. Ez nem távoli VPN-szolgáltatás.
 - Minden alkalmazással működik?
 Igen, rendszerszinten működik. Egyes alkalmazásokat engedélyezőlistára is tehet, vagy a tűzfal funkcióval szabályozhatja a hozzáférést.
 - Tényleg ingyenes?
-Igen! A BlockAds 100%-ban ingyenes, nyílt forráskódú, és nem tartalmaz alkalmazáson belüli vásárlást vagy reklámot.
+Igen! A Sift 100%-ban ingyenes, nyílt forráskódú, és nem tartalmaz alkalmazáson belüli vásárlást vagy reklámot.
 - Lelassítja az internetet?
 Nem. A DNS-szűrés rendkívül könnyű. Valójában gyorsítja a böngészést és kíméli az akkumulátort, mert megakadályozza a reklámok betöltését.
 
-A BlockAds ingyenes, nyílt forráskódú, és az adatvédelem jegyében készült. Töltse le most, és vegye vissza az irányítást Android-élménye felett!
+A Sift ingyenes, nyílt forráskódú, és az adatvédelem jegyében készült. Töltse le most, és vegye vissza az irányítást Android-élménye felett!

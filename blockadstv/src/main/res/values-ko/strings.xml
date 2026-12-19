@@ -113,7 +113,7 @@
     <string name="update_channel_beta">베타</string>
     <string name="update_channel_nightly">Nightly</string>
     <string name="update_available_title">업데이트 사용 가능 (%1$s)</string>
-    <string name="update_available_default_notes">새 BlockAds TV 버전을 설치할 수 있습니다.</string>
+    <string name="update_available_default_notes">새 Sift TV 버전을 설치할 수 있습니다.</string>
     <string name="update_action_now">지금 업데이트</string>
     <string name="update_action_later">나중에</string>
     <string name="update_action_skip">이 버전 건너뛰기</string>

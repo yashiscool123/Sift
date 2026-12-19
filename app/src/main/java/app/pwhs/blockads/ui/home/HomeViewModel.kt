@@ -124,7 +124,7 @@ class HomeViewModel(
     val activeProxyProfile: StateFlow<ProxyProfile?> = appPrefs.activeProxyProfile.homeState(null)
     val activeProxyType: StateFlow<String> = appPrefs.activeProxyType.homeState(AppPreferences.PROXY_TYPE_WIREGUARD)
 
-    // Trusted networks (#197): true when BlockAds was auto-paused on a
+    // Trusted networks (#197): true when Sift was auto-paused on a
     // trusted Wi-Fi, so Home can show a distinct state instead of "Unprotected".
     val pausedByTrusted: StateFlow<Boolean> = appPrefs.pausedByTrusted.homeState(false)
     val pausedTrustedSsid: StateFlow<String> = appPrefs.pausedTrustedSsid.homeState("")
@@ -282,7 +282,7 @@ class HomeViewModel(
     val topApps: StateFlow<List<AppStat>> = dnsLogDao.getTopApps(4).homeState(emptyList())
 
     // Warn when protection is on in VPN mode but Android Private DNS (Strict
-    // DoT) is active — it bypasses BlockAds' DNS interception, so filtering
+    // DoT) is active — it bypasses Sift' DNS interception, so filtering
     // silently doesn't apply. Root Proxy mode disables Private DNS itself, so
     // the warning is VPN-mode only (#145).
     val privateDnsWarning: StateFlow<Boolean> = combine(

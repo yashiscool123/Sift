@@ -249,8 +249,8 @@ android {
 
 // APK names carry the version and the tokens the in-app GitHub updater already
 // matches:
-//   BlockAds_<version>_<flavor>-<abi>-<arm generation>-<build type>.apk
-// e.g. BlockAds_7.7.0_github-arm64-v8a-A8-release.apk. The plain ABI names
+//   Sift_<version>_<flavor>-<abi>-<arm generation>-<build type>.apk
+// e.g. Sift_7.7.0_github-arm64-v8a-A8-release.apk. The plain ABI names
 // (arm64-v8a, armeabi-v7a, universal) are kept on purpose so the updater's
 // existing "-<abi>-" / universal matching keeps working untouched.
 androidComponents {
@@ -270,7 +270,7 @@ androidComponents {
             }
             val version = output.versionName.orNull ?: "0"
             (output as? com.android.build.api.variant.impl.VariantOutputImpl)?.outputFileName =
-                "BlockAds_${version}_${variant.flavorName}-${platform}-${generation}-${variant.buildType}.apk"
+                "Sift_${version}_${variant.flavorName}-${platform}-${generation}-${variant.buildType}.apk"
         }
     }
 }

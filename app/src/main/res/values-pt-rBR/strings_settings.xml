@@ -121,9 +121,6 @@
     <string name="settings_milestone_notifications_desc">Notificar quando você atingir metas de bloqueio</string>
     <string name="settings_firewall">Firewall</string>
     <string name="settings_sponsor">Patrocine-nos</string>
-    <string name="settings_sponsor_desc">Apoie o desenvolvimento do BlockAds no GitHub</string>
-    <string name="settings_community">Comunidade</string>
-    <string name="settings_reddit_desc">Junte-se à nossa comunidade no Reddit</string>
     <string name="settings_telegram_desc">Participe do nosso chat no Telegram</string>
     <string name="settings_root_proxy">Modo Proxy Root</string>
     <string name="settings_root_proxy_desc">Redirecionar DNS via iptables em vez de VPN (requer Root)</string>
@@ -140,21 +137,21 @@
     <string name="exclude_lan_title">Excluir tráfego LAN</string>
     <string name="exclude_lan_description">Permitir acesso a dispositivos da rede local (impressoras, NAS, servidores locais) enquanto o WireGuard estiver ativo</string>
     <string name="settings_hide_from_recents_title">Ocultar dos apps recentes</string>
-    <string name="settings_hide_from_recents_subtitle">Ocultar o BlockAds da tela de aplicativos recentes</string>
+    <string name="settings_hide_from_recents_subtitle">Ocultar o Sift da tela de aplicativos recentes</string>
     <string name="trusted_networks_title">Redes confiáveis</string>
-    <string name="trusted_networks_settings_desc">Pausar o BlockAds automaticamente em Wi-Fis escolhidos</string>
+    <string name="trusted_networks_settings_desc">Pausar o Sift automaticamente em Wi-Fis escolhidos</string>
     <string name="trusted_networks_toggle">Pausar em redes confiáveis</string>
-    <string name="trusted_networks_desc">O BlockAds desativa nessas redes Wi-Fi e reativa ao sair.</string>
+    <string name="trusted_networks_desc">O Sift desativa nessas redes Wi-Fi e reativa ao sair.</string>
     <string name="trusted_networks_add_current">Adicionar Wi-Fi atual</string>
     <string name="trusted_networks_no_wifi">Sem conexão Wi-Fi (ou permissão de localização necessária)</string>
     <string name="trusted_networks_list_header">Redes Wi-Fi confiáveis</string>
-    <string name="trusted_networks_empty">Nenhuma rede confiável ainda. Adicione a atual para pausar o BlockAds nela.</string>
+    <string name="trusted_networks_empty">Nenhuma rede confiável ainda. Adicione a atual para pausar o Sift nela.</string>
     <string name="trusted_networks_paused_title">Pausado em rede confiável</string>
-    <string name="trusted_networks_paused_text">O BlockAds está pausado em &quot;%1$s&quot; — retoma automaticamente ao sair desta rede.</string>
-    <string name="trusted_networks_paused_text_generic">O BlockAds está pausado em uma rede Wi-Fi confiável — retoma ao sair.</string>
+    <string name="trusted_networks_paused_text">O Sift está pausado em &quot;%1$s&quot; — retoma automaticamente ao sair desta rede.</string>
+    <string name="trusted_networks_paused_text_generic">O Sift está pausado em uma rede Wi-Fi confiável — retoma ao sair.</string>
     <string name="settings_navigation">Navegação</string>
     <string name="milestone_sheet_title">Marco de proteção alcançado!</string>
-    <string name="milestone_sheet_subtitle">Você bloqueou com sucesso %1$s anúncios e rastreadores com o BlockAds.</string>
+    <string name="milestone_sheet_subtitle">Você bloqueou com sucesso %1$s anúncios e rastreadores com o Sift.</string>
     <string name="milestone_sheet_data_saved">Economia estimada de dados</string>
     <string name="milestone_sheet_time_saved">Tempo estimado economizado</string>
     <string name="milestone_sheet_action">Incrível!</string>
@@ -244,7 +241,7 @@
     <string name="geoip_import_invalid">Arquivo de banco de dados GeoIP inválido</string>
     <string name="geoip_update_success">Banco de dados GeoIP atualizado com sucesso</string>
     <string name="routing_mode_sheet_title">Modo de roteamento</string>
-    <string name="routing_mode_sheet_desc">Escolha como o BlockAds intercepta e roteia o tráfego no seu dispositivo.</string>
+    <string name="routing_mode_sheet_desc">Escolha como o Sift intercepta e roteia o tráfego no seu dispositivo.</string>
     <string name="routing_mode_local_vpn_title">Modo VPN local</string>
     <string name="routing_mode_local_vpn_desc" formatted="false">Filtra o tráfego diretamente no dispositivo usando o serviço de VPN do Android. Sem necessidade de root, 100% privado.</string>
     <string name="routing_mode_root_proxy_title">Modo proxy root</string>
@@ -374,8 +371,8 @@
     <string name="settings_bottom_nav_tab_auto">Automático (Padrão)</string>
     <string name="settings_bottom_nav_tab_filter">Configuração de filtros</string>
     <string name="settings_bottom_nav_tab_vpn">VPN e Proxy</string>
-    <string name="rate_app_title">Gostando do BlockAds?</string>
-    <string name="rate_app_desc">O BlockAds bloqueou mais de %1$d anúncios para você. Se o app estiver sendo útil, reserve um momento para nos avaliar com 5 estrelas no Google Play!</string>
+    <string name="rate_app_title">Gostando do Sift?</string>
+    <string name="rate_app_desc">O Sift bloqueou mais de %1$d anúncios para você. Se o app estiver sendo útil, reserve um momento para nos avaliar com 5 estrelas no Google Play!</string>
     <string name="rate_app_action_rate">Avaliar com 5 estrelas</string>
     <string name="rate_app_action_feedback">Enviar feedback</string>
     <string name="rate_app_action_later">Talvez mais tarde</string>
@@ -405,7 +402,7 @@
     <string name="app_management_block_rate">Taxa de bloqueio</string>
     <string name="app_management_top_domains">Principais domínios</string>
     <string name="app_management_no_domains">Nenhuma atividade de DNS registrada para este app ainda.</string>
-    <string name="app_management_vpn_protection">Rotear pelo BlockAds VPN</string>
+    <string name="app_management_vpn_protection">Rotear pelo Sift VPN</string>
     <string name="settings_home_tips">Dicas na tela inicial</string>
     <string name="settings_home_tips_desc">Mostrar dicas úteis e sugestões de recursos na tela inicial</string>
     <string name="settings_nav_position">Posição da navegação</string>
@@ -423,5 +420,4 @@
     <string name="proxy_add_choice_wireguard_file">Importar WireGuard (.conf)</string>
     <string name="proxy_add_choice_wireguard_file_desc">Importar um arquivo de configuração WireGuard ou AmneziaWG</string>
     <string name="settings_telegram_channel">Canal no Telegram</string>
-    <string name="settings_telegram_channel_desc">Acompanhe atualizações e anúncios no Telegram</string>
 </resources>

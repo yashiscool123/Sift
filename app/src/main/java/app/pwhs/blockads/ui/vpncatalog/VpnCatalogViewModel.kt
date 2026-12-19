@@ -289,7 +289,7 @@ class VpnCatalogViewModel(
             busyId.value = id
             repository.connect(entry).fold(
                 onSuccess = { name ->
-                    message.value = "Connected through BlockAds filters: $name"
+                    message.value = "Connected through Sift filters: $name"
                 },
                 onFailure = { error.value = it.message ?: "Could not connect to server" }
             )

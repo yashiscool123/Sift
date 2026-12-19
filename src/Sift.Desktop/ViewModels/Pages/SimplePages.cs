@@ -1,0 +1,220 @@
+using Sift.Core.Dns;
+using Sift.Core.Models;
+using Sift.Desktop.ViewModels.Overlays;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace Sift.Desktop.ViewModels.Pages;
+
+public sealed partial class StatisticsViewModel : PageViewModel
+{
+    [ObservableProperty]
+    private string _selectedRange;
+
+    public StatisticsViewModel(IShell host, ShellState state) : base(host, state)
+    {
+        _selectedRange = "24 Hours";
+    }
+
+    public IReadOnlyList<string> Ranges { get; } = ["24 Hours", "7 Days", "4 Weeks", "12 Months"];
+    public string AllTimeQueries => "0";
+    public string AllTimeBlocked => "0";
+    public string TodayQueries => "0";
+    public string TodayBlocked => "0";
+    public string BlockRate => "0%";
+    public bool HasData => false;
+    public string EmptyTitle => "No activity yet";
+    public string EmptyText => "Statistics appear after the filtering engine starts. No DNS queries are filtered in this build.";
+    public string DestinationsEmpty => "Traffic destinations need the GeoIP database. It arrives with the engine.";
+    public string ReasonsEmpty => "Block reasons appear after the engine blocks a query.";
+}
+
+public sealed partial class LogsViewModel : PageViewModel
+{
+    [ObservableProperty]
+    private string _selectedFilter;
+
+    public LogsViewModel(IShell host, ShellState state) : base(host, state)
+    {
+        _selectedFilter = "All";
+    }
+
+    public IReadOnlyList<string> Filters { get; } = ["All", "Blocked", "Allowed"];
+    public bool HasLogs => false;
+    public string ClearLabel => "No logs to clear";
+    public string EmptyTitle => "No DNS query logs yet";
+    public string EmptyText => "Query logs appear here after the filtering engine starts. Logs are stored on this PC only.";
+    public string SortLabel => "Newest first";
+}
+
+public sealed partial class FilterViewModel : PageViewModel
+{
+    [ObservableProperty]
+    private string _searchText = "";
+
+    [ObservableProperty]
+    private string _selectedChip;
+
+    public FilterViewModel(IShell host, ShellState state) : base(host, state)
+    {
+        _selectedChip = "All";
+    }
+
+    public IReadOnlyList<string> Chips { get; } = ["All", "Starred", "Ad Blocking"];
+    public bool HasLists => false;
+    public bool IsSearching => SearchText.Trim().Length > 0;
+    public string EmptyTitle => IsSearching ? "No matches" : "No filter lists yet";
+    public string EmptyText => IsSearching
+        ? "No filter list matches your search."
+        : "Filter downloads and the built-in catalog arrive in Stage 2. This build does not download or apply filter lists.";
+    public string ServiceNote => "Engine: not connected";
+
+    partial void OnSearchTextChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsSearching));
+        OnPropertyChanged(nameof(EmptyTitle));
+        OnPropertyChanged(nameof(EmptyText));
+    }
+
+    [RelayCommand]
+    private void AddFilter() =>
+        Host.ShowOverlay(new InfoSheetViewModel("Add a filter list",
+            "Custom filter lists and URL downloads arrive with the filtering engine in Stage 2."));
+
+    [RelayCommand]
+    private void UpdateAll() =>
+        Host.ShowOverlay(new InfoSheetViewModel("Update filter lists",
+            "Filter updates arrive with the filtering engine in Stage 2. No list was downloaded."));
+}
+
+public sealed partial class FirewallViewModel : PageViewModel
+{
+    [ObservableProperty]
+    private string _selectedAppTab;
+
+    [ObservableProperty]
+    private string _selectedFilter;
+
+    public FirewallViewModel(IShell host, ShellState state) : base(host, state)
+    {
+        _selectedAppTab = "User Apps";
+        _selectedFilter = "All";
+    }
+
+    public IReadOnlyList<string> AppTabs { get; } = ["User Apps", "System Apps"];
+    public IReadOnlyList<string> Filters { get; } = ["All", "Blocked", "Allowed"];
+    public bool IsFirewallAvailable => false;
+    public bool HasApps => false;
+    public string StatusText => "Not available in this build";
+    public string EmptyTitle => "Windows firewall is not set up";
+    public string EmptyText => "Per-app blocking and port rules apply with Windows Filtering Platform (WFP) in a later stage. No app list is shown because no rules can be applied yet.";
+    public string MobileDataNote => "Windows PCs use Wi-Fi and Ethernet. Android's mobile-data rules have no direct Windows equivalent.";
+
+    [RelayCommand]
+    private void OpenPortRules() =>
+        Host.ShowOverlay(new InfoSheetViewModel("Port Rules",
+            "Port rules arrive with the Windows firewall stage. No rule was added."));
+
+    [RelayCommand]
+    private void RefreshApps() =>
+        Host.ShowOverlay(new InfoSheetViewModel("Refresh apps",
+            "The installed app list arrives with the Windows firewall stage."));
+}
+
+public sealed partial class UnavailableViewModel : PageViewModel
+{
+    public UnavailableViewModel(IShell host, ShellState state, string title, string message, string icon = Glyphs.Info)
+        : base(host, state)
+    {
+        Title = title;
+        Message = message;
+        Icon = icon;
+    }
+
+    public string Title { get; }
+    public string Message { get; }
+    public string Icon { get; }
+    public string BackLabel => "Back to Home";
+}
+
+public sealed partial class DnsServerViewModel : PageViewModel
+{
+    [ObservableProperty]
+    private DnsProvider _selectedProvider;
+
+    public DnsServerViewModel(IShell host, ShellState state) : base(host, state)
+    {
+        _selectedProvider = DnsProviderCatalog.Get(Settings.DnsProviderId);
+    }
+
+    public IReadOnlyList<DnsProvider> Providers => DnsProviderCatalog.All;
+    public string EngineNote => "Filtering engine: not running (arrives in Stage 2)";
+    public string ActiveName => SelectedProvider.Name;
+    public string ActiveProtocol => "Plain UDP";
+    public string ActiveAddress => SelectedProvider.Address;
+    public string ActiveFallback => Settings.FallbackDnsAddress;
+    public string ResponseLabel => Settings.DnsResponseType switch
+    {
+        DnsResponseType.Nxdomain => "NXDOMAIN",
+        DnsResponseType.Refused => "REFUSED",
+        _ => $"Custom IP ({Settings.CustomBlockIp})",
+    };
+    public string SortLabel => "Sort: Fastest";
+    public string ProviderCountLabel => $"{Providers.Count} providers";
+
+    partial void OnSelectedProviderChanged(DnsProvider value)
+    {
+        if (value is null) return;
+        Settings.DnsProviderId = value.Id;
+        State.Save();
+        OnPropertyChanged(nameof(ActiveName));
+        OnPropertyChanged(nameof(ActiveAddress));
+    }
+
+    [RelayCommand]
+    private void OpenResponseType() =>
+        Host.ShowOverlay(new DnsResponseSheetViewModel(Host, State), () => OnPropertyChanged(nameof(ResponseLabel)));
+
+    [RelayCommand]
+    private void CheckLeak() =>
+        Host.ShowOverlay(new InfoSheetViewModel("Check DNS leak",
+            "The DNS leak test needs the filtering engine and an authorized leak-test endpoint. It is not available in this build."));
+
+    [RelayCommand]
+    private void PingAll() =>
+        Host.ShowOverlay(new InfoSheetViewModel("Ping all DNS servers",
+            "Latency tests run when the filtering engine is connected in Stage 2. No server was contacted."));
+
+    [RelayCommand]
+    private void FastestDns() =>
+        Host.ShowOverlay(new InfoSheetViewModel("Fastest DNS",
+            "Latency tests run when the filtering engine is connected in Stage 2. No server was contacted."));
+}
+
+public sealed class LanguageViewModel : PageViewModel
+{
+    public LanguageViewModel(IShell host, ShellState state) : base(host, state)
+    {
+    }
+
+    public IReadOnlyList<string> Languages { get; } = ["English"];
+    public string SelectedLanguage { get; set; } = "English";
+    public string SystemLabel => "System language";
+    public string SystemValue => "English (Windows)";
+    public string Note => "English is the only translated language in this build. Vietnamese will be added after translation review.";
+}
+
+public sealed class AboutViewModel : PageViewModel
+{
+    public AboutViewModel(IShell host, ShellState state) : base(host, state)
+    {
+    }
+
+    public string Brand => AppSettings.PlaceholderBrand;
+    public string Version => "0.1.0 — Stage 1 (UI foundation)";
+    public string License => "GPL-3.0";
+    public string BrandNotice => "Sift is the app name for this build. It uses a generic mark; the BlockAds logo and app icon are not used.";
+    public string Attribution => "Derived from the Sift Android project (GPL-3.0). Modified for Windows.";
+    public string PrivacyNote => "All data stays on this PC. There is no telemetry in this build.";
+    public string DataFolderNote => "Settings and rules: %LOCALAPPDATA%\\Sift";
+}

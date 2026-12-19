@@ -13,7 +13,7 @@ import (
 // StampInfo contains parsed information from a DNS Stamp (sdns://).
 type StampInfo struct {
 	Type         string   `json:"type"`         // "PLAIN", "DNSCRYPT", "DOH", "DOT", "DOQ", "ODOH"
-	Protocol     string   `json:"protocol"`     // Protocol name compatible with BlockAds: "PLAIN", "DOH", "DOT", "DOQ", "ODOH"
+	Protocol     string   `json:"protocol"`     // Protocol name compatible with Sift: "PLAIN", "DOH", "DOT", "DOQ", "ODOH"
 	ServerAddr   string   `json:"serverAddr"`   // IP:port or IP
 	Hostname     string   `json:"hostname"`     // Server name (SNI/Host/ProviderName)
 	Path         string   `json:"path"`         // HTTP path for DoH/ODoH

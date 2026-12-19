@@ -355,7 +355,7 @@ func executeInterceptAction(ic PathIntercept, req *http.Request) *http.Response 
 			ProtoMinor:    1,
 			Header:        make(http.Header),
 			ContentLength: 19,
-			Body:          io.NopCloser(strings.NewReader("Blocked by BlockAds")),
+			Body:          io.NopCloser(strings.NewReader("Blocked by Sift")),
 		}
 		resp.Header.Set("Connection", "keep-alive")
 		return resp

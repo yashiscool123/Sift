@@ -96,7 +96,7 @@ func TestCAGenerateAndPersist(t *testing.T) {
 	cm.mu.RLock()
 	ca := cm.caCert
 	cm.mu.RUnlock()
-	if !ca.IsCA || ca.Subject.CommonName != "BlockAds Root CA" {
+	if !ca.IsCA || ca.Subject.CommonName != "Sift Root CA" {
 		t.Errorf("unexpected CA: IsCA=%v CN=%q", ca.IsCA, ca.Subject.CommonName)
 	}
 	if ca.KeyUsage&x509.KeyUsageCertSign == 0 {

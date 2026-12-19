@@ -80,11 +80,11 @@ func testWireGuardDelayWithProtect(configJSON string, timeoutMs int, protectFn f
 		bind = conn.NewDefaultBind()
 	}
 
-	logger := device.NewLogger(device.LogLevelVerbose, "[BlockAds/WG] ")
+	logger := device.NewLogger(device.LogLevelVerbose, "[Sift/WG] ")
 	dev := device.NewDevice(tunDev, bind, logger)
 	defer dev.Close()
 
-	fmt.Fprintf(os.Stderr, "[BlockAds/Go] testWireGuardDelay: endpoint=%s, pubKey=%s, timeout=%dms, protectFn!=nil:%v\n", *targetPeer.Endpoint, targetPeer.PublicKey, timeoutMs, protectFn != nil)
+	fmt.Fprintf(os.Stderr, "[Sift/Go] testWireGuardDelay: endpoint=%s, pubKey=%s, timeout=%dms, protectFn!=nil:%v\n", *targetPeer.Endpoint, targetPeer.PublicKey, timeoutMs, protectFn != nil)
 
 	if err := dev.IpcSet(ipcConf); err != nil {
 		return -1, fmt.Errorf("ipc set: %w", err)
@@ -117,7 +117,7 @@ func testWireGuardDelayWithProtect(configJSON string, timeoutMs int, protectFn f
 		ipc, err := dev.IpcGet()
 		if err == nil && parseLastHandshake(ipc) > 0 {
 			latency := time.Since(start).Milliseconds()
-			fmt.Fprintf(os.Stderr, "[BlockAds/Go] testWireGuardDelay: handshake OK in %d ms for %s\n", latency, *targetPeer.Endpoint)
+			fmt.Fprintf(os.Stderr, "[Sift/Go] testWireGuardDelay: handshake OK in %d ms for %s\n", latency, *targetPeer.Endpoint)
 			return latency, nil
 		}
 		if time.Now().After(nextRetransmit) {
@@ -127,7 +127,7 @@ func testWireGuardDelayWithProtect(configJSON string, timeoutMs int, protectFn f
 	}
 
 	ipc, _ := dev.IpcGet()
-	fmt.Fprintf(os.Stderr, "[BlockAds/Go] testWireGuardDelay: handshake timed out after %d ms for %s. Last IPC: %s\n", timeoutMs, *targetPeer.Endpoint, summarizeIpc(ipc))
+	fmt.Fprintf(os.Stderr, "[Sift/Go] testWireGuardDelay: handshake timed out after %d ms for %s. Last IPC: %s\n", timeoutMs, *targetPeer.Endpoint, summarizeIpc(ipc))
 	return -1, fmt.Errorf("handshake timed out")
 }
 

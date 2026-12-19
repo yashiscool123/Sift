@@ -16,7 +16,7 @@ data class CertInstallationWizardUiState(
     val currentStep: WizardStep = WizardStep.EXPLANATION,
     val certStatus: CertStatus = CertStatus.UNKNOWN,
     val isCertExported: Boolean = false,
-    val fileName: String = "BlockAds-RootCA.crt",
+    val fileName: String = "Sift-RootCA.crt",
     val installSteps: List<String> = emptyList(),
     val brandName: String = ""
 )

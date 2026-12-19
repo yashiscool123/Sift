@@ -22,7 +22,7 @@ import app.pwhs.blockads.utils.CrashReportingManager
 import app.pwhs.blockads.utils.FileLoggingTree
 
 
-class BlockAdsApplication : Application() {
+class SiftApplication : Application() {
     // Run startup DataStore migrations and scheduling off the main looper so Activity
     // attachBaseContext never deadlocks waiting on a Main-bound DataStore edit transform.
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -33,7 +33,7 @@ class BlockAdsApplication : Application() {
         super.onCreate()
         startKoin {
             androidLogger()
-            androidContext(this@BlockAdsApplication)
+            androidContext(this@SiftApplication)
             modules(appModule, updateModule, protonVpnModule)
         }
 
@@ -44,7 +44,7 @@ class BlockAdsApplication : Application() {
         // Plant File logging tree for all builds to allow log export
         Timber.plant(FileLoggingTree(this))
         Timber.i(
-            "=== Process started: BlockAds v%s (%d), pid=%d ===",
+            "=== Process started: Sift v%s (%d), pid=%d ===",
             BuildConfig.VERSION_NAME,
             BuildConfig.VERSION_CODE,
             android.os.Process.myPid()
@@ -57,29 +57,29 @@ class BlockAdsApplication : Application() {
         applicationScope.launch {
             // Restore Crash Reporting & Diagnostic File Logging state dynamically
             val isCrashReportingEnabled = appPreferences.crashReportingEnabled.first()
-            CrashReportingManager.toggleSentry(this@BlockAdsApplication, isCrashReportingEnabled)
+            CrashReportingManager.toggleSentry(this@SiftApplication, isCrashReportingEnabled)
             val isDiagnosticLoggingEnabled = appPreferences.diagnosticLoggingEnabled.first()
-            FileLoggingTree.setEnabled(this@BlockAdsApplication, isDiagnosticLoggingEnabled)
+            FileLoggingTree.setEnabled(this@SiftApplication, isDiagnosticLoggingEnabled)
 
             // Move v6.3.0 single-config users onto the multi-profile schema.
             appPreferences.migrateLegacyWgConfigIfNeeded()
 
-            FilterUpdateScheduler.scheduleFilterUpdate(this@BlockAdsApplication, appPreferences)
-            app.pwhs.blockads.worker.ConfigUpdateScheduler.scheduleConfigUpdate(this@BlockAdsApplication, appPreferences)
-            app.pwhs.blockads.ui.browser.rules.BrowserRuleUpdateWorker.schedule(this@BlockAdsApplication)
-            app.pwhs.blockads.worker.GeoIpUpdateWorker.schedule(this@BlockAdsApplication)
+            FilterUpdateScheduler.scheduleFilterUpdate(this@SiftApplication, appPreferences)
+            app.pwhs.blockads.worker.ConfigUpdateScheduler.scheduleConfigUpdate(this@SiftApplication, appPreferences)
+            app.pwhs.blockads.ui.browser.rules.BrowserRuleUpdateWorker.schedule(this@SiftApplication)
+            app.pwhs.blockads.worker.GeoIpUpdateWorker.schedule(this@SiftApplication)
             app.pwhs.blockads.worker.LogCleanupWorker.syncSchedule(
-                this@BlockAdsApplication,
+                this@SiftApplication,
                 appPreferences.logRetentionDays.first()
             )
 
             // Schedule daily summary only if enabled
             if (appPreferences.dailySummaryEnabled.first()) {
-                DailySummaryScheduler.scheduleDailySummary(this@BlockAdsApplication)
+                DailySummaryScheduler.scheduleDailySummary(this@SiftApplication)
             }
 
             // Warm up GeoIP database on IO thread
-            app.pwhs.blockads.data.geoip.GeoIpLookup.init(this@BlockAdsApplication)
+            app.pwhs.blockads.data.geoip.GeoIpLookup.init(this@SiftApplication)
 
             // Fetch GeoIP database dynamically on fresh install if not present
             if (!geoIpManager.isDatabaseAvailable()) {

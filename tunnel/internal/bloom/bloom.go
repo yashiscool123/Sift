@@ -3,7 +3,7 @@ package bloom
 import (
 	"encoding/binary"
 	"fmt"
-	"golang.org/x/sys/unix"
+	"github.com/nqmgaming/blockads-tunnel/internal/filemap"
 	"hash/fnv"
 	"math"
 	"os"
@@ -153,7 +153,7 @@ func LoadBloomFilter(path string) (*BloomFilter, error) {
 		return nil, fmt.Errorf("file too small to be a valid bloom filter")
 	}
 
-	data, err := unix.Mmap(int(f.Fd()), 0, int(size), unix.PROT_READ, unix.MAP_SHARED)
+	data, err := filemap.Map(f, size)
 	if err != nil {
 		f.Close()
 		return nil, fmt.Errorf("mmap failed: %w", err)
@@ -161,14 +161,14 @@ func LoadBloomFilter(path string) (*BloomFilter, error) {
 
 	magic := binary.BigEndian.Uint32(data[0:4])
 	if magic != bloomMagic {
-		unix.Munmap(data)
+		filemap.Unmap(data)
 		f.Close()
 		return nil, fmt.Errorf("invalid bloom magic: expected %X, got %X", bloomMagic, magic)
 	}
 
 	version := binary.BigEndian.Uint32(data[4:8])
 	if version != bloomVersion {
-		unix.Munmap(data)
+		filemap.Unmap(data)
 		f.Close()
 		return nil, fmt.Errorf("invalid bloom version: expected %d, got %d", bloomVersion, version)
 	}
@@ -178,7 +178,7 @@ func LoadBloomFilter(path string) (*BloomFilter, error) {
 
 	expectedSize := int64(bloomHeaderSize) + int64(bitCount/8)
 	if size < expectedSize {
-		unix.Munmap(data)
+		filemap.Unmap(data)
 		f.Close()
 		return nil, fmt.Errorf("bloom file truncated: expected %d bytes, got %d", expectedSize, size)
 	}
@@ -194,7 +194,7 @@ func LoadBloomFilter(path string) (*BloomFilter, error) {
 // Close unmaps the memory and closes the file.
 func (bf *BloomFilter) Close() {
 	if bf.buffer != nil {
-		unix.Munmap(bf.buffer)
+		filemap.Unmap(bf.buffer)
 		bf.buffer = nil
 	}
 	if bf.file != nil {

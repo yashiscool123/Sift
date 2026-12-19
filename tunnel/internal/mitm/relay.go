@@ -181,7 +181,7 @@ func relayHTTPFlowWithFlow(clientConn, serverConn net.Conn, hostname string, fil
 		reqHost := normalizeHost(req.Host)
 
 		if req.URL != nil && req.URL.Path == "/__blockads_log__" {
-			resp := handleBlockAdsLogBeacon(req, hostname)
+			resp := handleSiftLogBeacon(req, hostname)
 			writeErr := resp.Write(clientConn)
 			if resp.Body != nil {
 				resp.Body.Close()

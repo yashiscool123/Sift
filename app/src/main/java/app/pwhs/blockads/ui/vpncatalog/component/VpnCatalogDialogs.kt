@@ -203,7 +203,7 @@ fun AddVpnServerDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(
-                    text = "Traffic is filtered by BlockAds first. Only allowed traffic goes to this server.",
+                    text = "Traffic is filtered by Sift first. Only allowed traffic goes to this server.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

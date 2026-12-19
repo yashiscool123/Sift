@@ -121,9 +121,6 @@
     <string name="settings_milestone_notifications_desc">הודע לי כאשר אני מגיע לציוני דרך בחסימה</string>
     <string name="settings_firewall">חומת אש</string>
     <string name="settings_sponsor">תמוך בנו (Sponsor)</string>
-    <string name="settings_sponsor_desc">תמוך בפיתוח של BlockAds ב-GitHub</string>
-    <string name="settings_community">קהילה</string>
-    <string name="settings_reddit_desc">הצטרף לקהילה שלנו ב-Reddit</string>
     <string name="settings_telegram_desc">הצטרף לצ\'אט שלנו ב-Telegram</string>
     <string name="settings_root_proxy">מצב Proxy עם Root</string>
     <string name="settings_root_proxy_desc">נתב מחדש DNS דרך iptables במקום VPN (דורש Root)</string>
@@ -140,21 +137,21 @@
     <string name="exclude_lan_title">החרג תעבורת LAN</string>
     <string name="exclude_lan_description">אפשר גישה להתקני רשת מקומית (מדפסות, NAS, שרתים מקומיים) בזמן ש-WireGuard פעיל</string>
     <string name="settings_hide_from_recents_title">הסתר מאפליקציות אחרונות</string>
-    <string name="settings_hide_from_recents_subtitle">הסתר את BlockAds ממסך האפליקציות האחרונות</string>
+    <string name="settings_hide_from_recents_subtitle">הסתר את Sift ממסך האפליקציות האחרונות</string>
     <string name="trusted_networks_title">רשתות מהימנות</string>
-    <string name="trusted_networks_settings_desc">השהיית BlockAds אוטומטית ברשתות Wi-Fi נבחרות</string>
+    <string name="trusted_networks_settings_desc">השהיית Sift אוטומטית ברשתות Wi-Fi נבחרות</string>
     <string name="trusted_networks_toggle">השהיה ברשתות מהימנות</string>
-    <string name="trusted_networks_desc">‏BlockAds נכבה ברשתות ה-Wi-Fi האלה ונדלק שוב כשאתם עוזבים.</string>
+    <string name="trusted_networks_desc">‏Sift נכבה ברשתות ה-Wi-Fi האלה ונדלק שוב כשאתם עוזבים.</string>
     <string name="trusted_networks_add_current">הוספת רשת ה-Wi-Fi הנוכחית</string>
     <string name="trusted_networks_no_wifi">אין חיבור ל-Wi-Fi (או נדרשת הרשאת מיקום)</string>
     <string name="trusted_networks_list_header">רשתות Wi-Fi מהימנות</string>
-    <string name="trusted_networks_empty">אין עדיין רשתות מהימנות. הוסיפו את הנוכחית כדי להשהות שם את BlockAds.</string>
+    <string name="trusted_networks_empty">אין עדיין רשתות מהימנות. הוסיפו את הנוכחית כדי להשהות שם את Sift.</string>
     <string name="trusted_networks_paused_title">מושהה ברשת מהימנה</string>
-    <string name="trusted_networks_paused_text">‏BlockAds מושהה ב-&quot;%1$s&quot; — יחזור אוטומטית כשתעזבו את הרשת.</string>
-    <string name="trusted_networks_paused_text_generic">‏BlockAds מושהה ברשת Wi-Fi מהימנה — יחזור כשתעזבו.</string>
+    <string name="trusted_networks_paused_text">‏Sift מושהה ב-&quot;%1$s&quot; — יחזור אוטומטית כשתעזבו את הרשת.</string>
+    <string name="trusted_networks_paused_text_generic">‏Sift מושהה ברשת Wi-Fi מהימנה — יחזור כשתעזבו.</string>
     <string name="settings_navigation">ניווט</string>
     <string name="milestone_sheet_title">הגעת לאבן דרך בהגנה!</string>
-    <string name="milestone_sheet_subtitle">חסמת בהצלחה %1$s מודעות ומעקבים באמצעות BlockAds.</string>
+    <string name="milestone_sheet_subtitle">חסמת בהצלחה %1$s מודעות ומעקבים באמצעות Sift.</string>
     <string name="milestone_sheet_data_saved">נתונים משוערים שנחסכו</string>
     <string name="milestone_sheet_time_saved">זמן משוער שנחסך</string>
     <string name="milestone_sheet_action">מעולה!</string>
@@ -244,7 +241,7 @@
     <string name="geoip_import_invalid">קובץ מסד נתוני GeoIP לא חוקי</string>
     <string name="geoip_update_success">מסד נתוני GeoIP עודכן בהצלחה</string>
     <string name="routing_mode_sheet_title">מצב ניתוב</string>
-    <string name="routing_mode_sheet_desc">בחר כיצד BlockAds מיירט ומנתב תעבורה במכשיר שלך.</string>
+    <string name="routing_mode_sheet_desc">בחר כיצד Sift מיירט ומנתב תעבורה במכשיר שלך.</string>
     <string name="routing_mode_local_vpn_title">מצב VPN מקומי</string>
     <string name="routing_mode_local_vpn_desc" formatted="false">מסנן תעבורה ישירות במכשיר באמצעות שירות Android VPN. אין צורך ב-root, 100% פרטי.</string>
     <string name="routing_mode_root_proxy_title">מצב Root Proxy</string>
@@ -374,8 +371,8 @@
     <string name="settings_bottom_nav_tab_auto">אוטומטי (ברירת מחדל)</string>
     <string name="settings_bottom_nav_tab_filter">הגדרת מסננים</string>
     <string name="settings_bottom_nav_tab_vpn">VPN ופרוקסי</string>
-    <string name="rate_app_title">נהנה מ-BlockAds?</string>
-    <string name="rate_app_desc">BlockAds חסמה מעל %1$d מודעות עבורך. אם האפליקציה שימושית עבורך, נשמח אם תקדיש רגע לדרג אותנו ב-5 כוכבים ב-Google Play!</string>
+    <string name="rate_app_title">נהנה מ-Sift?</string>
+    <string name="rate_app_desc">Sift חסמה מעל %1$d מודעות עבורך. אם האפליקציה שימושית עבורך, נשמח אם תקדיש רגע לדרג אותנו ב-5 כוכבים ב-Google Play!</string>
     <string name="rate_app_action_rate">דרג ב-5 כוכבים</string>
     <string name="rate_app_action_feedback">שלח משוב</string>
     <string name="rate_app_action_later">אולי מאוחר יותר</string>
@@ -405,7 +402,7 @@
     <string name="app_management_block_rate">שיעور חסימה</string>
     <string name="app_management_top_domains">דומיינים מובילים</string>
     <string name="app_management_no_domains">טרם תועדה פעילות DNS עבור אפליקציה זו.</string>
-    <string name="app_management_vpn_protection">נתב דרך BlockAds VPN</string>
+    <string name="app_management_vpn_protection">נתב דרך Sift VPN</string>
     <string name="settings_home_tips">טיפים במסך הבית</string>
     <string name="settings_home_tips_desc">הצג טיפים שימושיים והצעות לתכונות במסך הבית</string>
     <string name="settings_nav_position">מיקום הניווט</string>
@@ -423,5 +420,4 @@
     <string name="proxy_add_choice_wireguard_file">ייבוא WireGuard (.conf)</string>
     <string name="proxy_add_choice_wireguard_file_desc">ייבוא קובץ תצורה של WireGuard או AmneziaWG</string>
     <string name="settings_telegram_channel">ערוץ Telegram</string>
-    <string name="settings_telegram_channel_desc">עקוב אחר עדכונים והכרזות ב-Telegram</string>
 </resources>

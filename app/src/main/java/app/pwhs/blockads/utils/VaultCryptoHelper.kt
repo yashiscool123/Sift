@@ -43,7 +43,7 @@ object VaultCryptoHelper {
 
     fun decrypt(envelope: String, passphrase: String): String {
         val trimmed = envelope.trim()
-        require(isEncrypted(trimmed)) { "Not an encrypted BlockAds vault" }
+        require(isEncrypted(trimmed)) { "Not an encrypted Sift vault" }
         require(passphrase.isNotEmpty()) { "Passphrase required to unlock encrypted vault" }
         val packed = Base64.decode(trimmed.removePrefix(MAGIC_PREFIX), Base64.DEFAULT)
         require(packed.size > SALT_LEN + IV_LEN) { "Corrupt encrypted vault payload" }

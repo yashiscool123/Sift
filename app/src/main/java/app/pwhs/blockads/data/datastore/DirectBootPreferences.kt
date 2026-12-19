@@ -8,7 +8,7 @@ import android.os.Build
  * DirectBootPreferences stores essential VPN boot & connection state
  * in Device Encrypted (DE) storage via [Context.createDeviceProtectedStorageContext].
  *
- * This allows BlockAds to safely access preferences immediately upon receiving
+ * This allows Sift to safely access preferences immediately upon receiving
  * [android.intent.action.LOCKED_BOOT_COMPLETED] BEFORE the user has unlocked the device
  * with their PIN/pattern/password, preventing telemetry leaks and preserving adblock protection.
  */

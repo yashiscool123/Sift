@@ -39,9 +39,9 @@ class ExportHelperTest {
     fun `writeTextToUri writes content to file uri`() {
         val file = tempFolder.newFile("write_test.txt")
         val fileUri = Uri.fromFile(file)
-        ExportHelper.writeTextToUri(context, fileUri, "Hello BlockAds")
+        ExportHelper.writeTextToUri(context, fileUri, "Hello Sift")
 
-        assertEquals("Hello BlockAds", file.readText())
+        assertEquals("Hello Sift", file.readText())
     }
 
     @Test

@@ -41,6 +41,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -314,9 +315,16 @@ private fun LogEntryRow(
                     )
                 }
                 if (entry.isBlocked && !entry.blockedBy.isNullOrEmpty()) {
+                    val isMlReason = entry.blockedBy.uppercase().startsWith("ML_") ||
+                        entry.blockedBy.equals("ml_classifier", ignoreCase = true)
+                    val blockedByLabel = if (isMlReason) {
+                        stringResource(R.string.block_reason_ml_classifier)
+                    } else {
+                        entry.blockedBy
+                    }
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "[${entry.blockedBy}]",
+                        text = "[$blockedByLabel]",
                         style = MaterialTheme.typography.labelSmall,
                         color = DangerRed,
                     )

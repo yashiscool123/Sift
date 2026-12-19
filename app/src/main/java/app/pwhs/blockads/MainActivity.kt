@@ -26,7 +26,7 @@ import app.pwhs.blockads.utils.QuickImportResult
 import app.pwhs.blockads.service.AdBlockVpnService
 import app.pwhs.blockads.service.IptablesManager
 import app.pwhs.blockads.service.RootProxyService
-import app.pwhs.blockads.ui.BlockAdsApp
+import app.pwhs.blockads.ui.SiftApp
 import app.pwhs.blockads.ui.theme.BlockadsTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -125,7 +125,7 @@ class MainActivity : ComponentActivity() {
             }
 
             BlockadsTheme(themeMode = themeMode, accentColor = accentColor) {
-                BlockAdsApp(
+                SiftApp(
                     showVpnConflictDialog = _showVpnConflictDialog.value,
                     onDismissVpnConflictDialog = { _showVpnConflictDialog.value = false },
                     onShowVpnConflictDialog = { _showVpnConflictDialog.value = true },

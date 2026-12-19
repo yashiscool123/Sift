@@ -325,7 +325,7 @@ func (d *protectedDialer) DialContext(ctx context.Context, network, endpoint str
 }
 
 func logf(format string, args ...any) {
-	log.Printf("[BlockAds/Go] "+format, args...)
+	log.Printf("[Sift/Go] "+format, args...)
 }
 
 type ovpnLogger struct{}

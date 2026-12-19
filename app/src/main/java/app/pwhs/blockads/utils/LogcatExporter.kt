@@ -116,7 +116,7 @@ object LogcatExporter {
         }
 
         sb.appendLine("--- [1] APPLICATION INFO ---")
-        sb.appendLine("  App Name:         BlockAds")
+        sb.appendLine("  App Name:         Sift")
         sb.appendLine("  Package:          ${context.packageName}")
         sb.appendLine("  Version Name:     ${BuildConfig.VERSION_NAME}")
         sb.appendLine("  Version Code:     ${BuildConfig.VERSION_CODE}")
@@ -450,7 +450,7 @@ object LogcatExporter {
             context = context,
             file = reportFile,
             mimeType = "text/plain",
-            subject = "BlockAds Logcat & Diagnostics",
+            subject = "Sift Logcat & Diagnostics",
             chooserTitle = chooserTitle
         )
     }

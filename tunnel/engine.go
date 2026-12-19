@@ -529,7 +529,7 @@ func (e *Engine) isDoHDomain(domain string) bool {
 
 // logf logs a message via Go's standard logger (captured by gomobile GoLog in Android logcat).
 func logf(format string, args ...interface{}) {
-	log.Printf("[BlockAds/Go] "+format, args...)
+	log.Printf("[Sift/Go] "+format, args...)
 }
 
 // ResolveHostForProtection resolves a hostname to an IP address.

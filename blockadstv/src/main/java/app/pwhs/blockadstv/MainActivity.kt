@@ -75,7 +75,7 @@ class MainActivity : AppCompatActivity() {
                     modifier = Modifier.fillMaxSize(),
                     shape = RectangleShape,
                 ) {
-                    BlockAdsTvApp(
+                    SiftTvApp(
                         onRequestVpnPermission = { requestProtectionToggle() },
                         onStopVpn = { ServiceController.requestStop(this@MainActivity) },
                     )
@@ -106,7 +106,7 @@ class MainActivity : AppCompatActivity() {
 }
 
 @Composable
-fun BlockAdsTvApp(
+fun SiftTvApp(
     onRequestVpnPermission: () -> Unit,
     onStopVpn: () -> Unit,
 ) {

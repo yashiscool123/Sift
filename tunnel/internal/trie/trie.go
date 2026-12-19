@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	"golang.org/x/sys/unix"
+	"github.com/nqmgaming/blockads-tunnel/internal/filemap"
 )
 
 const (
@@ -46,7 +46,7 @@ func LoadMmapTrie(path string) (*MmapTrie, error) {
 	}
 
 	// Memory map the file (Read Only)
-	data, err := unix.Mmap(int(f.Fd()), 0, int(size), unix.PROT_READ, unix.MAP_SHARED)
+	data, err := filemap.Map(f, size)
 	if err != nil {
 		f.Close()
 		return nil, fmt.Errorf("mmap failed: %w", err)
@@ -54,14 +54,14 @@ func LoadMmapTrie(path string) (*MmapTrie, error) {
 
 	magic := binary.BigEndian.Uint32(data[0:4])
 	if magic != trieMagic {
-		unix.Munmap(data)
+		filemap.Unmap(data)
 		f.Close()
 		return nil, fmt.Errorf("invalid trie magic: expected %X, got %X", trieMagic, magic)
 	}
 
 	version := binary.BigEndian.Uint32(data[4:8])
 	if version != trieVersion {
-		unix.Munmap(data)
+		filemap.Unmap(data)
 		f.Close()
 		return nil, fmt.Errorf("invalid trie version: expected %d, got %d", trieVersion, version)
 	}
@@ -76,7 +76,7 @@ func LoadMmapTrie(path string) (*MmapTrie, error) {
 // Close unmaps the memory and closes the file.
 func (m *MmapTrie) Close() {
 	if m.buffer != nil {
-		unix.Munmap(m.buffer)
+		filemap.Unmap(m.buffer)
 		m.buffer = nil
 	}
 	if m.file != nil {

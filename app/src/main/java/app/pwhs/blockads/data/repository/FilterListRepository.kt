@@ -5,6 +5,8 @@ import app.pwhs.shared.data.dao.CustomDnsRuleDao
 import app.pwhs.shared.data.dao.FilterListDao
 import app.pwhs.shared.data.dao.WhitelistDomainDao
 import app.pwhs.shared.data.entities.FilterList
+import app.pwhs.shared.ml.MlDomainClassifier
+import app.pwhs.shared.ml.readConfig
 import app.pwhs.blockads.data.remote.FilterDownloadManager
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
@@ -29,7 +31,8 @@ class FilterListRepository(
     private val client: HttpClient,
     private val downloadManager: FilterDownloadManager,
     private val appPreferences: app.pwhs.blockads.data.datastore.AppPreferences? = null,
-    private val seeder: FilterListSeeder = FilterListSeeder(context, filterListDao, client, appPreferences)
+    private val seeder: FilterListSeeder = FilterListSeeder(context, filterListDao, client, appPreferences),
+    private val mlClassifier: MlDomainClassifier = MlDomainClassifier()
 ) {
 
     companion object {
@@ -41,6 +44,7 @@ class FilterListRepository(
         const val BLOCK_REASON_SECURITY = "SECURITY"
         const val BLOCK_REASON_FIREWALL = "FIREWALL"
         const val BLOCK_REASON_UPSTREAM_DNS = "upstream_dns"
+        const val BLOCK_REASON_ML_PREFIX = "ml_"
     }
 
     // Paths to pre-compiled binary files for Go Native Engine (CSV strings)
@@ -137,7 +141,7 @@ class FilterListRepository(
             CustomRuleMatcher.MATCH_BLOCK -> true
             else -> {
                 if (checkDomainAndParents(domain) { whitelistedDomains.contains(it) }) return false
-                false
+                mlClassifier.shouldBlock(domain)
             }
         }
     }
@@ -149,7 +153,11 @@ class FilterListRepository(
                 if (checkDomainAndParents(domain) { whitelistedDomains.contains(it) }) 0L else 1L
             }
             else -> {
-                if (checkDomainAndParents(domain) { whitelistedDomains.contains(it) }) 0L else -1L
+                when {
+                    checkDomainAndParents(domain) { whitelistedDomains.contains(it) } -> 0L
+                    mlClassifier.shouldBlock(domain) -> 1L
+                    else -> -1L
+                }
             }
         }
     }
@@ -162,7 +170,7 @@ class FilterListRepository(
         return when (customRuleMatcher.matchGlobal(domain)) {
             CustomRuleMatcher.MATCH_ALLOW -> ""
             CustomRuleMatcher.MATCH_BLOCK -> BLOCK_REASON_CUSTOM_RULE
-            else -> ""
+            else -> mlClassifier.blockReason(domain)
         }
     }
 
@@ -180,6 +188,7 @@ class FilterListRepository(
         val domains = whitelistDomainDao.getEnabledDomains()
         whitelistedDomains.clear()
         whitelistedDomains.addAll(domains.map { it.lowercase() })
+        appPreferences?.ml?.let { mlClassifier.updateConfig(it.readConfig()) }
         Timber.d("Loaded ${whitelistedDomains.size} whitelisted domains")
     }
 

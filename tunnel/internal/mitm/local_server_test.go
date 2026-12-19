@@ -47,8 +47,8 @@ func serve(t *testing.T, path string) (*http.Response, string) {
 		t.Fatal(err)
 	}
 	resp.Body.Close()
-	// The header map is a literal with the non-canonical key "X-BlockAds".
-	if resp.Request != req || resp.Header["X-BlockAds"][0] != "local-asset-server" {
+	// The header map is a literal with the non-canonical key "X-Sift".
+	if resp.Request != req || resp.Header["X-Sift"][0] != "local-asset-server" {
 		t.Errorf("%s: response not built by buildTextResponse", path)
 	}
 	if cl := resp.Header.Get("Content-Length"); cl != intToStr(len(body)) || resp.ContentLength != int64(len(body)) {
@@ -102,7 +102,7 @@ func TestServeLocalAssetCACert(t *testing.T) {
 	cm, _ := newTestCertManager(t) // registers itself
 	for _, path := range []string{"/cert.crt", "/cert.pem", "/ca.crt"} {
 		resp, body := serve(t, path)
-		if resp.StatusCode != 200 || body != cm.GetCACertPEM() || !strings.Contains(resp.Header.Get("Content-Disposition"), "BlockAds-CA.crt") {
+		if resp.StatusCode != 200 || body != cm.GetCACertPEM() || !strings.Contains(resp.Header.Get("Content-Disposition"), "Sift-CA.crt") {
 			t.Errorf("%s: %d %v", path, resp.StatusCode, resp.Header)
 		}
 	}
@@ -119,7 +119,7 @@ func TestServePerHostScriptlets(t *testing.T) {
 	if !strings.Contains(body, `"set-constant"`) {
 		t.Fatalf("no invocation for a matching host: %q", body)
 	}
-	if _, body := serve(t, "/sl-other.test.js"); !strings.HasPrefix(body, "/* BlockAds: no scriptlets") {
+	if _, body := serve(t, "/sl-other.test.js"); !strings.HasPrefix(body, "/* Sift: no scriptlets") {
 		t.Fatalf("unexpected body for a non-matching host: %q", body)
 	}
 }

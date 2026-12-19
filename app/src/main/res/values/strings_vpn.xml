@@ -2,21 +2,21 @@
 <resources>
     <string name="notification_channel_name">Ad Blocker Service</string>
     <string name="notification_channel_description">Shows when VPN ad blocker is active</string>
-    <string name="vpn_notification_title">BlockAds is active</string>
+    <string name="vpn_notification_title">Sift is active</string>
     <string name="vpn_notification_text">Protecting your device from ads</string>
-    <string name="vpn_notification_reconnecting">BlockAds is reconnecting</string>
+    <string name="vpn_notification_reconnecting">Sift is reconnecting</string>
     <string name="vpn_notification_reconnecting_text">Network changed, reconnecting VPN…</string>
-    <string name="vpn_notification_retrying">BlockAds is retrying</string>
+    <string name="vpn_notification_retrying">Sift is retrying</string>
     <string name="vpn_notification_retry_text">Retry attempt %1$d of %2$d</string>
     <string name="vpn_alert_channel_name">VPN Alerts</string>
     <string name="vpn_alert_channel_description">Important alerts about VPN status changes</string>
     <string name="vpn_revoked_title">Ad blocking stopped</string>
-    <string name="vpn_revoked_text">Another VPN app took over the connection. Tap to re-enable BlockAds.</string>
+    <string name="vpn_revoked_text">Another VPN app took over the connection. Tap to re-enable Sift.</string>
     <string name="vpn_revoked_card_title">Protection Paused</string>
-    <string name="vpn_revoked_card_desc">Another VPN app connected. Your traffic is no longer filtered by BlockAds.</string>
+    <string name="vpn_revoked_card_desc">Another VPN app connected. Your traffic is no longer filtered by Sift.</string>
     <string name="vpn_revoked_action_reconnect">Reconnect</string>
     <string name="vpn_revoked_action_dismiss">Dismiss</string>
-    <string name="vpn_stopped_title">BlockAds is paused</string>
+    <string name="vpn_stopped_title">Sift is paused</string>
     <string name="vpn_stopped_text">Ad blocking is disabled. Tap Enable to resume.</string>
     <string name="vpn_stopped_action_enable">Enable</string>
     <string name="status_protected">Protected</string>
@@ -31,7 +31,7 @@
     <string name="shortcut_toggle_vpn">Toggle Ad Blocking</string>
     <string name="shortcut_toggle_vpn_short">Toggle VPN</string>
     <string name="vpn_conflict_title">Connection Blocked</string>
-    <string name="vpn_conflict_desc">Android only allows one VPN connection at a time. Another VPN is currently active on your device.\n\nPlease disconnect the other VPN first or disable \&quot;Always-on VPN\&quot; in Settings before connecting BlockAds.</string>
+    <string name="vpn_conflict_desc">Android only allows one VPN connection at a time. Another VPN is currently active on your device.\n\nPlease disconnect the other VPN first or disable \&quot;Always-on VPN\&quot; in Settings before connecting Sift.</string>
     <string name="vpn_phase_loading_filters">Loading filter lists…</string>
     <string name="vpn_phase_preparing_dns">Preparing DNS…</string>
     <string name="vpn_phase_establishing">Establishing VPN…</string>
@@ -43,7 +43,7 @@
     <string name="vpn_notification_blocked_today">%1$d ads blocked today</string>
     <string name="vpn_notification_action_pause">Pause 1h</string>
     <string name="vpn_notification_action_stop">Stop</string>
-    <string name="vpn_paused_title">BlockAds paused</string>
+    <string name="vpn_paused_title">Sift paused</string>
     <string name="vpn_paused_text">Ad blocking paused for 1 hour. Will resume automatically.</string>
     <string name="accessibility_toggle_vpn">Toggle VPN protection</string>
     <string name="accessibility_vpn_active">VPN protection is active</string>
@@ -75,17 +75,17 @@
     <string name="wireguard_issue_malformed_allowed_ips">Invalid Allowed IPs: %1$s</string>
     <string name="wireguard_issue_fix_first">Fix \'%1$s\' first: %2$s</string>
     <string name="wireguard_config_invalid_title">WireGuard profile needs fixing</string>
-    <string name="wireguard_config_invalid_text">%1$s. BlockAds stopped rather than run without the tunnel.</string>
+    <string name="wireguard_config_invalid_text">%1$s. Sift stopped rather than run without the tunnel.</string>
     <string name="wireguard_split_dns_placeholder" translatable="false">internal,local,lan,corp</string>
     <string name="wireguard_rename_dialog_title">Rename profile</string>
     <string name="root_not_available">Root access not available. Please grant permission in your root manager (e.g., Magisk/KernelSU).</string>
     <string name="root_proxy_notification_text">Root Proxy mode active — DNS traffic redirected via iptables</string>
-    <string name="root_proxy_start_failed_title">BlockAds failed to start</string>
+    <string name="root_proxy_start_failed_title">Sift failed to start</string>
     <string name="root_proxy_start_failed_text">Could not get root access to start protection. Tap Enable to retry.</string>
     <string name="private_dns_warning_title">Private DNS is on</string>
-    <string name="private_dns_warning_text">Android Private DNS bypasses BlockAds, so filtering may not apply. Set Private DNS to Off or Automatic in system settings.</string>
+    <string name="private_dns_warning_text">Android Private DNS bypasses Sift, so filtering may not apply. Set Private DNS to Off or Automatic in system settings.</string>
     <string name="status_disconnecting">Disconnecting</string>
-    <string name="vpn_notification_stopping">BlockAds is stopping</string>
+    <string name="vpn_notification_stopping">Sift is stopping</string>
     <string name="vpn_notification_stopping_text">Closing VPN tunnel…</string>
     <string name="vpn_notification_action_retry">Retry</string>
     <string name="vpn_notification_no_internet_title">No internet connection</string>
@@ -112,12 +112,12 @@
     <string name="home_tip_feature_https_desc">Block intrusive web and popup ads thoroughly</string>
     <string name="home_tip_feature_https_action">Explore</string>
     <string name="home_tip_feature_wireguard_title">WireGuard VPN</string>
-    <string name="home_tip_feature_wireguard_desc">Use your personal VPN server alongside BlockAds</string>
+    <string name="home_tip_feature_wireguard_desc">Use your personal VPN server alongside Sift</string>
     <string name="home_tip_feature_wireguard_action">Try now</string>
 
     <!-- Tailscale -->
     <string name="tailscale_title">Tailscale</string>
-    <string name="tailscale_subtitle">Connect to your Tailnet alongside BlockAds</string>
+    <string name="tailscale_subtitle">Connect to your Tailnet alongside Sift</string>
     <string name="tailscale_desc">Join your private Tailscale or Headscale network while maintaining all on-device ad blocking and HTTPS filtering.</string>
     <string name="tailscale_sign_in_browser">Sign in with Tailscale</string>
     <string name="tailscale_waiting_auth">Waiting for browser sign-in...</string>
@@ -167,7 +167,7 @@
     <string name="tailscale_ping_self">Cannot ping this device</string>
     <string name="tailscale_vpn_not_running">VPN is disconnected</string>
     <string name="tailscale_vpn_required_title">VPN Required</string>
-    <string name="tailscale_vpn_required_desc">BlockAds VPN must be running to route Tailscale traffic.</string>
+    <string name="tailscale_vpn_required_desc">Sift VPN must be running to route Tailscale traffic.</string>
     <string name="tailscale_start_vpn">Start VPN</string>
     <string name="tailscale_notification_channel_name">Tailscale Network</string>
     <string name="tailscale_notification_channel_desc">Notifications for Tailscale device connections</string>
@@ -188,6 +188,6 @@
     <string name="tailscale_settings_title">Tailscale Settings</string>
     <string name="tailscale_advertise_exit_node">Run as Exit Node</string>
     <string name="tailscale_advertise_exit_node_desc">Allow other devices on your Tailnet to route internet traffic through this device. Also enable in Tailscale Admin Console.</string>
-    <string name="tailscale_adblock_title">BlockAds Tailscale</string>
-    <string name="tailscale_adblock_desc">Filter ads and trackers for devices using this Exit Node. Uses BlockAds\'s configured DNS either way.</string>
+    <string name="tailscale_adblock_title">Sift Tailscale</string>
+    <string name="tailscale_adblock_desc">Filter ads and trackers for devices using this Exit Node. Uses Sift\'s configured DNS either way.</string>
 </resources>

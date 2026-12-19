@@ -298,7 +298,7 @@ object FilterOverlapAnalyzer {
     ): Int {
         var count = 0
         BufferedWriter(OutputStreamWriter(outputStream, Charsets.UTF_8)).use { writer ->
-            writer.write("# BlockAds Combined Deduplicated Rules\n")
+            writer.write("# Sift Combined Deduplicated Rules\n")
             writer.write("# Category: ${category.name}\n")
             writer.write("# Sources: ${sources.joinToString(", ") { it.name }}\n\n")
 

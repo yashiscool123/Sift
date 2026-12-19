@@ -113,7 +113,7 @@
     <string name="update_channel_beta">เบต้า</string>
     <string name="update_channel_nightly">Nightly</string>
     <string name="update_available_title">มีอัปเดตใหม่ (%1$s)</string>
-    <string name="update_available_default_notes">BlockAds TV เวอร์ชันใหม่พร้อมติดตั้งแล้ว</string>
+    <string name="update_available_default_notes">Sift TV เวอร์ชันใหม่พร้อมติดตั้งแล้ว</string>
     <string name="update_action_now">อัปเดตตอนนี้</string>
     <string name="update_action_later">ภายหลัง</string>
     <string name="update_action_skip">ข้ามเวอร์ชันนี้</string>

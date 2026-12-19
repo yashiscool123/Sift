@@ -29,7 +29,7 @@ func TestManifestRegistry_LoadJSONAndMatch(t *testing.T) {
 				"header_rewrites": [
 					{
 						"path_pattern": "^/api/v4/",
-						"set_headers": { "X-BlockAds": "active" }
+						"set_headers": { "X-Sift": "active" }
 					}
 				],
 				"scripts": [
@@ -82,8 +82,8 @@ func TestManifestRegistry_LoadJSONAndMatch(t *testing.T) {
 	if handled {
 		t.Errorf("products endpoint should not be intercepted as response")
 	}
-	if reqOther.Header.Get("X-BlockAds") != "active" {
-		t.Errorf("expected X-BlockAds header to be rewritten")
+	if reqOther.Header.Get("X-Sift") != "active" {
+		t.Errorf("expected X-Sift header to be rewritten")
 	}
 
 	// Test custom scripts

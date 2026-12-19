@@ -86,7 +86,7 @@ class ConnectionQualityProbe(
 
     /**
      * Executes the diagnosis: physical internet reachability, then tunnel engine liveness.
-     * BlockAds excludes itself from its own VPN, so a socket here can never reach the TUN's DNS.
+     * Sift excludes itself from its own VPN, so a socket here can never reach the TUN's DNS.
      */
     suspend fun runDiagnosis(): ProbeResult = withContext(Dispatchers.IO) {
         val start = System.currentTimeMillis()

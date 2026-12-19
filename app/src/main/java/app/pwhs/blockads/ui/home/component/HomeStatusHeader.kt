@@ -86,7 +86,7 @@ fun HomeStatusHeader(
         Spacer(modifier = Modifier.height(12.dp))
 
         if (showTrustedPause) {
-            // Trusted-network pill: shows which Wi-Fi paused BlockAds.
+            // Trusted-network pill: shows which Wi-Fi paused Sift.
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))

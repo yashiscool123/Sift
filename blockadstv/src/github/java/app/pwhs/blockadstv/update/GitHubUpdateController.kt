@@ -54,7 +54,7 @@ class GitHubTvUpdateController(
             withContext(Dispatchers.IO) {
                 val response = httpClient.get(RELEASES_API_URL) {
                     header(HttpHeaders.Accept, "application/vnd.github+json")
-                    header(HttpHeaders.UserAgent, "BlockAds-TV/${BuildConfig.VERSION_NAME}")
+                    header(HttpHeaders.UserAgent, "Sift-TV/${BuildConfig.VERSION_NAME}")
                 }
                 if (!response.status.isSuccess()) {
                     error("GitHub API returned HTTP ${response.status.value}")
@@ -173,7 +173,7 @@ class GitHubTvUpdateController(
         runCatching {
             withContext(Dispatchers.IO) {
                 httpClient.prepareGet(info.downloadUrl) {
-                    header(HttpHeaders.UserAgent, "BlockAds-TV/${BuildConfig.VERSION_NAME}")
+                    header(HttpHeaders.UserAgent, "Sift-TV/${BuildConfig.VERSION_NAME}")
                 }.execute { response ->
                     if (!response.status.isSuccess()) {
                         error("Download failed with HTTP ${response.status.value}")

@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"syscall"
 )
 
 // Start initializes the engine, configures adapters, and begins reading TUN packets.
@@ -42,14 +41,11 @@ func (e *Engine) Start(fd int, protector SocketProtector, wgConfigJSON string) {
 	e.resolver.SetProxyDialer(e.DialProxy)
 	e.mu.Unlock()
 
-	dupFd, err := syscall.Dup(fd)
+	dupFd, err := dupTunFd(fd)
 	if err != nil {
 		logf("Failed to dup TUN fd %d: %v", fd, err)
 		e.running = false
 		return
-	}
-	if err := syscall.SetNonblock(dupFd, true); err != nil {
-		logf("Failed to set TUN fd %d non-blocking: %v", dupFd, err)
 	}
 
 	tunFile := os.NewFile(uintptr(dupFd), "tun")

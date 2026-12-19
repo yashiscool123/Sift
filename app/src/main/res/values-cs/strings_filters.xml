@@ -58,7 +58,7 @@
     <string name="https_filtering_ca_desc">Postupujte podle těchto kroků k nastavení kosmetického filtrování HTTPS:</string>
     <string name="https_filtering_export_ca">Uložit do složky Stahování</string>
     <string name="https_filtering_cert_saved">Certifikát byl uložen do složky Stahování!</string>
-    <string name="https_filtering_install_steps">1. Jděte do Nastavení → Zabezpečení → Šifrování a přihlašovací údaje\n2. Klepněte na „Instalovat certifikát“ → „Certifikát CA“\n3. Vyberte „BlockAds-RootCA.crt“ ze složky Stahování\n4. Potvrďte instalaci</string>
+    <string name="https_filtering_install_steps">1. Jděte do Nastavení → Zabezpečení → Šifrování a přihlašovací údaje\n2. Klepněte na „Instalovat certifikát“ → „Certifikát CA“\n3. Vyberte „Sift-RootCA.crt“ ze složky Stahování\n4. Potvrďte instalaci</string>
     <string name="https_filtering_open_settings">Otevřít nastavení zabezpečení</string>
     <string name="https_filtering_browser_section">Výběr prohlížeče</string>
     <string name="https_filtering_browser_desc">Vyberte prohlížeče, ve kterých chcete skrývat vizuální reklamy. Filtrovány budou pouze vybrané aplikace.</string>
@@ -118,9 +118,9 @@
     <string name="https_wizard_title">Nastavení certifikátu</string>
     <string name="https_wizard_step_indicator_format">Krok %1$d z %2$d: %3$s</string>
     <string name="https_wizard_security_title">Zabezpečení a soukromí</string>
-    <string name="https_wizard_security_desc">Certifikát kořenové CA je generován lokálně ve vašem zařízení a nikdy neopouští váš telefon. BlockAds jej používá výhradně k odstranění reklam na webových stránkách. Citlivé služby, jako jsou bankovní aplikace a účty Google, nejsou nikdy zachyceny.</string>
+    <string name="https_wizard_security_desc">Certifikát kořenové CA je generován lokálně ve vašem zařízení a nikdy neopouští váš telefon. Sift jej používá výhradně k odstranění reklam na webových stránkách. Citlivé služby, jako jsou bankovní aplikace a účty Google, nejsou nikdy zachyceny.</string>
     <string name="https_wizard_explain_title">Proč filtrování HTTPS?</string>
-    <string name="https_wizard_explain_desc">Většina moderních webů a reklam používá šifrovaná připojení HTTPS. Ke skrytí zástupných symbolů reklam, bannerů a vyskakovacích oken vyžaduje BlockAds místní certifikát pro bezpečnou kontrolu a filtrování webových stránek ve vašem zařízení.</string>
+    <string name="https_wizard_explain_desc">Většina moderních webů a reklam používá šifrovaná připojení HTTPS. Ke skrytí zástupných symbolů reklam, bannerů a vyskakovacích oken vyžaduje Sift místní certifikát pro bezpečnou kontrolu a filtrování webových stránek ve vašem zařízení.</string>
     <string name="https_wizard_benefits_title">Klíčové výhody</string>
     <string name="https_wizard_benefit_1">Odstranění reklam na video platformách a zpravodajských webech</string>
     <string name="https_wizard_benefit_2">Skrytí prázdných zástupných symbolů, bannerů a obtěžujících vyskakovacích oken</string>
@@ -139,10 +139,10 @@
     <string name="https_wizard_device_brand_generic">Vaše zařízení Android</string>
     <string name="https_wizard_install_instructions_title">Průvodce krok za krokem</string>
     <string name="https_wizard_checking_title">Ověřování certifikátu…</string>
-    <string name="https_wizard_checking_desc">Skenování úložiště důvěryhodných certifikátů Android pro BlockAds CA…</string>
-    <string name="https_wizard_installed_desc">BlockAds Root CA je ověřen a aktivní v úložišti důvěryhodných certifikátů. Pokročilé filtrování HTTPS je připraveno k použití!</string>
+    <string name="https_wizard_checking_desc">Skenování úložiště důvěryhodných certifikátů Android pro Sift CA…</string>
+    <string name="https_wizard_installed_desc">Sift Root CA je ověřen a aktivní v úložišti důvěryhodných certifikátů. Pokročilé filtrování HTTPS je připraveno k použití!</string>
     <string name="https_wizard_not_installed_title">Certifikát nebyl zjištěn</string>
-    <string name="https_wizard_not_installed_desc">Aplikace BlockAds zatím nenašla certifikát v úložišti důvěryhodných certifikátů. Pokud jste jej právě nainstalovali v Nastavení, klepnutím níže to zkontrolujte znovu.</string>
+    <string name="https_wizard_not_installed_desc">Aplikace Sift zatím nenašla certifikát v úložišti důvěryhodných certifikátů. Pokud jste jej právě nainstalovali v Nastavení, klepnutím níže to zkontrolujte znovu.</string>
     <string name="https_wizard_troubleshooting_title">Tipy pro odstraňování problémů</string>
     <string name="https_wizard_troubleshooting_tip1">Ujistěte se, že jste v Nastavení vybrali možnost „Certifikát CA“ (nikoli Uživatelský certifikát nebo Certifikát VPN a aplikací).</string>
     <string name="https_wizard_troubleshooting_tip2">Při instalaci prostřednictvím modulu Magisk/KernelSU je vyžadován restart zařízení.</string>
@@ -176,7 +176,7 @@
     <string name="filter_category_starred">S hvězdičkou</string>
     <string name="filter_starred_empty">Zatím žádné filtry s hvězdičkou. Klepnutím na ikonu hvězdičky u libovolného filtru jej sem připnete pro rychlý přístup.</string>
     <string name="filter_supported_formats_title">Podporované formáty</string>
-    <string name="filter_supported_formats_desc">BlockAds podporuje všechny standardní syntaxe seznamů blokování a adblocku:</string>
+    <string name="filter_supported_formats_desc">Sift podporuje všechny standardní syntaxe seznamů blokování a adblocku:</string>
     <string name="filter_format_adblock_title">AdBlock / uBlock</string>
     <string name="filter_format_adblock_desc">||example.com^, ||*.domain.com^, $all, $important</string>
     <string name="filter_format_hosts_title">Soubor Hosts</string>

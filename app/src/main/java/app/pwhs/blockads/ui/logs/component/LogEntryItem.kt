@@ -38,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -284,12 +285,20 @@ fun LogEntryItem(
                         app.pwhs.blockads.data.repository.FilterListRepository.BLOCK_REASON_UPSTREAM_DNS, "UPSTREAM_DNS" -> 
                             Triple(stringResource(R.string.block_reason_upstream_dns), app.pwhs.blockads.ui.theme.UpstreamDnsPurple, BlockSource.UPSTREAM_DNS)
                         else -> {
-                            val firstId = entry.blockedBy.split(",").first()
-                            Triple(
-                                filterNames[firstId] ?: entry.blockedBy,
-                                TextSecondary,
-                                BlockSource.resolveSources(entry.blockedBy).first()
-                            )
+                            if (entry.blockedBy.uppercase().startsWith("ML_")) {
+                                Triple(
+                                    stringResource(R.string.block_reason_ml_classifier),
+                                    Color(0xFF0D9488),
+                                    BlockSource.ML_CLASSIFIER
+                                )
+                            } else {
+                                val firstId = entry.blockedBy.split(",").first()
+                                Triple(
+                                    filterNames[firstId] ?: entry.blockedBy,
+                                    TextSecondary,
+                                    BlockSource.resolveSources(entry.blockedBy).first()
+                                )
+                            }
                         }
                     }
 

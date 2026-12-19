@@ -54,7 +54,7 @@ type scriptletBeaconPayload struct {
 	Detail string `json:"detail"`
 }
 
-func handleBlockAdsLogBeacon(req *http.Request, fallbackHost string) *http.Response {
+func handleSiftLogBeacon(req *http.Request, fallbackHost string) *http.Response {
 	if req != nil && req.Body != nil {
 		raw, _ := io.ReadAll(io.LimitReader(req.Body, 8192))
 		req.Body.Close()

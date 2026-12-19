@@ -111,7 +111,7 @@ class FileLoggingTree(context: Context) : Timber.DebugTree() {
 
             synchronized(writeLock) {
                 val timeStamp = dateFormat.format(Date())
-                val logHeader = "$timeStamp $priorityStr/[${tag ?: "BlockAds"}] <$threadName>"
+                val logHeader = "$timeStamp $priorityStr/[${tag ?: "Sift"}] <$threadName>"
                 FileWriter(logFile, true).use { writer ->
                     writer.append("$logHeader: $message\n")
                     stackTrace?.let { writer.append(it).append("\n") }

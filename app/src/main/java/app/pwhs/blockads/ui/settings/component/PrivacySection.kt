@@ -127,7 +127,7 @@ fun PrivacySection(
                                     context = context,
                                     file = reportFile,
                                     mimeType = "text/plain",
-                                    subject = "BlockAds Logcat & Diagnostics",
+                                    subject = "Sift Logcat & Diagnostics",
                                     chooserTitle = resource.getString(R.string.settings_export_logs_chooser_title)
                                 )
                                 if (!shared) {

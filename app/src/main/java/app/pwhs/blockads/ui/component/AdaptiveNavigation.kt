@@ -100,7 +100,7 @@ fun rememberIsTabletOrFold(): Boolean {
 }
 
 @Composable
-fun BlockAdsNavigationBar(
+fun SiftNavigationBar(
     screens: List<BottomBarScreen>,
     currentTab: BottomBarScreen,
     firewallEnabled: Boolean,
@@ -167,7 +167,7 @@ fun BlockAdsNavigationBar(
 }
 
 @Composable
-fun BlockAdsNavigationRail(
+fun SiftNavigationRail(
     screens: List<BottomBarScreen>,
     currentTab: BottomBarScreen,
     firewallEnabled: Boolean,

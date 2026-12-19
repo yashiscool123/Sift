@@ -49,3 +49,11 @@ adguard
 .playwright-mcp/
 .vscode/
 android-re-workspace/
+# Windows port (WPF / .NET) build output
+src/**/bin/
+src/**/obj/
+tests/**/bin/
+tests/**/obj/
+
+# Go helper build output
+native/**/bin/

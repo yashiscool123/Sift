@@ -76,7 +76,7 @@
     <string name="https_filtering_ca_desc">Folgen Sie diesen Schritten zur Einrichtung:</string>
     <string name="https_filtering_export_ca">In Downloads speichern</string>
     <string name="https_filtering_cert_saved">Zertifikat in Downloads gespeichert!</string>
-    <string name="https_filtering_install_steps">1. Einstellungen → Sicherheit → Verschlüsselung &amp; Anmeldedaten\n2. \&quot;Zertifikat installieren\&quot; → \&quot;CA-Zertifikat\&quot;\n3. \&quot;BlockAds-RootCA.crt\&quot; auswählen\n4. Installation bestätigen</string>
+    <string name="https_filtering_install_steps">1. Einstellungen → Sicherheit → Verschlüsselung &amp; Anmeldedaten\n2. \&quot;Zertifikat installieren\&quot; → \&quot;CA-Zertifikat\&quot;\n3. \&quot;Sift-RootCA.crt\&quot; auswählen\n4. Installation bestätigen</string>
     <string name="https_filtering_open_settings">Sicherheitseinstellungen öffnen</string>
     <string name="https_filtering_browser_section">Browser-Auswahl</string>
     <string name="https_filtering_browser_desc">Wählen Sie Browser für kosmetische Filterung aus.</string>
@@ -118,9 +118,9 @@
     <string name="https_wizard_title">Zertifikatseinrichtung</string>
     <string name="https_wizard_step_indicator_format">Schritt %1$d von %2$d: %3$s</string>
     <string name="https_wizard_security_title">Sicherheit &amp; Datenschutz</string>
-    <string name="https_wizard_security_desc">Das Root-CA-Zertifikat wird lokal auf Ihrem Gerät generiert und verlässt Ihr Telefon nie. BlockAds verwendet es ausschließlich, um Werbung auf Websites zu entfernen. Sensible Dienste wie Bank-Apps und Google-Konten werden niemals abgefangen.</string>
+    <string name="https_wizard_security_desc">Das Root-CA-Zertifikat wird lokal auf Ihrem Gerät generiert und verlässt Ihr Telefon nie. Sift verwendet es ausschließlich, um Werbung auf Websites zu entfernen. Sensible Dienste wie Bank-Apps und Google-Konten werden niemals abgefangen.</string>
     <string name="https_wizard_explain_title">Warum HTTPS-Filterung?</string>
-    <string name="https_wizard_explain_desc">Die meisten modernen Websites und Anzeigen verwenden verschlüsselte HTTPS-Verbindungen. Um Werbeplatzhalter, Banner und Popups auszublenden, benötigt BlockAds ein lokales Zertifikat, um Webseiten sicher auf Ihrem Gerät zu prüfen und zu filtern.</string>
+    <string name="https_wizard_explain_desc">Die meisten modernen Websites und Anzeigen verwenden verschlüsselte HTTPS-Verbindungen. Um Werbeplatzhalter, Banner und Popups auszublenden, benötigt Sift ein lokales Zertifikat, um Webseiten sicher auf Ihrem Gerät zu prüfen und zu filtern.</string>
     <string name="https_wizard_benefits_title">Hauptvorteile</string>
     <string name="https_wizard_benefit_1">Beseitigung von Werbung auf Videoplattformen und Nachrichtenseiten</string>
     <string name="https_wizard_benefit_2">Leere Platzhalter, Banner und aufdringliche Popups ausblenden</string>
@@ -139,10 +139,10 @@
     <string name="https_wizard_device_brand_generic">Ihr Android-Gerät</string>
     <string name="https_wizard_install_instructions_title">Schritt-für-Schritt-Anleitung</string>
     <string name="https_wizard_checking_title">Zertifikat wird überprüft…</string>
-    <string name="https_wizard_checking_desc">Android-Vertrauensspeicher wird nach BlockAds CA durchsucht…</string>
-    <string name="https_wizard_installed_desc">BlockAds Root CA ist verifiziert und im Vertrauensspeicher Ihres Geräts aktiv. Die erweiterte HTTPS-Filterung ist einsatzbereit!</string>
+    <string name="https_wizard_checking_desc">Android-Vertrauensspeicher wird nach Sift CA durchsucht…</string>
+    <string name="https_wizard_installed_desc">Sift Root CA ist verifiziert und im Vertrauensspeicher Ihres Geräts aktiv. Die erweiterte HTTPS-Filterung ist einsatzbereit!</string>
     <string name="https_wizard_not_installed_title">Zertifikat nicht erkannt</string>
-    <string name="https_wizard_not_installed_desc">BlockAds hat das Zertifikat noch nicht im Vertrauensspeicher gefunden. Wenn Sie es gerade in den Einstellungen installiert haben, tippen Sie unten, um es erneut zu überprüfen.</string>
+    <string name="https_wizard_not_installed_desc">Sift hat das Zertifikat noch nicht im Vertrauensspeicher gefunden. Wenn Sie es gerade in den Einstellungen installiert haben, tippen Sie unten, um es erneut zu überprüfen.</string>
     <string name="https_wizard_troubleshooting_title">Tipps zur Fehlerbehebung</string>
     <string name="https_wizard_troubleshooting_tip1">Stellen Sie sicher, dass Sie in den Einstellungen \"CA-Zertifikat\" ausgewählt haben (nicht Benutzerzertifikat oder VPN- und App-Benutzerzertifikat).</string>
     <string name="https_wizard_troubleshooting_tip2">Bei der Installation über das Magisk/KernelSU-Modul ist ein Geräteneustart erforderlich.</string>
@@ -176,7 +176,7 @@
     <string name="filter_category_starred">Mit Stern</string>
     <string name="filter_starred_empty">Noch keine Filter mit Stern. Tippe auf das Sternsymbol bei einem beliebigen Filter, um ihn hier für schnellen Zugriff anzupinnen.</string>
     <string name="filter_supported_formats_title">Unterstützte Formate</string>
-    <string name="filter_supported_formats_desc">BlockAds unterstützt alle Standard-Syntaxen für Blocklisten und Adblock:</string>
+    <string name="filter_supported_formats_desc">Sift unterstützt alle Standard-Syntaxen für Blocklisten und Adblock:</string>
     <string name="filter_format_adblock_title">AdBlock / uBlock</string>
     <string name="filter_format_adblock_desc">||example.com^, ||*.domain.com^, $all, $important</string>
     <string name="filter_format_hosts_title">Hosts-Datei</string>

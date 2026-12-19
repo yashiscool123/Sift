@@ -344,7 +344,7 @@ fun BrowserWebView(
                                         if (window.__blockads_video_bridge && window.__blockads_video_bridge.updateMediaState) {
                                             window.__blockads_video_bridge.updateMediaState(
                                                 mediaTitle || 'YouTube',
-                                                mediaArtist || 'BlockAds Browser',
+                                                mediaArtist || 'Sift Browser',
                                                 mediaArt,
                                                 isPlaying,
                                                 mCur,

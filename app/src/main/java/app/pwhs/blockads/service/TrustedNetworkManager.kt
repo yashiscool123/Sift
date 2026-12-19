@@ -29,8 +29,8 @@ import timber.log.Timber
  * Trusted Wi-Fi networks (#197).
  *
  * Watches the connected Wi-Fi SSID and, when "Pause on trusted networks" is
- * enabled, auto-pauses BlockAds on a trusted SSID and auto-resumes when the
- * device leaves it. Registered once from [BlockAdsApplication] so it runs for
+ * enabled, auto-pauses Sift on a trusted SSID and auto-resumes when the
+ * device leaves it. Registered once from [SiftApplication] so it runs for
  * the whole process lifetime.
  *
  * Limitation: auto-resume only fires while the app process is alive. While
@@ -119,14 +119,14 @@ class TrustedNetworkManager(
                     when {
                         // Entered a trusted network while protected → pause.
                         onTrusted && running -> {
-                            Timber.d("Trusted network '$ssid' — pausing BlockAds")
+                            Timber.d("Trusted network '$ssid' — pausing Sift")
                             appPrefs.setPausedByTrusted(true, ssid.orEmpty())
                             ServiceController.requestStop(context)
                             showPausedNotification(ssid.orEmpty())
                         }
                         // Left the trusted network and we had paused → resume.
                         !onTrusted && pausedByUs && !running -> {
-                            Timber.d("Left trusted network (now '$ssid') — resuming BlockAds")
+                            Timber.d("Left trusted network (now '$ssid') — resuming Sift")
                             appPrefs.setPausedByTrusted(false)
                             cancelPausedNotification()
                             ServiceController.requestStart(context)

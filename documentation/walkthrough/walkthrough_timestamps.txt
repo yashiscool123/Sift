@@ -1,0 +1,26 @@
+00:02 Home - Protected (Firewall badge, Local VPN, stats cards)
+00:07 Statistics - Overview cards and activity chart
+00:13 Statistics - scrolled: Traffic Destinations and Reasons for Blocking
+00:21 Logs - All/Blocked/Allowed tabs, filters, request list
+00:25 Logs - request detail bottom sheet
+00:34 Filter Setup - filter cards, stars, toggles
+00:40 EasyPrivacy - filter detail and rule breakdown
+00:46 Firewall - enabled, System Apps list
+00:49 Firewall - User Apps tab
+00:55 Firewall - app rule configuration bottom sheet
+01:02 Domain Rules - Whitelist empty state
+01:05 Domain Rules - Blocklist tab empty state
+01:12 Domain Rules - Quick Rule Presets sheet
+01:20 Domain Rules - Rule Types and Syntax Guide
+01:26 Add Domain - Filter Rule form
+01:40 Add Domain - test domain typed, REJECT policy, rule preview updated
+01:43 Add Domain - cancelled
+01:47 Home - protected state
+01:55 In-app Browser - m.youtube.com with bottom toolbar
+02:01 Home - dashboard edit mode (Remove controls, OK)
+02:08 Settings - Protection section
+02:14 ML Domain Classifier - stats, toggle, pause, exceptions
+02:19 ML Domain Classifier - paused 15 min state
+02:22 ML Domain Classifier - resumed
+02:35 Theme & Colors - theme options and accent colors
+02:40 Home - end of walkthrough

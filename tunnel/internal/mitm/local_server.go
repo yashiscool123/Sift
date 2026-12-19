@@ -50,7 +50,7 @@ func ServeLocalAsset(req *http.Request) *http.Response {
 				"Access-Control-Allow-Headers":         []string{"*"},
 				"Access-Control-Allow-Private-Network": []string{"true"},
 				"Access-Control-Max-Age":               []string{"86400"},
-				"X-BlockAds":                           []string{"local-asset-server"},
+				"X-Sift":                           []string{"local-asset-server"},
 			},
 			ContentLength: 0,
 			Request:       req,
@@ -91,7 +91,7 @@ func serveCSS(req *http.Request) *http.Response {
 	}
 
 	if css == "" {
-		css = "/* BlockAds: no cosmetic rules loaded */"
+		css = "/* Sift: no cosmetic rules loaded */"
 	}
 
 	return buildTextResponse(req, 200, "text/css; charset=utf-8", css)
@@ -139,7 +139,7 @@ func servePerHostCSS(req *http.Request) *http.Response {
 	}
 
 	if css == "" {
-		css = "/* BlockAds: no custom CSS for " + host + " */"
+		css = "/* Sift: no custom CSS for " + host + " */"
 	}
 	return buildTextResponse(req, 200, "text/css; charset=utf-8", css)
 }
@@ -238,7 +238,7 @@ func servePerHostScriptlets(req *http.Request) *http.Response {
 
 	js := jsBuilder.String()
 	if js == "" {
-		js = "/* BlockAds: no scriptlets for " + host + " */"
+		js = "/* Sift: no scriptlets for " + host + " */"
 	}
 	return buildTextResponse(req, 200, "application/javascript; charset=utf-8", js)
 }
@@ -272,7 +272,7 @@ func buildRestrictedResponse(req *http.Request, status int, contentType, body st
 			"Cache-Control":  []string{"no-store"},
 			// Every local-asset response carries the marker, restricted ones included,
 			// so a caller can always tell it apart from an upstream response.
-			"X-BlockAds": []string{"local-asset-server"},
+			"X-Sift": []string{"local-asset-server"},
 		},
 		Body:          readCloserFromString(body),
 		ContentLength: int64(len(body)),
@@ -296,7 +296,7 @@ func buildTextResponse(req *http.Request, status int, contentType, body string) 
 			"Access-Control-Allow-Methods":         []string{"GET, HEAD, OPTIONS"},
 			"Access-Control-Allow-Headers":         []string{"*"},
 			"Access-Control-Allow-Private-Network": []string{"true"},
-			"X-BlockAds":                           []string{"local-asset-server"},
+			"X-Sift":                           []string{"local-asset-server"},
 		},
 		Body:          readCloserFromString(body),
 		ContentLength: int64(len(body)),
@@ -344,7 +344,7 @@ func serveCACert(req *http.Request) *http.Response {
 	certMu.RUnlock()
 
 	if cm == nil {
-		return buildRestrictedResponse(req, 503, "text/plain; charset=utf-8", "BlockAds Root CA not initialized yet")
+		return buildRestrictedResponse(req, 503, "text/plain; charset=utf-8", "Sift Root CA not initialized yet")
 	}
 
 	pemStr := cm.GetCACertPEM()
@@ -353,11 +353,11 @@ func serveCACert(req *http.Request) *http.Response {
 	}
 
 	resp := buildRestrictedResponse(req, 200, "application/x-x509-ca-cert", pemStr)
-	resp.Header.Set("Content-Disposition", `attachment; filename="BlockAds-CA.crt"`)
+	resp.Header.Set("Content-Disposition", `attachment; filename="Sift-CA.crt"`)
 	return resp
 }
 
-// serveLogo returns the official BlockAds SVG launcher icon.
+// serveLogo returns the official Sift SVG launcher icon.
 func serveLogo(req *http.Request) *http.Response {
 	return buildTextResponse(req, 200, "image/svg+xml; charset=utf-8", blockAdsLogoSVG)
 }
@@ -375,7 +375,7 @@ func serveIndex(req *http.Request) *http.Response {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BlockAds Local Proxy</title>
+<title>Sift Local Proxy</title>
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <style>
 :root { --bg: #080b12; --card: #111726; --brand: #00e676; --brand-dark: #00c853; --text: #f3f4f6; --text-muted: #9ca3af; }
@@ -401,10 +401,10 @@ p { color: var(--text-muted); font-size: 0.94rem; line-height: 1.55; margin-bott
 <div class="card">
 <div class="app-logo">%s</div>
 <div class="brand-row">
-<span>BlockAds Official</span>
+<span>Sift Official</span>
 <svg class="verified" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
 </div>
-<h1>BlockAds Local Proxy</h1>
+<h1>Sift Local Proxy</h1>
 <div class="subtitle">%s</div>
 <div class="badge"><span class="badge-dot"></span> %s</div>
 <p>%s</p>

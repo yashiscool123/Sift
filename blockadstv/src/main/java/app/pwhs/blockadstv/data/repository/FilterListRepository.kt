@@ -3,6 +3,9 @@ package app.pwhs.blockadstv.data.repository
 import android.content.Context
 import app.pwhs.shared.data.dao.FilterListDao
 import app.pwhs.shared.data.entities.FilterList
+import app.pwhs.shared.data.prefs.MlClassifierPreferences
+import app.pwhs.shared.ml.MlDomainClassifier
+import app.pwhs.shared.ml.readConfig
 import app.pwhs.blockadstv.data.remote.FilterDownloadManager
 import app.pwhs.blockadstv.data.remote.RemoteFilterList
 import io.ktor.client.HttpClient
@@ -25,6 +28,8 @@ class FilterListRepository(
     private val filterListDao: FilterListDao,
     private val client: HttpClient,
     private val downloadManager: FilterDownloadManager,
+    private val mlPrefs: MlClassifierPreferences? = null,
+    private val mlClassifier: MlDomainClassifier = MlDomainClassifier(),
 ) {
 
     companion object {
@@ -63,12 +68,20 @@ class FilterListRepository(
 
     fun getCosmeticCssPath(): String? = null
 
-    // Simplified blocking checks - Go engine handles most blocking via tries
-    fun isBlocked(domain: String): Boolean = false
-    fun hasCustomRule(domain: String): Long = -1L
-    fun getBlockReason(domain: String): String = ""
+    fun isBlocked(domain: String): Boolean = mlClassifier.shouldBlock(domain)
+
+    fun hasCustomRule(domain: String): Long =
+        if (mlClassifier.shouldBlock(domain)) 1L else -1L
+
+    fun getBlockReason(domain: String): String = mlClassifier.blockReason(domain)
+
+    suspend fun loadMlConfig() {
+        val prefs = mlPrefs ?: return
+        mlClassifier.updateConfig(prefs.readConfig())
+    }
 
     suspend fun seedDefaultsIfNeeded() = withContext(Dispatchers.IO) {
+        loadMlConfig()
         if (app.pwhs.blockadstv.BuildConfig.IS_STORE) {
             val builtIns = filterListDao.getAllSync().filter { it.isBuiltIn }
             if (builtIns.isNotEmpty()) {
@@ -203,6 +216,7 @@ class FilterListRepository(
 
     suspend fun loadAllEnabledFilters(forceDownload: Boolean = false): Result<Int> = withContext(Dispatchers.IO) {
         loadMutex.withLock {
+            loadMlConfig()
             try {
                 val enabledLists = filterListDao.getEnabled()
                 Timber.d("Enabled filters: ${enabledLists.size}")

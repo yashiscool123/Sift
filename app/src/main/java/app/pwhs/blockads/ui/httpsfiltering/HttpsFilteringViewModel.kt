@@ -216,7 +216,7 @@ class HttpsFilteringViewModel(
 
             try {
                 withContext(Dispatchers.IO) {
-                    val fileName = "BlockAds-RootCA.crt"
+                    val fileName = "Sift-RootCA.crt"
                     val legacyFile = platform.saveCertToDownloads(pem, fileName)
                     _certExported.value = true
                     if (legacyFile == null) {

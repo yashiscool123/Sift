@@ -1,7 +1,7 @@
 <div align="center">      
   <img src="fastlane/metadata/android/en-US/images/icon.png" width="128" height="128">
-  <h1>BlockAds</h1>
-  <p><strong>BlockAds</strong> is a free, open-source ad blocker for Android.</p>
+  <h1>Sift</h1>
+  <p><strong>Sift</strong> is a free, open-source ad blocker for Android.</p>
 <p>It blocks ads, trackers, and malware system-wide using local VPN-based DNS filtering — no root required, no data collection.</p>
 <p>Built with Jetpack Compose and Material 3 for a modern, premium experience.</p>
 <p><em>A fork of <a href="https://github.com/pass-with-high-score/blockads-android">pass-with-high-score/blockads-android</a>, baselined at v7.2.2 and further developed by <a href="https://github.com/yashiscool123">yashiscool123</a>.</em></p>
@@ -122,13 +122,13 @@ Blocking an ad removes one request, but the resolver still sees who asked what, 
 ## Community
 
 Join our community:  
-[![Reddit](https://img.shields.io/badge/Reddit-Join%20Community-orange?logo=reddit)](https://www.reddit.com/r/BlockAds/)
+[![Reddit](https://img.shields.io/badge/Reddit-Join%20Community-orange?logo=reddit)](https://www.reddit.com/r/Sift/)
 [![Telegram Channel](https://img.shields.io/badge/Telegram-Channel-blue?logo=telegram)](https://t.me/blockads_android)
 [![Telegram](https://img.shields.io/badge/Telegram-Join%20Chat-blue?logo=telegram)](https://t.me/blockads_android_chat)
 
 ## Sponsor
 
-If you enjoy BlockAds, consider supporting the project! Your sponsorship helps us maintain and
+If you enjoy Sift, consider supporting the project! Your sponsorship helps us maintain and
 improve the app.
 
 [![Sponsor](https://img.shields.io/badge/Sponsor-❤️-red?logo=github-sponsors)](https://github.com/sponsors/yashiscool123)
@@ -176,7 +176,7 @@ improve the app.
 
 ## How It Works
 
-BlockAds routes DNS queries locally either through a VpnService (Vpn Mode) or via iptables redirection (Root Proxy Mode). These queries are matched against loaded filter lists using a memory-efficient Trie data structure. Matching queries are blocked locally, while all other traffic passes through normally — no data leaves your device.
+Sift routes DNS queries locally either through a VpnService (Vpn Mode) or via iptables redirection (Root Proxy Mode). These queries are matched against loaded filter lists using a memory-efficient Trie data structure. Matching queries are blocked locally, while all other traffic passes through normally — no data leaves your device.
 
 When HTTPS Filtering is enabled, a userspace TCP/IP stack (gVisor netstack via tun2socks) terminates each TCP/UDP flow in Go, looks up the owning app UID via Android's `ConnectivityManager.getConnectionOwnerUid()`, and only MITMs flows from selected browsers. Cert-pinned apps and the 284-domain curated passthrough list bypass MITM cleanly. Cosmetic CSS rules and EasyList `##+js(…)` / AdGuard `#%#//scriptlet(…)` scriptlets are injected into HTML responses via a tiny in-memory local asset host.
 
@@ -212,11 +212,11 @@ Everything built **on top of** the v7.2.2 baseline — the enhancements, fixes, 
 ## Contributing
 
 Pull requests and issue reports are welcome.  
-Help us improve BlockAds!
+Help us improve Sift!
 
-### Help us translate BlockAds
+### Help us translate Sift
 
-Want to see BlockAds in your language?  
+Want to see Sift in your language?  
 Open an issue or submit a PR with your translations.
 
 ---

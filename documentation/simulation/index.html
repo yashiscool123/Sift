@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BlockAds 8.4.0 – Windows UI Simulation</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="workspace">
+    <aside class="sim-panel">
+      <div class="sim-brand">
+        <div class="sim-logo">B</div>
+        <div>
+          <h1>BlockAds 8.4.0</h1>
+          <p>Windows UI simulation</p>
+        </div>
+      </div>
+      <p class="sim-lead">Local HTML/CSS/JS reproduction of screens observed in the <code>sle-test</code> Android emulator. No real VPN, DNS filtering, network requests or external links run here.</p>
+      <div class="panel-actions">
+        <button id="btn-onboarding" class="panel-btn">Show onboarding</button>
+        <button id="btn-protected" class="panel-btn">Home (protected)</button>
+        <button id="btn-reset" class="panel-btn">Reset simulation</button>
+      </div>
+      <div class="panel-notes">
+        <h2>Simulation controls</h2>
+        <p>These buttons are outside the simulated app.</p>
+        <ul>
+          <li>Use mouse/touch, scroll wheel and keyboard.</li>
+          <li>Filter updates, imports, backups, update checks and external links are mocked and labelled.</li>
+          <li>Statistics and logs use sample data observed during the walkthrough.</li>
+        </ul>
+      </div>
+    </aside>
+    <main class="device-wrap">
+      <div class="phone" id="phone">
+        <div class="statusbar" aria-hidden="true">
+          <span>12:00</span>
+          <span class="sb-right">
+            <span class="sb-shield">✓</span>
+            <span class="sb-dot"></span>
+            <svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.24 4.24 0 0 0-6 0zm-4-4l2 2a7.07 7.07 0 0 1 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+            <svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M2 22h20V2z"/></svg>
+            <svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+          </span>
+        </div>
+        <div id="app" class="app"></div>
+        <div id="toast" class="toast" role="status"></div>
+      </div>
+      <p class="device-caption">Pixel 5 / Android 14 reference viewport · 412 × 892 CSS px · simulated device</p>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

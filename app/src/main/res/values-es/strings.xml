@@ -41,7 +41,7 @@
     <string name="update_channel_beta">Beta</string>
     <string name="update_channel_nightly">Nightly</string>
     <string name="update_available_title">Actualización disponible (%1$s)</string>
-    <string name="update_available_default_notes">Hay una nueva versión de BlockAds lista para instalar.</string>
+    <string name="update_available_default_notes">Hay una nueva versión de Sift lista para instalar.</string>
     <string name="update_action_now">Actualizar ahora</string>
     <string name="update_action_later">Más tarde</string>
     <string name="update_action_skip">Omitir esta versión</string>

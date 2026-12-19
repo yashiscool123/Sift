@@ -127,9 +127,9 @@ func TestManagerExitNodeSelectionAndLeakGuard(t *testing.T) {
 		t.Fatalf("expected fail-closed leak guard for unknown Tailscale IP 100.99.88.77, got used=%v err=%v", used, err)
 	}
 
-	// 4. BlockAds synthetic DNS IP (100.64.100.1) must NOT be treated as a Tailscale CGNAT peer.
+	// 4. Sift synthetic DNS IP (100.64.100.1) must NOT be treated as a Tailscale CGNAT peer.
 	if IsTailscaleCGNAT(net.ParseIP("100.64.100.1")) || IsTailscaleCGNAT(net.ParseIP("100.64.100.2")) {
-		t.Fatalf("expected BlockAds synthetic TUN/DNS IPs to be excluded from IsTailscaleCGNAT")
+		t.Fatalf("expected Sift synthetic TUN/DNS IPs to be excluded from IsTailscaleCGNAT")
 	}
 
 	// 5. Enabling exit node ID=2 routes 8.8.8.8 to Peer 2.

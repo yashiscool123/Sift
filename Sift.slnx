@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Sift.Core/Sift.Core.csproj" />
+    <Project Path="src/Sift.Desktop/Sift.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Sift.Core.Tests/Sift.Core.Tests.csproj" />
+    <Project Path="tests/Sift.Ui.Tests/Sift.Ui.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,28 @@
+using System.Windows;
+using Sift.Desktop.Infrastructure;
+using Sift.Desktop.Services;
+using Sift.Desktop.ViewModels;
+
+namespace Sift.Desktop;
+
+public partial class App : Application
+{
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        var state = new AppState();
+        ThemeManager.Apply(state.Settings);
+        state.SettingsChanged += () => ThemeManager.Apply(state.Settings);
+        SystemParameters.StaticPropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(SystemParameters.HighContrast))
+                ThemeManager.Apply(state.Settings);
+        };
+
+        var viewModel = new MainViewModel(state);
+        var window = new MainWindow(viewModel);
+        MainWindow = window;
+        window.Show();
+    }
+}

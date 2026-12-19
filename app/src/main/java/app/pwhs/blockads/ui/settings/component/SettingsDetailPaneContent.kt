@@ -15,6 +15,7 @@ import app.pwhs.blockads.ui.httpsfiltering.HttpsDebugLogsScreen
 import app.pwhs.blockads.ui.httpsfiltering.HttpsFilteringScreen
 import app.pwhs.blockads.ui.httpsfiltering.HttpsFilteringSettingsScreen
 import app.pwhs.blockads.ui.httpsfiltering.HttpsSkippedDomainsScreen
+import app.pwhs.blockads.ui.mlclassifier.MlClassifierScreen
 import app.pwhs.blockads.ui.settings.SettingsDetailPane
 import app.pwhs.blockads.ui.settings.SettingsViewModel
 import app.pwhs.blockads.ui.settings.geoip.GeoIpScreen
@@ -129,6 +130,10 @@ fun SettingsDetailPaneContent(
             onNavigateBack = { onChangeDetailPane(SettingsDetailPane.HTTPS_SETTINGS) }
         )
         SettingsDetailPane.GEO_IP -> GeoIpScreen(onNavigateBack = {})
+        SettingsDetailPane.ML_CLASSIFIER -> MlClassifierScreen(
+            showBackButton = false,
+            onNavigateBack = {}
+        )
         SettingsDetailPane.APPEARANCE_THEME -> AppearanceThemeScreen(
             showBackButton = false,
             onNavigateBack = {}

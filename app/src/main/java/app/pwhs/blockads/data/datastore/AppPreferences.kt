@@ -10,6 +10,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import app.pwhs.blockads.data.datastore.prefs.AppearancePreferences
 import app.pwhs.blockads.data.datastore.prefs.DnsPreferences
 import app.pwhs.blockads.data.datastore.prefs.FilterPreferences
+import app.pwhs.shared.data.prefs.MlClassifierPreferences
 import app.pwhs.blockads.data.datastore.prefs.PortFirewallPreferences
 import app.pwhs.blockads.data.datastore.prefs.ShadowsocksPreferences
 import app.pwhs.blockads.data.datastore.prefs.TailscalePreferences
@@ -42,6 +43,7 @@ class AppPreferences internal constructor(
     val shadowsocks = ShadowsocksPreferences(dataStore)
     val tailscale = TailscalePreferences(dataStore)
     val portFirewall = PortFirewallPreferences(dataStore)
+    val ml = MlClassifierPreferences(dataStore)
 
     companion object {
         const val ROUTING_MODE_DIRECT = WireGuardPreferences.ROUTING_MODE_DIRECT
@@ -414,6 +416,7 @@ class AppPreferences internal constructor(
             DnsPreferences.reset(prefs)
             AppearancePreferences.reset(prefs)
             FilterPreferences.reset(prefs)
+            MlClassifierPreferences.reset(prefs)
             WireGuardPreferences.reset(prefs)
             VpnSecurityPreferences.reset(prefs)
         }

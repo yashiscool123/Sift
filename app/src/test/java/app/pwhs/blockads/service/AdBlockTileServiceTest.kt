@@ -108,7 +108,7 @@ class AdBlockTileServiceTest {
 
     @Test
     @Config(sdk = [Build.VERSION_CODES.TIRAMISU])
-    fun `another active VPN starts BlockAds directly to take over tunnel`() {
+    fun `another active VPN starts Sift directly to take over tunnel`() {
         service().onClick()
         assertEquals(AdBlockVpnService.ACTION_START, started()?.action)
     }

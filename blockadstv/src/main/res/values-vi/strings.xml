@@ -121,7 +121,7 @@
     <string name="update_channel_beta">Beta</string>
     <string name="update_channel_nightly">Nightly</string>
     <string name="update_available_title">Có bản cập nhật (%1$s)</string>
-    <string name="update_available_default_notes">Phiên bản BlockAds TV mới đã sẵn sàng để cài đặt.</string>
+    <string name="update_available_default_notes">Phiên bản Sift TV mới đã sẵn sàng để cài đặt.</string>
     <string name="update_action_now">Cập nhật ngay</string>
     <string name="update_action_later">Để sau</string>
     <string name="update_action_skip">Bỏ qua phiên bản này</string>

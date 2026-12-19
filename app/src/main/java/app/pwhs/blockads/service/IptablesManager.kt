@@ -141,7 +141,7 @@ object IptablesManager {
     }
 
     /**
-     * Remove all BlockAds iptables rules and restore Private DNS.
+     * Remove all Sift iptables rules and restore Private DNS.
      * Safe to call multiple times. Uses 2>/dev/null to suppress errors.
      */
     fun teardownRules(): Boolean {

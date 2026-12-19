@@ -187,7 +187,7 @@ func testProxyNodeDelayWithProtect(protocol string, configJSON string, timeoutMs
 
 		_ = conn.SetDeadline(time.Now().Add(perAttemptTimeout))
 
-		req := fmt.Sprintf("GET /generate_204 HTTP/1.1\r\nHost: %s\r\nUser-Agent: BlockAds/1.0\r\nConnection: close\r\n\r\n", ep.host)
+		req := fmt.Sprintf("GET /generate_204 HTTP/1.1\r\nHost: %s\r\nUser-Agent: Sift/1.0\r\nConnection: close\r\n\r\n", ep.host)
 		if _, err := conn.Write([]byte(req)); err != nil {
 			_ = conn.Close()
 			lastErr = fmt.Errorf("write http request (%s): %w", ep.host, err)

@@ -13,7 +13,7 @@ object VpnUtils {
     /**
      * Returns true only if a **third-party** VPN is currently active.
      *
-     * When BlockAds stops its own VPN, the OS VPN transport can linger
+     * When Sift stops its own VPN, the OS VPN transport can linger
      * for 10-15 seconds after we close the TUN fd.  During that window
      * AdBlockVpnService.isRunning is already false (state == STOPPED),
      * so we must also check whether we recently owned the VPN

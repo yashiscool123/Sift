@@ -85,9 +85,6 @@
     <string name="settings_milestone_notifications_desc">Upozornit při dosažení milníku v blokování</string>
     <string name="settings_firewall">Firewall</string>
     <string name="settings_sponsor">Podpořte nás</string>
-    <string name="settings_sponsor_desc">Podpořte vývoj BlockAds na GitHubu</string>
-    <string name="settings_community">Komunita</string>
-    <string name="settings_reddit_desc">Připojte se k naší komunitě na Redditu</string>
     <string name="settings_telegram_desc">Připojte se k našemu chatu na Telegramu</string>
     <string name="settings_about">O aplikaci</string>
     <string name="settings_about_desc">Verze, zásady ochrany soukromí, zdrojový kód</string>
@@ -140,21 +137,21 @@
     <string name="exclude_lan_title">Vyloučit provoz LAN</string>
     <string name="exclude_lan_description">Povolit přístup k zařízením v místní síti (tiskárny, NAS, lokální servery) při aktivním WireGuard</string>
     <string name="settings_hide_from_recents_title">Skrýt z posledních aplikací</string>
-    <string name="settings_hide_from_recents_subtitle">Skrýt BlockAds z obrazovky posledních aplikací</string>
+    <string name="settings_hide_from_recents_subtitle">Skrýt Sift z obrazovky posledních aplikací</string>
     <string name="trusted_networks_title">Důvěryhodné sítě</string>
-    <string name="trusted_networks_settings_desc">Automaticky pozastavit BlockAds ve vybraných Wi-Fi</string>
+    <string name="trusted_networks_settings_desc">Automaticky pozastavit Sift ve vybraných Wi-Fi</string>
     <string name="trusted_networks_toggle">Pozastavit v důvěryhodných sítích</string>
-    <string name="trusted_networks_desc">V těchto Wi-Fi se BlockAds vypne a po odchodu zase zapne.</string>
+    <string name="trusted_networks_desc">V těchto Wi-Fi se Sift vypne a po odchodu zase zapne.</string>
     <string name="trusted_networks_add_current">Přidat aktuální Wi-Fi</string>
     <string name="trusted_networks_no_wifi">Nepřipojeno k Wi-Fi (nebo je třeba oprávnění k poloze)</string>
     <string name="trusted_networks_list_header">Důvěryhodné Wi-Fi sítě</string>
-    <string name="trusted_networks_empty">Zatím žádné důvěryhodné sítě. Přidejte aktuální a BlockAds se v ní pozastaví.</string>
+    <string name="trusted_networks_empty">Zatím žádné důvěryhodné sítě. Přidejte aktuální a Sift se v ní pozastaví.</string>
     <string name="trusted_networks_paused_title">Pozastaveno v důvěryhodné síti</string>
-    <string name="trusted_networks_paused_text">BlockAds je pozastaven v síti &quot;%1$s&quot; — po odchodu se automaticky obnoví.</string>
-    <string name="trusted_networks_paused_text_generic">BlockAds je pozastaven v důvěryhodné Wi-Fi — po odchodu se obnoví.</string>
+    <string name="trusted_networks_paused_text">Sift je pozastaven v síti &quot;%1$s&quot; — po odchodu se automaticky obnoví.</string>
+    <string name="trusted_networks_paused_text_generic">Sift je pozastaven v důvěryhodné Wi-Fi — po odchodu se obnoví.</string>
     <string name="settings_navigation">Navigace</string>
     <string name="milestone_sheet_title">Dosažen milník ochrany!</string>
-    <string name="milestone_sheet_subtitle">Pomocí BlockAds jste úspěšně zablokovali %1$s reklam a sledovačů.</string>
+    <string name="milestone_sheet_subtitle">Pomocí Sift jste úspěšně zablokovali %1$s reklam a sledovačů.</string>
     <string name="milestone_sheet_data_saved">Odhadovaná úspora dat</string>
     <string name="milestone_sheet_time_saved">Odhadovaná úspora času</string>
     <string name="milestone_sheet_action">Skvělé!</string>
@@ -244,7 +241,7 @@
     <string name="geoip_import_invalid">Neplatný soubor databáze GeoIP</string>
     <string name="geoip_update_success">Databáze GeoIP byla úspěšně aktualizována</string>
     <string name="routing_mode_sheet_title">Režim směrování</string>
-    <string name="routing_mode_sheet_desc">Vyberte, jak BlockAds zachycuje a směruje provoz na vašem zařízení.</string>
+    <string name="routing_mode_sheet_desc">Vyberte, jak Sift zachycuje a směruje provoz na vašem zařízení.</string>
     <string name="routing_mode_local_vpn_title">Režim místní VPN</string>
     <string name="routing_mode_local_vpn_desc" formatted="false">Filtruje provoz přímo v zařízení pomocí služby Android VPN. Nevyžaduje root, 100% soukromé.</string>
     <string name="routing_mode_root_proxy_title">Režim Root Proxy</string>
@@ -374,8 +371,8 @@
     <string name="settings_bottom_nav_tab_auto">Automaticky (výchozí)</string>
     <string name="settings_bottom_nav_tab_filter">Nastavení filtrů</string>
     <string name="settings_bottom_nav_tab_vpn">VPN &amp; Proxy</string>
-    <string name="rate_app_title">Líbí se vám BlockAds?</string>
-    <string name="rate_app_desc">BlockAds pro vás zablokoval více než %1$d reklam. Pokud je pro vás aplikace užitečná, věnujte chvilku jejímu hodnocení 5 hvězdičkami na Google Play!</string>
+    <string name="rate_app_title">Líbí se vám Sift?</string>
+    <string name="rate_app_desc">Sift pro vás zablokoval více než %1$d reklam. Pokud je pro vás aplikace užitečná, věnujte chvilku jejímu hodnocení 5 hvězdičkami na Google Play!</string>
     <string name="rate_app_action_rate">Ohodnotit 5 hvězdičkami</string>
     <string name="rate_app_action_feedback">Odeslat zpětnou vazbu</string>
     <string name="rate_app_action_later">Možná později</string>
@@ -405,7 +402,7 @@
     <string name="app_management_block_rate">Míra blokování</string>
     <string name="app_management_top_domains">Nejčastější domény</string>
     <string name="app_management_no_domains">Pro tuto aplikaci zatím nebyla zaznamenána žádná aktivita DNS.</string>
-    <string name="app_management_vpn_protection">Směrovat přes BlockAds VPN</string>
+    <string name="app_management_vpn_protection">Směrovat přes Sift VPN</string>
     <string name="settings_home_tips">Tipy na domovské obrazovce</string>
     <string name="settings_home_tips_desc">Zobrazovat užitečné tipy a návrhy funkcí na domovské obrazovce</string>
     <string name="settings_nav_position">Pozice navigace</string>
@@ -423,5 +420,4 @@
     <string name="proxy_add_choice_wireguard_file">Importovat WireGuard (.conf)</string>
     <string name="proxy_add_choice_wireguard_file_desc">Importovat konfigurační soubor WireGuard nebo AmneziaWG</string>
     <string name="settings_telegram_channel">Kanál na Telegramu</string>
-    <string name="settings_telegram_channel_desc">Sledujte aktualizace a oznámení na Telegramu</string>
 </resources>

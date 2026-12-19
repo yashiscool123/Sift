@@ -61,7 +61,7 @@ class GitHubUpdateController(
             withContext(Dispatchers.IO) {
                 val response = httpClient.get(RELEASES_API_URL) {
                     header(HttpHeaders.Accept, "application/vnd.github+json")
-                    header(HttpHeaders.UserAgent, "BlockAds-Android/${BuildConfig.VERSION_NAME}")
+                    header(HttpHeaders.UserAgent, "Sift-Android/${BuildConfig.VERSION_NAME}")
                 }
                 if (!response.status.isSuccess()) {
                     error("GitHub API returned HTTP ${response.status.value}")
@@ -214,7 +214,7 @@ class GitHubUpdateController(
         runCatching {
             withContext(Dispatchers.IO) {
                 httpClient.prepareGet(info.downloadUrl) {
-                    header(HttpHeaders.UserAgent, "BlockAds-Android/${BuildConfig.VERSION_NAME}")
+                    header(HttpHeaders.UserAgent, "Sift-Android/${BuildConfig.VERSION_NAME}")
                 }.execute { response ->
                     if (!response.status.isSuccess()) {
                         error("Download failed with HTTP ${response.status.value}")

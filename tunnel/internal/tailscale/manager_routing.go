@@ -159,7 +159,7 @@ func (m *Manager) matchPeerLocked(ip net.IP) *Node {
 }
 
 // IsTailscaleCGNAT reports whether ip is inside the Tailscale CGNAT range (100.64.0.0/10)
-// and is not one of BlockAds' internal synthetic TUN/DNS addresses (100.64.100.1, 100.64.100.2).
+// and is not one of Sift' internal synthetic TUN/DNS addresses (100.64.100.1, 100.64.100.2).
 func IsTailscaleCGNAT(ip net.IP) bool {
 	ip4 := ip.To4()
 	if ip4 == nil {

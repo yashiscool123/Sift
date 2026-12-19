@@ -87,7 +87,6 @@
     <string name="settings_category_protection">الحماية</string>
     <string name="settings_category_protection_desc">خادم DNS، البروتوكول، إعادة الاتصال التلقائي</string>
     <string name="settings_clear_logs">مسح جميع السجلات</string>
-    <string name="settings_community">المجتمع</string>
     <string name="settings_daily_summary">ملخص يومي</string>
     <string name="settings_daily_summary_desc">إظهار ملخص الحظر في نهاية اليوم</string>
     <string name="settings_dns_response_type">نوع استجابة DNS</string>
@@ -99,11 +98,9 @@
     <string name="settings_language">اللغة</string>
     <string name="settings_milestone_notifications">إشعارات الإنجازات</string>
     <string name="settings_milestone_notifications_desc">إعلامك عند الوصول إلى إنجازات الحظر</string>
-    <string name="settings_reddit_desc">انضم إلى مجتمعنا على Reddit</string>
     <string name="settings_safe_search">البحث الآمن</string>
     <string name="settings_safe_search_desc">فرض البحث الآمن على محركات البحث المدعومة (Google, Bing)</string>
     <string name="settings_sponsor">رعايتنا</string>
-    <string name="settings_sponsor_desc">ادعم تطوير BlockAds على GitHub</string>
     <string name="settings_telegram_desc">انضم إلى محادثتنا على Telegram</string>
     <string name="settings_theme">السمة</string>
     <string name="settings_theme_dark">داكن</string>
@@ -141,21 +138,21 @@
     <string name="exclude_lan_title">استثناء حركة مرور LAN</string>
     <string name="exclude_lan_description">السماح بالوصول إلى أجهزة الشبكة المحلية (الطابعات، NAS، الخوادم المحلية) أثناء تفعيل WireGuard</string>
     <string name="settings_hide_from_recents_title">إخفاء من التطبيقات الأخيرة</string>
-    <string name="settings_hide_from_recents_subtitle">إخفاء BlockAds من شاشة التطبيقات الأخيرة</string>
+    <string name="settings_hide_from_recents_subtitle">إخفاء Sift من شاشة التطبيقات الأخيرة</string>
     <string name="trusted_networks_title">الشبكات الموثوقة</string>
-    <string name="trusted_networks_settings_desc">إيقاف BlockAds مؤقتًا تلقائيًا على شبكات Wi-Fi محددة</string>
+    <string name="trusted_networks_settings_desc">إيقاف Sift مؤقتًا تلقائيًا على شبكات Wi-Fi محددة</string>
     <string name="trusted_networks_toggle">الإيقاف المؤقت على الشبكات الموثوقة</string>
-    <string name="trusted_networks_desc">يتوقف BlockAds على شبكات Wi-Fi هذه ويعود عند مغادرتها.</string>
+    <string name="trusted_networks_desc">يتوقف Sift على شبكات Wi-Fi هذه ويعود عند مغادرتها.</string>
     <string name="trusted_networks_add_current">إضافة شبكة Wi-Fi الحالية</string>
     <string name="trusted_networks_no_wifi">غير متصل بشبكة Wi-Fi (أو يلزم إذن الموقع)</string>
     <string name="trusted_networks_list_header">شبكات Wi-Fi الموثوقة</string>
-    <string name="trusted_networks_empty">لا توجد شبكات موثوقة بعد. أضِف الشبكة الحالية لإيقاف BlockAds عليها.</string>
+    <string name="trusted_networks_empty">لا توجد شبكات موثوقة بعد. أضِف الشبكة الحالية لإيقاف Sift عليها.</string>
     <string name="trusted_networks_paused_title">متوقف مؤقتًا على شبكة موثوقة</string>
-    <string name="trusted_networks_paused_text">تم إيقاف BlockAds مؤقتًا على &quot;%1$s&quot; — يستأنف تلقائيًا عند مغادرتك للشبكة.</string>
-    <string name="trusted_networks_paused_text_generic">تم إيقاف BlockAds مؤقتًا على شبكة Wi-Fi موثوقة — يستأنف عند المغادرة.</string>
+    <string name="trusted_networks_paused_text">تم إيقاف Sift مؤقتًا على &quot;%1$s&quot; — يستأنف تلقائيًا عند مغادرتك للشبكة.</string>
+    <string name="trusted_networks_paused_text_generic">تم إيقاف Sift مؤقتًا على شبكة Wi-Fi موثوقة — يستأنف عند المغادرة.</string>
     <string name="settings_navigation">التنقل</string>
     <string name="milestone_sheet_title">تم الوصول إلى مرحلة حماية جديدة!</string>
-    <string name="milestone_sheet_subtitle">لقد قمت بحظر %1$s من الإعلانات وأجهزة التتبع بنجاح باستخدام BlockAds.</string>
+    <string name="milestone_sheet_subtitle">لقد قمت بحظر %1$s من الإعلانات وأجهزة التتبع بنجاح باستخدام Sift.</string>
     <string name="milestone_sheet_data_saved">البيانات المقدر توفيرها</string>
     <string name="milestone_sheet_time_saved">الوقت المقدر توفيره</string>
     <string name="milestone_sheet_action">رائع!</string>
@@ -245,7 +242,7 @@
     <string name="geoip_import_invalid">ملف قاعدة بيانات GeoIP غير صالح</string>
     <string name="geoip_update_success">تم تحديث قاعدة بيانات GeoIP بنجاح</string>
     <string name="routing_mode_sheet_title">وضع التوجيه</string>
-    <string name="routing_mode_sheet_desc">اختر كيفية اعتراض BlockAds لحركة المرور وتوجيهها على جهازك.</string>
+    <string name="routing_mode_sheet_desc">اختر كيفية اعتراض Sift لحركة المرور وتوجيهها على جهازك.</string>
     <string name="routing_mode_local_vpn_title">وضع VPN المحلي</string>
     <string name="routing_mode_local_vpn_desc" formatted="false">يقوم بتصفية حركة المرور مباشرة على الجهاز باستخدام خدمة Android VPN. لا يلزم صلاحيات الروت، وهو خاص بنسبة 100%.</string>
     <string name="routing_mode_root_proxy_title">وضع Root Proxy</string>
@@ -375,8 +372,8 @@
     <string name="settings_bottom_nav_tab_auto">تلقائي (افتراضي)</string>
     <string name="settings_bottom_nav_tab_filter">إعداد الفلاتر</string>
     <string name="settings_bottom_nav_tab_vpn">VPN والبروكسي</string>
-    <string name="rate_app_title">هل يعجبك تطبيق BlockAds؟</string>
-    <string name="rate_app_desc">حظر BlockAds أكثر من %1$d إعلان لك. إذا وجدت التطبيق مفيداً، يُرجى تقييمنا بـ 5 نجوم على Google Play!</string>
+    <string name="rate_app_title">هل يعجبك تطبيق Sift؟</string>
+    <string name="rate_app_desc">حظر Sift أكثر من %1$d إعلان لك. إذا وجدت التطبيق مفيداً، يُرجى تقييمنا بـ 5 نجوم على Google Play!</string>
     <string name="rate_app_action_rate">تقييم 5 نجوم</string>
     <string name="rate_app_action_feedback">إرسال تعليقات</string>
     <string name="rate_app_action_later">ربما لاحقاً</string>
@@ -406,7 +403,7 @@
     <string name="app_management_block_rate">معدل الحظر</string>
     <string name="app_management_top_domains">أهم النطاقات</string>
     <string name="app_management_no_domains">لم يتم تسجيل أي نشاط DNS لهذا التطبيق بعد.</string>
-    <string name="app_management_vpn_protection">التوجيه عبر BlockAds VPN</string>
+    <string name="app_management_vpn_protection">التوجيه عبر Sift VPN</string>
     <string name="settings_home_tips">تلميحات الشاشة الرئيسية</string>
     <string name="settings_home_tips_desc">إظهار تلميحات مفيدة واقتراحات للميزات على الشاشة الرئيسية</string>
     <string name="settings_nav_position">موضع شريط التنقل</string>
@@ -424,5 +421,4 @@
     <string name="proxy_add_choice_wireguard_file">استيراد WireGuard (.conf)</string>
     <string name="proxy_add_choice_wireguard_file_desc">استيراد ملف إعداد WireGuard أو AmneziaWG</string>
     <string name="settings_telegram_channel">قناة Telegram</string>
-    <string name="settings_telegram_channel_desc">تابع التحديثات والإعلانات على Telegram</string>
 </resources>

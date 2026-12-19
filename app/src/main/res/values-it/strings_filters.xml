@@ -73,7 +73,7 @@
     <string name="https_filtering_ca_desc">Segui questi passaggi per configurare il filtraggio cosmetico HTTPS:</string>
     <string name="https_filtering_export_ca">Passaggio 1: Salva il certificato in Download</string>
     <string name="https_filtering_cert_saved">Certificato salvato in Download!</string>
-    <string name="https_filtering_install_steps">Passaggio 2: Installa il certificato manualmente:\n\n1. Vai a Impostazioni → Sicurezza → Crittografia &amp; credenziali\n2. Tocca \&quot;Installa un certificato\&quot; → \&quot;Certificato CA\&quot;\n3. Seleziona \&quot;BlockAds-RootCA.crt\&quot; da Download\n4. Conferma l\'installazione</string>
+    <string name="https_filtering_install_steps">Passaggio 2: Installa il certificato manualmente:\n\n1. Vai a Impostazioni → Sicurezza → Crittografia &amp; credenziali\n2. Tocca \&quot;Installa un certificato\&quot; → \&quot;Certificato CA\&quot;\n3. Seleziona \&quot;Sift-RootCA.crt\&quot; da Download\n4. Conferma l\'installazione</string>
     <string name="https_filtering_open_settings">Apri Impostazioni di sicurezza</string>
     <string name="https_filtering_step1_title">Passaggio 1: Salva il certificato</string>
     <string name="https_filtering_step1_desc">Scarica il certificato Root CA sul tuo dispositivo</string>
@@ -118,9 +118,9 @@
     <string name="https_wizard_title">Configurazione certificato</string>
     <string name="https_wizard_step_indicator_format">Passaggio %1$d di %2$d: %3$s</string>
     <string name="https_wizard_security_title">Sicurezza e privacy</string>
-    <string name="https_wizard_security_desc">Il certificato Root CA viene generato localmente sul tuo dispositivo e non lascia mai il telefono. BlockAds lo utilizza rigorosamente per rimuovere gli annunci sui siti web. I servizi sensibili come le app bancarie e gli account Google non vengono mai intercettati.</string>
+    <string name="https_wizard_security_desc">Il certificato Root CA viene generato localmente sul tuo dispositivo e non lascia mai il telefono. Sift lo utilizza rigorosamente per rimuovere gli annunci sui siti web. I servizi sensibili come le app bancarie e gli account Google non vengono mai intercettati.</string>
     <string name="https_wizard_explain_title">Perché il filtraggio HTTPS?</string>
-    <string name="https_wizard_explain_desc">La maggior parte dei siti web e degli annunci moderni utilizza connessioni HTTPS crittografate. Per nascondere segnaposto pubblicitari, banner e popup, BlockAds richiede un certificato locale per ispezionare e filtrare le pagine web in modo sicuro sul tuo dispositivo.</string>
+    <string name="https_wizard_explain_desc">La maggior parte dei siti web e degli annunci moderni utilizza connessioni HTTPS crittografate. Per nascondere segnaposto pubblicitari, banner e popup, Sift richiede un certificato locale per ispezionare e filtrare le pagine web in modo sicuro sul tuo dispositivo.</string>
     <string name="https_wizard_benefits_title">Vantaggi principali</string>
     <string name="https_wizard_benefit_1">Elimina gli annunci sulle piattaforme video e sui siti di notizie</string>
     <string name="https_wizard_benefit_2">Nascondi segnaposto vuoti, banner e popup invasivi</string>
@@ -139,10 +139,10 @@
     <string name="https_wizard_device_brand_generic">Il tuo dispositivo Android</string>
     <string name="https_wizard_install_instructions_title">Guida passo passo</string>
     <string name="https_wizard_checking_title">Verifica del certificato in corso…</string>
-    <string name="https_wizard_checking_desc">Scansione dell\'archivio attendibile di Android per BlockAds CA…</string>
-    <string name="https_wizard_installed_desc">BlockAds Root CA è verificato e attivo nell\'archivio attendibile del dispositivo. Il filtraggio HTTPS avanzato è pronto per l\'uso!</string>
+    <string name="https_wizard_checking_desc">Scansione dell\'archivio attendibile di Android per Sift CA…</string>
+    <string name="https_wizard_installed_desc">Sift Root CA è verificato e attivo nell\'archivio attendibile del dispositivo. Il filtraggio HTTPS avanzato è pronto per l\'uso!</string>
     <string name="https_wizard_not_installed_title">Certificato non rilevato</string>
-    <string name="https_wizard_not_installed_desc">BlockAds non ha ancora trovato il certificato nel tuo archivio attendibile. Se hai appena terminato l\'installazione in Impostazioni, tocca qui sotto per ricontrollare.</string>
+    <string name="https_wizard_not_installed_desc">Sift non ha ancora trovato il certificato nel tuo archivio attendibile. Se hai appena terminato l\'installazione in Impostazioni, tocca qui sotto per ricontrollare.</string>
     <string name="https_wizard_troubleshooting_title">Suggerimenti per la risoluzione dei problemi</string>
     <string name="https_wizard_troubleshooting_tip1">Assicurati di aver selezionato \"Certificato CA\" in Impostazioni (non Certificato utente o Certificato VPN e app).</string>
     <string name="https_wizard_troubleshooting_tip2">Se installato tramite il modulo Magisk/KernelSU, è necessario riavviare il dispositivo.</string>
@@ -176,7 +176,7 @@
     <string name="filter_category_starred">Speciali</string>
     <string name="filter_starred_empty">Nessun filtro speciale al momento. Tocca l\'icona a forma di stella su qualsiasi filtro per fissarlo qui e accedervi rapidamente.</string>
     <string name="filter_supported_formats_title">Formati supportati</string>
-    <string name="filter_supported_formats_desc">BlockAds supporta tutte le sintassi standard di blocklist e adblock:</string>
+    <string name="filter_supported_formats_desc">Sift supporta tutte le sintassi standard di blocklist e adblock:</string>
     <string name="filter_format_adblock_title">AdBlock / uBlock</string>
     <string name="filter_format_adblock_desc">||example.com^, ||*.domain.com^, $all, $important</string>
     <string name="filter_format_hosts_title">File Hosts</string>

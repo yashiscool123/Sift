@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="settings_ml_classifier_title" tools:ignore="MissingTranslation">ML Domain Classifier</string>
+    <string name="settings_ml_classifier_desc" tools:ignore="MissingTranslation">Detect ads, telemetry, trackers, phishing, and DGA domains on device</string>
+    <string name="ml_classifier_hero_title" tools:ignore="MissingTranslation">On-device domain classifier</string>
+    <string name="ml_classifier_hero_desc" tools:ignore="MissingTranslation">Runs in the DNS filter path with no cloud lookup. Target latency is under 0.02 ms.</string>
+    <string name="ml_classifier_status_enabled" tools:ignore="MissingTranslation">Enabled</string>
+    <string name="ml_classifier_status_paused" tools:ignore="MissingTranslation">Paused</string>
+    <string name="ml_classifier_status_disabled" tools:ignore="MissingTranslation">Disabled</string>
+    <string name="ml_classifier_enable" tools:ignore="MissingTranslation">Enable ML classifier</string>
+    <string name="ml_classifier_enable_desc" tools:ignore="MissingTranslation">Score each domain locally and create dynamic block rules in real time</string>
+    <string name="ml_classifier_stats_evaluated" tools:ignore="MissingTranslation">Evaluated</string>
+    <string name="ml_classifier_stats_blocked" tools:ignore="MissingTranslation">Blocked</string>
+    <string name="ml_classifier_stats_latency" tools:ignore="MissingTranslation">Avg latency</string>
+    <string name="ml_classifier_pause_title" tools:ignore="MissingTranslation">Temporarily ignore ML rules</string>
+    <string name="ml_classifier_pause_desc" tools:ignore="MissingTranslation">Pause classifier scoring and dynamic rules. Your custom rules still apply.</string>
+    <string name="ml_classifier_pause_15m" tools:ignore="MissingTranslation">15 min</string>
+    <string name="ml_classifier_pause_1h" tools:ignore="MissingTranslation">1 hour</string>
+    <string name="ml_classifier_pause_24h" tools:ignore="MissingTranslation">24 hours</string>
+    <string name="ml_classifier_resume" tools:ignore="MissingTranslation">Resume</string>
+    <string name="ml_classifier_paused_until" tools:ignore="MissingTranslation">Paused until %s</string>
+    <string name="ml_classifier_paused_toast" tools:ignore="MissingTranslation">ML classifier paused</string>
+    <string name="ml_classifier_resumed_toast" tools:ignore="MissingTranslation">ML classifier resumed</string>
+    <string name="ml_classifier_enabled_toast" tools:ignore="MissingTranslation">ML classifier enabled</string>
+    <string name="ml_classifier_disabled_toast" tools:ignore="MissingTranslation">ML classifier disabled</string>
+    <string name="ml_classifier_exceptions_title" tools:ignore="MissingTranslation">Exceptions</string>
+    <string name="ml_classifier_exceptions_desc" tools:ignore="MissingTranslation">These domains and their subdomains bypass ML classifier rules.</string>
+    <string name="ml_classifier_exceptions_empty" tools:ignore="MissingTranslation">No exceptions yet.</string>
+    <string name="ml_classifier_add_exception" tools:ignore="MissingTranslation">Add exception</string>
+    <string name="ml_classifier_exception_hint" tools:ignore="MissingTranslation">example.com</string>
+    <string name="ml_classifier_exception_invalid" tools:ignore="MissingTranslation">Enter a valid domain</string>
+    <string name="ml_classifier_exception_exists" tools:ignore="MissingTranslation">Domain is already excepted</string>
+    <string name="ml_classifier_exception_added" tools:ignore="MissingTranslation">Exception added: %s</string>
+    <string name="ml_classifier_exception_removed" tools:ignore="MissingTranslation">Exception removed</string>
+    <string name="ml_classifier_dynamic_title" tools:ignore="MissingTranslation">Dynamic rules</string>
+    <string name="ml_classifier_dynamic_desc" tools:ignore="MissingTranslation">Created in real time when the classifier blocks a domain.</string>
+    <string name="ml_classifier_dynamic_empty" tools:ignore="MissingTranslation">No dynamic rules yet.</string>
+    <string name="ml_classifier_dynamic_clear" tools:ignore="MissingTranslation">Clear all</string>
+    <string name="ml_classifier_dynamic_cleared" tools:ignore="MissingTranslation">Dynamic rules cleared</string>
+    <string name="ml_classifier_dynamic_removed" tools:ignore="MissingTranslation">Dynamic rule removed</string>
+    <string name="ml_classifier_dynamic_score" tools:ignore="MissingTranslation">score %d</string>
+    <string name="ml_classifier_allow" tools:ignore="MissingTranslation">Allow</string>
+    <string name="ml_classifier_remove" tools:ignore="MissingTranslation">Remove</string>
+    <string name="ml_classifier_dialog_title" tools:ignore="MissingTranslation">Add ML exception</string>
+    <string name="ml_classifier_add" tools:ignore="MissingTranslation">Add</string>
+    <string name="ml_classifier_cancel" tools:ignore="MissingTranslation">Cancel</string>
+    <string name="ml_classifier_close" tools:ignore="MissingTranslation">Close</string>
+    <string name="ml_category_ads" tools:ignore="MissingTranslation">Advertising</string>
+    <string name="ml_category_telemetry" tools:ignore="MissingTranslation">Telemetry</string>
+    <string name="ml_category_tracking" tools:ignore="MissingTranslation">Tracking</string>
+    <string name="ml_category_phishing" tools:ignore="MissingTranslation">Phishing</string>
+    <string name="ml_category_dga" tools:ignore="MissingTranslation">DGA</string>
+    <string name="block_reason_ml_classifier" tools:ignore="MissingTranslation">ML Classifier</string>
+</resources>

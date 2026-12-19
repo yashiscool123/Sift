@@ -113,7 +113,7 @@
     <string name="update_channel_beta">Beta</string>
     <string name="update_channel_nightly">Nightly</string>
     <string name="update_available_title">Güncelleme Mevcut (%1$s)</string>
-    <string name="update_available_default_notes">Yeni BlockAds TV sürümü yüklenmeye hazır.</string>
+    <string name="update_available_default_notes">Yeni Sift TV sürümü yüklenmeye hazır.</string>
     <string name="update_action_now">Şimdi Güncelle</string>
     <string name="update_action_later">Sonra</string>
     <string name="update_action_skip">Bu sürümü atla</string>

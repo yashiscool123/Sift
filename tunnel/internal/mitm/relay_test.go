@@ -181,7 +181,7 @@ func TestRelayHTTPFlowEarlyResponses(t *testing.T) {
 		body      string
 	}{
 		{"local asset", "GET /health HTTP/1.1\r\nHost: local.pwhs.app:443\r\n\r\n", 200, `{"status":"ok"`},
-		{"blocked third party", "GET / HTTP/1.1\r\nHost: tracker.example\r\n\r\n", 403, "Blocked by BlockAds"},
+		{"blocked third party", "GET / HTTP/1.1\r\nHost: tracker.example\r\n\r\n", 403, "Blocked by Sift"},
 		{"ad path", "GET /pagead/x.gif HTTP/1.1\r\nHost: site.example\r\n\r\n", 204, ""},
 		// The flow's own host is never blocked mid-stream.
 		{"own host", "GET /page.js HTTP/1.1\r\nHost: site.example\r\n\r\n", 200, "upstream"},

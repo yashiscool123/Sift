@@ -68,7 +68,7 @@ object SupportIntentHelper {
         val diagnostics = buildDiagnosticInfo(errorInfo)
         val subject = "[Bug Report] ${errorInfo.title}"
         val body = """
-            Hello BlockAds Team,
+            Hello Sift Team,
 
             I encountered the following issue in the app:
             ${errorInfo.message}
@@ -87,7 +87,7 @@ object SupportIntentHelper {
 
     fun copyDiagnostics(context: Context, errorInfo: SupportErrorInfo) {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        val clip = ClipData.newPlainText("BlockAds_Error_Diagnostics", buildDiagnosticInfo(errorInfo))
+        val clip = ClipData.newPlainText("Sift_Error_Diagnostics", buildDiagnosticInfo(errorInfo))
         clipboard?.setPrimaryClip(clip)
         Toast.makeText(context, context.getString(R.string.support_copied), Toast.LENGTH_SHORT).show()
     }

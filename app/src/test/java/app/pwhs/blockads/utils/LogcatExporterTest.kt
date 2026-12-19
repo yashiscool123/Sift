@@ -32,7 +32,7 @@ class LogcatExporterTest {
 
         assertTrue(info.contains("BLOCKADS DIAGNOSTIC & LOGCAT REPORT"))
         assertTrue(info.contains("--- [1] APPLICATION INFO ---"))
-        assertTrue(info.contains("App Name:         BlockAds"))
+        assertTrue(info.contains("App Name:         Sift"))
         assertTrue(info.contains("Package:          ${context.packageName}"))
         assertTrue(info.contains("Process Uptime:"))
         assertTrue(info.contains("Local File Logs:"))
@@ -118,7 +118,7 @@ class LogcatExporterTest {
     fun `extractErrorSummary surfaces warnings errors and lifecycle events without debug noise`() {
         val appLogs = """
             2026-11-29 21:20:58.489 D/[NetworkMonitor] <main>: Network available: 188
-            2026-11-29 21:20:58.500 I/[BlockAdsApplication] <main>: === Process started: BlockAds v7.2.2 (71), pid=21837 ===
+            2026-11-29 21:20:58.500 I/[SiftApplication] <main>: === Process started: Sift v7.2.2 (71), pid=21837 ===
             2026-11-29 21:21:01.000 W/[AdBlockVpnService] <main>: VPN service onDestroy called (state=RUNNING)
             2026-11-29 21:21:02.000 E/[VpnSessionController] <worker>: Failed to establish VPN
         """.trimIndent()

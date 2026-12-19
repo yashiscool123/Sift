@@ -9,10 +9,10 @@
     <string name="home_recent_blocked">Truy vấn gần đây</string>
     <string name="home_top_blocked">Tên miền hàng đầu</string>
     <string name="test_block_ads">Kiểm tra phân giải DNS</string>
-    <string name="vpn_notification_stopping">ZephyrNG đang dừng</string>
-    <string name="vpn_paused_title">ZephyrNG đã tạm dừng</string>
+    <string name="vpn_notification_stopping">Sift đang dừng</string>
+    <string name="vpn_paused_title">Sift đã tạm dừng</string>
     <string name="vpn_paused_text">Đường hầm DNS tạm dừng trong 1 giờ. Sẽ tự động tiếp tục.</string>
-    <string name="private_dns_warning_text">Private DNS của Android có thể bỏ qua ZephyrNG. Hãy tắt hoặc để Tự động trong Cài đặt hệ thống.</string>
+    <string name="private_dns_warning_text">Private DNS của Android có thể bỏ qua Sift. Hãy tắt hoặc để Tự động trong Cài đặt hệ thống.</string>
     <string name="home_tip_feature_wireguard_desc">Kết nối đến máy chủ WireGuard và Proxy tốc độ cao</string>
     <string name="accessibility_toggle_vpn">Bật/tắt đường hầm VPN</string>
     <string name="accessibility_vpn_active">Đường hầm VPN đang hoạt động</string>

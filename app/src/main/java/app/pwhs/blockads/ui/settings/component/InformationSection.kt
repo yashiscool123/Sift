@@ -127,7 +127,7 @@ fun InformationSection(
                 title = stringResource(R.string.settings_sponsor),
                 desc = stringResource(R.string.settings_sponsor_desc),
                 onClick = {
-                    val uri = "https://github.com/sponsors/pass-with-high-score".toUri()
+                    val uri = "https://buymeacoffee.com/yashiscool123".toUri()
                     context.startActivity(Intent(Intent.ACTION_VIEW, uri))
                 }
             )

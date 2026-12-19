@@ -3,7 +3,7 @@
     <!-- Certificate Status Card -->
     <string name="cert_status_installed">CA certificate is installed and trusted. Advanced HTTPS ad-blocking is ready.</string>
     <string name="cert_status_checking">Checking certificate in device secure storage…</string>
-    <string name="cert_status_not_installed">BlockAds CA certificate is required to decrypt and filter ads on HTTPS web connections.</string>
+    <string name="cert_status_not_installed">Sift CA certificate is required to decrypt and filter ads on HTTPS web connections.</string>
     <string name="cert_action_check_again">Check again</string>
     <string name="cert_action_reinstall">Reinstall</string>
     <string name="cert_action_install">Install certificate</string>
@@ -16,7 +16,7 @@
     <string name="device_step_samsung_more_security">Scroll down and select More security settings</string>
     <string name="device_step_samsung_install_from_storage">Select Install from device storage</string>
     <string name="device_step_samsung_ca_cert_confirm">Select CA certificate and confirm \'Install anyway\'</string>
-    <string name="device_step_select_downloaded_cert">Select the downloaded BlockAds-RootCA.crt file</string>
+    <string name="device_step_select_downloaded_cert">Select the downloaded Sift-RootCA.crt file</string>
     <string name="device_step_samsung_biometrics">Select Biometrics and security</string>
     <string name="device_step_samsung_other_security">Select Other security settings</string>
     <string name="device_step_samsung_ca_cert_warn">Select CA certificate and confirm warning</string>
@@ -26,7 +26,7 @@
     <string name="device_step_google_more_security">Select More security settings</string>
     <string name="device_step_google_encryption_credentials">Select Encryption &amp; credentials</string>
     <string name="device_step_google_install_ca_cert">Select Install a certificate &gt; CA certificate</string>
-    <string name="device_step_google_confirm_and_select">Tap \'Install anyway\' and select BlockAds-RootCA.crt</string>
+    <string name="device_step_google_confirm_and_select">Tap \'Install anyway\' and select Sift-RootCA.crt</string>
     <string name="device_step_google_security_encryption">Select Security &gt; Encryption &amp; credentials</string>
     <string name="device_step_google_install_certificate">Select Install a certificate</string>
     <string name="device_step_google_ca_cert_confirm">Select CA certificate and confirm</string>
@@ -34,7 +34,7 @@
     <string name="device_step_xiaomi_passwords_security">Select Passwords &amp; security</string>
     <string name="device_step_xiaomi_privacy_encryption">Select Privacy &gt; Encryption &amp; credentials</string>
     <string name="device_step_xiaomi_install_ca">Select Install a certificate &gt; CA certificate</string>
-    <string name="device_step_xiaomi_confirm_select">Confirm warning and select BlockAds-RootCA.crt</string>
+    <string name="device_step_xiaomi_confirm_select">Confirm warning and select Sift-RootCA.crt</string>
     <string name="device_step_oppo_security_more">Select Security &gt; More security settings</string>
     <string name="device_step_oppo_credential_storage">Select Credential storage</string>
     <string name="device_step_oppo_install_ca">Select Install from device storage &gt; CA certificate</string>
@@ -43,5 +43,5 @@
     <string name="device_step_generic_search_certificate">Search \'Certificate\' in the search bar</string>
     <string name="device_step_generic_choose_ca">Select \'CA certificate\' or \'Install from storage\'</string>
     <string name="device_step_generic_confirm">Confirm \'Install anyway\' if prompted</string>
-    <string name="device_step_generic_select_downloads">Select BlockAds-RootCA.crt from Downloads folder</string>
+    <string name="device_step_generic_select_downloads">Select Sift-RootCA.crt from Downloads folder</string>
 </resources>

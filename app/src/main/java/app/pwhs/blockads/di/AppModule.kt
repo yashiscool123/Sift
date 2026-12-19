@@ -4,6 +4,8 @@ import app.pwhs.blockads.BuildConfig
 import app.pwhs.blockads.data.AppDatabase
 import app.pwhs.shared.data.dao.FirewallRuleDao
 import app.pwhs.blockads.data.datastore.AppPreferences
+import app.pwhs.shared.ml.MlClassifierSettings
+import app.pwhs.shared.ml.MlDomainClassifier
 import app.pwhs.blockads.data.remote.FilterDownloadManager
 import app.pwhs.blockads.data.remote.api.CustomFilterApi
 import app.pwhs.blockads.data.repository.CustomFilterManager
@@ -18,6 +20,7 @@ import app.pwhs.blockads.ui.filter.overlap.FilterOverlapViewModel
 import app.pwhs.blockads.ui.filter.FilterSetupViewModel
 import app.pwhs.blockads.ui.home.HomeViewModel
 import app.pwhs.blockads.ui.logs.LogViewModel
+import app.pwhs.blockads.ui.mlclassifier.MlClassifierViewModel
 import app.pwhs.blockads.ui.onboarding.OnboardingViewModel
 import app.pwhs.blockads.ui.appearance.AppearanceViewModel
 import app.pwhs.blockads.ui.settings.SettingsViewModel
@@ -109,6 +112,8 @@ val appModule = module {
     }
 
     // Repository
+    single { MlDomainClassifier() }
+    single { MlClassifierSettings(prefs = get<AppPreferences>().ml, classifier = get()) }
     single { FilterDownloadManager(androidContext(), get()) }
     single {
         FilterListRepository(
@@ -118,7 +123,8 @@ val appModule = module {
             customDnsRuleDao = get(),
             client = get(),
             downloadManager = get(),
-            appPreferences = get()
+            appPreferences = get(),
+            mlClassifier = get()
         )
     }
     single { CustomFilterApi(get()) }
@@ -367,6 +373,12 @@ val appModule = module {
             platform = get(),
             geoIpManager = get(),
             appPreferences = get()
+        )
+    }
+    viewModel {
+        MlClassifierViewModel(
+            settings = get(),
+            classifier = get()
         )
     }
 

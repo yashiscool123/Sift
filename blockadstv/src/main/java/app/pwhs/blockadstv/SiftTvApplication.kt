@@ -14,7 +14,7 @@ import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
 import timber.log.Timber
 
-class BlockAdsTvApplication : Application() {
+class SiftTvApplication : Application() {
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -27,7 +27,7 @@ class BlockAdsTvApplication : Application() {
 
         startKoin {
             androidLogger()
-            androidContext(this@BlockAdsTvApplication)
+            androidContext(this@SiftTvApplication)
             modules(tvAppModule, tvUpdateModule)
         }
 

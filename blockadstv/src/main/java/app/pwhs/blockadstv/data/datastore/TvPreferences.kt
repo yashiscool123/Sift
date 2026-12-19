@@ -15,6 +15,7 @@ import app.pwhs.shared.data.entities.ProxyProfileList
 import app.pwhs.shared.data.entities.ProxySubscription
 import app.pwhs.shared.data.entities.ProxySubscriptionList
 import app.pwhs.blockadstv.update.UpdatePreferencesStore
+import app.pwhs.shared.data.prefs.MlClassifierPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -22,6 +23,8 @@ import kotlinx.coroutines.flow.map
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "blockadstv_prefs")
 
 class TvPreferences(private val context: Context) : UpdatePreferencesStore {
+
+    val ml = MlClassifierPreferences(context.dataStore)
 
     companion object {
         private val KEY_VPN_ENABLED = booleanPreferencesKey("vpn_enabled")

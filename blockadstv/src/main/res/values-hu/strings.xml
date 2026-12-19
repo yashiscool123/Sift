@@ -100,7 +100,7 @@
     <string name="update_channel_beta">Béta</string>
     <string name="update_channel_nightly">Nightly</string>
     <string name="update_available_title">Frissítés érhető el (%1$s)</string>
-    <string name="update_available_default_notes">A BlockAds TV új verziója készen áll a telepítésre.</string>
+    <string name="update_available_default_notes">A Sift TV új verziója készen áll a telepítésre.</string>
     <string name="update_action_now">Frissítés most</string>
     <string name="update_action_later">Később</string>
     <string name="update_action_skip">Verzió kihagyása</string>

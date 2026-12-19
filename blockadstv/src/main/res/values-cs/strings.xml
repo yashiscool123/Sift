@@ -113,7 +113,7 @@
     <string name="update_channel_beta">Beta</string>
     <string name="update_channel_nightly">Nightly</string>
     <string name="update_available_title">K dispozici je aktualizace (%1$s)</string>
-    <string name="update_available_default_notes">Nová verze BlockAds TV je připravena k instalaci.</string>
+    <string name="update_available_default_notes">Nová verze Sift TV je připravena k instalaci.</string>
     <string name="update_action_now">Aktualizovat</string>
     <string name="update_action_later">Později</string>
     <string name="update_action_skip">Přeskočit tuto verzi</string>

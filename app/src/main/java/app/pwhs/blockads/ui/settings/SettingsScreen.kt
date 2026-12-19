@@ -59,7 +59,6 @@ import app.pwhs.blockads.ui.event.UiEventEffect
 import app.pwhs.blockads.ui.logs.dialog.ConfirmClearLogDialog
 import app.pwhs.blockads.ui.settings.component.AdvancedSection
 import app.pwhs.blockads.ui.settings.component.ApplicationsSection
-import app.pwhs.blockads.ui.settings.component.CommunitySection
 import app.pwhs.blockads.ui.settings.component.DataSection
 import app.pwhs.blockads.ui.settings.component.DnsResponseTypePane
 import app.pwhs.blockads.ui.settings.component.FilterSetupSection
@@ -98,6 +97,7 @@ fun SettingsScreen(
     onNavigateToCertWizard: () -> Unit = { },
     onNavigateToDNSProvider: () -> Unit = { },
     onNavigateToGeoIp: () -> Unit = { },
+    onNavigateToMlClassifier: () -> Unit = { },
     onNavigateToFilterSetup: () -> Unit = { },
     hasVpnInBottomBar: Boolean = false,
     hasFilterInBottomBar: Boolean = false,
@@ -213,6 +213,10 @@ fun SettingsScreen(
                         onNavigateToDNSProvider = {
                             if (isListDetail) activeDetailPane = SettingsDetailPane.DNS_PROVIDER
                             else onNavigateToDNSProvider()
+                        },
+                        onNavigateToMlClassifier = {
+                            if (isListDetail) activeDetailPane = SettingsDetailPane.ML_CLASSIFIER
+                            else onNavigateToMlClassifier()
                         }
                     )
 
@@ -342,7 +346,6 @@ fun SettingsScreen(
                         } else null
                     )
 
-                    CommunitySection()
 
                     Column(
                         modifier = Modifier

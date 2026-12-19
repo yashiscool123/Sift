@@ -101,7 +101,7 @@ object CaCertHelper {
         val targetUri = ExportHelper.resolveTargetUri(
             context = context,
             uri = uri,
-            defaultFileName = "BlockAds-RootCA.crt",
+            defaultFileName = "Sift-RootCA.crt",
             mimeType = "application/x-x509-ca-cert"
         )
         ExportHelper.writeTextToUri(context, targetUri, pem)

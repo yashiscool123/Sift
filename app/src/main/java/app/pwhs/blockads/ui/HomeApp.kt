@@ -70,6 +70,8 @@ import app.pwhs.blockads.ui.data.HttpsSettingsKey
 import app.pwhs.blockads.ui.data.HttpsSkippedDomainsKey
 import app.pwhs.blockads.ui.data.CertInstallationWizardKey
 import app.pwhs.blockads.ui.data.GeoIpKey
+import app.pwhs.blockads.ui.data.MlClassifierKey
+import app.pwhs.blockads.ui.mlclassifier.MlClassifierScreen
 import app.pwhs.blockads.ui.httpsfiltering.wizard.CertInstallationWizardScreen
 import app.pwhs.blockads.ui.settings.geoip.GeoIpScreen
 import app.pwhs.blockads.ui.data.LogsKey
@@ -92,8 +94,8 @@ import app.pwhs.blockads.ui.filter.FilterSetupScreen
 import app.pwhs.blockads.ui.filter.detail.FilterDetailScreen
 import app.pwhs.blockads.ui.filter.overlap.FilterOverlapScreen
 import app.pwhs.blockads.ui.firewall.FirewallScreen
-import app.pwhs.blockads.ui.component.BlockAdsNavigationBar
-import app.pwhs.blockads.ui.component.BlockAdsNavigationRail
+import app.pwhs.blockads.ui.component.SiftNavigationBar
+import app.pwhs.blockads.ui.component.SiftNavigationRail
 import app.pwhs.blockads.ui.component.LiquidGlassPreset
 import app.pwhs.blockads.ui.component.LocalFloatingBottomBarPadding
 import app.pwhs.blockads.ui.component.LocalReduceMotion
@@ -223,6 +225,7 @@ fun HomeApp(
                     is HttpsSkippedDomainsKey -> SettingsDetailPane.HTTPS_SKIPPED_DOMAINS
                     is DnsProviderKey -> SettingsDetailPane.DNS_PROVIDER
                     is GeoIpKey -> SettingsDetailPane.GEO_IP
+                    is MlClassifierKey -> SettingsDetailPane.ML_CLASSIFIER
                     else -> null
                 }
                 if (mappedPane != null) {
@@ -418,6 +421,10 @@ fun HomeApp(
                         onNavigateToGeoIp = {
                             showBottomBar = false
                             settingsStack.add(GeoIpKey)
+                        },
+                        onNavigateToMlClassifier = {
+                            showBottomBar = false
+                            settingsStack.add(MlClassifierKey)
                         },
                         onNavigateToTailscale = {
                             showBottomBar = false
@@ -764,6 +771,13 @@ fun HomeApp(
                         }
                     )
                 }
+                entry<MlClassifierKey> {
+                    MlClassifierScreen(
+                        onNavigateBack = {
+                            safePop(settingsStack)
+                        }
+                    )
+                }
             }
             )
         }
@@ -784,7 +798,7 @@ fun HomeApp(
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 bottomBar = {
                     if (showDockedBottomBar) {
-                        BlockAdsNavigationBar(
+                        SiftNavigationBar(
                             screens = bottomBarScreens,
                             currentTab = currentTab,
                             firewallEnabled = firewallEnabled,
@@ -812,7 +826,7 @@ fun HomeApp(
                             )
                     ) {
                         if (useNavRail && !isRightRail && showBottomBar) {
-                            BlockAdsNavigationRail(
+                            SiftNavigationRail(
                                 screens = bottomBarScreens,
                                 currentTab = currentTab,
                                 firewallEnabled = firewallEnabled,
@@ -839,7 +853,7 @@ fun HomeApp(
                                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
                                 )
                             }
-                            BlockAdsNavigationRail(
+                            SiftNavigationRail(
                                 screens = bottomBarScreens,
                                 currentTab = currentTab,
                                 firewallEnabled = firewallEnabled,
@@ -852,7 +866,7 @@ fun HomeApp(
 
                     if (showFloatingBottomOverlay) {
                         Box(modifier = Modifier.align(Alignment.BottomCenter)) {
-                            BlockAdsNavigationBar(
+                            SiftNavigationBar(
                                 screens = bottomBarScreens,
                                 currentTab = currentTab,
                                 firewallEnabled = firewallEnabled,

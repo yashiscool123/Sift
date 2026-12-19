@@ -163,7 +163,7 @@ fun VpnCatalogScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 Text(
-                    text = "All traffic is filtered by BlockAds first. Only unblocked traffic is relayed to the selected VPN server.",
+                    text = "All traffic is filtered by Sift first. Only unblocked traffic is relayed to the selected VPN server.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(12.dp)

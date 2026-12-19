@@ -73,7 +73,7 @@ func classifyNonDNSPacket(packet []byte, length int, isDoHBlocking bool) packetA
 
 	// 3. Destination port 853 (DNS over TLS / DoT).
 	// Resetting TCP port 853 forces Android Private DNS to fail fast and fall back to
-	// standard port 53 UDP DNS, where BlockAds ad-blocking rules are enforced.
+	// standard port 53 UDP DNS, where Sift ad-blocking rules are enforced.
 	if dstPort == 853 {
 		if proto == 6 {
 			return packetActionReset

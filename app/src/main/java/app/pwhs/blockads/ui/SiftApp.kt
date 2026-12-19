@@ -15,7 +15,7 @@ import app.pwhs.blockads.ui.splash.SplashScreen
 
 
 @Composable
-fun BlockAdsApp(
+fun SiftApp(
     modifier: Modifier = Modifier,
     onRequestVpnPermission: () -> Unit,
     showVpnConflictDialog: Boolean = false,

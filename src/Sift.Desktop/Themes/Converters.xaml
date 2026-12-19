@@ -1,0 +1,11 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:infra="clr-namespace:Sift.Desktop.Infrastructure">
+    <infra:BoolToVisibilityConverter x:Key="BoolToVis" />
+    <infra:BoolToVisibilityConverter x:Key="BoolToVisInverted" Invert="True" />
+    <infra:InverseBooleanConverter x:Key="InverseBool" />
+    <infra:NullToVisibilityConverter x:Key="NotNullToVis" />
+    <infra:NullToVisibilityConverter x:Key="IsNullToVis" Invert="True" />
+    <infra:StringNotEmptyToVisibilityConverter x:Key="TextToVis" />
+    <infra:IntEqualsToVisibilityConverter x:Key="IntEqualsToVis" />
+</ResourceDictionary>

@@ -1,6 +1,6 @@
 # Preset Assets Provenance
 
-This directory contains preset offline assets bundled with the BlockAds application.
+This directory contains preset offline assets bundled with the Sift application.
 
 ### `geoip_ipv4.bin` (Dynamic Download)
 - **Distribution**: No longer bundled in the APK to maintain lightweight package size (F-Droid & Play Store friendly). Downloaded on-demand at first app launch and refreshed weekly via WorkManager.
@@ -22,8 +22,8 @@ This directory contains preset offline assets bundled with the BlockAds applicat
 
 ### `browsers.txt`
 - **Purpose**: Known Android browser package names used for cosmetic rule injection and browser-specific network routing.
-- **License**: MIT (BlockAds project).
+- **License**: MIT (Sift project).
 
 ### `default_filters.json`
 - **Purpose**: Initial filter list catalog definitions and URLs seeded on first application run.
-- **License**: MIT (BlockAds project).
+- **License**: MIT (Sift project).

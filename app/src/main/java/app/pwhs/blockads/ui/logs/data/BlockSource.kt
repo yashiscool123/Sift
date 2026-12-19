@@ -2,6 +2,7 @@ package app.pwhs.blockads.ui.logs.data
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.LocalFireDepartment
@@ -46,6 +47,11 @@ enum class BlockSource(
         labelRes = R.string.block_reason_upstream_dns,
         icon = Icons.Default.Dns,
         color = UpstreamDnsPurple
+    ),
+    ML_CLASSIFIER(
+        labelRes = R.string.block_reason_ml_classifier,
+        icon = Icons.Default.AutoAwesome,
+        color = Color(0xFF0D9488)
     );
 
     companion object {
@@ -63,6 +69,7 @@ enum class BlockSource(
                     part == "CUSTOM_RULE" || part == "CUSTOM" -> sources.add(CUSTOM_RULE)
                     part == "SECURITY" || part in securityFilterIds -> sources.add(SECURITY)
                     part == "UPSTREAM_DNS" -> sources.add(UPSTREAM_DNS)
+                    part.startsWith("ML_") -> sources.add(ML_CLASSIFIER)
                     part == "FILTER_LIST" || part == "AD" -> sources.add(FILTER_LIST)
                     else -> {
                         if (part in securityFilterIds) {

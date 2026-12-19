@@ -1,5 +1,5 @@
 /**
- * BlockAds - AdGuard-Grade General Scriptlets
+ * Sift - AdGuard-Grade General Scriptlets
  * Defuses Popups, Pop-unders, Clickjacking Invisible Overlays,
  * Fake Click Triggers, Catfish Banners and Anti-AdBlock Traps on all websites.
  */
@@ -180,7 +180,7 @@
         if (event && (event.type === 'click' || event.type === 'mousedown')) {
             if (this instanceof HTMLAnchorElement) {
                 if (isAdOrMaliciousUrl(this.href) || (this.id && this.id.indexOf('bb') === 0)) {
-                    console.info('[BlockAds] Blocked synthetic click on ad link:', this.href);
+                    console.info('[Sift] Blocked synthetic click on ad link:', this.href);
                     return false;
                 }
             }
@@ -230,12 +230,12 @@
 
         // Legitimate download links must never be blocked as popunders
         if (isDownload && !isAdOrMaliciousUrl(this.href) && !isHiddenPopunder) {
-            console.info('[BlockAds] Allowing download click:', this.href);
+            console.info('[Sift] Allowing download click:', this.href);
             return origAnchorClick.apply(this, arguments);
         }
 
         if (!isRecentUserAction || isHiddenPopunder || isAdOrMaliciousUrl(this.href)) {
-            console.info('[BlockAds] Blocked programmatic anchor popunder click:', this.href);
+            console.info('[Sift] Blocked programmatic anchor popunder click:', this.href);
             return;
         }
         return origAnchorClick.apply(this, arguments);
@@ -326,7 +326,7 @@
                         if ((r.width * r.height) >= minArea) {
                             c.style.setProperty('pointer-events', 'none', 'important');
                             c.style.setProperty('display', 'none', 'important');
-                            console.info('[BlockAds] Defused clickjacking overlay');
+                            console.info('[Sift] Defused clickjacking overlay');
                         }
                     }
                 }

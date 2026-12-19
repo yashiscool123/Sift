@@ -71,13 +71,13 @@ class BrowserMediaService : Service() {
         super.onCreate()
         notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
         val powerManager = getSystemService(Context.POWER_SERVICE) as? PowerManager
-        wakeLock = powerManager?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "BlockAds:BrowserMediaWakeLock")
+        wakeLock = powerManager?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Sift:BrowserMediaWakeLock")
         createNotificationChannel()
         setupMediaSession()
     }
 
     private fun setupMediaSession() {
-        mediaSession = MediaSession(this, "BlockAdsBrowserMedia").apply {
+        mediaSession = MediaSession(this, "SiftBrowserMedia").apply {
             setCallback(object : MediaSession.Callback() {
                 override fun onPlay() {
                     handlePlay()
