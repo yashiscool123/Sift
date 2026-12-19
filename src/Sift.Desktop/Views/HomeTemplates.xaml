@@ -7,9 +7,10 @@
     <DataTemplate x:Key="HomeTopBarTemplate">
         <Grid Margin="0,0,0,4">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource PrimarySoftBrush}">
-                    <views:IconTextBlock Text="&#xE72E;" Style="{StaticResource Glyph}" FontSize="20"
-                               Foreground="{DynamicResource PrimaryBrush}" />
+                <Border Width="40" Height="40" CornerRadius="12">
+                    <Border.Background>
+                        <ImageBrush ImageSource="/Assets/sift-logo.png" Stretch="UniformToFill" />
+                    </Border.Background>
                 </Border>
                 <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
                     <TextBlock Text="Sift" Style="{StaticResource TextSection}" />

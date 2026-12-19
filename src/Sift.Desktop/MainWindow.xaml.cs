@@ -23,6 +23,7 @@ public partial class MainWindow : Window
         _vm = viewModel;
         InitializeComponent();
         DataContext = viewModel;
+        TrySetWindowIcon();
 
         Loaded += OnLoaded;
         SizeChanged += (_, _) => _vm.UpdateViewport(ActualWidth);
@@ -31,6 +32,19 @@ public partial class MainWindow : Window
         PreviewKeyDown += OnPreviewKeyDown;
         PreviewMouseDown += OnPreviewMouseDown;
         _vm.PropertyChanged += OnViewModelPropertyChanged;
+    }
+
+    private void TrySetWindowIcon()
+    {
+        try
+        {
+            var uri = new Uri("pack://siteoforigin:,,,/Assets/sift-logo.png");
+            Icon = System.Windows.Media.Imaging.BitmapFrame.Create(uri);
+        }
+        catch (Exception)
+        {
+            // The host default icon stays if the asset file is missing.
+        }
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)

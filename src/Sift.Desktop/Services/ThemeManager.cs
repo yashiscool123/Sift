@@ -84,6 +84,17 @@ public static class ThemeManager
         d["FocusBrush"] = SystemColors.HighlightBrush;
         d["SnackbarBrush"] = SystemColors.InfoBrush;
         d["SnackbarTextBrush"] = SystemColors.InfoTextBrush;
+        // Glass tokens: flat system colors keep contrast high in high-contrast mode.
+        d["AppBackdropBrush"] = SystemColors.WindowBrush;
+        d["AuroraOneBrush"] = Brushes.Transparent;
+        d["AuroraTwoBrush"] = Brushes.Transparent;
+        d["AuroraThreeBrush"] = Brushes.Transparent;
+        d["GlassFillBrush"] = SystemColors.WindowBrush;
+        d["NavGlassBrush"] = SystemColors.WindowBrush;
+        d["GlassBorderBrush"] = SystemColors.WindowTextBrush;
+        d["GlassHighlightBrush"] = Brushes.Transparent;
+        d["GlassButtonSheenBrush"] = Brushes.Transparent;
+        d["GlossTextBrush"] = SystemColors.WindowTextBrush;
     }
 
     private static void ApplyAccent(ResourceDictionary d, AppSettings settings, bool dark)

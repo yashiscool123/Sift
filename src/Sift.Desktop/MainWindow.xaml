@@ -5,7 +5,7 @@
         xmlns:views="clr-namespace:Sift.Desktop.Views"
         Title="{Binding WindowTitle}"
         Width="1180" Height="820" MinWidth="400" MinHeight="480"
-        Background="{DynamicResource BgBrush}"
+        Background="{DynamicResource AppBackdropBrush}"
         Foreground="{DynamicResource OnSurfaceBrush}"
         FontFamily="{StaticResource AppFont}" FontSize="14"
         UseLayoutRounding="True" SnapsToDevicePixels="True"
@@ -62,22 +62,33 @@
     </Window.Resources>
 
     <Grid>
+        <!-- Aurora glow layer behind the milky glass surfaces -->
+        <Grid IsHitTestVisible="False" ClipToBounds="True">
+            <Ellipse Width="640" Height="640" HorizontalAlignment="Left" VerticalAlignment="Top"
+                     Margin="-240,-280,0,0" Fill="{DynamicResource AuroraOneBrush}" />
+            <Ellipse Width="580" Height="580" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                     Margin="0,0,-220,-260" Fill="{DynamicResource AuroraTwoBrush}" />
+            <Ellipse Width="440" Height="440" HorizontalAlignment="Right" VerticalAlignment="Top"
+                     Margin="0,-160,-140,0" Fill="{DynamicResource AuroraThreeBrush}" />
+        </Grid>
+
         <!-- Main shell -->
         <Grid Visibility="{Binding IsShellVisible, Converter={StaticResource BoolToVis}}">
             <DockPanel LastChildFill="True">
                 <!-- Rail navigation (left or right) -->
                 <Border DockPanel.Dock="{Binding RailDock}"
                         Visibility="{Binding IsRailVisible, Converter={StaticResource BoolToVis}}"
-                        Background="{DynamicResource SurfaceBrush}">
+                        Background="{DynamicResource NavGlassBrush}"
+                        BorderBrush="{DynamicResource GlassHighlightBrush}" BorderThickness="0,0,1,0">
                     <StackPanel Width="90" Margin="0,16,0,12">
-                        <Border Width="44" Height="44" CornerRadius="14"
-                                Background="{DynamicResource PrimarySoftBrush}" HorizontalAlignment="Center"
+                        <Border Width="46" Height="46" CornerRadius="14" HorizontalAlignment="Center"
                                 ToolTip="Sift">
-                            <views:IconTextBlock Text="&#xE72E;" Style="{StaticResource Glyph}" FontSize="22"
-                                       Foreground="{DynamicResource PrimaryBrush}" />
+                            <Border.Background>
+                                <ImageBrush ImageSource="/Assets/sift-logo.png" Stretch="UniformToFill" />
+                            </Border.Background>
                         </Border>
-                        <TextBlock Text="Sift" FontSize="11" FontWeight="SemiBold" Margin="0,6,0,0"
-                                   HorizontalAlignment="Center" Foreground="{DynamicResource OnSurfaceVariantBrush}"
+                        <TextBlock Text="Sift" FontSize="12" FontWeight="Bold" Margin="0,6,0,0"
+                                   HorizontalAlignment="Center" Foreground="{DynamicResource GlossTextBrush}"
                                    Visibility="{Binding ShowNavLabels, Converter={StaticResource BoolToVis}}" />
                         <Border Style="{StaticResource CapsuleRailStyle}" Margin="6,14,6,0">
                             <ListBox x:Name="RailNavBox" ItemsSource="{Binding Tabs}"
@@ -94,8 +105,8 @@
                 <!-- Bottom navigation (narrow windows or bottom setting) -->
                 <Border DockPanel.Dock="Bottom"
                         Visibility="{Binding UseBottomNav, Converter={StaticResource BoolToVis}}"
-                        Background="{DynamicResource SurfaceBrush}"
-                        BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0">
+                        Background="{DynamicResource NavGlassBrush}"
+                        BorderBrush="{DynamicResource GlassHighlightBrush}" BorderThickness="0,1,0,0">
                     <Border Style="{StaticResource CapsuleBottomStyle}" Margin="8,8,8,8">
                         <ListBox x:Name="BottomNavBox" ItemsSource="{Binding Tabs}"
                                  SelectedItem="{Binding SelectedTab, Mode=TwoWay}"
@@ -118,7 +129,9 @@
 
         <!-- Snackbar -->
         <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="16,0,16,92"
-                Background="{DynamicResource SnackbarBrush}" CornerRadius="12" Padding="16,10"
+                Background="{DynamicResource SnackbarBrush}"
+                BorderBrush="{DynamicResource GlassHighlightBrush}" BorderThickness="1"
+                CornerRadius="16" Padding="16,10"
                 Visibility="{Binding HasSnackbar, Converter={StaticResource BoolToVis}}"
                 IsHitTestVisible="False">
             <TextBlock Text="{Binding SnackbarText}" Foreground="{DynamicResource SnackbarTextBrush}"

@@ -17,7 +17,7 @@ public sealed partial class HomeViewModel : PageViewModel
     public string StatusText => "Protection is not set up yet. This build does not change DNS or filter traffic.";
     public string PowerCaption => "Set up protection";
     public string RoutingPill => "Local DNS · not running";
-    public string BrandTag => "Placeholder brand · Stage 1";
+    public string BrandTag => "Private ad blocking for Windows";
     public string QueriesText => "0";
     public string BlockedText => "0";
     public string BlockRateText => "0%";

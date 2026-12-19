@@ -4,10 +4,10 @@
                     xmlns:views="clr-namespace:Sift.Desktop.Views">
 
     <Style x:Key="SheetCard" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="Background" Value="{DynamicResource GlassFillBrush}" />
         <Setter Property="CornerRadius" Value="26,26,0,0" />
         <Setter Property="Padding" Value="20,12,20,20" />
-        <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassHighlightBrush}" />
         <Setter Property="BorderThickness" Value="1,1,1,0" />
         <Setter Property="KeyboardNavigation.TabNavigation" Value="Cycle" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
@@ -21,10 +21,10 @@
         <Setter Property="Margin" Value="0,0,0,12" />
     </Style>
     <Style x:Key="DialogCard" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="Background" Value="{DynamicResource GlassFillBrush}" />
         <Setter Property="CornerRadius" Value="24" />
         <Setter Property="Padding" Value="24" />
-        <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassHighlightBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="KeyboardNavigation.TabNavigation" Value="Cycle" />
         <Setter Property="MaxWidth" Value="400" />

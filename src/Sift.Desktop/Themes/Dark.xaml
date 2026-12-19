@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Dark palette from ui/theme/Theme.kt and Color.kt -->
     <SolidColorBrush x:Key="BgBrush" Color="#0D1117" />
-    <SolidColorBrush x:Key="SurfaceBrush" Color="#161B22" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#CC161B22" />
     <SolidColorBrush x:Key="SurfaceVariantBrush" Color="#21262D" />
     <SolidColorBrush x:Key="SurfaceLowBrush" Color="#13171D" />
     <SolidColorBrush x:Key="SurfaceHighBrush" Color="#21262D" />
@@ -25,6 +25,43 @@
     <SolidColorBrush x:Key="WarningBrush" Color="#FBBF24" />
     <SolidColorBrush x:Key="FocusBrush" Color="#58A6FF" />
     <SolidColorBrush x:Key="ScrimBrush" Color="#99000000" />
-    <SolidColorBrush x:Key="SnackbarBrush" Color="#30363D" />
+    <SolidColorBrush x:Key="SnackbarBrush" Color="#E630363D" />
     <SolidColorBrush x:Key="SnackbarTextBrush" Color="#F0F6FC" />
+
+    <!-- Milky glass design tokens -->
+    <LinearGradientBrush x:Key="AppBackdropBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#071310" Offset="0" />
+        <GradientStop Color="#0A1720" Offset="0.55" />
+        <GradientStop Color="#0B1018" Offset="1" />
+    </LinearGradientBrush>
+    <RadialGradientBrush x:Key="AuroraOneBrush">
+        <GradientStop Color="#6634D399" Offset="0" />
+        <GradientStop Color="#0034D399" Offset="1" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="AuroraTwoBrush">
+        <GradientStop Color="#4058A6FF" Offset="0" />
+        <GradientStop Color="#0058A6FF" Offset="1" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="AuroraThreeBrush">
+        <GradientStop Color="#40A78BFA" Offset="0" />
+        <GradientStop Color="#00A78BFA" Offset="1" />
+    </RadialGradientBrush>
+    <LinearGradientBrush x:Key="GlassFillBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#B8253040" Offset="0" />
+        <GradientStop Color="#80121925" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="NavGlassBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#CC131C28" Offset="0" />
+        <GradientStop Color="#99101720" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="GlassBorderBrush" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="GlassHighlightBrush" Color="#66FFFFFF" />
+    <LinearGradientBrush x:Key="GlassButtonSheenBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#3DFFFFFF" Offset="0" />
+        <GradientStop Color="#00FFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="GlossTextBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FFFFFF" Offset="0" />
+        <GradientStop Color="#B8D4F2" Offset="1" />
+    </LinearGradientBrush>
 </ResourceDictionary>
