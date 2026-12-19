@@ -1,0 +1,47 @@
+namespace Sift.Core.Vpn;
+
+/// <summary>One free public VPN Gate relay server with its catalog attributes and scan result.</summary>
+public sealed class VpnServer
+{
+    public string Id { get; set; } = "";
+    public string HostName { get; set; } = "";
+    public string IP { get; set; } = "";
+    public int Score { get; set; }
+    public int ApiPingMs { get; set; }
+    public double SpeedMbps { get; set; }
+    public string CountryLong { get; set; } = "";
+    public string CountryShort { get; set; } = "";
+    public int Sessions { get; set; }
+    public double UptimeDays { get; set; }
+    public long TotalUsers { get; set; }
+    public double TotalTrafficGb { get; set; }
+    public string LogPolicy { get; set; } = "";
+    public string Operator { get; set; } = "";
+    public string Message { get; set; } = "";
+    public string OpenVpnRemote { get; set; } = "";
+    public int OpenVpnPort { get; set; }
+    public bool HasOpenVpnConfig { get; set; }
+    public bool SupportsL2tp { get; set; }
+    public bool SupportsOpenVpn { get; set; }
+    public bool SupportsSstp { get; set; }
+    public bool SupportsSoftEther { get; set; }
+
+    // Scan result. Null IsOnline means not scanned yet.
+    public bool? IsOnline { get; set; }
+    public int? LatencyMs { get; set; }
+    public string ScanNote { get; set; } = "";
+    public DateTimeOffset? LastCheckedUtc { get; set; }
+
+    public string ProtocolList
+    {
+        get
+        {
+            var names = new List<string>();
+            if (SupportsL2tp) names.Add("L2TP/IPsec");
+            if (SupportsOpenVpn) names.Add("OpenVPN");
+            if (SupportsSstp) names.Add("SSTP");
+            if (SupportsSoftEther) names.Add("SSL-VPN");
+            return names.Count == 0 ? "Unknown" : string.Join(" · ", names);
+        }
+    }
+}

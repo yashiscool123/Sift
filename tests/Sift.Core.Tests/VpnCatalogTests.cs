@@ -1,0 +1,148 @@
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using Sift.Core.Vpn;
+
+namespace Sift.Core.Tests;
+
+public class VpnCatalogTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "SiftVpnTests-" + Guid.NewGuid().ToString("N"));
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_dir)) Directory.Delete(_dir, recursive: true);
+    }
+
+    private static string SampleCsv(string ip, string country = "Japan", string base64Config = "")
+    {
+        return "*vpn_servers\n" +
+               "#HostName,IP,Score,Ping,Speed,CountryLong,CountryShort,NumVpnSessions,Uptime,TotalUsers,TotalTraffic,LogType,Operator,Message,OpenVPN_ConfigData_Base64\n" +
+               $"public-vpn-1,{ip},2948057,10,123450000,{country},JP,219,4876884410,34598869,1723281060700470,2weeks,Daiyuu Nobori,Hello,{base64Config}\n" +
+               "*\n";
+    }
+
+    private static string SampleHtml(string ip, bool l2tp)
+    {
+        var l2tpCell = l2tp ? "<a href='howto_l2tp.aspx'><img src='../images/yes_33.png' /></a>" : "";
+        return "<table><tr><td class='vg_table_row_1'><img src='../images/flags/JP.png' width='32' height='32' /> Japan</td>" +
+               $"<td class='vg_table_row_1'><b>public-vpn-1.opengw.net</b><br>{ip}</td>" +
+               "<td class='vg_table_row_1'><a href='howto_softether.aspx'>SSL</a></td>" +
+               $"<td class='vg_table_row_1'>{l2tpCell}</td>" +
+               "<td class='vg_table_row_1'><a href='do_openvpn.aspx?ip=x'>OpenVPN</a></td>" +
+               "<td class='vg_table_row_1'><a href='howto_sstp.aspx'>SSTP</a></td></tr></table>";
+    }
+
+    [Fact]
+    public void Parser_ParsesApiFieldsAndOpenVpnConfig()
+    {
+        var config = "client\nremote 203.0.113.5 1194\nproto udp\n";
+        var base64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(config));
+        var servers = VpnGateParser.Parse(SampleCsv("203.0.113.5", base64Config: base64), SampleHtml("203.0.113.5", true));
+
+        var server = Assert.Single(servers);
+        Assert.Equal("203.0.113.5", server.IP);
+        Assert.Equal("public-vpn-1", server.HostName);
+        Assert.Equal(2948057, server.Score);
+        Assert.Equal(10, server.ApiPingMs);
+        Assert.Equal(123.45, server.SpeedMbps, 3);
+        Assert.Equal("Japan", server.CountryLong);
+        Assert.Equal("JP", server.CountryShort);
+        Assert.Equal(219, server.Sessions);
+        Assert.Equal(56.44, server.UptimeDays, 1);
+        Assert.Equal(34598869, server.TotalUsers);
+        Assert.Equal(1723281.06, server.TotalTrafficGb, 1);
+        Assert.Equal("2weeks", server.LogPolicy);
+        Assert.Equal("Daiyuu Nobori", server.Operator);
+        Assert.True(server.HasOpenVpnConfig);
+        Assert.Equal("203.0.113.5", server.OpenVpnRemote);
+        Assert.Equal(1194, server.OpenVpnPort);
+        Assert.True(server.SupportsL2tp);
+        Assert.True(server.SupportsOpenVpn);
+        Assert.True(server.SupportsSstp);
+        Assert.True(server.SupportsSoftEther);
+    }
+
+    [Fact]
+    public void Parser_WithoutHtml_LeavesL2tpFalse()
+    {
+        var servers = VpnGateParser.Parse(SampleCsv("198.51.100.7"));
+        var server = Assert.Single(servers);
+        Assert.False(server.SupportsL2tp);
+        Assert.False(server.HasOpenVpnConfig);
+        Assert.Equal("Unknown", server.ProtocolList);
+    }
+
+    [Fact]
+    public void Parser_SkipsMalformedRowsAndQuotedCommas()
+    {
+        var csv = "*vpn_servers\n" +
+                  "#header\n" +
+                  "bad,row\n" +
+                  "host,192.0.2.44,100,5,50000000,United States,US,4,86400000,10,1000000000,1week,\"Doe, Jane\",\"Hi, there\",\n";
+        var servers = VpnGateParser.Parse(csv);
+        var server = Assert.Single(servers);
+        Assert.Equal("Doe, Jane", server.Operator);
+        Assert.Equal("Hi, there", server.Message);
+        Assert.Equal(1.0, server.UptimeDays, 3);
+        Assert.Equal(50.0, server.SpeedMbps, 3);
+        Assert.False(server.SupportsL2tp);
+    }
+
+    [Fact]
+    public void Store_SaveAndLoad_RoundTrips()
+    {
+        var path = Path.Combine(_dir, "vpn-servers.json");
+        var store = new VpnServerStore(path);
+        var server = new VpnServer { Id = "192.0.2.1", IP = "192.0.2.1", CountryLong = "Test", SupportsL2tp = true, IsOnline = true, LatencyMs = 42 };
+        store.Save([server]);
+
+        var loaded = Assert.Single(new VpnServerStore(path).Load());
+        Assert.Equal("192.0.2.1", loaded.IP);
+        Assert.True(loaded.SupportsL2tp);
+        Assert.True(loaded.IsOnline);
+        Assert.Equal(42, loaded.LatencyMs);
+    }
+
+    [Fact]
+    public async Task Scanner_OnlineServer_ReportsTcpLatency()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        using var acceptCts = new CancellationTokenSource();
+        var acceptTask = Task.Run(async () =>
+        {
+            try { using var client = await listener.AcceptTcpClientAsync(acceptCts.Token); await Task.Delay(200, acceptCts.Token); }
+            catch (Exception) { /* test ends */ }
+        });
+
+        var server = new VpnServer { Id = "127.0.0.1", IP = "127.0.0.1", CountryLong = "Loopback" };
+        var results = await VpnServerScanner.ScanAsync([server], timeoutMs: 1500, probePort: port);
+        acceptCts.Cancel();
+
+        var scanned = Assert.Single(results);
+        Assert.True(scanned.IsOnline);
+        Assert.NotNull(scanned.LatencyMs);
+        Assert.NotNull(scanned.LastCheckedUtc);
+        Assert.Contains($"TCP {port}", scanned.ScanNote);
+    }
+
+    [Fact]
+    public async Task Scanner_OfflineServer_ReportsOffline()
+    {
+        var server = new VpnServer { Id = "192.0.2.1", IP = "192.0.2.1", CountryLong = "Test" };
+        var scanned = await VpnServerScanner.ScanOneAsync(server, timeoutMs: 300);
+        Assert.False(scanned.IsOnline);
+        Assert.Null(scanned.LatencyMs);
+        Assert.Contains("No reply", scanned.ScanNote);
+    }
+
+    [Fact]
+    public void InternetProbe_NormalizeIp_AcceptsOnlyAddresses()
+    {
+        Assert.Equal("203.0.113.9", VpnInternetProbe.NormalizeIp(" 203.0.113.9\r\n"));
+        Assert.Null(VpnInternetProbe.NormalizeIp("<html>error</html>"));
+        Assert.Null(VpnInternetProbe.NormalizeIp(""));
+    }
+}

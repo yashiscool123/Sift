@@ -11,6 +11,7 @@
                 <ResourceDictionary Source="/Themes/ScrollBars.xaml" />
                 <ResourceDictionary Source="/Views/HomeTemplates.xaml" />
                 <ResourceDictionary Source="/Views/FilterTemplates.xaml" />
+                <ResourceDictionary Source="/Views/VpnTemplates.xaml" />
                 <ResourceDictionary Source="/Views/RulesTemplates.xaml" />
                 <ResourceDictionary Source="/Views/SettingsTemplates.xaml" />
                 <ResourceDictionary Source="/Views/SettingsPagesTemplates.xaml" />

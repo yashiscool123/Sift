@@ -31,6 +31,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _state?.StopVpnOnExit();
         _state?.StopEngineOnExit();
         base.OnExit(e);
     }

@@ -93,8 +93,8 @@ public sealed partial class SettingsViewModel : PageViewModel
         Items.Add(new SettingsHeaderItem("Advanced & Proxy"));
         Items.Add(Unavailable(Glyphs.Lock, Palette.Purple, "HTTPS Filtering (BETA)",
             "HTTPS filtering needs a Windows proxy and a trusted certificate. It is deferred to a later stage."));
-        Items.Add(Unavailable(Glyphs.Globe, Palette.Blue, "Proxy & VPN",
-            "Proxy profiles, WireGuard import and VPN catalogs are deferred to a later stage."));
+        Items.Add(Nav(Glyphs.Globe, Palette.Blue, "Proxy & VPN", "Free public VPN Gate servers",
+            () => new VpnViewModel(Host, State)));
         Items.Add(Unavailable(Glyphs.Globe, Palette.Teal, "Tailscale",
             "Tailscale needs a tunnel driver and account sign-in. It is not included in this build."));
         Items.Add(Unavailable(Glyphs.Power, Palette.Orange, "Root Proxy Mode",

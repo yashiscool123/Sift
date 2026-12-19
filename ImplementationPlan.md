@@ -16,7 +16,7 @@ These need an administrator test VM or a separate approval, so they are not star
 
 - System DNS change, Windows service, UAC install and uninstall, reboot recovery.
 - Windows Filtering Platform firewall (per-app and port rules).
-- WebView2 in-app browser, HTTPS filtering, Proxy/VPN, Tailscale modules.
+- WebView2 in-app browser, HTTPS filtering, Tailscale modules. (A free VPN Gate catalog and L2TP/IPsec tunnel were added in Stage 7.)
 - Filter list download and compilation, GeoIP database, installer signing.
 
 The app keeps honest labels for all of the above. No status is faked.
@@ -115,6 +115,38 @@ Tasks:
 Exit check: release build runs, all tests pass, working tree clean, plan fully checked.
 
 
+## Stage 7 — Free VPN Gate catalog, scan and Windows L2TP tunnel
+
+**Status: Done.**
+
+Goal: list free public VPN servers from VPN Gate, scan their attributes, connect with the
+Windows built-in L2TP/IPsec full tunnel, and report real internet status through the tunnel.
+
+Tasks:
+- [x] Core: `VpnServer`, `VpnGateParser` (live API CSV + protocol support HTML), `VpnServerStore`
+      (`vpn-servers.json` in the Sift data folder), `VpnCatalogService` (downloads the live list).
+- [x] Core: `VpnServerScanner` scans each server with a real TCP 443 connect and ICMP ping
+      (online, latency, note, last checked time).
+- [x] Core: `VpnInternetProbe` sends a fresh HTTPS request to public IP endpoints and returns
+      the real egress IP or an error.
+- [x] Desktop: `VpnConnectionService` adds a per-user Windows L2TP/IPsec profile (server IP,
+      username `vpn`, password `vpn`, PSK `vpn`, MS-CHAPv2, full tunnel), dials with `rasdial`,
+      probes internet through the tunnel, compares the exit IP with the direct IP, and removes
+      the profile on disconnect and app exit.
+- [x] UI: `VpnViewModel` + `VpnTemplates.xaml` show VPN status (state, internet result, direct
+      and exit IP, tunnel verification), search, filters (All / L2TP / Online), scan all,
+      refresh, and server cards with country, host, score, speed, sessions, uptime, users,
+      traffic, protocols, logging policy, operator, and scan result. Connect only for L2TP servers.
+- [x] Wire the page to Settings "Proxy & VPN" and to the Proxy secondary tab.
+- [x] Tests: Core parser/store/scanner/probe tests; UI tests for seeded catalog, search/filter,
+      and Settings entry; live harness check of 98 servers, scan, connect, internet check and cleanup.
+- [x] Validate: build, Core tests, UI tests, Release publish, live tunnel test, cleanup check.
+- [x] Commit stage 7.
+
+Exit check: live VPN Gate list and scan results show in the app; connect changes the public IP
+through the VPN server, the status shows Internet OK with the exit IP, and disconnect removes
+the temporary profile and routes.
+
 ---
 
 ## Stage results
@@ -124,7 +156,8 @@ Exit check: release build runs, all tests pass, working tree clean, plan fully c
 | 3 Local engine connection | `25047979` | Debug build 0 warnings; Go tests pass; Core 61 pass; UI 10 pass |
 | 4 Live logs and statistics | `4b602499` | Debug build 0 warnings; Core 71 pass (real UDP DNS + helper); UI 11 pass |
 | 5 Live settings, rule sync, DNS ping | `3bea9cd4` | Debug build 0 warnings; Core 79 pass; UI 12 pass; Go tests pass |
-| 6 Hardening and release build | this commit | Debug and Release build 0 warnings; Release publish to `build/sift-win`; Core 79 pass (Debug + Release); UI 12 pass (Debug + Release, opens real app window); Go tests pass |
+| 6 Hardening and release build | `25f481f8` | Debug and Release build 0 warnings; Release publish to `build/sift-win`; Core 79 pass (Debug + Release); UI 12 pass (Debug + Release, opens real app window); Go tests pass |
+| 7 Free VPN Gate catalog and L2TP tunnel | this commit | Debug build 0 warnings; Core 86 pass; UI 15 pass; live VPN Gate fetch 98 servers (15 L2TP), scan 43 online, tunnel test connected via 219.100.37.208 with exit IP 219.100.37.245 (direct 106.213.86.70), internet check passed, profile removed and direct IP restored |
 
 Notes:
 - Tests that need `sift-engine.exe` find it at `native/sift-engine/bin/sift-engine.exe` (gitignored, built with `go build`). Without it, those tests return early and the app shows an honest engine error.

@@ -115,8 +115,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell
     {
         var mode = Settings.SecondaryTab;
         if (mode == SecondaryTabMode.Proxy)
-            return new UnavailableViewModel(this, State, "Proxy & VPN",
-                "Proxy profiles, WireGuard and VPN catalogs arrive in a later stage. This tab is empty in this build.", Glyphs.Globe);
+            return new VpnViewModel(this, State);
         return new FilterViewModel(this, State);
     }
 
@@ -134,7 +133,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell
         if (Tabs.Count < 2) return;
         var tab = Tabs[1];
         var wantProxy = Settings.SecondaryTab == SecondaryTabMode.Proxy;
-        var isProxy = tab.Stack[0] is UnavailableViewModel;
+        var isProxy = tab.Stack[0] is VpnViewModel;
         ApplySecondTabLabels(tab);
         if (wantProxy == isProxy) return;
         tab.Stack.Clear();

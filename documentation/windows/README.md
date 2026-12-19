@@ -44,14 +44,33 @@ To test blocking: add a Blocklist rule (for example `doubleclick.net`), click
 **Start local test** on Home, then run `nslookup -port=53053 doubleclick.net 127.0.0.1`.
 Logs, Home widgets and Statistics show real session data. Logs are in memory only.
 
+## Free VPN servers (Proxy & VPN)
+
+Open Settings > **Proxy & VPN**, or set the secondary tab to **Proxy**. Sift downloads the live
+list of free public VPN Gate servers (University of Tsukuba), saves scan results in
+`%LOCALAPPDATA%\Sift\vpn-servers.json`, and shows real attributes: country, host, score,
+speed, sessions, uptime, users, traffic, protocols, logging policy, operator, and scan result.
+**Scan all** sends a real TCP 443 connect and ICMP ping to each server.
+
+**Connect** uses the Windows built-in L2TP/IPsec client with a temporary per-user profile
+(username `vpn`, password `vpn`, PSK `vpn`, full tunnel). No administrator prompt is needed.
+After connect, Sift sends a fresh HTTPS request to check internet access and compares the
+public exit IP with the direct IP. The status card shows Internet OK and the exit IP only when
+the check succeeds. Disconnect and app exit remove the temporary profile and its routes.
+Only servers that advertise L2TP/IPsec can connect with the Windows client.
+
+Note: this PC needed the hidden `WAN Miniport (IP)` device re-scanned once to restore its
+TCP/IPv4 binding before L2TP could assign an IP address (RAS error 720). If another PC shows
+error 720, repair that miniport in Device Manager.
+
 ## Source layout
 
 ```text
 Sift.slnx
-├─ src/Sift.Core/            models, settings, rule validation/import, ML exceptions, JSON stores
-├─ src/Sift.Desktop/         WPF app: themes, views (DataTemplates), view-models, theme manager
-├─ tests/Sift.Core.Tests/    xUnit tests (79 passing, includes loopback DNS integration)
-├─ tests/Sift.Ui.Tests/      FlaUI UI tests (12 passing; launch Sift.exe with a temp data folder)
+├─ src/Sift.Core/            models, settings, rules, ML exceptions, VPN Gate catalog/parser/scanner, JSON stores
+├─ src/Sift.Desktop/         WPF app: themes, views (DataTemplates), view-models, theme manager, VPN tunnel service
+├─ tests/Sift.Core.Tests/    xUnit tests (86 passing, includes loopback DNS and VPN scanner tests)
+├─ tests/Sift.Ui.Tests/      FlaUI UI tests (15 passing; launch Sift.exe with a temp data folder)
 └─ native/sift-engine/     Go DNS engine helper (loopback only, -control-stdin stop control)
 ```
 

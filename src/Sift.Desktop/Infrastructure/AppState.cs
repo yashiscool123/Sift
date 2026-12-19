@@ -2,6 +2,8 @@ using System.IO;
 using Sift.Core.Engine;
 using Sift.Core.Models;
 using Sift.Core.Storage;
+using Sift.Core.Vpn;
+using Sift.Desktop.Services;
 
 namespace Sift.Desktop.Infrastructure;
 
@@ -15,10 +17,15 @@ public sealed class AppState
         _settingsStore = settingsStore ?? new SettingsStore();
         RuleStore = ruleStore ?? new RuleStore();
         Settings = _settingsStore.Load();
+        VpnStore = new VpnServerStore();
+        VpnCatalog = new VpnCatalogService();
         Engine.EventReceived += OnEngineEvent;
     }
 
     public QuerySession Queries { get; } = new();
+    public VpnServerStore VpnStore { get; }
+    public VpnCatalogService VpnCatalog { get; }
+    public VpnConnectionService Vpn { get; } = new();
 
     private void OnEngineEvent(EngineEvent evt)
     {
@@ -89,6 +96,8 @@ public sealed class AppState
     public Task StopLocalEngineAsync() => Engine.StopAsync();
 
     public void StopEngineOnExit() => Engine.Dispose();
+
+    public void StopVpnOnExit() => Vpn.StopOnExit();
 
     public void ResetSettings()
     {

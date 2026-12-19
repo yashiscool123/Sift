@@ -68,12 +68,13 @@ public sealed class AppSession : IDisposable
     }
 
     /// <summary>Starts Sift with a fresh data folder and optional seeded settings / rules.</summary>
-    public static AppSession Launch(string? settingsJson = null, string? rulesJson = null)
+    public static AppSession Launch(string? settingsJson = null, string? rulesJson = null, string? vpnJson = null)
     {
         var dataDir = Path.Combine(Path.GetTempPath(), "sift-ui-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dataDir);
         if (settingsJson is not null) File.WriteAllText(Path.Combine(dataDir, "settings.json"), settingsJson);
         if (rulesJson is not null) File.WriteAllText(Path.Combine(dataDir, "rules.json"), rulesJson);
+        if (vpnJson is not null) File.WriteAllText(Path.Combine(dataDir, "vpn-servers.json"), vpnJson);
 
         var psi = new ProcessStartInfo(ExePath)
         {
