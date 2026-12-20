@@ -5,6 +5,7 @@ import android.webkit.CookieManager
 import android.webkit.WebStorage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.pwhs.blockads.data.datastore.AppPreferences
 import app.pwhs.blockads.data.repository.PlatformRepository
 import app.pwhs.blockads.R
 import app.pwhs.blockads.data.dao.ElementRuleDao
@@ -12,12 +13,14 @@ import app.pwhs.blockads.data.entities.ElementRule
 import app.pwhs.blockads.ui.browser.data.SearchEngine
 import app.pwhs.blockads.ui.browser.data.SearchSuggestionRepository
 import app.pwhs.blockads.ui.browser.interceptor.BrowserAdBlocker
+import app.pwhs.blockads.ui.browser.interceptor.BrowserIdentityGuard
 import app.pwhs.blockads.ui.browser.rules.BrowserRuleRepository
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -32,6 +35,7 @@ class BrowserViewModel(
     private val ruleRepository: BrowserRuleRepository,
     private val suggestionRepository: SearchSuggestionRepository,
     private val elementRuleDao: ElementRuleDao,
+    appPrefs: AppPreferences,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -48,6 +52,18 @@ class BrowserViewModel(
     val uiEffect = _uiEffect.receiveAsFlow()
 
     init {
+        viewModelScope.launch {
+            combine(
+                appPrefs.stripTrackingParams,
+                appPrefs.maskBrowserIdentity,
+                appPrefs.browserFingerprintNoise
+            ) { strip, mask, noise -> Triple(strip, mask, noise) }.collect { (strip, mask, noise) ->
+                BrowserIdentityGuard.stripTrackingEnabled = strip
+                BrowserIdentityGuard.maskIdentityEnabled = mask
+                BrowserIdentityGuard.fingerprintNoiseEnabled = noise
+            }
+        }
+
         viewModelScope.launch {
             ruleRepository.currentRules.collect { pkg ->
                 _uiState.update {

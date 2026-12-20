@@ -57,6 +57,7 @@ import app.pwhs.blockads.ui.browser.component.BrowserShortcuts
 import app.pwhs.blockads.ui.browser.component.BrowserWebView
 import app.pwhs.blockads.ui.browser.component.SearchSuggestionSheet
 import app.pwhs.blockads.ui.browser.interceptor.BrowserAdBlocker
+import app.pwhs.blockads.ui.browser.interceptor.loadIdentitySafe
 import kotlinx.coroutines.flow.collectLatest
 import org.koin.androidx.compose.koinViewModel
 
@@ -185,7 +186,7 @@ fun BrowserScreen(
     LaunchedEffect(initialUrl) {
         if (initialUrl.isNotBlank() && initialUrl != uiState.currentUrl) {
             viewModel.processIntent(BrowserUiIntent.LoadUrl(initialUrl))
-            webViewInstance?.loadUrl(initialUrl)
+            webViewInstance?.loadIdentitySafe(initialUrl)
         }
     }
 
@@ -204,7 +205,7 @@ fun BrowserScreen(
                     }
                 }
                 is BrowserUiEffect.NavigateUrl -> {
-                    webViewInstance?.loadUrl(effect.url)
+                    webViewInstance?.loadIdentitySafe(effect.url)
                 }
                 is BrowserUiEffect.InjectUserElementRules -> {
                     BrowserAdBlocker.injectUserElementRules(webViewInstance, effect.selectors)

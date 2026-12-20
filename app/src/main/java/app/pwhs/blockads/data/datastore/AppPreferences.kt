@@ -3,6 +3,7 @@ package app.pwhs.blockads.data.datastore
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -159,6 +160,14 @@ class AppPreferences internal constructor(
     val crashReportingEnabled: Flow<Boolean> get() = vpnSecurity.crashReportingEnabled
     val diagnosticLoggingEnabled: Flow<Boolean> get() = vpnSecurity.diagnosticLoggingEnabled
     val hideFromRecents: Flow<Boolean> get() = vpnSecurity.hideFromRecents
+
+    // Identity protection (default on)
+    private val keyStripTrackingParams = booleanPreferencesKey("identity_strip_tracking")
+    private val keyMaskBrowserIdentity = booleanPreferencesKey("identity_mask_browser")
+    private val keyBrowserFingerprintNoise = booleanPreferencesKey("identity_fingerprint_noise")
+    val stripTrackingParams: Flow<Boolean> = dataStore.data.map { it[keyStripTrackingParams] ?: true }
+    val maskBrowserIdentity: Flow<Boolean> = dataStore.data.map { it[keyMaskBrowserIdentity] ?: true }
+    val browserFingerprintNoise: Flow<Boolean> = dataStore.data.map { it[keyBrowserFingerprintNoise] ?: true }
     val trustedSsids: Flow<Set<String>> get() = vpnSecurity.trustedSsids
     val pauseOnTrustedEnabled: Flow<Boolean> get() = vpnSecurity.pauseOnTrustedEnabled
     val useSystemDnsOnTrustedEnabled: Flow<Boolean> get() = vpnSecurity.useSystemDnsOnTrustedEnabled
@@ -274,6 +283,9 @@ class AppPreferences internal constructor(
     suspend fun setCrashReportingEnabled(enabled: Boolean) = vpnSecurity.setCrashReportingEnabled(enabled)
     suspend fun setDiagnosticLoggingEnabled(enabled: Boolean) = vpnSecurity.setDiagnosticLoggingEnabled(enabled)
     suspend fun setHideFromRecents(enabled: Boolean) = vpnSecurity.setHideFromRecents(enabled)
+    suspend fun setStripTrackingParams(enabled: Boolean) { dataStore.edit { it[keyStripTrackingParams] = enabled } }
+    suspend fun setMaskBrowserIdentity(enabled: Boolean) { dataStore.edit { it[keyMaskBrowserIdentity] = enabled } }
+    suspend fun setBrowserFingerprintNoise(enabled: Boolean) { dataStore.edit { it[keyBrowserFingerprintNoise] = enabled } }
     suspend fun setTrustedSsids(ssids: Set<String>) = vpnSecurity.setTrustedSsids(ssids)
     suspend fun toggleTrustedSsid(ssid: String) = vpnSecurity.toggleTrustedSsid(ssid)
     suspend fun setPauseOnTrustedEnabled(enabled: Boolean) = vpnSecurity.setPauseOnTrustedEnabled(enabled)
@@ -419,6 +431,9 @@ class AppPreferences internal constructor(
             MlClassifierPreferences.reset(prefs)
             WireGuardPreferences.reset(prefs)
             VpnSecurityPreferences.reset(prefs)
+            prefs.remove(keyStripTrackingParams)
+            prefs.remove(keyMaskBrowserIdentity)
+            prefs.remove(keyBrowserFingerprintNoise)
         }
         directBootPrefs.autoReconnect = true
         directBootPrefs.routingMode = ROUTING_MODE_DIRECT

@@ -89,6 +89,11 @@ public sealed class AppSettings
     public List<string> MlExceptions { get; set; } = [];
     public List<MlDynamicRule> MlDynamicRules { get; set; } = [];
 
+    // Identity protection (default on)
+    public bool StripTrackingParams { get; set; } = true;
+    public bool MaskBrowserIdentity { get; set; } = true;
+    public bool BrowserFingerprintNoise { get; set; } = true;
+
     // Notifications and privacy
     public bool DailySummary { get; set; }
     public bool MilestoneNotifications { get; set; } = true;

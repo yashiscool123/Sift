@@ -377,7 +377,8 @@ val appModule = module {
             platform = get(),
             ruleRepository = get(),
             suggestionRepository = get(),
-            elementRuleDao = get()
+            elementRuleDao = get(),
+            appPrefs = get()
         )
     }
     viewModel {

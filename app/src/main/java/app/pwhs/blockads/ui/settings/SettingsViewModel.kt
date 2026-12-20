@@ -67,6 +67,15 @@ class SettingsViewModel(
     val hideFromRecents: StateFlow<Boolean> = appPrefs.hideFromRecents
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
+    val stripTrackingParams: StateFlow<Boolean> = appPrefs.stripTrackingParams
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
+    val maskBrowserIdentity: StateFlow<Boolean> = appPrefs.maskBrowserIdentity
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
+    val browserFingerprintNoise: StateFlow<Boolean> = appPrefs.browserFingerprintNoise
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
     val autoUpdateEnabled: StateFlow<Boolean> = appPrefs.autoUpdateEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
@@ -209,6 +218,18 @@ class SettingsViewModel(
 
     fun setHideFromRecents(enabled: Boolean) {
         viewModelScope.launch { appPrefs.setHideFromRecents(enabled) }
+    }
+
+    fun setStripTrackingParams(enabled: Boolean) {
+        viewModelScope.launch { appPrefs.setStripTrackingParams(enabled) }
+    }
+
+    fun setMaskBrowserIdentity(enabled: Boolean) {
+        viewModelScope.launch { appPrefs.setMaskBrowserIdentity(enabled) }
+    }
+
+    fun setBrowserFingerprintNoise(enabled: Boolean) {
+        viewModelScope.launch { appPrefs.setBrowserFingerprintNoise(enabled) }
     }
 
 
@@ -445,6 +466,9 @@ class SettingsViewModel(
             is SettingsUiIntent.SetCrashReportingEnabled -> setCrashReportingEnabled(intent.enabled)
             is SettingsUiIntent.SetDiagnosticLoggingEnabled -> setDiagnosticLoggingEnabled(intent.enabled)
             is SettingsUiIntent.SetHideFromRecents -> setHideFromRecents(intent.enabled)
+            is SettingsUiIntent.SetStripTrackingParams -> setStripTrackingParams(intent.enabled)
+            is SettingsUiIntent.SetMaskBrowserIdentity -> setMaskBrowserIdentity(intent.enabled)
+            is SettingsUiIntent.SetBrowserFingerprintNoise -> setBrowserFingerprintNoise(intent.enabled)
             is SettingsUiIntent.SetExcludeLan -> setExcludeLan(intent.enabled)
             is SettingsUiIntent.SetRoutingModeEnabled -> setRoutingModeEnabled(intent.enabled)
             is SettingsUiIntent.SetAutoUpdateEnabled -> setAutoUpdateEnabled(intent.enabled)

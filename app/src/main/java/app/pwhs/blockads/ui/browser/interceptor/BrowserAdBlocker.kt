@@ -16,7 +16,7 @@ import java.util.Locale
  */
 object BrowserAdBlocker {
 
-    private val scriptCache = LruCache<String, String>(8)
+    private val scriptCache = LruCache<String, String>(4)
 
     @Volatile
     private var activeHostSuffixes: Set<String> = emptySet()

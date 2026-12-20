@@ -113,6 +113,9 @@ fun SettingsScreen(
     val crashReportingEnabled by viewModel.crashReportingEnabled.collectAsStateWithLifecycle()
     val diagnosticLoggingEnabled by viewModel.diagnosticLoggingEnabled.collectAsStateWithLifecycle()
     val hideFromRecents by viewModel.hideFromRecents.collectAsStateWithLifecycle()
+    val stripTrackingParams by viewModel.stripTrackingParams.collectAsStateWithLifecycle()
+    val maskBrowserIdentity by viewModel.maskBrowserIdentity.collectAsStateWithLifecycle()
+    val browserFingerprintNoise by viewModel.browserFingerprintNoise.collectAsStateWithLifecycle()
     val routingMode by viewModel.routingMode.collectAsStateWithLifecycle()
     val excludeLan by viewModel.excludeLan.collectAsStateWithLifecycle()
     val dnsResponseType by viewModel.dnsResponseType.collectAsStateWithLifecycle()
@@ -310,6 +313,12 @@ fun SettingsScreen(
                         onSetHideFromRecents = { viewModel.setHideFromRecents(it) },
                         diagnosticLoggingEnabled = diagnosticLoggingEnabled,
                         onSetDiagnosticLoggingEnabled = { viewModel.setDiagnosticLoggingEnabled(it) },
+                        stripTrackingParams = stripTrackingParams,
+                        onSetStripTrackingParams = { viewModel.setStripTrackingParams(it) },
+                        maskBrowserIdentity = maskBrowserIdentity,
+                        onSetMaskBrowserIdentity = { viewModel.setMaskBrowserIdentity(it) },
+                        browserFingerprintNoise = browserFingerprintNoise,
+                        onSetBrowserFingerprintNoise = { viewModel.setBrowserFingerprintNoise(it) },
                     )
 
                     DataSection(

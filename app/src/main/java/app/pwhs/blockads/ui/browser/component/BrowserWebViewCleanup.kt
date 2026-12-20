@@ -14,6 +14,7 @@ internal fun disposeWebViewSafely(webView: WebView?) {
         webView.removeJavascriptInterface("__blockadsLogger")
         (webView.parent as? ViewGroup)?.removeView(webView)
         webView.removeAllViews()
+        webView.settings.javaScriptEnabled = false
         webView.destroy()
     }
 }

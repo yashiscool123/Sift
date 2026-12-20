@@ -39,6 +39,12 @@ fun PrivacySection(
     onSetHideFromRecents: (Boolean) -> Unit,
     diagnosticLoggingEnabled: Boolean = true,
     onSetDiagnosticLoggingEnabled: (Boolean) -> Unit = {},
+    stripTrackingParams: Boolean = true,
+    onSetStripTrackingParams: (Boolean) -> Unit = {},
+    maskBrowserIdentity: Boolean = true,
+    onSetMaskBrowserIdentity: (Boolean) -> Unit = {},
+    browserFingerprintNoise: Boolean = true,
+    onSetBrowserFingerprintNoise: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -78,6 +84,39 @@ fun PrivacySection(
         SettingsCard {
             Column {
                 // 1. Hide from recents
+                SettingsToggleItem(
+                    iconPainter = painterResource(R.drawable.ic_settings_incognito),
+                    iconTint = Color(0xFF64748B),
+                    title = stringResource(id = R.string.settings_identity_mask_title),
+                    subtitle = stringResource(id = R.string.settings_identity_mask_subtitle),
+                    isChecked = maskBrowserIdentity,
+                    onCheckedChange = onSetMaskBrowserIdentity
+                )
+
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
+
+                SettingsToggleItem(
+                    iconPainter = painterResource(R.drawable.ic_settings_incognito),
+                    iconTint = Color(0xFF64748B),
+                    title = stringResource(id = R.string.settings_identity_tracking_title),
+                    subtitle = stringResource(id = R.string.settings_identity_tracking_subtitle),
+                    isChecked = stripTrackingParams,
+                    onCheckedChange = onSetStripTrackingParams
+                )
+
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
+
+                SettingsToggleItem(
+                    iconPainter = painterResource(R.drawable.ic_settings_incognito),
+                    iconTint = Color(0xFF64748B),
+                    title = stringResource(id = R.string.settings_identity_noise_title),
+                    subtitle = stringResource(id = R.string.settings_identity_noise_subtitle),
+                    isChecked = browserFingerprintNoise,
+                    onCheckedChange = onSetBrowserFingerprintNoise
+                )
+
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
+
                 SettingsToggleItem(
                     iconPainter = painterResource(R.drawable.ic_settings_incognito),
                     iconTint = Color(0xFF64748B),

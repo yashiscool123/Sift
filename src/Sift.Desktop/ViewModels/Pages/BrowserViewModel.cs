@@ -54,6 +54,9 @@ public sealed partial class BrowserViewModel : PageViewModel
     public bool HasBlocked => BlockedLines.Count > 0;
     public string FilterHint => "The browser blocks its built-in browser rules, ad path patterns, enabled compiled filter lists, and blocked Domain Rules over HTTP/HTTPS.";
     public string HomeUrl => "https://www.bing.com/";
+    public bool StripTrackingParams => State.Settings.StripTrackingParams;
+    public bool MaskBrowserIdentity => State.Settings.MaskBrowserIdentity;
+    public bool BrowserFingerprintNoise => State.Settings.BrowserFingerprintNoise;
 
     public void EnsureInitialNavigation()
     {
@@ -171,6 +174,7 @@ public sealed partial class BrowserViewModel : PageViewModel
         {
             url = "https://www.bing.com/search?q=" + Uri.EscapeDataString(text);
         }
+        if (State.Settings.StripTrackingParams) url = BrowserIdentityGuard.StripTrackingParams(url);
         NavigateRequested?.Invoke(url);
     }
 

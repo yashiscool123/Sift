@@ -31,6 +31,8 @@ import app.pwhs.blockads.ui.browser.BrowserUiIntent
 import app.pwhs.blockads.ui.browser.BrowserUiState
 import app.pwhs.blockads.ui.browser.extractFileName
 import app.pwhs.blockads.ui.browser.interceptor.BrowserAdBlocker
+import app.pwhs.blockads.ui.browser.interceptor.BrowserIdentityGuard
+import app.pwhs.blockads.ui.browser.interceptor.loadIdentitySafe
 import app.pwhs.blockads.ui.browser.picker.ElementPickerBridge
 import timber.log.Timber
 import java.util.Locale
@@ -62,6 +64,7 @@ fun BrowserWebView(
                 )
                 setLayerType(View.LAYER_TYPE_HARDWARE, null)
 
+                val baseUa = BrowserAdBlocker.spoofChromeUserAgent(settings.userAgentString)
                 settings.apply {
                     javaScriptEnabled = true
                     domStorageEnabled = true
@@ -84,8 +87,7 @@ fun BrowserWebView(
                         offscreenPreRaster = true
                     }
 
-                    val defaultUa = userAgentString
-                    userAgentString = BrowserAdBlocker.spoofChromeUserAgent(defaultUa)
+                    userAgentString = baseUa
                 }
 
                 val webView = this
@@ -228,6 +230,19 @@ fun BrowserWebView(
                             return true
                         }
 
+                        val rawUrl = reqUrl.toString()
+                        if (BrowserIdentityGuard.stripTrackingEnabled) {
+                            val safeUrl = BrowserIdentityGuard.sanitizeUrl(rawUrl)
+                            if (safeUrl != rawUrl) {
+                                view?.loadIdentitySafe(safeUrl)
+                                return true
+                            }
+                        }
+                        if (BrowserIdentityGuard.maskIdentityEnabled) {
+                            view?.settings?.userAgentString =
+                                BrowserIdentityGuard.userAgentForHost(baseUa, reqUrl.host.orEmpty())
+                        }
+
                         return false
                     }
 
@@ -236,6 +251,12 @@ fun BrowserWebView(
                         onVideoPlaybackChanged(false)
                         onVideoBoundsChanged(null, Rational(16, 9), false)
                         url?.let { onIntent(BrowserUiIntent.PageStarted(it)) }
+                        if (BrowserIdentityGuard.maskIdentityEnabled) {
+                            val host = runCatching { Uri.parse(url ?: "").host }.getOrNull().orEmpty()
+                            view?.settings?.userAgentString =
+                                BrowserIdentityGuard.userAgentForHost(baseUa, host)
+                        }
+                        BrowserIdentityGuard.injectNoise(view, url)
                         if (uiState.adBlockEnabled) {
                             BrowserAdBlocker.injectEarlyScripts(context, view, url)
                         }
@@ -245,6 +266,7 @@ fun BrowserWebView(
                         super.onPageFinished(view, url)
                         val currentTitle = view?.title ?: ""
                         url?.let { onIntent(BrowserUiIntent.PageFinished(it, currentTitle)) }
+                        BrowserIdentityGuard.injectNoise(view, url)
                         if (uiState.adBlockEnabled) {
                             BrowserAdBlocker.injectLateScripts(context, view, url)
                         }
@@ -483,7 +505,7 @@ fun BrowserWebView(
                 }
 
                 val startUrl = if (initialUrl.isNotBlank()) initialUrl else uiState.currentUrl
-                loadUrl(startUrl)
+                loadIdentitySafe(startUrl)
                 onWebViewReady(this)
             }
         },

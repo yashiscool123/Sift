@@ -160,6 +160,17 @@ public sealed partial class SettingsViewModel : PageViewModel
         Items.Add(Toggle(Glyphs.Info, Palette.Purple, "Home screen tips", "Show the tip card on Home.",
             () => Settings.HomeTips, v => Settings.HomeTips = v));
 
+        Items.Add(new SettingsHeaderItem("Identity Protection"));
+        Items.Add(Toggle(Glyphs.Lock, Palette.Green, "Mask browser identity",
+            "Random browser identity per run (User-Agent, language) and trimmed Referer.",
+            () => Settings.MaskBrowserIdentity, v => Settings.MaskBrowserIdentity = v));
+        Items.Add(Toggle(Glyphs.Info, Palette.Blue, "Strip tracking parameters",
+            "Remove utm_*, fbclid and other tracking tags from browser links.",
+            () => Settings.StripTrackingParams, v => Settings.StripTrackingParams = v));
+        Items.Add(Toggle(Glyphs.Firewall, Palette.Teal, "Fingerprint noise",
+            "Add small canvas, WebGL and audio noise to the in-app browser.",
+            () => Settings.BrowserFingerprintNoise, v => Settings.BrowserFingerprintNoise = v));
+
         Items.Add(new SettingsHeaderItem("Privacy & Diagnostics"));
         Items.Add(Toggle(Glyphs.Info, Palette.Purple, "Anonymous Crash Reporting",
             "Save crash reports locally and send them to GitHub Issues when a token is configured. No personal data is included.",

@@ -8,6 +8,9 @@ data class SettingsUiState(
     val crashReportingEnabled: Boolean = false,
     val diagnosticLoggingEnabled: Boolean = false,
     val hideFromRecents: Boolean = false,
+    val stripTrackingParams: Boolean = true,
+    val maskBrowserIdentity: Boolean = true,
+    val browserFingerprintNoise: Boolean = true,
     val excludeLan: Boolean = false,
     val routingModeEnabled: Boolean = true,
     val autoUpdateEnabled: Boolean = false,
@@ -30,6 +33,9 @@ sealed interface SettingsUiIntent {
     data class SetCrashReportingEnabled(val enabled: Boolean) : SettingsUiIntent
     data class SetDiagnosticLoggingEnabled(val enabled: Boolean) : SettingsUiIntent
     data class SetHideFromRecents(val enabled: Boolean) : SettingsUiIntent
+    data class SetStripTrackingParams(val enabled: Boolean) : SettingsUiIntent
+    data class SetMaskBrowserIdentity(val enabled: Boolean) : SettingsUiIntent
+    data class SetBrowserFingerprintNoise(val enabled: Boolean) : SettingsUiIntent
     data class SetExcludeLan(val enabled: Boolean) : SettingsUiIntent
     data class SetRoutingModeEnabled(val enabled: Boolean) : SettingsUiIntent
     data class SetAutoUpdateEnabled(val enabled: Boolean) : SettingsUiIntent
