@@ -112,6 +112,7 @@ class VpnCatalogViewModel(
             is VpnCatalogUiIntent.SetZeroLogOnly -> zeroLogOnly.value = intent.enabled
             VpnCatalogUiIntent.ClearFilters -> clearFilters()
             VpnCatalogUiIntent.Refresh -> refreshCatalog()
+            VpnCatalogUiIntent.ImportPublicConfigs -> importPublicConfigs()
             is VpnCatalogUiIntent.AddCustomServer -> addCustomServer(intent.input)
             is VpnCatalogUiIntent.SaveCredentials -> saveCredentials(intent.id, intent.username, intent.password)
             is VpnCatalogUiIntent.DeleteServer -> deleteServer(intent.id)
@@ -141,6 +142,21 @@ class VpnCatalogViewModel(
             repository.refreshFromVpnGate().fold(
                 onSuccess = { message.value = "Loaded $it VPN servers from vpngate.net" },
                 onFailure = { error.value = it.message ?: "Failed to load VPN server list" }
+            )
+            loading.value = false
+        }
+    }
+
+    private fun importPublicConfigs() {
+        if (loading.value) return
+        viewModelScope.launch {
+            loading.value = true
+            error.value = null
+            repository.refreshFromPublicConfigs().fold(
+                onSuccess = {
+                    message.value = "Imported $it public VPN config(s). Traffic is shared with the VPN server when connected."
+                },
+                onFailure = { error.value = it.message ?: "Failed to import public VPN configs" }
             )
             loading.value = false
         }

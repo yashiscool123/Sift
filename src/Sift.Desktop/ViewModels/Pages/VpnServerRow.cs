@@ -18,21 +18,25 @@ public sealed class VpnServerRow
     public VpnServer Server { get; }
     public VpnProtocol? SelectedProtocol { get; }
     public bool IsCustomProfile => Server.IsCustomProfile;
-    public string Title => Server.IsCustomProfile ? $"Custom · {Server.ProfileName}" : $"{Server.CountryLong} · {Server.IP}";
-    public string HostLine => Server.IsCustomProfile
+    public bool IsPublicConfig => Server.IsPublicConfig;
+    private bool IsImported => Server.IsImportedProfile;
+    public string Title => Server.IsCustomProfile ? $"Custom · {Server.ProfileName}" : Server.IsPublicConfig ? $"Public · {Server.ProfileName}" : $"{Server.CountryLong} · {Server.IP}";
+    public string HostLine => IsImported
         ? (string.IsNullOrWhiteSpace(Server.HostName) ? "Profile saved on this PC" : $"Endpoint: {Server.HostName}")
         : $"Host: {Server.HostName} · {Server.CountryShort}";
-    public string SpeedLine => Server.IsCustomProfile ? "" : $"Score {Server.Score:N0} · Speed {Server.SpeedMbps:0.0} Mbps · API ping {Server.ApiPingMs} ms";
-    public string UsageLine => Server.IsCustomProfile ? "" : $"{Server.Sessions:N0} sessions · Up {Server.UptimeDays:0.0} days · {Server.TotalUsers:N0} users · {Server.TotalTrafficGb:N0} GB";
-    public string ProtocolLine => Server.IsCustomProfile
-        ? $"Profile type: {Server.Operator}"
+    public string SpeedLine => IsImported ? "" : $"Score {Server.Score:N0} · Speed {Server.SpeedMbps:0.0} Mbps · API ping {Server.ApiPingMs} ms";
+    public string UsageLine => IsImported ? "" : $"{Server.Sessions:N0} sessions · Up {Server.UptimeDays:0.0} days · {Server.TotalUsers:N0} users · {Server.TotalTrafficGb:N0} GB";
+    public string ProtocolLine => IsImported
+        ? $"Profile type: {(Server.SupportsWireGuard ? "WireGuard" : "OpenVPN")} · source: {(string.IsNullOrWhiteSpace(Server.Operator) ? "local file" : Server.Operator)}"
         : $"Protocols: {Server.ProtocolList} · Logging: {Server.LogPolicy}";
     public string ConnectProtocolLine => SelectedProtocol is { } protocol
         ? $"Connect with: {VpnProtocolPlanner.DisplayName(protocol)}"
         : $"Not connectable: {UnavailableLabel}";
-    public string OperatorLine => Server.IsCustomProfile ? "Stored only on this PC" : string.IsNullOrWhiteSpace(Server.Operator) ? "" : $"Operator: {Server.Operator}";
+    public string OperatorLine => Server.IsCustomProfile ? "Stored only on this PC" : Server.IsPublicConfig ? "Public config from the internet · read the disclaimer before connect" : string.IsNullOrWhiteSpace(Server.Operator) ? "" : $"Operator: {Server.Operator}";
     public string ScanLine => Server.IsCustomProfile
         ? "Custom profile · not removed by VPN Gate refresh or purge"
+        : Server.IsPublicConfig
+        ? "Public config · third-party source, not scanned"
         : Server.IsMissingFromCatalog
         ? Server.LastCheckedUtc is null
             ? $"{Server.CatalogNote} · not scanned yet"

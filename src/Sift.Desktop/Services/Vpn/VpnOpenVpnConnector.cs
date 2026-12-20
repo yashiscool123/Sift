@@ -23,7 +23,7 @@ internal sealed class VpnOpenVpnConnector
         var dir = Path.Combine(Path.GetTempPath(), "Sift", "openvpn-" + Guid.NewGuid().ToString("N"));
         var configPath = Path.Combine(dir, "server.ovpn");
         var authPath = Path.Combine(dir, "auth.txt");
-        var isCustom = server.IsCustomProfile;
+        var isCustom = server.IsImportedProfile;
         var configText = server.OpenVpnConfig;
         if (!RedirectGatewayRegex.IsMatch(configText))
             configText = configText.TrimEnd() + "\nredirect-gateway def1 bypass-dhcp\n";

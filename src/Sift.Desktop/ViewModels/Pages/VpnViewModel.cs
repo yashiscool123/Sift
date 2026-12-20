@@ -15,6 +15,7 @@ public sealed partial class VpnViewModel : PageViewModel
     private readonly VpnServerStore _store;
     private readonly VpnCatalogService _catalog;
     private readonly VpnConnectionService _vpn;
+    private readonly PublicVpnConfigService _publicConfigs = new();
     private List<VpnServer> _all = [];
 
     [ObservableProperty]
@@ -71,7 +72,8 @@ public sealed partial class VpnViewModel : PageViewModel
     public IReadOnlyList<string> Filters { get; } = ["All", "SSTP", "L2TP", "OpenVPN", "WireGuard", "SSL-VPN", "Online"];
     public IReadOnlyList<string> ProtocolChoices { get; } = ["Auto", "MS-SSTP", "L2TP/IPsec", "OpenVPN", "WireGuard", "SoftEther SSL-VPN"];
     public bool IsEmpty => Servers.Count == 0 && !IsBusy;
-    public string HowItWorks => "Sift downloads the live list of free public VPN Gate servers (University of Tsukuba), saves them in a local VPN server database, and scans each server for reachability and latency. Refresh and Scan all offer to purge non-working servers from the database after your confirmation. Import profile adds local WireGuard (.conf) or OpenVPN (.ovpn) files; these stay on this PC and are not removed by refresh or purge. Use a self-contained profile with inline keys or certificates. Connect picks the first protocol the server offers that this PC can use: MS-SSTP or L2TP/IPsec through the built-in Windows VPN client (username vpn, password vpn; L2TP also uses pre-shared key vpn), OpenVPN through openvpn.exe when installed, WireGuard through wireguard.exe when installed, and SoftEther SSL-VPN through vpncmd.exe when installed. When connected, all Windows internet traffic goes through the full-tunnel VPN. Sift checks internet access through the tunnel and compares the public IP before and after connect.";
+    public string Disclaimer => "DISCLAIMER: When you connect to a VPN server, all data you send and receive — browsing activity, IP address, DNS queries and other traffic that is not blocked — is shared with that VPN server and its operator. Free public VPN servers are often run by unknown third parties and can read or log your traffic. Use them only for non-sensitive traffic, and never for banking, passwords or private accounts.";
+    public string HowItWorks => "Sift downloads the live list of free public VPN Gate servers (University of Tsukuba), saves them in a local VPN server database, and scans each server for reachability and latency. Import public configs downloads public OpenVPN (.ovpn) and WireGuard (.conf) files from third-party GitHub lists and adds them to the same database. Refresh and Scan all offer to purge non-working servers from the database after your confirmation. Import profile adds local WireGuard (.conf) or OpenVPN (.ovpn) files; these stay on this PC and are not removed by refresh or purge. Use a self-contained profile with inline keys or certificates. Connect picks the first protocol the server offers that this PC can use: MS-SSTP or L2TP/IPsec through the built-in Windows VPN client (username vpn, password vpn; L2TP also uses pre-shared key vpn), OpenVPN through openvpn.exe when installed, WireGuard through wireguard.exe when installed, and SoftEther SSL-VPN through vpncmd.exe when installed. When connected, all Windows internet traffic goes through the full-tunnel VPN and is shared with the VPN server. Sift checks internet access through the tunnel and compares the public IP before and after connect.";
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();
 
@@ -104,13 +106,57 @@ public sealed partial class VpnViewModel : PageViewModel
     private void UpdateCatalogNote()
     {
         var custom = _all.Count(s => s.IsCustomProfile);
-        var gate = _all.Where(s => !s.IsCustomProfile).ToList();
+        var publicConfigs = _all.Count(s => s.IsPublicConfig);
+        var gate = _all.Where(s => !s.IsImportedProfile).ToList();
         var sstp = gate.Count(s => s.SupportsSstp && VpnProtocolPlanner.SstpHost(s).Length > 0);
         var l2tp = gate.Count(s => s.SupportsL2tp);
         var openVpn = gate.Count(s => s.SupportsOpenVpn || s.HasOpenVpnConfig);
         var softEther = gate.Count(s => s.SupportsSoftEther);
         var customNote = custom > 0 ? $" · {custom} custom profile(s)" : "";
-        CatalogNote = $"{gate.Count} VPN Gate servers · {sstp} SSTP · {l2tp} L2TP · {openVpn} OpenVPN · {softEther} SSL-VPN{customNote}";
+        var publicNote = publicConfigs > 0 ? $" · {publicConfigs} public config(s)" : "";
+        CatalogNote = $"{gate.Count} VPN Gate servers · {sstp} SSTP · {l2tp} L2TP · {openVpn} OpenVPN · {softEther} SSL-VPN{customNote}{publicNote}";
+    }
+
+    [RelayCommand]
+    private async Task ImportPublicConfigsAsync()
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        ScanNote = "Downloading public .ovpn and .conf files…";
+        var previous = _all.ToList();
+        try
+        {
+            var result = await _publicConfigs.FetchAsync();
+            if (result.Servers.Count == 0)
+            {
+                Host.ShowSnackbar(result.Error ?? "No public VPN configs were found.");
+                return;
+            }
+            var added = 0;
+            var replaced = 0;
+            foreach (var server in result.Servers)
+            {
+                var index = _all.FindIndex(s => s.Id == server.Id);
+                if (index >= 0) { _all[index] = server; replaced++; }
+                else { _all.Add(server); added++; }
+            }
+            if (!SaveCatalog())
+            {
+                _all = previous;
+                Host.ShowSnackbar(ScanNote);
+                return;
+            }
+            ApplyFilter();
+            UpdateCatalogNote();
+            ScanNote = $"Public configs: {added} added, {replaced} updated from third-party GitHub lists · {DateTime.Now:HH:mm}";
+            var failed = result.SourcesFailed > 0 ? $" {result.SourcesFailed} source(s) failed." : "";
+            Host.ShowSnackbar($"Imported {result.Servers.Count} public VPN config(s). Traffic is shared with the VPN server when connected.{failed}");
+        }
+        finally
+        {
+            IsBusy = false;
+            OnPropertyChanged(nameof(IsEmpty));
+        }
     }
 
     [RelayCommand]
@@ -228,10 +274,10 @@ public sealed partial class VpnViewModel : PageViewModel
             if (!saved) _all = previous;
             ApplyFilter();
             if (!saved) return;
-            var online = _all.Count(s => !s.IsCustomProfile && s.IsOnline == true);
-            var custom = _all.Count(s => s.IsCustomProfile);
-            var gateCount = _all.Count - custom;
-            ScanNote = $"Scan done: {online} online, {gateCount - online} offline" + (custom > 0 ? $" · {custom} custom profile(s) kept" : "") + $" · {DateTime.Now:HH:mm}";
+            var online = _all.Count(s => !s.IsImportedProfile && s.IsOnline == true);
+            var imported = _all.Count(s => s.IsImportedProfile);
+            var gateCount = _all.Count - imported;
+            ScanNote = $"Scan done: {online} online, {gateCount - online} offline" + (imported > 0 ? $" · {imported} imported profile(s) kept" : "") + $" · {DateTime.Now:HH:mm}";
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -247,7 +293,7 @@ public sealed partial class VpnViewModel : PageViewModel
 
     private void OfferPurgeNonWorking()
     {
-        var nonWorking = _all.Where(s => !s.IsCustomProfile && s.IsNonWorking).ToList();
+        var nonWorking = _all.Where(s => !s.IsImportedProfile && s.IsNonWorking).ToList();
         if (nonWorking.Count == 0) return;
         Host.ShowOverlay(new VpnPurgeDialogViewModel(nonWorking, PurgeServers));
     }
@@ -416,8 +462,8 @@ public sealed partial class VpnViewModel : PageViewModel
         StatusServer = status.Server is null
             ? ""
             : status.Protocol is { } protocol
-                ? $"Server: {(status.Server.IsCustomProfile ? status.Server.ProfileName : status.Server.CountryLong)} · {status.Server.IP} · {VpnProtocolPlanner.DisplayName(protocol)}"
-                : $"Server: {(status.Server.IsCustomProfile ? status.Server.ProfileName : status.Server.CountryLong)} · {status.Server.IP}";
+                ? $"Server: {(status.Server.IsImportedProfile ? status.Server.ProfileName : status.Server.CountryLong)} · {status.Server.IP} · {VpnProtocolPlanner.DisplayName(protocol)}"
+                : $"Server: {(status.Server.IsImportedProfile ? status.Server.ProfileName : status.Server.CountryLong)} · {status.Server.IP}";
         InternetStatus = (status.State, status.InternetOk, status.TunnelVerified) switch
         {
             (VpnConnectionState.Disconnected, _, _) => "Internet check runs after connect.",

@@ -52,10 +52,10 @@ public sealed class VpnConnectionService
     /// <summary>Connects, then checks that a real HTTPS request exits through a different public IP.</summary>
     public async Task<VpnConnectionStatus> ConnectAsync(VpnServer server, VpnProtocol? preferred = null, CancellationToken ct = default)
     {
-        if (!server.IsCustomProfile && !IPAddress.TryParse(server.IP, out _))
+        if (!server.IsImportedProfile && !IPAddress.TryParse(server.IP, out _))
             return Update(VpnConnectionStatus.Failed("The server has an invalid IP address."));
-        if (server.IsCustomProfile && string.IsNullOrWhiteSpace(server.IP))
-            return Update(VpnConnectionStatus.Failed("The custom profile has no server endpoint."));
+        if (server.IsImportedProfile && string.IsNullOrWhiteSpace(server.IP))
+            return Update(VpnConnectionStatus.Failed("The profile has no server endpoint."));
 
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try

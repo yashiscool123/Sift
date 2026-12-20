@@ -162,12 +162,26 @@ fun VpnCatalogScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
-                Text(
-                    text = "All traffic is filtered by Sift first. Only unblocked traffic is relayed to the selected VPN server.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(12.dp)
-                )
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Text(
+                        text = "DISCLAIMER: When you connect to a VPN server, all data you send and receive — browsing activity, IP address, DNS queries and other traffic not blocked by Sift — is shared with that VPN server and its operator. Free public VPN servers are often run by unknown third parties and can read or log your traffic. Use them only for non-sensitive traffic, and never for banking, passwords or private accounts.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = "Public configs come from third-party GitHub lists: 9xN/auto-ovpn (OpenVPN .ovpn) and colourlessking/wireguard-configs (WireGuard .conf). Sift does not control them and does not guarantee that they work or are safe.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
+                    TextButton(
+                        onClick = { viewModel.onIntent(VpnCatalogUiIntent.ImportPublicConfigs) },
+                        enabled = !state.isLoading,
+                        modifier = Modifier.padding(top = 2.dp)
+                    ) {
+                        Text("Import public configs (.ovpn / .conf)")
+                    }
+                }
             }
 
             OutlinedTextField(

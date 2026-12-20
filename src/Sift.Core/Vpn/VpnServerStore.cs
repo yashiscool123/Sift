@@ -46,7 +46,7 @@ public sealed class VpnServerStore
         {
             var key = Key(old);
             if (key.Length == 0 || !seen.Add(key)) continue;
-            if (!old.IsCustomProfile) old.CatalogNote = "Not in latest VPN Gate list";
+            if (!old.IsImportedProfile) old.CatalogNote = "Not in latest VPN Gate list";
             else old.CatalogNote = "";
             merged.Add(old);
         }
@@ -62,7 +62,7 @@ public sealed class VpnServerStore
             .Where(id => id.Length > 0)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var removed = all.RemoveAll(s =>
-            !s.IsCustomProfile &&
+            !s.IsImportedProfile &&
             s.IsNonWorking &&
             (selected is null ||
              selected.Contains(s.Id) ||

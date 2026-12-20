@@ -62,7 +62,7 @@ You can turn crash reporting off at any time in Settings. Turning it off removes
 
 ## VPN and proxy servers
 
-Sift includes a catalog of public VPN Gate servers and lets you add your own proxy, WireGuard, OpenVPN, or other supported profiles. Traffic sent through a selected server is handled by that third party under its own privacy and logging policy. Review the server operator's policy before connecting. Proxy/VPN credentials you enter are kept on your device and are excluded from crash reports.
+Sift includes a catalog of public VPN Gate servers, can import public OpenVPN `.ovpn` and WireGuard `.conf` files from third-party GitHub lists, and lets you add your own proxy, WireGuard, OpenVPN, or other supported profiles. When you connect to a VPN server, all data you send and receive (browsing activity, IP address, DNS queries and other traffic not blocked by Sift) is shared with that VPN server and its operator; the app shows this disclaimer on the VPN screen. Traffic sent through a selected server is handled by that third party under its own privacy and logging policy. Review the server operator's policy before connecting. Proxy/VPN credentials you enter are kept on your device and are excluded from crash reports.
 
 ## Children
 

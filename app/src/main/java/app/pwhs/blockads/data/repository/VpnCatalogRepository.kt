@@ -193,6 +193,21 @@ class VpnCatalogRepository(
         }
     }
 
+    suspend fun refreshFromPublicConfigs(): Result<Int> = withContext(Dispatchers.IO) {
+        runCatching {
+            val entries = PublicVpnConfigImporter(client).fetch()
+            if (entries.isEmpty()) throw IllegalStateException("No public VPN configs could be downloaded")
+            val existing = dao.getAllSync().associateBy { it.id }
+            val now = System.currentTimeMillis()
+            val merged = entries.map { entry ->
+                val old = existing[entry.id]
+                if (old != null) entry.copy(createdAt = old.createdAt, updatedAt = now) else entry
+            }
+            dao.upsertAll(merged)
+            merged.size
+        }
+    }
+
     internal fun parseVpnGateCsv(body: String): List<VpnServerEntry> {
         val now = System.currentTimeMillis()
         return body.lineSequence()

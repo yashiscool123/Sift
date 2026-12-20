@@ -66,7 +66,8 @@ Older phone captures, including onboarding, DNS, firewall, rule presets, appeara
 * Dark / Light / OLED / System theme with Material 3 dynamic colors and a milky glass look with glossy labels
 * 7 accent color options + Material You dynamic theming
 * Sift TV app for Android TV with remote-friendly navigation
-* Sift for Windows (WPF) with local DNS engine and Windows service, compiled filter lists, firewall, in-app browser, HTTPS filtering, Tailscale, VPN Gate catalog with persistent server database, WireGuard/OpenVPN profile import, Windows installer update feed, encrypted backup, CSV log export and trusted networks
+* Sift for Windows (WPF) with local DNS engine and Windows service, compiled filter lists, firewall, in-app browser, HTTPS filtering, Tailscale, VPN Gate catalog with persistent server database, public OpenVPN/WireGuard config import from GitHub lists, WireGuard/OpenVPN profile import, Windows installer update feed, encrypted backup, CSV log export and trusted networks
+* VPN server catalog with a permanent disclaimer: connected traffic is shared with the VPN server and its operator; public `.ovpn` / `.conf` configs can be imported from third-party GitHub lists on the VPN screen
 * On-device ML domain classifier for ads, telemetry, trackers, phishing and DGA domains
 * VPN server catalog with OpenVPN, WireGuard, SOCKS5 and MASQUE profiles
 * Quick Settings tile & home screen widget

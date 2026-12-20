@@ -31,7 +31,11 @@ public sealed class VpnServer
     public bool SupportsWireGuard { get; set; }
     public string WireGuardConfig { get; set; } = "";
     public bool IsCustomProfile { get; set; }
+    public bool IsPublicConfig { get; set; }
     public string ProfileName { get; set; } = "";
+
+    [JsonIgnore]
+    public bool IsImportedProfile => IsCustomProfile || IsPublicConfig;
 
     // Scan result. Null IsOnline means not scanned yet.
     public bool? IsOnline { get; set; }

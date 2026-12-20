@@ -45,6 +45,7 @@ sealed interface VpnCatalogUiIntent {
     data class SetZeroLogOnly(val enabled: Boolean) : VpnCatalogUiIntent
     data object ClearFilters : VpnCatalogUiIntent
     data object Refresh : VpnCatalogUiIntent
+    data object ImportPublicConfigs : VpnCatalogUiIntent
     data class AddCustomServer(val input: NewVpnServerInput) : VpnCatalogUiIntent
     data class SaveCredentials(val id: String, val username: String, val password: String) : VpnCatalogUiIntent
     data class DeleteServer(val id: String) : VpnCatalogUiIntent

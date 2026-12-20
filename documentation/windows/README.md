@@ -60,6 +60,20 @@ After connect, Sift sends a fresh HTTPS request to check internet access and com
 public exit IP with the direct IP. The status card shows Internet OK and the exit IP only when
 the check succeeds. Disconnect and app exit remove temporary profiles, accounts and routes.
 
+**Import public configs** downloads public OpenVPN `.ovpn` and WireGuard `.conf` files from
+documented third-party GitHub lists (`9xN/auto-ovpn` for OpenVPN, `colourlessking/wireguard-configs`
+for WireGuard) and saves them in the same local VPN server database (`vpn-servers.json`).
+These entries are marked `IsPublicConfig`, keep their full config text, are not marked missing by
+VPN Gate refresh, and connect through `openvpn.exe` / `wireguard.exe` like other profiles. Sift
+does not control these files and does not guarantee that they work or are safe. The sources are
+listed in `src/Sift.Core/Vpn/PublicVpnConfigService.cs`.
+
+**Disclaimer**: the Proxy & VPN page always shows a disclaimer: when you connect to a VPN server,
+all data you send and receive (browsing activity, IP address, DNS queries and other traffic not
+blocked by Sift) is shared with that VPN server and its operator. Free public VPN servers are
+often run by unknown third parties and can read or log traffic. Use them only for non-sensitive
+traffic, never for banking, passwords or private accounts.
+
 Note: this PC needed the hidden `WAN Miniport (IP)` device re-scanned once to restore its
 TCP/IPv4 binding before L2TP could assign an IP address (RAS error 720). If another PC shows
 error 720, repair that miniport in Device Manager.
