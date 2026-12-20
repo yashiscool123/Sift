@@ -68,7 +68,7 @@ Every APK and installer file must be signed.
 
 The tag workflow builds Android and Android TV artifacts. To publish Sift for Windows, run `scripts/build-installer.ps1` on Windows with Inno Setup 6 installed. The script reads `MyAppVersion` from `installer/sift.iss` (or use `-Version 0.2.0`), accepts `-Channel stable|beta|nightly` and `-Tag <tag>`, builds `SiftSetup-<version>.exe`, signs it and the app files, and writes `publish\windows\x64\` with the signed installer, the `Sift-Windows-<version>\` app folder, its zip and `windows-update.json`. It also writes the matching entry to the root `windows-update.json`. The feed entry includes the installer URL and its SHA-256 hash.
 
-Use a `win-<version>` tag for Windows releases (for example `win-0.2.0`). A `v<version>` tag starts the Android tag workflow, which would add Android files to that release.
+Use a `win-<version>` tag for Windows releases. The published Windows 0.2.0 installer uses the tag `win-0.2.0`, and the next Windows release uses the same `win-<version>` shape (for example `win-0.3.0`). A `v<version>` tag starts the Android tag workflow, which would add Android files to that release. The Windows installer for 0.2.0 was compiled with Inno Setup 6 and signed; the local build used the self-signed certificate, so Windows SmartScreen warns until a trusted certificate is set.
 
 ### Windows tag workflow
 
@@ -188,8 +188,8 @@ produced 8.1.1.
 ```
 
 Signing comes from `key.properties` + `release.jks` in the repository root (both
-gitignored). Without them the APKs are unsigned and cannot be installed over an
-existing install.
+gitignored). Release tasks stop with an error when these files are missing, so
+no unsigned APK is built. Debug builds use the Android debug key.
 
 Then add the legacy-named universal APKs, exactly as `deploy.yml` does:
 
