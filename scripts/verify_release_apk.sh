@@ -48,13 +48,13 @@ check_artifact() {
 }
 
 check_artifact "phone fdroid APK" app/build/outputs/apk/fdroid/release \
-    "BlockAds_*_fdroid-arm64-v8a-A8-release.apk" "app/pwhs/blockads/data/AppDatabase_Impl"
+    "Sift_*_fdroid-arm64-v8a-A8-release.apk" "app/pwhs/blockads/data/AppDatabase_Impl"
 check_artifact "phone github APK" app/build/outputs/apk/github/release \
-    "BlockAds_*_github-arm64-v8a-A8-release.apk" "app/pwhs/blockads/data/AppDatabase_Impl"
+    "Sift_*_github-arm64-v8a-A8-release.apk" "app/pwhs/blockads/data/AppDatabase_Impl"
 check_artifact "TV fdroid APK" blockadstv/build/outputs/apk/fdroid/release \
-    "BlockAdsTV_*_fdroid-arm64-v8a-A8-release.apk" "app/pwhs/blockadstv/data/TvDatabase_Impl"
+    "SiftTV_*_fdroid-arm64-v8a-A8-release.apk" "app/pwhs/blockadstv/data/TvDatabase_Impl"
 check_artifact "TV github APK" blockadstv/build/outputs/apk/github/release \
-    "BlockAdsTV_*_github-arm64-v8a-A8-release.apk" "app/pwhs/blockadstv/data/TvDatabase_Impl"
+    "SiftTV_*_github-arm64-v8a-A8-release.apk" "app/pwhs/blockadstv/data/TvDatabase_Impl"
 check_artifact "phone store AAB" app/build/outputs/bundle/storeRelease \
     "*.aab" "app/pwhs/blockads/data/AppDatabase_Impl"
 check_artifact "TV store AAB" blockadstv/build/outputs/bundle/storeRelease \

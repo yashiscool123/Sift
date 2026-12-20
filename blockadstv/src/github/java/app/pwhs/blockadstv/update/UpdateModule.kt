@@ -10,7 +10,7 @@ val tvUpdateModule = module {
             context = androidContext(),
             httpClient = get(),
             prefs = get<TvPreferences>(),
-            modulePrefix = "blockadstv_",
+            modulePrefix = "sifttv_",
         )
     }
 }

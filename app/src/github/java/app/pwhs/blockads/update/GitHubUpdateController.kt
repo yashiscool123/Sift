@@ -32,7 +32,7 @@ class GitHubUpdateController(
     private val context: Context,
     private val httpClient: HttpClient,
     private val prefs: UpdatePreferencesStore,
-    private val modulePrefix: String = "blockads_",
+    private val modulePrefix: String = "sift_",
 ) : AppUpdateController {
 
     private val json = Json { ignoreUnknownKeys = true }

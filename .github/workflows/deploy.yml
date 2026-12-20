@@ -91,7 +91,7 @@ jobs:
 
       # Installs up to 7.7.0 pick update assets by the old `app-*` / `blockadstv-*`
       # names, so also publish the universal build under those names. Without
-      # this, pre-rename installs see the new `BlockAds_*` assets, match nothing
+      # this, pre-rename installs see the new `Sift_*` assets, match nothing
       # and never update again.
       - name: Add legacy-named universal APKs
         shell: bash
@@ -110,8 +110,8 @@ jobs:
             echo "published $legacy from ${found[0]}"
           }
 
-          publish_legacy app BlockAds app-universal-release.apk
-          publish_legacy blockadstv BlockAdsTV blockadstv-universal-release.apk
+          publish_legacy app Sift app-universal-release.apk
+          publish_legacy blockadstv SiftTV blockadstv-universal-release.apk
 
       - name: Build Store AAB
         run: ./gradlew :app:bundleStoreRelease :blockadstv:bundleStoreRelease
