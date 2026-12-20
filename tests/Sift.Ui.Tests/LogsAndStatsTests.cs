@@ -60,6 +60,8 @@ public sealed class LogsAndStatsTests
         app.ClickButton("Open logs");
         app.WaitText("doubleclick.net");
         app.ClickButton("Clear logs");
+        app.WaitText("Delete all query logs from this session? This cannot be undone.");
+        app.ClickButton("Clear");
         app.WaitTextGone("doubleclick.net");
         app.WaitText("No DNS query logs yet");
 

@@ -77,7 +77,7 @@
             android:background="@drawable/widget_toggle_off"
             android:contentDescription="@string/widget_toggle_description"
             android:padding="12dp"
-            android:src="@drawable/ic_shortcut_shield" />
+            android:src="@mipmap/ic_launcher_round" />
     </LinearLayout>
 
 </LinearLayout>

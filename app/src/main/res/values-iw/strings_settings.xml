@@ -10,8 +10,9 @@
     <string name="about_privacy_policy">מדיניות פרטיות</string>
     <string name="about_contact">צור קשר</string>
     <string name="about_licenses">רישיונות קוד פתוח</string>
-    <string name="about_no_data">🔒 אפליקציה זו אינה אוספת נתונים אישיים כלשהם</string>
+    <string name="about_no_data">🔒 לא נאסף מידע אישי. דיווחי קריסות הם אופציונליים.</string>
     <string name="settings_language">שפה</string>
+    <string name="settings_lite_mode_desc">דלג על רשימות סינון והשתמש בסיווג ML במכשיר — שימוש נמוך ב-RAM</string>
     <string name="settings_title">הגדרות</string>
     <string name="settings_category_protection">הגנה</string>
     <string name="settings_category_protection_desc">שרת DNS, פרוטוקול, התחברות אוטומטית</string>
@@ -127,7 +128,7 @@
     <string name="settings_privacy_diagnostics_title">פרטיות &amp; אבחון</string>
     <string name="settings_privacy_diagnostics_desc">נהל דוחות קריסה ויומנים מקומיים</string>
     <string name="settings_crash_reporting_title">דיווח קריסות אנונימי</string>
-    <string name="settings_crash_reporting_subtitle">שלח יומני שגיאות באופן אוטומטי כדי לעזור לנו לתקן בעיות. לא נכלל מידע אישי.</string>
+    <string name="settings_crash_reporting_subtitle">שמור יומני קריסות ושלח אותם ל-GitHub Issues כשהוגדר. לא נכלל מידע אישי.</string>
     <string name="settings_export_logs_title">ייצוא יומנים מקומיים</string>
     <string name="settings_export_logs_subtitle">שתף יומני איתור באגים לא מקוונים ישירות דרך דוא&quot;ל, Telegram וכו\'.</string>
     <string name="settings_export_logs_chooser_title">שתף יומנים</string>
@@ -412,6 +413,7 @@
     <string name="settings_nav_position_bottom">למטה</string>
     <string name="settings_nav_capsule_style">סגנון ניווט קפסולה</string>
     <string name="settings_nav_capsule_style_desc">השתמש בסרגל ניווט צף בצורת קפסולה</string>
+    <string name="settings_reduce_motion_desc">כבה אנימציות ניווט, ערכת נושא ומעברים כדי לחסוך בסוללה במכשירים חלשים</string>
     <string name="settings_theme_and_colors">ערכת נושא וצבעים</string>
     <string name="settings_theme_and_colors_desc">מצב כהה, OLED וצבע הדגשה</string>
     <string name="settings_navigation_desc">תוויות, כרטיסיות ופריסת סרגל הניווט</string>

@@ -15,6 +15,8 @@ import app.pwhs.blockads.testutil.FakeRootShell.FakeResult
 import app.pwhs.blockads.testutil.ServiceStateHack
 import app.pwhs.blockads.testutil.ShadowGoSeq
 import app.pwhs.blockads.testutil.awaitTrue
+import app.pwhs.blockads.utils.InternetAccessProbe
+import app.pwhs.blockads.utils.InternetProbeResult
 import app.pwhs.blockads.utils.LibsuRootShell
 import com.topjohnwu.superuser.Shell
 import io.mockk.coEvery
@@ -89,6 +91,7 @@ class RootProxyServiceShellTest {
         mockkStatic(Shell::class)
         every { Shell.cmd(*anyVararg()) } returns mockk { every { exec() } returns mockk(relaxed = true) }
         IptablesManager.shell = shell
+        InternetAccessProbe.testOverride = { InternetProbeResult(true, 1L) }
         controller = Robolectric.buildService(RootProxyService::class.java).create()
     }
 
@@ -97,6 +100,7 @@ class RootProxyServiceShellTest {
         controller.destroy()
         IptablesManager.shell = LibsuRootShell
         ServiceStateHack.reset()
+        InternetAccessProbe.testOverride = null
         stopKoin()
         unmockkAll()
     }

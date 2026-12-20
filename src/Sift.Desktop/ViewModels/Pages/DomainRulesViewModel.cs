@@ -44,7 +44,7 @@ public sealed partial class DomainRulesViewModel : PageViewModel
         ? "Clear the search to see all rules."
         : "Use Add to create a rule, or Import to paste a list. Rules are saved on this PC.";
     public string SniTitle => "SNI proxy rules";
-    public string SniText => "SNI proxy rules need a TLS routing tunnel. The Windows local DNS engine does not route TLS connections, so no SNI rule is stored.";
+    public string SniText => "SNI proxy rules are Android-only. They need a TLS routing tunnel that routes connections by SNI. The Windows local DNS engine does not route TLS connections, so no SNI rule is stored. Use HTTPS Filtering for a local HTTP/HTTPS proxy on Windows.";
 
     private RuleListKind CurrentList => SelectedTab == "Whitelist" ? RuleListKind.Whitelist : RuleListKind.Blocklist;
 

@@ -48,7 +48,7 @@ fun OnboardingPageContent(
     ) {
         if (!isTwoPane) {
             OnboardingGlowIcon(
-                painter = painterResource(R.drawable.ic_launcher_foreground)
+                painter = painterResource(R.mipmap.ic_launcher_round)
             )
             Spacer(modifier = Modifier.height(48.dp))
         }

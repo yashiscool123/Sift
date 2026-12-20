@@ -3,6 +3,7 @@ package tunnel
 import (
 	"bufio"
 	"context"
+	"crypto/tls"
 	"fmt"
 	"net"
 	"net/http"
@@ -159,11 +160,17 @@ func testProxyNodeDelayWithProtect(protocol string, configJSON string, timeoutMs
 	type delayEndpoint struct {
 		ip   net.IP
 		host string
+		port int
+		tls  bool
 	}
 	endpoints := []delayEndpoint{
-		{ip: net.ParseIP("104.16.132.229"), host: "cp.cloudflare.com"},
-		{ip: net.ParseIP("1.1.1.1"), host: "cp.cloudflare.com"},
-		{ip: net.ParseIP("104.16.133.229"), host: "cp.cloudflare.com"},
+		{ip: net.ParseIP("104.16.132.229"), host: "cp.cloudflare.com", port: 443, tls: true},
+		{ip: net.ParseIP("104.16.132.229"), host: "cp.cloudflare.com", port: 80},
+		{ip: net.ParseIP("1.1.1.1"), host: "cp.cloudflare.com", port: 443, tls: true},
+		{ip: net.ParseIP("1.1.1.1"), host: "cp.cloudflare.com", port: 80},
+		{ip: net.ParseIP("104.16.133.229"), host: "cp.cloudflare.com", port: 443, tls: true},
+		{ip: net.ParseIP("104.16.133.229"), host: "cp.cloudflare.com", port: 80},
+		{ip: net.ParseIP("8.8.8.8"), host: "dns.google", port: 443, tls: true},
 	}
 
 	deadline := time.Now().Add(timeout)
@@ -174,27 +181,41 @@ func testProxyNodeDelayWithProtect(protocol string, configJSON string, timeoutMs
 			break
 		}
 		perAttemptTimeout := time.Until(deadline)
-		if perAttemptTimeout > 4*time.Second && len(endpoints) > 1 {
-			perAttemptTimeout = 4 * time.Second
+		if perAttemptTimeout > 2500*time.Millisecond && len(endpoints) > 1 {
+			perAttemptTimeout = 2500 * time.Millisecond
 		}
+		attemptDeadline := time.Now().Add(perAttemptTimeout)
 
 		start := time.Now()
-		conn, err := client.DialTCP(ep.ip, 80)
+		conn, err := client.DialTCP(ep.ip, ep.port)
 		if err != nil {
-			lastErr = fmt.Errorf("dial proxy (%s): %w", ep.host, err)
+			lastErr = fmt.Errorf("dial proxy (%s:%d): %w", ep.host, ep.port, err)
 			continue
 		}
 
-		_ = conn.SetDeadline(time.Now().Add(perAttemptTimeout))
+		_ = conn.SetDeadline(attemptDeadline)
+		rw := conn
+		if ep.tls {
+			tlsConn := tls.Client(conn, &tls.Config{
+				ServerName: ep.host,
+				MinVersion: tls.VersionTLS12,
+			})
+			if err := tlsConn.Handshake(); err != nil {
+				_ = conn.Close()
+				lastErr = fmt.Errorf("tls handshake (%s): %w", ep.host, err)
+				continue
+			}
+			rw = tlsConn
+		}
 
 		req := fmt.Sprintf("GET /generate_204 HTTP/1.1\r\nHost: %s\r\nUser-Agent: Sift/1.0\r\nConnection: close\r\n\r\n", ep.host)
-		if _, err := conn.Write([]byte(req)); err != nil {
+		if _, err := rw.Write([]byte(req)); err != nil {
 			_ = conn.Close()
 			lastErr = fmt.Errorf("write http request (%s): %w", ep.host, err)
 			continue
 		}
 
-		resp, err := http.ReadResponse(bufio.NewReader(conn), nil)
+		resp, err := http.ReadResponse(bufio.NewReader(rw), nil)
 		if err != nil {
 			_ = conn.Close()
 			lastErr = fmt.Errorf("read http response (%s): %w", ep.host, err)

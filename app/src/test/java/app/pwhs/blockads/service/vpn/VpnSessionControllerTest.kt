@@ -1,6 +1,7 @@
 package app.pwhs.blockads.service.vpn
 
 import app.pwhs.blockads.R
+import app.pwhs.blockads.data.datastore.AppPreferences
 import app.pwhs.blockads.service.VpnState
 import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
@@ -46,9 +47,10 @@ class VpnSessionControllerTest {
         assertEquals("", f.controller.connectingPhase)
         assertEquals(f.controller.vpnStartTime, f.status.startTimestamp)
         assertTrue(f.status.startTimestamp > 0)
+        assertTrue(f.events.containsAll(listOf("configure", "watcher", "startTunnel(0,{wg})")))
         val tail = f.events.dropWhile { it != "privateDns" }
         assertEquals(
-            listOf("privateDns", "notify", "widget", "battery", "periodic+", "configure", "watcher", "startTunnel(0,{wg})"),
+            listOf("privateDns", "notify", "widget", "battery", "periodic+"),
             tail,
         )
     }
@@ -59,8 +61,24 @@ class VpnSessionControllerTest {
         advanceUntilIdle()
         val expected = listOf(
             R.string.vpn_phase_loading_filters, R.string.vpn_phase_preparing_dns, R.string.vpn_phase_establishing,
+            R.string.vpn_phase_verifying,
         ).map { "phase#$it" } + ""
         assertEquals(expected, f.phases.distinct())
+    }
+
+    @Test
+    fun `internet check failure stops the session and resets routing to direct`() = session { f ->
+        f.verifyResult = false
+        f.controller.start()
+        advanceUntilIdle()
+        assertEquals(VpnState.STOPPING, f.state)
+        assertFalse(f.states.contains(VpnState.RUNNING))
+        assertTrue("internet-check-failed" in f.events)
+        assertTrue("stopped-notice" !in f.events)
+        f.finalizeStops()
+        assertEquals(VpnState.STOPPED, f.state)
+        assertTrue(AppPreferences.ROUTING_MODE_DIRECT in f.routingModeWrites)
+        assertFalse(true in f.vpnEnabledWrites)
     }
 
     @Test

@@ -23,6 +23,7 @@ internal sealed class VpnOpenVpnConnector
         var dir = Path.Combine(Path.GetTempPath(), "Sift", "openvpn-" + Guid.NewGuid().ToString("N"));
         var configPath = Path.Combine(dir, "server.ovpn");
         var authPath = Path.Combine(dir, "auth.txt");
+        var isCustom = server.IsCustomProfile;
         var configText = server.OpenVpnConfig;
         if (!RedirectGatewayRegex.IsMatch(configText))
             configText = configText.TrimEnd() + "\nredirect-gateway def1 bypass-dhcp\n";
@@ -30,7 +31,8 @@ internal sealed class VpnOpenVpnConnector
         {
             Directory.CreateDirectory(dir);
             await File.WriteAllTextAsync(configPath, configText, new UTF8Encoding(false), ct).ConfigureAwait(false);
-            await File.WriteAllTextAsync(authPath, "vpn\nvpn\n", new UTF8Encoding(false), ct).ConfigureAwait(false);
+            if (!isCustom)
+                await File.WriteAllTextAsync(authPath, "vpn\nvpn\n", new UTF8Encoding(false), ct).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -41,10 +43,14 @@ internal sealed class VpnOpenVpnConnector
         var args = new List<string>
         {
             "--config", configPath,
-            "--auth-user-pass", authPath,
-            "--auth-nocache",
             "--verb", "3",
         };
+        if (!isCustom)
+        {
+            args.Add("--auth-user-pass");
+            args.Add(authPath);
+            args.Add("--auth-nocache");
+        }
 
         var process = StartOpenVpn(executable, args, out var started, out var log, out var sync);
         if (process is null)

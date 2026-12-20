@@ -13,7 +13,7 @@ public sealed class DomainRule
     public string Type { get; set; } = "HOST-SUFFIX";
     public string Param { get; set; } = "";
     public string Policy { get; set; } = "REJECT";
-    /// <summary>Empty means all apps (global). Windows per-app targeting arrives later.</summary>
+    /// <summary>Empty means all apps. Domain rules are global on Windows.</summary>
     public string TargetApp { get; set; } = "";
     public bool Enabled { get; set; } = true;
     public DateTimeOffset CreatedUtc { get; set; } = DateTimeOffset.UtcNow;

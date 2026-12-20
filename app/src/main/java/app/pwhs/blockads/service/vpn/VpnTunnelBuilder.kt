@@ -247,12 +247,15 @@ class VpnTunnelBuilder(
             }
 
             // Exclude Orbot / Tor daemon packages when Tor SOCKS5 proxy is active to prevent routing loops.
-            val torExclusions = if (isProxyOutbound) {
+            val torExclusions: Set<String> = if (isProxyOutbound) {
                 app.pwhs.blockads.utils.TorConnectHelper.getInstalledTorPackages(vpnService)
             } else {
                 emptySet()
             }
-            val allExcludedApps = (whitelistedApps + torExclusions + vpnService.packageName)
+            // Keep Sift itself out of the tunnel so app startup, updates and API calls
+            // do not go through the VPN. The post-connect probe tests the active path
+            // separately. All Go engine outbound sockets still call protect().
+            val allExcludedApps = listOf(vpnService.packageName) + whitelistedApps + torExclusions
             for (appPackage in allExcludedApps) {
                 try {
                     builder.addDisallowedApplication(appPackage)

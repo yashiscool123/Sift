@@ -261,7 +261,7 @@
     <DataTemplate DataType="{x:Type pages:NavigationSettingsViewModel}">
         <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
             <TextBlock Text="Navigation" Style="{StaticResource TextTitle}" />
-            <TextBlock Text="Control labels, motion and where the navigation bar appears." Style="{StaticResource TextCaption}" Margin="0,4,0,12" />
+            <TextBlock Text="Control labels and where the navigation bar appears." Style="{StaticResource TextCaption}" Margin="0,4,0,12" />
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                 <StackPanel>
                     <Grid Margin="0,0,0,10">
@@ -280,16 +280,6 @@
                         </StackPanel>
                         <ToggleButton Style="{StaticResource SwitchToggle}" HorizontalAlignment="Right" VerticalAlignment="Center"
                                       IsChecked="{Binding Capsule, Mode=TwoWay}" AutomationProperties.Name="Capsule navigation style" />
-                    </Grid>
-                    <Border Style="{StaticResource Divider}" Margin="0,0,0,10" />
-                    <Grid>
-                        <StackPanel Margin="0,0,60,0">
-                            <TextBlock Text="Reduce motion" FontWeight="SemiBold" />
-                            <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap"
-                                       Text="{Binding ReduceMotionNote}" />
-                        </StackPanel>
-                        <ToggleButton Style="{StaticResource SwitchToggle}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                      IsChecked="{Binding ReduceMotion, Mode=TwoWay}" AutomationProperties.Name="Reduce motion" />
                     </Grid>
                 </StackPanel>
             </Border>

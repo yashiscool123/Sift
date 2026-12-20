@@ -123,6 +123,7 @@ private fun getAccentColors(accentColor: String): Pair<Color, Color> {
 fun BlockadsTheme(
     themeMode: String = "system",
     accentColor: String = AppPreferences.ACCENT_GREEN,
+    reduceMotion: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val isOled = themeMode == AppPreferences.THEME_OLED
@@ -168,7 +169,10 @@ fun BlockadsTheme(
         else -> LightColorScheme
     }
 
-    ThemeCrossFade(themeKey = "$themeMode:$accentColor") {
+    ThemeCrossFade(
+        themeKey = "$themeMode:$accentColor",
+        reduceMotion = reduceMotion
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = Typography,

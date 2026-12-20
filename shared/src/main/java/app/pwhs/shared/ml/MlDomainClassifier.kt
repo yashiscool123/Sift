@@ -31,7 +31,15 @@ class MlDomainClassifier(
     @Volatile
     private var config = MlClassifierConfig()
 
+    /** Called after a batch of dynamic-rule changes so callers can persist them. */
+    @Volatile
+    var rulesChangedListener: ((List<MlDynamicRule>) -> Unit)? = null
+
+    @Volatile
+    var dismissedChangedListener: ((Set<String>) -> Unit)? = null
+
     private val dynamicRules = ConcurrentHashMap<String, MlDynamicRule>()
+    private val dismissedDomains = ConcurrentHashMap.newKeySet<String>()
 
     private val evaluated = AtomicLong(0L)
     private val blocked = AtomicLong(0L)
@@ -71,6 +79,73 @@ class MlDomainClassifier(
         return true
     }
 
+    /** Restores previously persisted dynamic rules on startup without re-running scoring. */
+    @Synchronized
+    fun restoreDynamicRules(rules: List<MlDynamicRule>, dismissed: Set<String> = emptySet()) {
+        if (dismissed.isNotEmpty()) {
+            dismissed.mapNotNull { normalizeHost(it).takeIf { host -> host.isNotEmpty() } }
+                .forEach { dismissedDomains.add(it) }
+        }
+        if (dynamicRules.isNotEmpty() || rules.isEmpty()) return
+        val current = config
+        for (rule in rules) {
+            val host = normalizeHost(rule.domain)
+            if (host.isEmpty()) continue
+            if (current.exceptions.isNotEmpty() && matchesException(host, current.exceptions)) continue
+            if (dynamicRules.size >= MAX_DYNAMIC_RULES) break
+            dynamicRules.putIfAbsent(host, rule.copy(domain = host))
+        }
+    }
+
+    /**
+     * Learns extra rules from domains in the enabled filter-list database.
+     * Each new rule comes from the local scorer, is editable in the ML screen,
+     * and is persisted through [rulesChangedListener].
+     */
+    @Synchronized
+    fun learnFromFilterDomains(domains: Iterable<String>, maxNewRules: Int = 256): Int {
+        val current = config
+        if (!current.enabled || current.pausedUntilMs > System.currentTimeMillis()) return 0
+        if (maxNewRules <= 0 || dynamicRules.size >= MAX_DYNAMIC_RULES) return 0
+        val now = System.currentTimeMillis()
+        val added = ArrayList<MlDynamicRule>()
+        val seen = HashSet<String>()
+        val room = minOf(maxNewRules, MAX_DYNAMIC_RULES - dynamicRules.size)
+        for (raw in domains) {
+            if (added.size >= room) break
+            val host = normalizeHost(raw)
+            if (host.isEmpty() || !host.contains('.')) continue
+            if (!seen.add(host) || dynamicRules.containsKey(host) || dismissedDomains.contains(host)) continue
+            if (current.exceptions.isNotEmpty() && matchesException(host, current.exceptions)) continue
+            val packed = scorer.classify(host)
+            if (packed == 0L) continue
+            val category = MlCategory.fromCode((packed and 0xFFL).toInt()) ?: continue
+            val score = (packed ushr 8).toInt()
+            val rule = MlDynamicRule(
+                host,
+                category,
+                score,
+                now + added.size,
+                MlDynamicRule.SOURCE_FILTERS
+            )
+            if (dynamicRules.putIfAbsent(host, rule) == null) added.add(rule)
+        }
+        if (added.isNotEmpty()) notifyRulesChanged()
+        return added.size
+    }
+
+    fun allDynamicRulesSnapshot(): List<MlDynamicRule> = dynamicRules.values.toList()
+
+    fun dismissedDomainsSnapshot(): Set<String> = dismissedDomains.toSet()
+
+    fun notifyRulesChanged() {
+        rulesChangedListener?.invoke(allDynamicRulesSnapshot())
+    }
+
+    fun notifyDismissedChanged() {
+        dismissedChangedListener?.invoke(dismissedDomainsSnapshot())
+    }
+
     fun blockReason(rawDomain: String): String {
         val current = config
         if (!current.enabled || current.pausedUntilMs > System.currentTimeMillis()) return ""
@@ -81,11 +156,21 @@ class MlDomainClassifier(
     }
 
     fun removeDynamicRule(domain: String) {
-        dynamicRules.remove(normalizeHost(domain))
+        val host = normalizeHost(domain)
+        if (dynamicRules.remove(host) != null) {
+            if (host.isNotEmpty()) dismissedDomains.add(host)
+            notifyRulesChanged()
+            notifyDismissedChanged()
+        }
     }
 
     fun clearDynamicRules() {
-        dynamicRules.clear()
+        if (dynamicRules.isNotEmpty()) {
+            dismissedDomains.addAll(dynamicRules.keys)
+            dynamicRules.clear()
+            notifyRulesChanged()
+            notifyDismissedChanged()
+        }
     }
 
     fun dynamicRulesSnapshot(limit: Int = 100): List<MlDynamicRule> =
@@ -104,6 +189,7 @@ class MlDomainClassifier(
     private fun register(rule: MlDynamicRule) {
         if (dynamicRules.putIfAbsent(rule.domain, rule) != null) return
         if (dynamicRules.size > MAX_DYNAMIC_RULES) evictOldest()
+        notifyRulesChanged()
     }
 
     @Synchronized
@@ -120,8 +206,18 @@ class MlDomainClassifier(
 
     private fun removeDynamicForException(exception: String) {
         val iterator = dynamicRules.keys.iterator()
+        var removed = false
         while (iterator.hasNext()) {
-            if (matchesDomainOrSubdomain(iterator.next(), exception)) iterator.remove()
+            val key = iterator.next()
+            if (matchesDomainOrSubdomain(key, exception)) {
+                dismissedDomains.add(key)
+                iterator.remove()
+                removed = true
+            }
+        }
+        if (removed) {
+            notifyRulesChanged()
+            notifyDismissedChanged()
         }
     }
 

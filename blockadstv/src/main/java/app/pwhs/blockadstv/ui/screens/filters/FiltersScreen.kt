@@ -291,7 +291,7 @@ private fun CustomFilterDialog(
                 ) {
                     FilterDialogButton(
                         label = if (filter.isEnabled) "Disable" else "Enable",
-                        iconRes = if (filter.isEnabled) R.drawable.ic_shield_off else R.drawable.ic_shield_on,
+                        iconRes = if (filter.isEnabled) R.drawable.ic_shield_off else R.drawable.ic_notification_logo,
                         color = if (filter.isEnabled) TextSecondary else NeonGreen,
                         onClick = onToggle,
                         modifier = Modifier
@@ -397,7 +397,7 @@ private fun FilterListItem(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            painter = painterResource(if (filter.isEnabled) R.drawable.ic_shield_on else R.drawable.ic_shield_off),
+            painter = painterResource(if (filter.isEnabled) R.drawable.ic_notification_logo else R.drawable.ic_shield_off),
             contentDescription = null,
             tint = if (filter.isEnabled) NeonGreen else TextSecondary,
             modifier = Modifier.size(24.dp),

@@ -45,7 +45,7 @@ public enum DnsResponseType
 /// <summary>All user settings stored in %LOCALAPPDATA%\Sift\settings.json.</summary>
 public sealed class AppSettings
 {
-    public const string PlaceholderBrand = "Sift";
+    public const string AppName = "Sift";
 
     public bool OnboardingCompleted { get; set; }
     public int OnboardingCrashReportsChoice { get; set; } = -1;
@@ -68,7 +68,7 @@ public sealed class AppSettings
     public DnsResponseType DnsResponseType { get; set; } = DnsResponseType.Nxdomain;
     public string CustomBlockIp { get; set; } = "0.0.0.0";
 
-    // Protection toggles (engine arrives in Stage 2/3)
+    // Protection toggles
     public bool SafeSearch { get; set; }
     public bool YouTubeRestricted { get; set; }
     public bool AutoReconnect { get; set; } = true;

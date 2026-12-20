@@ -10,8 +10,9 @@
     <string name="about_privacy_policy">Politique de confidentialité</string>
     <string name="about_contact">Contactez-nous</string>
     <string name="about_licenses">Licences open-source</string>
-    <string name="about_no_data">🔒 Cette application ne collecte aucune donnée personnelle</string>
+    <string name="about_no_data">🔒 Aucune donnée personnelle n’est collectée. Les rapports d’erreurs sont facultatifs.</string>
     <string name="settings_language">Langue</string>
+    <string name="settings_lite_mode_desc">Ignorer les listes de filtres et utiliser la classification ML sur l’appareil — faible consommation de RAM</string>
     <string name="settings_title">Paramètres</string>
     <string name="settings_category_protection">Protection</string>
     <string name="settings_category_protection_desc">Serveur DNS, protocole, reconnexion auto</string>
@@ -200,7 +201,7 @@
     <string name="settings_privacy_diagnostics_title">Confidentialité &amp; Diagnostics</string>
     <string name="settings_privacy_diagnostics_desc">Gérer les rapports de plantage et les journaux locaux</string>
     <string name="settings_crash_reporting_title">Rapports de plantage anonymes</string>
-    <string name="settings_crash_reporting_subtitle">Envoyer automatiquement les journaux d\'erreurs pour nous aider à résoudre les problèmes. Aucune donnée personnelle n\'est incluse.</string>
+    <string name="settings_crash_reporting_subtitle">Enregistrer les journaux d’erreurs et les envoyer à GitHub Issues lorsqu’ils sont configurés. Aucune donnée personnelle n’est incluse.</string>
     <string name="settings_export_logs_title">Exporter les journaux locaux</string>
     <string name="settings_export_logs_subtitle">Partager les journaux de débogage hors ligne directement par e-mail, Telegram, etc.</string>
     <string name="settings_export_logs_chooser_title">Partager les journaux</string>
@@ -461,6 +462,7 @@
     <string name="settings_nav_position_bottom">Bas</string>
     <string name="settings_nav_capsule_style">Style de navigation capsule</string>
     <string name="settings_nav_capsule_style_desc">Utiliser une barre de navigation flottante en forme de pilule</string>
+    <string name="settings_reduce_motion_desc">Désactiver les animations de navigation, de thème et de transition pour économiser la batterie sur les appareils peu puissants</string>
     <string name="settings_theme_and_colors">Thème et couleurs</string>
     <string name="settings_theme_and_colors_desc">Mode sombre, OLED et couleur d\'accentuation</string>
     <string name="settings_navigation_desc">Étiquettes, onglets et disposition de la barre de navigation</string>

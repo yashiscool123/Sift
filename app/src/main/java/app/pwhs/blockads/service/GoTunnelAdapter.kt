@@ -50,6 +50,14 @@ class GoTunnelAdapter(
     @Volatile
     private var isRunning = false
 
+    @Volatile
+    private var activeProxyProtocol: String = ""
+
+    @Volatile
+    private var activeProxyConfigJson: String = ""
+
+    @Volatile
+    private var activeWgConfigJson: String = ""
     /**
      * Configure the DNS settings for the Go engine.
      */
@@ -249,6 +257,10 @@ class GoTunnelAdapter(
         if (isRunning) return
         isRunning = true
 
+        activeProxyProtocol = proxyProtocol
+        activeProxyConfigJson = proxyConfigJson
+        activeWgConfigJson = wgConfigJson
+
         try {
             if (proxyProtocol.isNotEmpty() && proxyConfigJson.isNotEmpty()) {
                 engine.setProxyNodeConfig(proxyProtocol, proxyConfigJson)
@@ -396,8 +408,44 @@ class GoTunnelAdapter(
 
     fun stop() {
         isRunning = false
+        activeProxyProtocol = ""
+        activeProxyConfigJson = ""
+        activeWgConfigJson = ""
         engine.stop()
         Timber.d("Go tunnel engine stopped")
+    }
+
+    /**
+     * Post-connect probe. Tests the active proxy or WireGuard path through the
+     * engine. Sift is excluded from the VPN, so direct mode uses the normal
+     * direct internet probe instead of the tunnel.
+     */
+    suspend fun probeInternet(timeoutMs: Int): app.pwhs.blockads.utils.InternetProbeResult {
+        if (activeProxyProtocol.isNotEmpty() && activeProxyConfigJson.isNotEmpty()) {
+            return try {
+                val delay = engine.testProxyDelay(activeProxyProtocol, activeProxyConfigJson, timeoutMs.toLong())
+                if (delay >= 0) {
+                    app.pwhs.blockads.utils.InternetProbeResult(ok = true, latencyMs = delay)
+                } else {
+                    app.pwhs.blockads.utils.InternetProbeResult(ok = false, error = "Proxy did not answer the internet check")
+                }
+            } catch (e: Exception) {
+                app.pwhs.blockads.utils.InternetProbeResult(ok = false, error = e.message ?: "Proxy internet check failed")
+            }
+        }
+        if (activeWgConfigJson.isNotEmpty()) {
+            return try {
+                val delay = engine.testWireGuardDelay(activeWgConfigJson, timeoutMs.toLong())
+                if (delay >= 0) {
+                    app.pwhs.blockads.utils.InternetProbeResult(ok = true, latencyMs = delay)
+                } else {
+                    app.pwhs.blockads.utils.InternetProbeResult(ok = false, error = "WireGuard peer did not answer")
+                }
+            } catch (e: Exception) {
+                app.pwhs.blockads.utils.InternetProbeResult(ok = false, error = e.message ?: "WireGuard check failed")
+            }
+        }
+        return app.pwhs.blockads.utils.InternetAccessProbe.probe(timeoutMs = timeoutMs)
     }
 
     fun updateTries() {

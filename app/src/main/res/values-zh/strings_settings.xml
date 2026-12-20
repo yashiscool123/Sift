@@ -10,8 +10,9 @@
     <string name="about_privacy_policy">隐私政策</string>
     <string name="about_contact">联系我们</string>
     <string name="about_licenses">开源许可证</string>
-    <string name="about_no_data">🔒 此应用不收集任何个人数据</string>
+    <string name="about_no_data">🔒 不收集任何个人数据。崩溃报告需主动开启。</string>
     <string name="settings_language">语言</string>
+    <string name="settings_lite_mode_desc">跳过过滤列表并在设备上使用 ML 分类 — 低内存占用</string>
     <string name="settings_title">设置</string>
     <string name="settings_category_protection">保护</string>
     <string name="settings_category_protection_desc">DNS服务器、协议、自动重连</string>
@@ -127,7 +128,7 @@
     <string name="settings_privacy_diagnostics_title">隐私 &amp; 诊断</string>
     <string name="settings_privacy_diagnostics_desc">管理崩溃报告和本地日志</string>
     <string name="settings_crash_reporting_title">匿名崩溃报告</string>
-    <string name="settings_crash_reporting_subtitle">自动发送错误日志以帮助我们修复问题。不包含任何个人数据。</string>
+    <string name="settings_crash_reporting_subtitle">保存崩溃日志，并在配置后发送至 GitHub Issues。不包含任何个人数据。</string>
     <string name="settings_export_logs_title">导出本地日志</string>
     <string name="settings_export_logs_subtitle">直接通过电子邮件、Telegram 等分享离线调试日志。</string>
     <string name="settings_export_logs_chooser_title">分享日志</string>
@@ -412,6 +413,7 @@
     <string name="settings_nav_position_bottom">底部</string>
     <string name="settings_nav_capsule_style">胶囊导航样式</string>
     <string name="settings_nav_capsule_style_desc">使用悬浮胶囊样式的导航栏</string>
+    <string name="settings_reduce_motion_desc">关闭导航、主题和过渡动画，以在低端设备上节省电量</string>
     <string name="settings_theme_and_colors">主题与颜色</string>
     <string name="settings_theme_and_colors_desc">深色模式、OLED 与强调色</string>
     <string name="settings_navigation_desc">标签、选项卡与导航栏布局</string>

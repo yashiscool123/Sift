@@ -99,7 +99,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell
     public ObservableCollection<TabItemViewModel> Tabs { get; } = [];
     public AppSettings Settings => State.Settings;
 
-    public string WindowTitle => AppSettings.PlaceholderBrand;
+    public string WindowTitle => AppSettings.AppName;
     public bool IsShellVisible => !IsOnboarding;
     public bool IsRailVisible => !UseBottomNav;
     public bool HasOverlay => Overlay is not null;

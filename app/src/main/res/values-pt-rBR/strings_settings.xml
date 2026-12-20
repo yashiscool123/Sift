@@ -10,8 +10,9 @@
     <string name="about_privacy_policy">Política de privacidade</string>
     <string name="about_contact">Fale conosco</string>
     <string name="about_licenses">Licenças de código aberto</string>
-    <string name="about_no_data">🔒 Este aplicativo não coleta nenhum dado pessoal</string>
+    <string name="about_no_data">🔒 Nenhum dado pessoal é coletado. Relatórios de falhas são opcionais.</string>
     <string name="settings_language">Idioma</string>
+    <string name="settings_lite_mode_desc">Pular listas de filtros e usar classificação ML no dispositivo — baixo uso de RAM</string>
     <string name="settings_title">Configurações</string>
     <string name="settings_category_protection">Proteção</string>
     <string name="settings_category_protection_desc">Servidor DNS, protocolo, reconexão automática</string>
@@ -127,7 +128,7 @@
     <string name="settings_privacy_diagnostics_title">Privacidade &amp; Diagnóstico</string>
     <string name="settings_privacy_diagnostics_desc">Gerenciar relatórios de falhas e logs locais</string>
     <string name="settings_crash_reporting_title">Relatórios anônimos de falhas</string>
-    <string name="settings_crash_reporting_subtitle">Enviar automaticamente logs de erros para nos ajudar a corrigir problemas. Nenhum dado pessoal é incluído.</string>
+    <string name="settings_crash_reporting_subtitle">Salvar logs de falhas e enviá-los ao GitHub Issues quando configurado. Nenhum dado pessoal é incluído.</string>
     <string name="settings_export_logs_title">Exportar Logs Locais</string>
     <string name="settings_export_logs_subtitle">Compartilhe logs de depuração offline diretamente via Email, Telegram, etc.</string>
     <string name="settings_export_logs_chooser_title">Compartilhar Logs</string>
@@ -412,6 +413,7 @@
     <string name="settings_nav_position_bottom">Inferior</string>
     <string name="settings_nav_capsule_style">Estilo de navegação em cápsula</string>
     <string name="settings_nav_capsule_style_desc">Usar uma barra de navegação flutuante em formato de pílula</string>
+    <string name="settings_reduce_motion_desc">Desativar animações de navegação, tema e transição para economizar bateria em dispositivos mais fracos</string>
     <string name="settings_theme_and_colors">Tema e cores</string>
     <string name="settings_theme_and_colors_desc">Modo escuro, OLED e cor de destaque</string>
     <string name="settings_navigation_desc">Rótulos, abas e layout da barra de navegação</string>

@@ -60,6 +60,23 @@ class MlClassifierSettings(
         syncClassifier()
     }
 
+    suspend fun restoreDynamicRules() {
+        val rules = prefs.getDynamicRulesSnapshot().mapNotNull { MlDynamicRule.decode(it) }
+        classifier.restoreDynamicRules(rules, prefs.getDismissedRulesSnapshot())
+    }
+
+    suspend fun persistDynamicRules() {
+        val encoded = classifier.allDynamicRulesSnapshot()
+            .map { it.encode() }
+            .toSet()
+        prefs.setDynamicRules(encoded)
+    }
+
+    suspend fun clearDynamicRules() {
+        classifier.clearDynamicRules()
+        prefs.clearDynamicRules()
+    }
+
     private suspend fun syncClassifier() {
         classifier.updateConfig(prefs.readConfig())
     }

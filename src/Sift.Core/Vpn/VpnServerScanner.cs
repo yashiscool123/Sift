@@ -42,6 +42,12 @@ public static class VpnServerScanner
     public static async Task<VpnServer> ScanOneAsync(VpnServer server, int timeoutMs = DefaultTimeoutMs, int probePort = 443, CancellationToken ct = default)
     {
         var updated = Clone(server);
+        if (server.IsCustomProfile)
+        {
+            updated.CatalogNote = "";
+            updated.ScanNote = "Imported profile";
+            return updated;
+        }
         updated.LastCheckedUtc = DateTimeOffset.UtcNow;
         updated.CatalogNote = "";
         if (!IPAddress.TryParse(server.IP, out var ip))
@@ -122,6 +128,10 @@ public static class VpnServerScanner
         SupportsOpenVpn = s.SupportsOpenVpn,
         SupportsSstp = s.SupportsSstp,
         SupportsSoftEther = s.SupportsSoftEther,
+        SupportsWireGuard = s.SupportsWireGuard,
+        WireGuardConfig = s.WireGuardConfig,
+        IsCustomProfile = s.IsCustomProfile,
+        ProfileName = s.ProfileName,
         IsOnline = s.IsOnline,
         LatencyMs = s.LatencyMs,
         ScanNote = s.ScanNote,

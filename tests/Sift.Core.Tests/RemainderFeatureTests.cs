@@ -71,13 +71,25 @@ public class RemainderFeatureTests
     [Fact]
     public void Backup_ApplySettings_KeepsDeviceFields()
     {
-        var target = new AppSettings { OnboardingCompleted = true, WindowWidth = 1400, ThemeMode = ThemeMode.Light };
-        var source = new AppSettings { OnboardingCompleted = false, WindowWidth = 800, ThemeMode = ThemeMode.Oled, SafeSearch = true };
+        var target = new AppSettings { OnboardingCompleted = true, WindowWidth = 1400, ThemeMode = ThemeMode.Light, FilterAutoUpdate = false, FilterUpdateFrequency = "24 hours" };
+        var source = new AppSettings { OnboardingCompleted = false, WindowWidth = 800, ThemeMode = ThemeMode.Oled, SafeSearch = true, FilterAutoUpdate = true, FilterUpdateFrequency = "12 hours" };
         SiftBackupService.ApplySettings(target, source);
         Assert.True(target.OnboardingCompleted);
         Assert.Equal(1400, target.WindowWidth);
         Assert.Equal(ThemeMode.Oled, target.ThemeMode);
         Assert.True(target.SafeSearch);
+        Assert.True(target.FilterAutoUpdate);
+        Assert.Equal("12 hours", target.FilterUpdateFrequency);
+    }
+
+    [Fact]
+    public void FilterAutoUpdate_ShouldRunRequiresEnabledAndNotManual()
+    {
+        Assert.True(FilterAutoUpdate.ShouldRun(true, "6 hours"));
+        Assert.True(FilterAutoUpdate.ShouldRun(true, "12 hours"));
+        Assert.False(FilterAutoUpdate.ShouldRun(false, "24 hours"));
+        Assert.False(FilterAutoUpdate.ShouldRun(true, "Manual"));
+        Assert.False(FilterAutoUpdate.ShouldRun(true, "manual"));
     }
 
     [Fact]
@@ -175,6 +187,49 @@ public class RemainderFeatureTests
 
         var nightly = UpdateCheckService.Evaluate(releases, "Nightly", new Version(0, 1, 0));
         Assert.False(nightly.UpdateAvailable);
+    }
+
+    [Fact]
+    public void UpdateCheck_ParsesFeedAndEvaluatesSelectedChannel()
+    {
+        const string json = """
+        {
+          "schema": 1,
+          "channels": {
+            "stable": {
+              "version": "9.0.0", "tag": "v9.0.0", "name": "Sift 9.0.0",
+              "pageUrl": "https://example.test/v9", "installerName": "SiftSetup-9.0.0.exe",
+              "installerUrl": "https://example.test/download/SiftSetup-9.0.0.exe", "sha256": "abc123"
+            },
+            "beta": {
+              "version": "9.1.0", "tag": "beta-9.1.0",
+              "installerUrl": "https://example.test/download/SiftSetup-9.1.0.exe"
+            }
+          }
+        }
+        """;
+
+        var feed = UpdateCheckService.ParseFeed(json);
+        Assert.Equal(2, feed.Count);
+        Assert.Equal("SiftSetup-9.0.0.exe", feed["stable"].AssetName);
+        Assert.Equal("SiftSetup-9.1.0.exe", feed["beta"].AssetName);
+
+        var available = UpdateCheckService.EvaluateFeed(json, "Stable", new Version(0, 2, 0));
+        Assert.True(available.UpdateAvailable);
+        Assert.Equal("v9.0.0", available.Release!.Tag);
+        Assert.Equal("https://example.test/download/SiftSetup-9.0.0.exe", available.Release.InstallerUrl);
+        Assert.Contains("SiftSetup-9.0.0.exe", available.Message);
+        Assert.Contains("abc123", available.Message);
+
+        var upToDate = UpdateCheckService.EvaluateFeed(json, "Stable", new Version(9, 0, 0));
+        Assert.False(upToDate.UpdateAvailable);
+
+        var beta = UpdateCheckService.EvaluateFeed(json, "Beta", new Version(0, 2, 0));
+        Assert.True(beta.UpdateAvailable);
+
+        var nightly = UpdateCheckService.EvaluateFeed(json, "Nightly", new Version(0, 2, 0));
+        Assert.False(nightly.UpdateAvailable);
+        Assert.Contains("nightly", nightly.Message);
     }
 
     [Fact]

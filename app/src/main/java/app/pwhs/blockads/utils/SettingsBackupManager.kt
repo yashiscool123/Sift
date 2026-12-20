@@ -20,6 +20,7 @@ import app.pwhs.blockads.data.entities.SettingsBackup
 import app.pwhs.shared.data.entities.WhitelistDomain
 import app.pwhs.blockads.data.repository.FilterListRepository
 import app.pwhs.blockads.worker.DailySummaryScheduler
+import app.pwhs.blockads.worker.FilterUpdateScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -232,6 +233,9 @@ class SettingsBackupManager(
         // 3. Reload repository in-memory caches
         filterRepo.loadWhitelist()
         filterRepo.loadCustomRules()
+
+        // 4. Apply the restored auto-update frequency without an immediate network request.
+        FilterUpdateScheduler.scheduleFilterUpdate(context, appPrefs)
     }
 
     private suspend fun restoreLegacySettings(backup: SettingsBackup) {

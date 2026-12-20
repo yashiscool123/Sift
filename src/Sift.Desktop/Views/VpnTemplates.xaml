@@ -16,6 +16,9 @@
                     <TextBlock Text="{Binding CatalogNote}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Content="Import profile" Style="{StaticResource TonalButton}" Command="{Binding ImportProfileCommand}"
+                            Margin="0,0,6,0" Padding="12,8" MinHeight="38"
+                            ToolTip="Import a WireGuard .conf or OpenVPN .ovpn profile" AutomationProperties.Name="Import VPN profile" />
                     <Button Content="Scan all" Style="{StaticResource TonalButton}" Command="{Binding ScanAllCommand}"
                             Margin="0,0,6,0" Padding="12,8" MinHeight="38" />
                     <Button Style="{StaticResource IconButton}" Command="{Binding RefreshCommand}"
@@ -68,7 +71,7 @@
                             </Border>
                             <TextBlock Text="No VPN servers yet" Style="{StaticResource TextSection}" HorizontalAlignment="Center" Margin="0,12,0,0" />
                             <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0"
-                                       Text="Use Refresh to download the free public VPN Gate server list. Then use Scan all to check which servers are online." />
+                                       Text="Use Refresh to download the free public VPN Gate server list, then Scan all to check which servers are online. Or use Import profile to add a local WireGuard .conf or OpenVPN .ovpn file." />
                         </StackPanel>
                     </Border>
 

@@ -1,6 +1,8 @@
 package app.pwhs.blockads.ui.appearance.component
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import app.pwhs.blockads.ui.component.LocalReduceMotion
 
 @Composable
 fun AccentColorCircle(
@@ -26,9 +29,11 @@ fun AccentColorCircle(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val reduceMotion = LocalReduceMotion.current
     val borderColor by animateColorAsState(
         targetValue = if (isSelected) MaterialTheme.colorScheme.onSurface
         else Color.Transparent,
+        animationSpec = if (reduceMotion) snap() else tween(),
         label = "borderColor"
     )
 

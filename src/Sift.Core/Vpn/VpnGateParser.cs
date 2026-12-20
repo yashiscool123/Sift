@@ -9,7 +9,6 @@ namespace Sift.Core.Vpn;
 public static partial class VpnGateParser
 {
     private static readonly Regex IpRegex = new(@"\b(?:\d{1,3}\.){3}\d{1,3}\b", RegexOptions.Compiled);
-    private static readonly Regex RowRegex = new(@"<tr>(.*?)</tr>", RegexOptions.Singleline | RegexOptions.Compiled);
     private static readonly Regex RemoteRegex = new(@"^\s*remote\s+(\S+)\s+(\d+)", RegexOptions.Multiline | RegexOptions.Compiled);
 
     [GeneratedRegex(@"<tr>(.*?)</tr>", RegexOptions.Singleline)]
@@ -27,8 +26,8 @@ public static partial class VpnGateParser
             if (fields.Count < 15) continue;
             var server = FromFields(fields);
             if (server is null) continue;
+            if (!servers.ContainsKey(server.Id)) order.Add(server.Id);
             servers[server.Id] = server;
-            order.Add(server.Id);
         }
 
         if (!string.IsNullOrEmpty(html))
@@ -49,9 +48,7 @@ public static partial class VpnGateParser
     public static Dictionary<string, ProtocolSupport> ParseProtocols(string html)
     {
         var result = new Dictionary<string, ProtocolSupport>(StringComparer.OrdinalIgnoreCase);
-        var rows = html.Contains("<tr>", StringComparison.Ordinal)
-            ? RowRegex.Matches(html)
-            : RowPattern().Matches(html);
+        var rows = RowPattern().Matches(html);
         foreach (Match match in rows)
         {
             var row = match.Groups[1].Value;

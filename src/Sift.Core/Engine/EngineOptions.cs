@@ -113,9 +113,10 @@ public static class EngineRuleFile
         }
     }
 
-    public static int Write(string path, IEnumerable<DomainRule> rules)
+    public static int Write(string path, IEnumerable<DomainRule> rules, IEnumerable<string>? extraLines = null)
     {
         var lines = FormatLines(rules);
+        if (extraLines is not null) lines.AddRange(extraLines);
         var dir = Path.GetDirectoryName(path);
         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
         var body = new StringBuilder();

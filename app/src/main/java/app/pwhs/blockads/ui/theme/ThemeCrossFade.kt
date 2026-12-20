@@ -28,6 +28,7 @@ import kotlin.math.roundToInt
 fun ThemeCrossFade(
     themeKey: Any,
     durationMillis: Int = 220,
+    reduceMotion: Boolean = false,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
@@ -36,9 +37,15 @@ fun ThemeCrossFade(
     var snapshotBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
     val fadeAlpha = remember { Animatable(0f) }
 
-    LaunchedEffect(themeKey) {
-        if (themeKey == previousKey) return@LaunchedEffect
-        if (durationMillis <= 0 || graphicsLayer.size.width <= 0 || graphicsLayer.size.height <= 0) {
+    LaunchedEffect(themeKey, reduceMotion) {
+        if (themeKey == previousKey) {
+            if (reduceMotion) {
+                snapshotBitmap = null
+                fadeAlpha.snapTo(0f)
+            }
+            return@LaunchedEffect
+        }
+        if (reduceMotion || durationMillis <= 0 || graphicsLayer.size.width <= 0 || graphicsLayer.size.height <= 0) {
             snapshotBitmap = null
             fadeAlpha.snapTo(0f)
             previousKey = themeKey

@@ -10,8 +10,9 @@
     <string name="about_privacy_policy">プライバシーポリシー</string>
     <string name="about_contact">お問い合わせ</string>
     <string name="about_licenses">オープンソースライセンス</string>
-    <string name="about_no_data">🔒 このアプリは個人データを一切収集しません</string>
+    <string name="about_no_data">🔒 個人データは収集されません。クラッシュレポートはオプトインです。</string>
     <string name="settings_language">言語</string>
+    <string name="settings_lite_mode_desc">フィルターリストをスキップし、端末上で ML 分類を使用 — RAM 使用量を削減</string>
     <string name="settings_title">設定</string>
     <string name="settings_category_protection">保護</string>
     <string name="settings_category_protection_desc">DNSサーバー、プロトコル、自動再接続</string>
@@ -127,7 +128,7 @@
     <string name="settings_privacy_diagnostics_title">プライバシー &amp; 診断</string>
     <string name="settings_privacy_diagnostics_desc">クラッシュレポートとローカルログの管理</string>
     <string name="settings_crash_reporting_title">匿名のクラッシュレポート</string>
-    <string name="settings_crash_reporting_subtitle">問題解決のためにエラーログを自動的に送信します。個人データは含まれません。</string>
+    <string name="settings_crash_reporting_subtitle">クラッシュログを保存し、設定時は GitHub Issues に送信します。個人データは含まれません。</string>
     <string name="settings_export_logs_title">ローカルログのエクスポート</string>
     <string name="settings_export_logs_subtitle">オフラインのデバッグログをメールやTelegramなどで直接共有します。</string>
     <string name="settings_export_logs_chooser_title">ログを共有</string>
@@ -412,6 +413,7 @@
     <string name="settings_nav_position_bottom">下</string>
     <string name="settings_nav_capsule_style">カプセル型ナビゲーション</string>
     <string name="settings_nav_capsule_style_desc">フローティングのカプセル型ナビゲーションバーを使用</string>
+    <string name="settings_reduce_motion_desc">低スペック端末のバッテリーを節約するため、ナビゲーション、テーマ、画面遷移のアニメーションをオフにします</string>
     <string name="settings_theme_and_colors">テーマとカラー</string>
     <string name="settings_theme_and_colors_desc">ダークモード、OLED、アクセントカラー</string>
     <string name="settings_navigation_desc">ラベル、タブ、ナビゲーションバーのレイアウト</string>

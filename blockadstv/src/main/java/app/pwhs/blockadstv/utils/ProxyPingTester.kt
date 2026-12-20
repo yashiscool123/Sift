@@ -53,6 +53,34 @@ object ProxyPingTester {
             }
         }
 
+    /**
+     * Verifies real internet access through the proxy protocol (HTTP 204).
+     * Never falls back to a raw TCP port check.
+     */
+    suspend fun verifyNodeInternet(profile: ProxyProfile, timeoutMs: Int = DEFAULT_TIMEOUT_MS): NodePingResult =
+        withContext(Dispatchers.IO) {
+            val repaired = profile.sanitizeOrRepair()
+            try {
+                val delayMs = tunnel.Tunnel.testProxyNodeDelay(
+                    repaired.protocol.value,
+                    repaired.toEngineJson(),
+                    timeoutMs.toLong()
+                )
+                if (delayMs >= 0) {
+                    NodePingResult.Success(delayMs)
+                } else {
+                    NodePingResult.Error("Proxy did not answer the internet check")
+                }
+            } catch (t: Throwable) {
+                val msg = t.message.orEmpty()
+                if (msg.contains("timeout", ignoreCase = true) || msg.contains("deadline", ignoreCase = true)) {
+                    NodePingResult.Timeout
+                } else {
+                    NodePingResult.Error(msg.ifEmpty { "Proxy did not answer the internet check" })
+                }
+            }
+        }
+
     private suspend fun fallbackPing(profile: ProxyProfile, timeoutMs: Int): NodePingResult {
         if (profile.protocol == ProxyProtocol.HYSTERIA2 ||
             profile.protocol == ProxyProtocol.TUIC ||

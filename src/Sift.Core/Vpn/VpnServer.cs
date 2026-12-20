@@ -28,6 +28,10 @@ public sealed class VpnServer
     public bool SupportsOpenVpn { get; set; }
     public bool SupportsSstp { get; set; }
     public bool SupportsSoftEther { get; set; }
+    public bool SupportsWireGuard { get; set; }
+    public string WireGuardConfig { get; set; } = "";
+    public bool IsCustomProfile { get; set; }
+    public string ProfileName { get; set; } = "";
 
     // Scan result. Null IsOnline means not scanned yet.
     public bool? IsOnline { get; set; }
@@ -53,6 +57,7 @@ public sealed class VpnServer
             if (SupportsOpenVpn) names.Add("OpenVPN");
             if (SupportsSstp) names.Add("SSTP");
             if (SupportsSoftEther) names.Add("SSL-VPN");
+            if (SupportsWireGuard) names.Add("WireGuard");
             return names.Count == 0 ? "Unknown" : string.Join(" · ", names);
         }
     }

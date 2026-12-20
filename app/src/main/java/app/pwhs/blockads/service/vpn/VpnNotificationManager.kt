@@ -20,6 +20,7 @@ class VpnNotificationManager(private val context: Context) {
         const val NOTIFICATION_ID = 1
         const val REVOKED_NOTIFICATION_ID = 2
         const val WG_CONFIG_ISSUE_NOTIFICATION_ID = 3
+        const val INTERNET_CHECK_FAILED_NOTIFICATION_ID = 4
         const val CHANNEL_ID = "blockads_vpn_channel"
         const val ALERT_CHANNEL_ID = "blockads_vpn_alert_channel"
 
@@ -157,7 +158,7 @@ class VpnNotificationManager(private val context: Context) {
         builder
             .setContentTitle(title)
             .setContentText(text)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification_logo)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(pendingIntent)
@@ -298,6 +299,12 @@ class VpnNotificationManager(private val context: Context) {
     fun showRevokedNotification() = showAlert(
         context.getString(R.string.vpn_revoked_title),
         context.getString(R.string.vpn_revoked_text),
+    )
+
+    fun showInternetCheckFailed() = showAlert(
+        context.getString(R.string.vpn_internet_check_failed_title),
+        context.getString(R.string.vpn_internet_check_failed_text),
+        INTERNET_CHECK_FAILED_NOTIFICATION_ID,
     )
 
     private fun showAlert(title: String, text: String, id: Int = REVOKED_NOTIFICATION_ID) {

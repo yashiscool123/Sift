@@ -27,7 +27,8 @@ object ProxyPingTester {
 
     /**
      * Measures real delay through proxy protocol to Cloudflare generate_204 endpoint.
-     * Falls back to raw TCP connect if proxy protocol test is unsupported or in test environment.
+     * Falls back to raw TCP connect for latency display only. Do not use this to verify
+     * internet access; use [verifyNodeInternet] instead.
      */
     suspend fun pingNode(profile: ProxyProfile, timeoutMs: Int = DEFAULT_TIMEOUT_MS): NodePingResult =
         withContext(Dispatchers.IO) {
@@ -58,6 +59,36 @@ object ProxyPingTester {
                     NodePingResult.Timeout
                 } else {
                     NodePingResult.Error(msg.ifEmpty { "Failed" })
+                }
+            }
+        }
+
+    /**
+     * Verifies real internet access through the proxy protocol (HTTP 204). Never falls
+     * back to a TCP port check, so an open but dead proxy server fails.
+     */
+    suspend fun verifyNodeInternet(profile: ProxyProfile, timeoutMs: Int = DEFAULT_TIMEOUT_MS): NodePingResult =
+        withContext(Dispatchers.IO) {
+            val repaired = profile.sanitizeOrRepair().resolveServer()
+            val protector = app.pwhs.blockads.service.AdBlockVpnService.tunnelSocketProtector
+            try {
+                val delayMs = tunnel.Tunnel.testProxyNodeDelayProtected(
+                    repaired.protocol.value,
+                    repaired.toEngineJson(),
+                    timeoutMs.toLong(),
+                    protector
+                )
+                if (delayMs >= 0) {
+                    NodePingResult.Success(delayMs)
+                } else {
+                    NodePingResult.Error("Proxy did not answer the internet check")
+                }
+            } catch (t: Throwable) {
+                val msg = t.message.orEmpty()
+                if (msg.contains("timeout", ignoreCase = true) || msg.contains("deadline", ignoreCase = true)) {
+                    NodePingResult.Timeout
+                } else {
+                    NodePingResult.Error(msg.ifEmpty { "Proxy did not answer the internet check" })
                 }
             }
         }
@@ -99,7 +130,7 @@ object ProxyPingTester {
 
     suspend fun pingAll(
         profiles: List<ProxyProfile>,
-        onResult: suspend (id: String, NodePingResult) -> Unit
+        onResult: suspend (id: String, result: NodePingResult) -> Unit
     ) = coroutineScope {
         val semaphore = Semaphore(MAX_CONCURRENT_PINGS)
         profiles.map { profile ->

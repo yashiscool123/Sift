@@ -5,7 +5,7 @@
 لا يتم جمع البيانات. لا يوجد تتبع.</string>
     <string name="about_github">شفرة المصدر (GitHub)</string>
     <string name="about_licenses">تراخيص مفتوحة المصدر</string>
-    <string name="about_no_data">🔒 هذا التطبيق لا يجمع أي بيانات شخصية</string>
+    <string name="about_no_data">🔒 لا يتم جمع أي بيانات شخصية. تقارير الأعطال اختيارية.</string>
     <string name="about_privacy_policy">سياسة الخصوصية</string>
     <string name="about_title">حول</string>
     <string name="about_website">الموقع الإلكتروني</string>
@@ -96,6 +96,7 @@
     <string name="settings_import">استيراد</string>
     <string name="settings_lang_system">النظام</string>
     <string name="settings_language">اللغة</string>
+    <string name="settings_lite_mode_desc">تخطَّ قوائم التصفية واستخدم التصنيف الآلي (ML) على الجهاز — استهلاك منخفض للذاكرة</string>
     <string name="settings_milestone_notifications">إشعارات الإنجازات</string>
     <string name="settings_milestone_notifications_desc">إعلامك عند الوصول إلى إنجازات الحظر</string>
     <string name="settings_safe_search">البحث الآمن</string>
@@ -128,7 +129,7 @@
     <string name="settings_privacy_diagnostics_title">الخصوصية &amp; التشخيصات</string>
     <string name="settings_privacy_diagnostics_desc">إدارة تقارير الأعطال والسجلات المحلية</string>
     <string name="settings_crash_reporting_title">الإبلاغ عن الأعطال المجهولة</string>
-    <string name="settings_crash_reporting_subtitle">إرسال سجلات الأخطاء تلقائيًا لمساعدتنا في إصلاح المشكلات. لا يتم تضمين أي بيانات شخصية.</string>
+    <string name="settings_crash_reporting_subtitle">احفظ سجلات الأعطال وأرسلها إلى GitHub Issues عند الإعداد. لا يتم تضمين أي بيانات شخصية.</string>
     <string name="settings_export_logs_title">تصدير السجلات المحلية</string>
     <string name="settings_export_logs_subtitle">شارك سجلات التصحيح في وضع عدم الاتصال مباشرة عبر البريد الإلكتروني، Telegram، إلخ.</string>
     <string name="settings_export_logs_chooser_title">مشاركة السجلات</string>
@@ -413,6 +414,7 @@
     <string name="settings_nav_position_bottom">أسفل</string>
     <string name="settings_nav_capsule_style">شريط التنقل الكبسولي</string>
     <string name="settings_nav_capsule_style_desc">استخدام شريط تنقل عائم بشكل كبسولة</string>
+    <string name="settings_reduce_motion_desc">أوقف حركات التنقل والسمة والانتقالات لتوفير البطارية على الأجهزة الضعيفة</string>
     <string name="settings_theme_and_colors">المظهر والألوان</string>
     <string name="settings_theme_and_colors_desc">الوضع الداكن وOLED ولون التمييز</string>
     <string name="settings_navigation_desc">التسميات وعلامات التبويب وتخطيط شريط التنقل</string>

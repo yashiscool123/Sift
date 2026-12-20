@@ -308,6 +308,7 @@ class SettingsViewModel(
     fun setLiteMode(enabled: Boolean) {
         viewModelScope.launch {
             appPrefs.setLiteMode(enabled)
+            if (enabled) appPrefs.ml.setEnabled(true)
             requestVpnRestart()
         }
     }

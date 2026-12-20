@@ -42,7 +42,11 @@ The APK set per module is `BlockAds_<version>_github-<abi>-release.apk` for
 
 ## Windows desktop release
 
-The tag workflow builds Android and Android TV artifacts. To publish Sift for Windows 0.2.0, run `scripts/build-installer.ps1` on Windows. When `ISCC.exe` is not installed, run `dotnet publish src/Sift.Desktop/Sift.Desktop.csproj -c Release -o build/sift-win`, build/copy `Sift.Admin`, `Sift.Service` and `sift-engine.exe` as the script does, zip `build/sift-win`, and attach the zip to the GitHub Release with `gh release upload <tag> <zip> --clobber`. Do not claim the installer was signed or compiled unless that step really ran.
+The tag workflow builds Android and Android TV artifacts. To publish Sift for Windows, run `scripts/build-installer.ps1` on Windows with Inno Setup 6 installed. The script reads `MyAppVersion` from `installer/sift.iss` (or use `-Version 0.2.0`), accepts `-Channel stable|beta|nightly` and `-Tag <tag>`, builds `SiftSetup-<version>.exe`, signs it when `SIFT_SIGN_CERT` is set, and writes the matching entry to `windows-update.json` and `build/installer/windows-update.json`. The feed entry includes the installer URL and its SHA-256 hash.
+
+Publish the installer asset on the GitHub Release for the tag, then commit and push the updated `windows-update.json` to `main`. The Windows update checker reads `https://raw.githubusercontent.com/yashiscool123/Sift/main/windows-update.json` first, channel by channel (`stable`, `beta`, `nightly`), and falls back to the GitHub releases API when the feed is unavailable or has no entry for that channel. Set `SIFT_UPDATE_FEED_URL` to test another feed URL. Check that the release asset name and tag in the feed match the uploaded asset; use the script output instead of editing the hash by hand.
+
+When `ISCC.exe` is not installed, run `dotnet publish src/Sift.Desktop/Sift.Desktop.csproj -c Release -o build/sift-win`, build/copy `Sift.Admin`, `Sift.Service` and `sift-engine.exe` as the script does, zip `build/sift-win`, and attach the zip to the GitHub Release with `gh release upload <tag> <zip> --clobber`. Also add or update the feed entry by hand if an installer is not built. Do not claim the installer was signed or compiled unless that step really ran.
 
 ## Repository configuration
 

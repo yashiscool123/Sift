@@ -10,7 +10,7 @@
     <string name="about_privacy_policy">Zásady soukromí</string>
     <string name="about_contact">Kontaktujte nás</string>
     <string name="about_licenses">Open Source licence</string>
-    <string name="about_no_data">🔒 Tato aplikace neshromažďuje žádné osobní údaje</string>
+    <string name="about_no_data">🔒 Nejsou shromažďovány žádné osobní údaje. Hlášení selhání jsou volitelná.</string>
     <string name="settings_title">Nastavení</string>
     <string name="settings_category_protection">Ochrana</string>
     <string name="settings_category_protection_desc">DNS server, protokol, automatické připojení</string>
@@ -122,12 +122,13 @@
     <string name="settings_show_bottom_nav_labels">Zobrazit popisky spodní navigace</string>
     <string name="settings_show_bottom_nav_labels_desc">Zobrazovat text pod ikonami ve spodním navigačním panelu</string>
     <string name="settings_language">Jazyk</string>
+    <string name="settings_lite_mode_desc">Přeskočit seznamy filtrů a použít klasifikaci ML přímo v zařízení — nízká spotřeba RAM</string>
     <string name="settings_root_proxy">Režim Root Proxy</string>
     <string name="settings_root_proxy_desc">Přesměrovat DNS přes iptables místo VPN (vyžaduje Root)</string>
     <string name="settings_privacy_diagnostics_title">Soukromí &amp; Diagnostika</string>
     <string name="settings_privacy_diagnostics_desc">Správa hlášení o chybách a místních protokolů</string>
     <string name="settings_crash_reporting_title">Anonymní hlášení o chybách</string>
-    <string name="settings_crash_reporting_subtitle">Automaticky odesílat protokoly o chybách, aby nám to pomohlo vyřešit problémy. Nejsou zahrnuty žádné osobní údaje.</string>
+    <string name="settings_crash_reporting_subtitle">Ukládat protokoly o selháních a odesílat je na GitHub Issues, pokud je to nastaveno. Neobsahují žádné osobní údaje.</string>
     <string name="settings_export_logs_title">Exportovat místní protokoly</string>
     <string name="settings_export_logs_subtitle">Sdílejte offline protokoly ladění přímo přes e-mail, Telegram atd.</string>
     <string name="settings_export_logs_chooser_title">Sdílet protokoly</string>
@@ -412,6 +413,7 @@
     <string name="settings_nav_position_bottom">Dole</string>
     <string name="settings_nav_capsule_style">Kapsulový styl navigace</string>
     <string name="settings_nav_capsule_style_desc">Použít plovoucí navigační lištu ve tvaru pilulky</string>
+    <string name="settings_reduce_motion_desc">Vypnout animace navigace, motivu a přechodů pro úsporu baterie na slabších zařízeních</string>
     <string name="settings_theme_and_colors">Motiv a barvy</string>
     <string name="settings_theme_and_colors_desc">Tmavý režim, OLED a barva zvýraznění</string>
     <string name="settings_navigation_desc">Popisky, karty a rozvržení navigační lišty</string>

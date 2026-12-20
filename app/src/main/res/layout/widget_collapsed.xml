@@ -15,7 +15,7 @@
         android:background="@drawable/widget_toggle_off"
         android:contentDescription="@string/widget_toggle_description"
         android:padding="10dp"
-        android:src="@drawable/ic_shortcut_shield" />
+        android:src="@mipmap/ic_launcher_round" />
 
     <TextView
         android:id="@+id/widget_status"

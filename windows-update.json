@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "updatedUtc": "2026-12-20T00:00:00Z",
+  "channels": {
+    "stable": {
+      "version": "0.2.0",
+      "tag": "v0.2.0",
+      "name": "Sift 0.2.0",
+      "pageUrl": "https://github.com/yashiscool123/Sift/releases/tag/v0.2.0",
+      "installerName": "SiftSetup-0.2.0.exe",
+      "installerUrl": "https://github.com/yashiscool123/Sift/releases/download/v0.2.0/SiftSetup-0.2.0.exe",
+      "sha256": ""
+    }
+  }
+}

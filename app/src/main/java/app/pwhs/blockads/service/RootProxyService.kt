@@ -19,6 +19,8 @@ import app.pwhs.blockads.data.repository.FilterListRepository
 import app.pwhs.shared.data.dao.DnsLogDao
 import app.pwhs.shared.data.dao.FirewallRuleDao
 import app.pwhs.blockads.utils.AppNameResolver
+import app.pwhs.blockads.utils.InternetAccessProbe
+import app.pwhs.blockads.utils.InternetProbeResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -270,6 +272,19 @@ class RootProxyService : Service() {
 
                 retryManager.reset()
 
+                val internetProbe = try {
+                    InternetAccessProbe.probe(timeoutMs = 6000)
+                } catch (e: Exception) {
+                    InternetProbeResult(ok = false, error = e.message ?: "Internet check failed")
+                }
+                if (!internetProbe.ok) {
+                    Timber.e("Root Proxy started but internet check failed: ${internetProbe.error}")
+                    runCatching { appPrefs.setRoutingMode(AppPreferences.ROUTING_MODE_DIRECT) }
+                    stopProxy()
+                    runCatching { showInternetCheckFailedNotification() }
+                    return@launch
+                }
+
                 // Start the background /proc/net/udp snapshotter. The
                 // engine's AppResolver reads from this snapshot instead
                 // of doing an inline shell call per DNS query — needed
@@ -293,8 +308,7 @@ class RootProxyService : Service() {
                 startWatchdog()
             } catch (e: Exception) {
                 Timber.e(e, "Failed to start Root Proxy mode")
-                IptablesManager.teardownRules()
-                stopSelf()
+                stopProxy()
             }
         }
     }
@@ -494,7 +508,7 @@ class RootProxyService : Service() {
         builder
             .setContentTitle(getString(R.string.vpn_notification_title))
             .setContentText(text)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification_logo)
             .setOnlyAlertOnce(true)
             .setContentIntent(pendingIntent)
 
@@ -562,7 +576,17 @@ class RootProxyService : Service() {
         notificationManager?.notify(NOTIFICATION_ID, notification)
     }
     
-    private fun showStartFailedNotification() {
+    private fun showStartFailedNotification() = showFailureNotification(
+        getString(R.string.root_proxy_start_failed_title),
+        getString(R.string.root_proxy_start_failed_text),
+    )
+
+    private fun showInternetCheckFailedNotification() = showFailureNotification(
+        getString(R.string.vpn_internet_check_failed_title),
+        getString(R.string.vpn_internet_check_failed_text),
+    )
+
+    private fun showFailureNotification(title: String, text: String) {
         createNotificationChannel()
 
         val intent = Intent(this, MainActivity::class.java).apply {
@@ -596,9 +620,9 @@ class RootProxyService : Service() {
         }
 
         val notification = builder
-            .setContentTitle(getString(R.string.root_proxy_start_failed_title))
-            .setContentText(getString(R.string.root_proxy_start_failed_text))
-            .setStyle(Notification.BigTextStyle().bigText(getString(R.string.root_proxy_start_failed_text)))
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
             .setSmallIcon(R.drawable.ic_shield_off)
             .setOngoing(false)
             .setContentIntent(pendingIntent)

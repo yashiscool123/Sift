@@ -3,6 +3,8 @@ package app.pwhs.blockads.ui.proxyvpn.delegate
 import app.pwhs.blockads.data.datastore.AppPreferences
 import app.pwhs.blockads.data.repository.PlatformRepository
 import app.pwhs.blockads.ui.proxyvpn.ProxyVpnUiEvent
+import app.pwhs.blockads.utils.NodePingResult
+import app.pwhs.blockads.utils.ProxyPingTester
 import app.pwhs.blockads.utils.TorConnectHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,8 +64,18 @@ class TorConnectDelegate(
             _isTorReachable.value = reachable
             _isCheckingTor.value = false
 
-            onDisableHttpsFiltering()
             val torProfile = TorConnectHelper.buildTorProxyProfile(cleanHost, cleanPort)
+            if (!reachable) {
+                onError("Tor SOCKS5 proxy is not reachable")
+                return@launch
+            }
+            val verified = ProxyPingTester.verifyNodeInternet(torProfile, 8000)
+            if (verified !is NodePingResult.Success) {
+                _isTorReachable.value = false
+                onError("Tor proxy did not pass the real internet check")
+                return@launch
+            }
+            onDisableHttpsFiltering()
             appPrefs.addProxyProfile(torProfile)
             appPrefs.setActiveProxyProfileId(torProfile.id)
             appPrefs.setActiveProxyType(AppPreferences.PROXY_TYPE_SHADOWSOCKS)

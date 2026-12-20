@@ -10,8 +10,9 @@
     <string name="about_privacy_policy">Chính sách bảo mật</string>
     <string name="about_contact">Liên hệ</string>
     <string name="about_licenses">Giấy phép mã nguồn mở</string>
-    <string name="about_no_data">🔒 Ứng dụng này không thu thập bất kỳ dữ liệu cá nhân nào</string>
+    <string name="about_no_data">🔒 Không thu thập dữ liệu cá nhân. Báo cáo sự cố là tùy chọn.</string>
     <string name="settings_language">Ngôn ngữ</string>
+    <string name="settings_lite_mode_desc">Bỏ qua danh sách bộ lọc và dùng phân loại ML trên thiết bị — dùng ít RAM</string>
     <string name="settings_title">Cài đặt</string>
     <string name="settings_category_protection">Bảo vệ</string>
     <string name="settings_category_protection_desc">Máy chủ DNS, giao thức, tự động kết nối lại</string>
@@ -163,7 +164,7 @@
     <string name="settings_privacy_diagnostics_title">Quyền riêng tư &amp; Chẩn đoán</string>
     <string name="settings_privacy_diagnostics_desc">Quản lý báo cáo sự cố và nhật ký cục bộ</string>
     <string name="settings_crash_reporting_title">Gửi báo cáo sự cố ẩn danh</string>
-    <string name="settings_crash_reporting_subtitle">Tự động gửi nhật ký lỗi để giúp chúng tôi khắc phục sự cố. Không bao gồm dữ liệu cá nhân của bạn.</string>
+    <string name="settings_crash_reporting_subtitle">Lưu nhật ký sự cố và gửi đến GitHub Issues khi được cấu hình. Không bao gồm dữ liệu cá nhân.</string>
     <string name="settings_local_logging_title">Ghi nhật ký cục bộ</string>
     <string name="settings_local_logging_subtitle">Lưu nhật ký gỡ lỗi ngoại tuyến trên thiết bị. Tắt để dừng ghi tệp nhật ký.</string>
     <string name="settings_export_logs_title">Xuất nhật ký cục bộ</string>
@@ -428,6 +429,7 @@
     <string name="settings_nav_position_bottom">Dưới cùng (Bottom)</string>
     <string name="settings_nav_capsule_style">Thanh điều hướng dạng con nhộng</string>
     <string name="settings_nav_capsule_style_desc">Bo tròn nổi dạng viên nhộng cho thanh điều hướng</string>
+    <string name="settings_reduce_motion_desc">Tắt hiệu ứng chuyển động của điều hướng, giao diện và chuyển cảnh để tiết kiệm pin trên thiết bị yếu</string>
     <string name="settings_glass_preview_title">Xem trước kính lỏng</string>
     <string name="settings_glass_preview_desc">Chạm hoặc giữ và kéo trên thanh để thử</string>
     <string name="settings_glass_preset_clear">Trong</string>

@@ -39,9 +39,9 @@
                         <TextBlock Text="Block ads on this PC" Style="{StaticResource TextTitle}" TextWrapping="Wrap" />
                         <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,10,0,0"
                                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                                   Text="Sift keeps the Android layout, colors and workflows. This first Windows build contains the interface only. The filtering engine is not connected yet." />
+                                   Text="Sift brings the Android ad blocker to Windows with local test mode, a Windows protection service, HTTPS Filtering, and Windows Firewall rules." />
                         <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,10,0,0"
-                                   Text="All settings stay on this PC. There is no account and no telemetry." />
+                                   Text="Settings and rules stay on this PC. No account is needed. Crash reports are opt-in." />
                     </StackPanel>
 
                     <!-- Step 1: DNS choice -->
@@ -49,7 +49,7 @@
                         <TextBlock Text="Choose a DNS server" Style="{StaticResource TextTitle}" TextWrapping="Wrap" Margin="0,12,0,0" />
                         <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,8,0,12"
                                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                                   Text="This choice is saved for when filtering starts. No DNS setting is changed in this build." />
+                                   Text="This choice is saved now. Local test mode uses it, and System protection applies it after you install the Windows service." />
                         <ListBox Style="{StaticResource PlainListBox}" MaxHeight="330"
                                  ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider, Mode=TwoWay}"
                                  ItemContainerStyle="{StaticResource ListRowItem}"
@@ -80,7 +80,7 @@
                                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
                                    Text="Android uses a local VPN. On Windows, protection needs a background service and administrator approval to change system DNS." />
                         <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,10,0,0"
-                                   Text="This build does not install a service and does not change DNS. Local test mode runs the DNS engine on loopback only." />
+                                   Text="System protection in Settings installs the SiftProtection service and points system DNS to Sift after administrator approval. Local test mode runs the DNS engine on loopback only." />
                     </StackPanel>
 
                     <!-- Step 3: notifications -->
@@ -93,9 +93,9 @@
                         <TextBlock Text="Notifications" Style="{StaticResource TextTitle}" TextWrapping="Wrap" />
                         <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,10,0,0"
                                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                                   Text="Windows notifications are optional. Android asks for notification permission here. Windows uses its own notification settings." />
+                                   Text="Android asks for notification permission here. Sift does not send Windows notifications yet." />
                         <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,10,0,0"
-                                   Text="This build does not send notifications." />
+                                   Text="Daily summary and milestone alerts are Android-only." />
                     </StackPanel>
 
                     <!-- Step 4: startup -->
@@ -110,7 +110,7 @@
                                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
                                    Text="Android asks to disable battery optimization here. That setting does not exist on Windows." />
                         <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,10,0,0"
-                                   Text="Start with Windows is not set up in this build. Auto-reconnect is saved as a preference for later." />
+                                   Text="The SiftProtection service runs at boot after you install it. Auto-reconnect restarts local test after you leave a trusted Wi-Fi network. The Sift app does not add itself to Windows startup." />
                     </StackPanel>
 
                     <!-- Step 5: crash reports -->
@@ -118,7 +118,7 @@
                         <TextBlock Text="Help improve Sift" Style="{StaticResource TextTitle}" TextWrapping="Wrap" Margin="0,12,0,0" />
                         <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,8,0,12"
                                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                                   Text="Crash reporting is off by default and is not connected in this build. Your choice is saved for a later stage." />
+                                   Text="Crash reporting is off by default. When on, Sift saves a crash report on this PC and sends it to GitHub Issues when a token is configured. No personal data is included." />
                         <RadioButton Style="{StaticResource OptionRadio}" GroupName="Crash" Content="Yes, help improve Sift"
                                      IsChecked="{Binding CrashYes, Mode=TwoWay}" AutomationProperties.Name="Yes, help improve Sift" />
                         <RadioButton Style="{StaticResource OptionRadio}" GroupName="Crash" Content="No, thanks"
@@ -136,7 +136,7 @@
                         <TextBlock Text="You're all set" Style="{StaticResource TextTitle}" TextWrapping="Wrap" />
                         <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,10,0,0"
                                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                                   Text="Onboarding is complete. Protection is still off, because the filtering engine is not connected in this build." />
+                                   Text="Onboarding is complete. Local test starts when you press Start local test on Home. System protection starts only after you install it in Settings." />
                         <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,10,0,0"
                                    Text="Your DNS choice and preferences are saved on this PC." />
                     </StackPanel>
@@ -154,7 +154,7 @@
             </Border>
 
             <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" TextAlignment="Center" Margin="8,14,8,0"
-                       Text="Local test build. No system changes are made in this build." />
+                       Text="Local test mode makes no system changes. System protection and Windows Firewall rules ask for administrator approval before they change Windows." />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

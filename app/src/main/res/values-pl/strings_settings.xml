@@ -10,8 +10,9 @@
     <string name="about_privacy_policy">Polityka prywatności</string>
     <string name="about_contact">Kontakt</string>
     <string name="about_licenses">Licencje Open Source</string>
-    <string name="about_no_data">🔒 Ta aplikacja nie zbiera żadnych danych osobowych</string>
+    <string name="about_no_data">🔒 Nie są zbierane żadne dane osobowe. Raporty awarii są opcjonalne.</string>
     <string name="settings_language">Język</string>
+    <string name="settings_lite_mode_desc">Pomiń listy filtrów i używaj klasyfikacji ML na urządzeniu — niskie zużycie RAM</string>
     <string name="settings_title">Ustawienia</string>
     <string name="settings_category_protection">Ochrona</string>
     <string name="settings_category_protection_desc">Serwer DNS, protokół, auto-wznawianie</string>
@@ -127,7 +128,7 @@
     <string name="settings_privacy_diagnostics_title">Prywatność &amp; Diagnostyka</string>
     <string name="settings_privacy_diagnostics_desc">Zarządzaj raportami o awariach i lokalnymi logami</string>
     <string name="settings_crash_reporting_title">Anonimowe raportowanie awarii</string>
-    <string name="settings_crash_reporting_subtitle">Automatycznie wysyłaj logi błędów, aby pomóc nam rozwiązywać problemy. Żadne dane osobowe nie są przesyłane.</string>
+    <string name="settings_crash_reporting_subtitle">Zapisuj dzienniki awarii i wysyłaj je do GitHub Issues, gdy skonfigurowano. Nie zawierają danych osobowych.</string>
     <string name="settings_export_logs_title">Eksportuj lokalne logi</string>
     <string name="settings_export_logs_subtitle">Udostępnij logi debugowania offline bezpośrednio przez E-mail, Telegram itp.</string>
     <string name="settings_export_logs_chooser_title">Udostępnij logi</string>
@@ -412,6 +413,7 @@
     <string name="settings_nav_position_bottom">Na dole</string>
     <string name="settings_nav_capsule_style">Styl kapsułki nawigacji</string>
     <string name="settings_nav_capsule_style_desc">Użyj pływającego paska nawigacji w kształcie pigułki</string>
+    <string name="settings_reduce_motion_desc">Wyłącz animacje nawigacji, motywu i przejść, aby oszczędzać baterię na słabszych urządzeniach</string>
     <string name="settings_theme_and_colors">Motyw i kolory</string>
     <string name="settings_theme_and_colors_desc">Tryb ciemny, OLED i kolor akcentu</string>
     <string name="settings_navigation_desc">Etykiety, karty i układ paska nawigacji</string>

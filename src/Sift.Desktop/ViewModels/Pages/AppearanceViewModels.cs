@@ -134,12 +134,6 @@ public sealed partial class NavigationSettingsViewModel : PageViewModel
         set { Settings.CapsuleNavigation = value; State.Save(); OnPropertyChanged(); }
     }
 
-    public bool ReduceMotion
-    {
-        get => Settings.ReduceMotion;
-        set { Settings.ReduceMotion = value; State.Save(); OnPropertyChanged(); }
-    }
-
     public bool IsAuto
     {
         get => Settings.SecondaryTab == SecondaryTabMode.Auto;
@@ -178,7 +172,6 @@ public sealed partial class NavigationSettingsViewModel : PageViewModel
 
     public string SecondaryNote => "Auto uses Filter. The Proxy option shows the Proxy & VPN page.";
     public string PositionNote => "The bottom bar is always used in narrow windows.";
-    public string ReduceMotionNote => "The interface does not animate in this build, so this setting has no visible effect yet.";
 
     private void SetSecondary(SecondaryTabMode mode)
     {

@@ -15,12 +15,15 @@ import app.pwhs.shared.data.dao.DnsLogDao
 import app.pwhs.blockadstv.data.datastore.TvPreferences
 import app.pwhs.blockadstv.data.repository.FilterListRepository
 import app.pwhs.blockadstv.utils.AppNameResolver
+import app.pwhs.blockadstv.utils.InternetProbeResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -199,20 +202,6 @@ class TvVpnService : VpnService() {
                     return@launch
                 }
 
-                _state.value = VpnState.RUNNING
-                tvPrefs.setVpnEnabled(true)
-                startTimestamp = System.currentTimeMillis()
-
-                withContext(Dispatchers.Main) {
-                    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-                    val appName = getString(R.string.app_name)
-                    val title = if (isProxyVpn) "$appName Proxy Active" else "$appName Active"
-                    nm?.notify(
-                        NOTIFICATION_ID,
-                        buildNotification(title, "$domainCount filter rules loaded")
-                    )
-                }
-
                 // Configure Go tunnel engine
                 goTunnelAdapter.configureDns(
                     protocol = dnsProtocol.name,
@@ -313,11 +302,64 @@ class TvVpnService : VpnService() {
                     )
                 }
 
+                withContext(Dispatchers.Main) {
+                    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                    nm?.notify(NOTIFICATION_ID, buildNotification("Checking internet...", "Verifying internet access..."))
+                }
+                delay(350L)
+                val internetProbe = runInternetProbe(timeoutMs = 6000)
+                if (!internetProbe.ok) {
+                    Timber.e("TV VPN connected but the real internet check failed: ${internetProbe.error}")
+                    runCatching { tvPrefs.setRoutingMode(TvPreferences.ROUTING_MODE_DIRECT) }
+                    stopVpn()
+                    return@launch
+                }
+
+                _state.value = VpnState.RUNNING
+                tvPrefs.setVpnEnabled(true)
+                startTimestamp = System.currentTimeMillis()
+
+                withContext(Dispatchers.Main) {
+                    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                    val appName = getString(R.string.app_name)
+                    val title = if (isProxyVpn) "$appName Proxy Active" else "$appName Active"
+                    nm?.notify(
+                        NOTIFICATION_ID,
+                        buildNotification(title, "$domainCount filter rules loaded")
+                    )
+                }
+
+                // Recover from a later tunnel or proxy outage: re-check every minute and restart.
+                launch {
+                    while (isActive && _state.value == VpnState.RUNNING) {
+                        delay(60_000L)
+                        if (_state.value != VpnState.RUNNING) break
+                        val check = runInternetProbe(timeoutMs = 4000)
+                        if (!check.ok && _state.value == VpnState.RUNNING) {
+                            Timber.w("TV VPN lost real internet access (${check.error}) — restarting")
+                            withContext(Dispatchers.Main) { requestRestart(this@TvVpnService) }
+                            break
+                        }
+                    }
+                }
+
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Timber.e(e, "VPN startup failed")
                 stopVpn()
             }
         }
+    }
+
+    private suspend fun runInternetProbe(timeoutMs: Int): InternetProbeResult = try {
+        withTimeoutOrNull(timeoutMs + 2000L) {
+            goTunnelAdapter.probeInternet(timeoutMs = timeoutMs)
+        } ?: InternetProbeResult(ok = false, error = "Internet check timed out")
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        InternetProbeResult(ok = false, error = e.message ?: "Internet check failed")
     }
 
     private fun establishVpn(whitelistedApps: Set<String>, isProxyVpn: Boolean): Boolean {
@@ -345,14 +387,10 @@ class TvVpnService : VpnService() {
                 builder.addRoute("fd00::1", 128)
             }
 
-            // Exclude our own app
-            try {
-                builder.addDisallowedApplication(packageName)
-            } catch (e: Exception) {
-                Timber.w(e, "Could not exclude self from VPN")
-            }
-
-            for (appPackage in whitelistedApps) {
+            // Keep Sift itself out of the tunnel. The post-connect probe tests
+            // the active path separately; the Go engine protects its own sockets.
+            val excludedApps = listOf(packageName) + whitelistedApps
+            for (appPackage in excludedApps) {
                 try {
                     builder.addDisallowedApplication(appPackage)
                     Timber.d("Excluded from VPN: $appPackage")

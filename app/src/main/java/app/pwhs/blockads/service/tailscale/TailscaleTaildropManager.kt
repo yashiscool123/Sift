@@ -181,14 +181,14 @@ class TailscaleTaildropManager(
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setContentTitle(context.getString(R.string.tailscale_taildrop_received_title))
             .setContentText(context.getString(R.string.tailscale_taildrop_received_text, fileName, sizeFormatted))
-            .setSmallIcon(R.drawable.ic_shield_on)
+            .setSmallIcon(R.drawable.ic_notification_logo)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
 
         if (pendingIntent != null) {
             builder.setContentIntent(pendingIntent)
             builder.addAction(
-                R.drawable.ic_shield_on,
+                R.drawable.ic_notification_logo,
                 context.getString(R.string.tailscale_taildrop_open_file),
                 pendingIntent
             )

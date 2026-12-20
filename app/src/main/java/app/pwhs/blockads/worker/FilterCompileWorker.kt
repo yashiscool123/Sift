@@ -215,7 +215,7 @@ class FilterCompileWorker(
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
             .setContentTitle(applicationContext.getString(R.string.filter_compile_progress_title))
             .setContentText(filterName)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification_logo)
             .setOngoing(true)
             .setProgress(0, 0, true)
             .setPriority(NotificationCompat.PRIORITY_LOW)

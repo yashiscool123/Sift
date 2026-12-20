@@ -42,11 +42,13 @@ class VpnSessionController(
     private val elapsedRealtime: () -> Long = SystemClock::elapsedRealtime,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
+    private val verifyInternet: (suspend () -> Boolean)? = null,
 ) {
 
     companion object {
         private const val RESTART_CLEANUP_DELAY_MS = 1000L
         private const val GO_STOP_TIMEOUT_MS = 300L
+        private const val VERIFY_TIMEOUT_MS = 8000L
     }
 
     val retryManager = VpnRetryManager(maxRetries = 5, maxDelayMs = 60000L)
@@ -180,9 +182,39 @@ class VpnSessionController(
                 }
 
                 retryManager.reset()
-                setPhase("")
                 val resumedFromReconnect = isReconnecting && vpnStartTime > 0L
                 isReconnecting = false
+
+                engine.configure(config)
+                engine.startFilterUpdateWatcher(this)
+                vpnInterface?.let { pfd ->
+                    engine.startTunnel(pfd, resolvedWgConfigJson, httpsFilteringEnabled)
+                }
+
+                setPhase(host.getString(R.string.vpn_phase_verifying))
+                host.updateNotification()
+                val internetOk = if (verifyInternet != null) {
+                    delay(350L)
+                    try {
+                        withTimeoutOrNull(VERIFY_TIMEOUT_MS) { verifyInternet.invoke() } ?: false
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Timber.e(e, "Internet access verification failed")
+                        false
+                    }
+                } else {
+                    true
+                }
+                if (!internetOk) {
+                    Timber.e("VPN connected but the real internet access check failed")
+                    runCatching { host.showInternetCheckFailed() }
+                    runCatching { appPrefs.setRoutingMode(AppPreferences.ROUTING_MODE_DIRECT) }
+                    stop(showStoppedNotification = false)
+                    return@launch
+                }
+
+                setPhase("")
                 status.state.value = VpnState.RUNNING
                 appPrefs.setVpnEnabled(true)
 
@@ -206,13 +238,6 @@ class VpnSessionController(
                 host.broadcastWidgetUpdate()
                 host.logBatteryStatus()
                 network.startPeriodicMonitoring()
-
-                engine.configure(config)
-                engine.startFilterUpdateWatcher(this)
-
-                vpnInterface?.let { pfd ->
-                    engine.startTunnel(pfd, resolvedWgConfigJson, httpsFilteringEnabled)
-                }
 
             } catch (e: CancellationException) {
                 Timber.d("VPN startup cancelled")

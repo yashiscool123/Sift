@@ -30,6 +30,8 @@ class MlClassifierViewModel(
 
     init {
         viewModelScope.launch {
+            settings.restoreDynamicRules()
+            refreshRuntime()
             settings.config.collect { config ->
                 _uiState.update {
                     it.copy(

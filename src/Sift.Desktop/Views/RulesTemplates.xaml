@@ -39,7 +39,7 @@
                                  AutomationProperties.Name="Search domain rules" />
                     </StackPanel>
 
-                    <!-- SNI tab placeholder -->
+                    <!-- SNI tab: Android-only feature limit -->
                     <Border Style="{StaticResource Card}" Padding="22"
                             Visibility="{Binding IsSniTab, Converter={StaticResource BoolToVis}}">
                         <StackPanel HorizontalAlignment="Center" MaxWidth="420">

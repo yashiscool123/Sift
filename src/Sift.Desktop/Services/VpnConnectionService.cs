@@ -42,6 +42,7 @@ public sealed class VpnConnectionService
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly VpnOpenVpnConnector _openVpn = new();
     private readonly VpnSoftEtherConnector _softEther = new();
+    private readonly VpnWireGuardConnector _wireGuard = new();
     private VpnConnectionStatus _status = VpnConnectionStatus.Idle;
 
     public event EventHandler? StatusChanged;
@@ -51,8 +52,10 @@ public sealed class VpnConnectionService
     /// <summary>Connects, then checks that a real HTTPS request exits through a different public IP.</summary>
     public async Task<VpnConnectionStatus> ConnectAsync(VpnServer server, VpnProtocol? preferred = null, CancellationToken ct = default)
     {
-        if (!IPAddress.TryParse(server.IP, out _))
+        if (!server.IsCustomProfile && !IPAddress.TryParse(server.IP, out _))
             return Update(VpnConnectionStatus.Failed("The server has an invalid IP address."));
+        if (server.IsCustomProfile && string.IsNullOrWhiteSpace(server.IP))
+            return Update(VpnConnectionStatus.Failed("The custom profile has no server endpoint."));
 
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try
@@ -83,6 +86,8 @@ public sealed class VpnConnectionService
                     await _openVpn.ConnectAsync(server, openVpnPath, ct).ConfigureAwait(false),
                 VpnProtocol.SoftEther when VpnClientTools.SoftEtherVpnCmd is { } vpncmdPath =>
                     await _softEther.ConnectAsync(server, vpncmdPath, ct).ConfigureAwait(false),
+                VpnProtocol.WireGuard when VpnClientTools.WireGuardExecutable is { } wireGuardPath =>
+                    await _wireGuard.ConnectAsync(server, wireGuardPath, ct).ConfigureAwait(false),
                 _ => $"The {protocolName} client is not available.",
             };
             if (error is not null)
@@ -95,6 +100,12 @@ public sealed class VpnConnectionService
                 "Connected. Checking internet access through the VPN tunnel…", DateTimeOffset.UtcNow, protocol));
 
             var probe = await ProbeThroughTunnelAsync(ct).ConfigureAwait(false);
+            if (!probe.Success)
+            {
+                await CleanupAsync(CancellationToken.None).ConfigureAwait(false);
+                return Update(VpnConnectionStatus.Failed(
+                    "Connected, but no internet access was detected through the VPN. The connection was closed."));
+            }
             return Update(BuildConnectedStatus(server, protocol.Value, directIp, probe));
         }
         catch (OperationCanceledException)
@@ -123,6 +134,12 @@ public sealed class VpnConnectionService
             if (current.State != VpnConnectionState.Connected || current.Server is null) return current;
             Update(current with { Message = "Checking internet through the VPN tunnel…" });
             var probe = await VpnInternetProbe.ProbeAsync(10000, ct).ConfigureAwait(false);
+            if (!probe.Success)
+            {
+                await CleanupAsync(CancellationToken.None).ConfigureAwait(false);
+                return Update(VpnConnectionStatus.Failed(
+                    "Internet access through the VPN was lost. The VPN connection was closed."));
+            }
             var protocol = current.Protocol ?? VpnProtocol.L2tp;
             return Update(BuildConnectedStatus(current.Server, protocol, current.DirectIp, probe));
         }
@@ -162,6 +179,7 @@ public sealed class VpnConnectionService
             if (Status.State != VpnConnectionState.Connected && Status.State != VpnConnectionState.Connecting) return;
             _openVpn.StopOnExit();
             _softEther.StopOnExit();
+            _wireGuard.StopOnExit();
             VpnRasConnector.StopOnExit();
         }
         catch (Exception)
@@ -174,6 +192,7 @@ public sealed class VpnConnectionService
     {
         await _openVpn.DisconnectAsync().ConfigureAwait(false);
         await _softEther.DisconnectAsync(ct).ConfigureAwait(false);
+        await _wireGuard.DisconnectAsync(ct).ConfigureAwait(false);
         await VpnRasConnector.DisconnectAsync(ct).ConfigureAwait(false);
     }
 

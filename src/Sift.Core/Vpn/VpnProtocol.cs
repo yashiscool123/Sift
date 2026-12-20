@@ -8,6 +8,7 @@ public enum VpnProtocol
     Sstp,
     OpenVpn,
     SoftEther,
+    WireGuard,
 }
 
 /// <summary>Picks the VPN Gate protocols this machine can use for a server.</summary>
@@ -22,6 +23,7 @@ public static partial class VpnProtocolPlanner
         VpnProtocol.Sstp => "SSTP",
         VpnProtocol.OpenVpn => "OpenVPN",
         VpnProtocol.SoftEther => "SoftEther SSL-VPN",
+        VpnProtocol.WireGuard => "WireGuard",
         _ => protocol.ToString(),
     };
 
@@ -34,8 +36,8 @@ public static partial class VpnProtocolPlanner
         return SafeHostPattern().IsMatch(host) ? host : "";
     }
 
-    /// <summary>Ordered by preference: built-in SSTP, built-in L2TP, OpenVPN, SoftEther.</summary>
-    public static IReadOnlyList<VpnProtocol> Select(VpnServer server, bool hasOpenVpnTool, bool hasSoftEtherTool)
+    /// <summary>Ordered by preference: built-in SSTP, built-in L2TP, OpenVPN, SoftEther, WireGuard.</summary>
+    public static IReadOnlyList<VpnProtocol> Select(VpnServer server, bool hasOpenVpnTool, bool hasSoftEtherTool, bool hasWireGuardTool = false)
     {
         var protocols = new List<VpnProtocol>();
         if (server.SupportsSstp && SstpHost(server).Length > 0) protocols.Add(VpnProtocol.Sstp);
@@ -44,6 +46,8 @@ public static partial class VpnProtocolPlanner
         if ((server.SupportsOpenVpn || server.HasOpenVpnConfig) && hasOpenVpnConfig && hasOpenVpnTool)
             protocols.Add(VpnProtocol.OpenVpn);
         if (server.SupportsSoftEther && hasSoftEtherTool) protocols.Add(VpnProtocol.SoftEther);
+        if (server.SupportsWireGuard && !string.IsNullOrWhiteSpace(server.WireGuardConfig) && hasWireGuardTool)
+            protocols.Add(VpnProtocol.WireGuard);
         return protocols;
     }
 

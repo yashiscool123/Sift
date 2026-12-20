@@ -92,34 +92,46 @@ public sealed partial class SettingsViewModel : PageViewModel
         _dnsResponseRow = new SettingsActionItem(Glyphs.Info, Palette.Orange, "DNS response type",
             "Answer for blocked domains", new CommunityToolkit.Mvvm.Input.RelayCommand(OpenDnsResponse), DnsResponseLabel());
         Items.Add(_dnsResponseRow);
-        Items.Add(Toggle(Glyphs.Power, Palette.Blue, "Lightweight Mode", "Reduce background work on this PC.",
-            () => Settings.LightweightMode, v => Settings.LightweightMode = v));
+        Items.Add(Toggle(Glyphs.Power, Palette.Blue, "Lightweight Mode", "Force ML classification on and learn rules from enabled filters.",
+            () => Settings.LightweightMode, v =>
+            {
+                Settings.LightweightMode = v;
+                if (v) Settings.MlEnabled = true;
+                UpdateDynamicRows();
+                if (State.App.Engine.State == Sift.Core.Engine.EngineState.Running)
+                    State.App.RefreshEngineInBackground();
+            }));
         _mlRow = Nav(Glyphs.Ml, Palette.Teal, "ML Domain Classifier", MlSubtitle(), () => new MlClassifierViewModel(Host, State));
         Items.Add(_mlRow);
-        Items.Add(Toggle(Glyphs.Refresh, Palette.Green, "Auto-reconnect", "Start filtering again after a restart.",
+        Items.Add(Toggle(Glyphs.Refresh, Palette.Green, "Auto-reconnect", "Restart local test after leaving a trusted network.",
             () => Settings.AutoReconnect, v => Settings.AutoReconnect = v));
-        Items.Add(Toggle(Glyphs.Check, Palette.Green, "SafeSearch", "Force safe search when filtering is active.",
-            () => Settings.SafeSearch, v => Settings.SafeSearch = v));
-        Items.Add(Toggle(Glyphs.Lock, Palette.Red, "YouTube Restricted Mode", "Force restricted mode when filtering is active.",
-            () => Settings.YouTubeRestricted, v => Settings.YouTubeRestricted = v));
+        Items.Add(AndroidOnly(Glyphs.Check, Palette.Green, "SafeSearch",
+            "Windows limit · DNS engine does not rewrite search results",
+            "SafeSearch is applied by the Android VPN route. The Windows DNS engine does not rewrite search engine requests, so this option is not active on Windows."));
+        Items.Add(AndroidOnly(Glyphs.Lock, Palette.Red, "YouTube Restricted Mode",
+            "Windows limit · DNS engine does not filter YouTube",
+            "YouTube Restricted Mode is applied by the Android VPN route. The Windows DNS engine does not filter YouTube traffic, so this option is not active on Windows."));
 
         Items.Add(new SettingsHeaderItem("Advanced & Proxy"));
         Items.Add(Nav(Glyphs.Lock, Palette.Purple, "HTTPS Filtering (BETA)", "Local proxy, root certificate, URL blocking", () => new HttpsFilteringViewModel(Host, State)));
         Items.Add(Nav(Glyphs.Globe, Palette.Blue, "Proxy & VPN", "Free public VPN Gate servers",
             () => new VpnViewModel(Host, State)));
         Items.Add(Nav(Glyphs.Globe, Palette.Teal, "Tailscale", "Status, connect, exit nodes via tailscale.exe", () => new TailscaleViewModel(Host, State)));
-        Items.Add(Unavailable(Glyphs.Power, Palette.Orange, "Root Proxy Mode",
-            "Root proxy mode is Android-only. Windows uses administrator-approved firewall rules in a later stage."));
-        Items.Add(Unavailable(Glyphs.Info, Palette.Purple, "Automation Intent Control",
-            "Android automation intents have no Windows equivalent. This feature is not included."));
+        Items.Add(AndroidOnly(Glyphs.Power, Palette.Orange, "Root Proxy Mode",
+            "Android only · rooted devices use iptables",
+            "Root Proxy Mode is Android-only. It redirects DNS with iptables on a rooted Android device. Windows has no root or iptables. Use System protection for system DNS, HTTPS Filtering for a local proxy, or Firewall for per-app Windows Firewall rules."));
+        Items.Add(AndroidOnly(Glyphs.Info, Palette.Purple, "Automation Intent Control",
+            "Android only · uses Android intents",
+            "Automation Intent Control is Android-only. It lets Android automation apps start and stop Sift with intents and a token. Windows has no Android intent bridge, so this control is not available."));
 
         Items.Add(new SettingsHeaderItem("Applications"));
-        Items.Add(Nav(Glyphs.Rules, Palette.Blue, "App Management", "Installed apps and honest usage limits",
+        Items.Add(Nav(Glyphs.Rules, Palette.Blue, "App Management", "Installed apps; no per-app usage data on Windows",
             () => new AppManagementViewModel(Host, State)));
         Items.Add(Nav(Glyphs.Lock, Palette.Teal, "Trusted networks", "Pause local test on trusted Wi-Fi",
             () => new TrustedNetworksViewModel(Host, State)));
-        Items.Add(Toggle(Glyphs.Check, Palette.Green, "Exclude LAN Traffic", "Keep local network traffic out of filtering when the engine runs.",
-            () => Settings.ExcludeLanTraffic, v => Settings.ExcludeLanTraffic = v));
+        Items.Add(AndroidOnly(Glyphs.Check, Palette.Green, "Exclude LAN Traffic",
+            "Windows limit · local DNS does not split LAN traffic",
+            "Exclude LAN Traffic applies to the Android VPN. The Windows local DNS engine does not split LAN traffic, so this option is not active on Windows."));
 
         Items.Add(new SettingsHeaderItem("Filters"));
         Items.Add(Nav(Glyphs.Filter, Palette.Blue, "Filter Setup", "Manage filter lists",
@@ -134,23 +146,27 @@ public sealed partial class SettingsViewModel : PageViewModel
 
         Items.Add(new SettingsHeaderItem("Interface"));
         Items.Add(Nav(Glyphs.Theme, Palette.Purple, "Theme & Colors", "Theme, accent color", () => new ThemeViewModel(Host, State)));
-        Items.Add(Nav(Glyphs.Navigation, Palette.Blue, "Navigation", "Labels, capsule, motion, position",
+        Items.Add(Nav(Glyphs.Navigation, Palette.Blue, "Navigation", "Labels, capsule, position",
             () => new NavigationSettingsViewModel(Host, State)));
         Items.Add(Nav(Glyphs.Language, Palette.Green, "Language", "English", () => new LanguageViewModel(Host, State)));
 
         Items.Add(new SettingsHeaderItem("Notifications"));
-        Items.Add(Toggle(Glyphs.Info, Palette.Blue, "Daily summary", "Show a daily summary notification when notifications exist.",
-            () => Settings.DailySummary, v => Settings.DailySummary = v));
-        Items.Add(Toggle(Glyphs.Check, Palette.Green, "Milestone notifications", "Notify about blocking milestones.",
-            () => Settings.MilestoneNotifications, v => Settings.MilestoneNotifications = v));
+        Items.Add(AndroidOnly(Glyphs.Info, Palette.Blue, "Daily summary",
+            "Windows limit · no Windows notifications",
+            "Daily summary notifications are Android-only. Sift does not send Windows notifications, so this option is not active on Windows."));
+        Items.Add(AndroidOnly(Glyphs.Check, Palette.Green, "Milestone notifications",
+            "Windows limit · no Windows notifications",
+            "Milestone notifications are Android-only. Sift does not send Windows notifications, so this option is not active on Windows."));
         Items.Add(Toggle(Glyphs.Info, Palette.Purple, "Home screen tips", "Show the tip card on Home.",
             () => Settings.HomeTips, v => Settings.HomeTips = v));
 
         Items.Add(new SettingsHeaderItem("Privacy & Diagnostics"));
-        Items.Add(Toggle(Glyphs.Info, Palette.Purple, "Anonymous Crash Reporting", "No reports are sent in this build.",
+        Items.Add(Toggle(Glyphs.Info, Palette.Purple, "Anonymous Crash Reporting",
+            "Save crash reports locally and send them to GitHub Issues when a token is configured. No personal data is included.",
             () => Settings.AnonymousCrashReporting, v => Settings.AnonymousCrashReporting = v));
-        Items.Add(Toggle(Glyphs.Logs, Palette.Orange, "Local Debug Logging", "Keep a local debug log for diagnostics.",
-            () => Settings.LocalDebugLogging, v => Settings.LocalDebugLogging = v));
+        Items.Add(AndroidOnly(Glyphs.Logs, Palette.Orange, "Local Debug Logging",
+            "Windows limit · query logs are kept for the current session",
+            "Local debug log files are Android-only. On Windows, Sift keeps query logs for the current session; use Export Local Logs to save them as CSV."));
         Items.Add(new SettingsActionItem(Glyphs.Download, Palette.Blue, "Export Local Logs",
             new CommunityToolkit.Mvvm.Input.RelayCommand(ExportLogs)));
 
@@ -201,9 +217,9 @@ public sealed partial class SettingsViewModel : PageViewModel
         return new SettingsNavItem(glyph, palette, title, subtitle, command);
     }
 
-    private SettingsNavItem Unavailable(string glyph, Palette palette, string title, string message) =>
-        new(glyph, palette, title, "Not available in this build",
-            new CommunityToolkit.Mvvm.Input.RelayCommand(() => Info(title, message)), "Later");
+    private SettingsNavItem AndroidOnly(string glyph, Palette palette, string title, string subtitle, string message) =>
+        new(glyph, palette, title, subtitle,
+            new CommunityToolkit.Mvvm.Input.RelayCommand(() => Info(title, message)), "Android only");
 
     private SettingsToggleItem Toggle(string glyph, Palette palette, string title, string subtitle,
         Func<bool> get, Action<bool> set) =>

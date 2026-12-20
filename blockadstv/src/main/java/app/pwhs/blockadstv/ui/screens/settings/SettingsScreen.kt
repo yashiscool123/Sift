@@ -53,6 +53,7 @@ import app.pwhs.blockadstv.ui.update.tvUpdateSettingsItems
 import app.pwhs.blockadstv.update.TvUpdateController
 import app.pwhs.blockadstv.update.UpdateChannel
 import app.pwhs.blockadstv.utils.TvLocaleHelper
+import app.pwhs.blockadstv.utils.TvSupportLinks
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -358,6 +359,56 @@ fun SettingsScreen(
                     isToggle = false,
                     isEnabled = false,
                     onClick = {},
+                )
+            }
+            item {
+                SettingListItem(
+                    iconRes = R.drawable.ic_shield,
+                    title = "Source Code (GitHub)",
+                    subtitle = TvSupportLinks.SOURCE_URL,
+                    isToggle = false,
+                    isEnabled = true,
+                    onClick = { TvSupportLinks.openUrl(context, TvSupportLinks.SOURCE_URL) },
+                )
+            }
+            item {
+                SettingListItem(
+                    iconRes = R.drawable.ic_shield,
+                    title = "Website",
+                    subtitle = TvSupportLinks.WEBSITE_URL,
+                    isToggle = false,
+                    isEnabled = true,
+                    onClick = { TvSupportLinks.openUrl(context, TvSupportLinks.WEBSITE_URL) },
+                )
+            }
+            item {
+                SettingListItem(
+                    iconRes = R.drawable.ic_shield,
+                    title = "Privacy Policy",
+                    subtitle = TvSupportLinks.PRIVACY_URL,
+                    isToggle = false,
+                    isEnabled = true,
+                    onClick = { TvSupportLinks.openUrl(context, TvSupportLinks.PRIVACY_URL) },
+                )
+            }
+            item {
+                SettingListItem(
+                    iconRes = R.drawable.ic_shield,
+                    title = "Contact Us",
+                    subtitle = TvSupportLinks.CONTACT_EMAIL,
+                    isToggle = false,
+                    isEnabled = true,
+                    onClick = { TvSupportLinks.openEmail(context) },
+                )
+            }
+            item {
+                SettingListItem(
+                    iconRes = R.drawable.ic_shield,
+                    title = "Open Source License",
+                    subtitle = "GPL-3.0",
+                    isToggle = false,
+                    isEnabled = true,
+                    onClick = { TvSupportLinks.openUrl(context, TvSupportLinks.LICENSE_URL) },
                 )
             }
         }

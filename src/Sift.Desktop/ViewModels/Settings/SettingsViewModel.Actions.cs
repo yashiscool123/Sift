@@ -30,7 +30,7 @@ public sealed partial class SettingsViewModel
     {
         var options = FilterAutoUpdateOptions();
         Host.ShowOverlay(new ChoiceSheetViewModel("Update frequency",
-            "How often Sift updates saved filter lists when Enable auto-update is on. Updates run when the app starts.",
+            "How often Sift updates saved filter lists when Enable auto-update is on. Updates run at app startup and after backup import when lists are due.",
             options, choice =>
             {
                 Settings.FilterUpdateFrequency = choice;

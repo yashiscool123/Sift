@@ -10,8 +10,9 @@
     <string name="about_privacy_policy">Политика конфиденциальности</string>
     <string name="about_contact">Связаться с нами</string>
     <string name="about_licenses">Лицензии open source</string>
-    <string name="about_no_data">🔒 Это приложение не собирает персональные данные</string>
+    <string name="about_no_data">🔒 Персональные данные не собираются. Отчёты о сбоях отправляются по желанию.</string>
     <string name="settings_language">Язык</string>
+    <string name="settings_lite_mode_desc">Пропускать списки фильтров и использовать ML-классификацию на устройстве — низкий расход RAM</string>
     <string name="settings_title">Настройки</string>
     <string name="settings_category_protection">Защита</string>
     <string name="settings_category_protection_desc">DNS-сервер, протокол, автопереподключение</string>
@@ -127,7 +128,7 @@
     <string name="settings_privacy_diagnostics_title">Конфиденциальность &amp; Диагностика</string>
     <string name="settings_privacy_diagnostics_desc">Управление отчетами об ошибках и локальными логами</string>
     <string name="settings_crash_reporting_title">Анонимные отчеты об ошибках</string>
-    <string name="settings_crash_reporting_subtitle">Автоматически отправлять логи ошибок, чтобы помочь нам в их устранении. Личные данные не собираются.</string>
+    <string name="settings_crash_reporting_subtitle">Сохранять журналы сбоев и отправлять их в GitHub Issues, если это настроено. Личные данные не включаются.</string>
     <string name="settings_export_logs_title">Экспорт локальных логов</string>
     <string name="settings_export_logs_subtitle">Поделитесь офлайн-логами отладки напрямую через Email, Telegram и т.д.</string>
     <string name="settings_export_logs_chooser_title">Поделиться логами</string>
@@ -412,6 +413,7 @@
     <string name="settings_nav_position_bottom">Снизу</string>
     <string name="settings_nav_capsule_style">Капсульный стиль навигации</string>
     <string name="settings_nav_capsule_style_desc">Использовать плавающую панель навигации в форме капсулы</string>
+    <string name="settings_reduce_motion_desc">Отключить анимацию навигации, темы и переходов, чтобы экономить батарею на слабых устройствах</string>
     <string name="settings_theme_and_colors">Тема и цвета</string>
     <string name="settings_theme_and_colors_desc">Тёмная тема, OLED и акцентный цвет</string>
     <string name="settings_navigation_desc">Подписи, вкладки и макет панели навигации</string>

@@ -22,8 +22,10 @@ try
         "system-disable" => await DisableSystemAsync(),
         "service-uninstall" => await UninstallServiceAsync(),
         "firewall-sync" when argsList.Count > 1 => await SyncFirewallAsync(argsList[1]),
+        "wireguard-install" when argsList.Count > 2 => await RunWireGuardAsync("/installtunnelservice", argsList[1], argsList[2]),
+        "wireguard-uninstall" when argsList.Count > 2 => await RunWireGuardAsync("/uninstalltunnelservice", argsList[1], argsList[2]),
         "restore-dns" => await DnsManager.RestoreSystemAsync(),
-        _ => new SystemActionResult(false, "Usage: system-enable <config.json> | system-disable | service-uninstall | firewall-sync <rules.json> | restore-dns"),
+        _ => new SystemActionResult(false, "Usage: system-enable <config.json> | system-disable | service-uninstall | firewall-sync <rules.json> | wireguard-install <wireguard.exe> <config> | wireguard-uninstall <wireguard.exe> <tunnel> | restore-dns"),
     };
 }
 catch (Exception ex)
@@ -145,6 +147,27 @@ static async Task<SystemActionResult> UninstallServiceAsync()
     if (delete.ExitCode != 0 && !delete.Output.Contains("1060", StringComparison.OrdinalIgnoreCase))
         return new SystemActionResult(false, "Service delete failed: " + delete.Output + " " + restore.Message);
     return new SystemActionResult(restore.Success, "Sift Protection Service removed. " + restore.Message);
+}
+
+static async Task<SystemActionResult> RunWireGuardAsync(string mode, string executable, string target)
+{
+    if (!File.Exists(executable))
+        return new SystemActionResult(false, "WireGuard failed: wireguard.exe was not found.");
+    var run = await RunToolAsync(executable, [mode, target], 60000);
+    var lines = run.Output.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+        .Select(line => line.Trim())
+        .Where(line => line.Length > 0)
+        .ToList();
+    var detail = lines.Count > 0 ? lines[^1] : "";
+    var hasError = run.Output.Contains("error", StringComparison.OrdinalIgnoreCase) ||
+                   run.Output.Contains("failed", StringComparison.OrdinalIgnoreCase) ||
+                   run.Output.Contains("could not", StringComparison.OrdinalIgnoreCase);
+    if (run.ExitCode != 0 || hasError)
+    {
+        var message = detail.Length > 0 ? detail : $"exit code {run.ExitCode}";
+        return new SystemActionResult(false, "WireGuard failed: " + message);
+    }
+    return new SystemActionResult(true, "WireGuard tunnel service updated.");
 }
 
 static async Task<SystemActionResult> SyncFirewallAsync(string rulesFile)

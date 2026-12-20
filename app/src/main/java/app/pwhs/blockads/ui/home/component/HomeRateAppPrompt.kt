@@ -39,8 +39,11 @@ fun HomeRateAppPrompt(
     var dismissedLocally by remember { mutableStateOf(false) }
     var showSupportSheet by remember { mutableStateOf(false) }
 
+    // Rate prompt is disabled until the Google Play listing link is correct.
+    val ratePromptEnabled = false
     val shouldShowRatePrompt = remember(hasRatedApp, blockedCount, ratePromptLastDismissed, dismissedLocally) {
-        !hasRatedApp &&
+        ratePromptEnabled &&
+                !hasRatedApp &&
                 !dismissedLocally &&
                 blockedCount >= MIN_BLOCKED_COUNT_FOR_RATING &&
                 (System.currentTimeMillis() - ratePromptLastDismissed) > RATE_PROMPT_COOLDOWN_MS

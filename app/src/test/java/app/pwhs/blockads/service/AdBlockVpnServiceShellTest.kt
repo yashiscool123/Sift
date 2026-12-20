@@ -21,6 +21,8 @@ import app.pwhs.blockads.service.vpn.VpnNotificationManager
 import app.pwhs.blockads.testutil.ServiceStateHack
 import app.pwhs.blockads.testutil.ShadowGoSeq
 import app.pwhs.blockads.testutil.awaitTrue
+import app.pwhs.blockads.utils.InternetAccessProbe
+import app.pwhs.blockads.utils.InternetProbeResult
 import app.pwhs.blockads.worker.VpnResumeWorker
 import io.mockk.coEvery
 import io.mockk.every
@@ -123,6 +125,7 @@ class AdBlockVpnServiceShellTest {
         every { anyConstructed<VpnService.Builder>().setMetered(any()) } answers { self as VpnService.Builder }
         every { anyConstructed<VpnService.Builder>().establish() } returns tun
         WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        InternetAccessProbe.testOverride = { InternetProbeResult(true, 1L) }
         controller = Robolectric.buildService(AdBlockVpnService::class.java).create()
     }
 
@@ -130,6 +133,7 @@ class AdBlockVpnServiceShellTest {
     fun tearDown() {
         if (::controller.isInitialized) controller.destroy()
         ServiceStateHack.reset()
+        InternetAccessProbe.testOverride = null
         stopKoin()
         unmockkAll()
     }

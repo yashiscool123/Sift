@@ -24,6 +24,8 @@ public sealed partial class MlClassifierViewModel : PageViewModel
     public MlClassifierViewModel(IShell host, ShellState state) : base(host, state)
     {
         _isEnabled = Settings.MlEnabled;
+        var learned = MlRuleLearner.Learn(State.App.Filters.EnabledDomains(), Settings);
+        if (learned > 0) State.Save();
         foreach (var item in Settings.MlExceptions) Exceptions.Add(item);
         foreach (var rule in Settings.MlDynamicRules) DynamicRules.Add(rule);
 
@@ -35,19 +37,19 @@ public sealed partial class MlClassifierViewModel : PageViewModel
     public ObservableCollection<string> Exceptions { get; } = [];
     public ObservableCollection<MlDynamicRule> DynamicRules { get; } = [];
 
-    public string EngineNote => "On-device domain classifier · not wired to the engine in this build";
+    public string EngineNote => "On-device domain classifier · dynamic rules are applied to the local DNS engine";
     public string EvaluatedText => "0";
     public string BlockedText => "0";
     public string LatencyText => "—";
-    public string MetricsNote => "No domains evaluated in this build.";
+    public string MetricsNote => "Rules learned from enabled filter lists run in the local DNS engine.";
     public bool IsPaused => Settings.MlPausedUntilUtc is { } until && until > DateTimeOffset.UtcNow;
     public bool CanResume => IsPaused;
     public string StatusTitle => !IsEnabled ? "Disabled" : IsPaused ? "Paused" : "Enabled";
     public string StatusDescription => IsPaused
         ? $"Paused until {Settings.MlPausedUntilUtc!.Value.ToLocalTime():g}. Custom rules still apply."
         : IsEnabled
-            ? "Enabled in settings. No domains are classified in this build."
-            : "Turn on to classify domains when the filtering engine is available.";
+            ? "Enabled. Rules learned from enabled filter lists are applied by the local DNS engine."
+            : "Turn on to learn and apply ML blocking rules.";
     public string PauseHint => "Pause options";
     public bool NoExceptions => Exceptions.Count == 0;
     public bool HasExceptions => Exceptions.Count > 0;

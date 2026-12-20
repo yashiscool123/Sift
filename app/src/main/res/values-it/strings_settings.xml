@@ -10,8 +10,9 @@
     <string name="about_privacy_policy">Informativa sulla Privacy</string>
     <string name="about_contact">Contattaci</string>
     <string name="about_licenses">Licenze Open Source</string>
-    <string name="about_no_data">🔒 Questa app non raccoglie dati personali</string>
+    <string name="about_no_data">🔒 Non viene raccolto alcun dato personale. I rapporti di errore sono facoltativi.</string>
     <string name="settings_language">Lingua</string>
+    <string name="settings_lite_mode_desc">Salta gli elenchi di filtri e usa la classificazione ML sul dispositivo — basso uso di RAM</string>
     <string name="settings_title">Impostazioni</string>
     <string name="settings_category_protection">Protezione</string>
     <string name="settings_category_protection_desc">Server DNS, protocollo, riconnessione automatica</string>
@@ -127,7 +128,7 @@
     <string name="settings_privacy_diagnostics_title">Privacy &amp; Diagnostica</string>
     <string name="settings_privacy_diagnostics_desc">Gestisci le segnalazioni di arresti anomali e i log locali</string>
     <string name="settings_crash_reporting_title">Segnalazione anonima arresti anomali</string>
-    <string name="settings_crash_reporting_subtitle">Invia automaticamente i log degli errori per aiutarci a risolvere i problemi. Non sono inclusi dati personali.</string>
+    <string name="settings_crash_reporting_subtitle">Salva i log degli errori e inviali a GitHub Issues quando configurato. Non sono inclusi dati personali.</string>
     <string name="settings_export_logs_title">Esporta log locali</string>
     <string name="settings_export_logs_subtitle">Condividi i log di debug offline direttamente tramite Email, Telegram, ecc.</string>
     <string name="settings_export_logs_chooser_title">Condividi log</string>
@@ -412,6 +413,7 @@
     <string name="settings_nav_position_bottom">In basso</string>
     <string name="settings_nav_capsule_style">Stile navigazione a capsula</string>
     <string name="settings_nav_capsule_style_desc">Usa una barra di navigazione flottante a forma di pillola</string>
+    <string name="settings_reduce_motion_desc">Disattiva le animazioni di navigazione, tema e transizioni per risparmiare batteria sui dispositivi più lenti</string>
     <string name="settings_theme_and_colors">Tema e colori</string>
     <string name="settings_theme_and_colors_desc">Modalità scura, OLED e colore principale</string>
     <string name="settings_navigation_desc">Etichette, schede e layout della barra di navigazione</string>

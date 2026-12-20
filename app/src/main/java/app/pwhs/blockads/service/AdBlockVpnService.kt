@@ -213,7 +213,8 @@ class AdBlockVpnService : VpnService() {
                     Timber.w(e, "Failed to set underlying network")
                 }
             },
-            onRequestRestart = { requestRestart(this@AdBlockVpnService) }
+            onRequestRestart = { requestRestart(this@AdBlockVpnService) },
+            checkTunnelInternet = { goTunnelAdapter.probeInternet(timeoutMs = 4000).ok }
         )
         session = VpnSessionController(
             scope = serviceScope,
@@ -225,6 +226,7 @@ class AdBlockVpnService : VpnService() {
             dnsLogDao = dnsLogDao,
             nextMilestoneThreshold = notificationHelper::nextMilestoneThreshold,
             establishTunnel = tunnelBuilder::establish,
+            verifyInternet = { goTunnelAdapter.probeInternet(timeoutMs = 6000).ok },
         )
         privateDnsMonitor = PrivateDnsMonitor(
             context = this,
@@ -406,6 +408,7 @@ class AdBlockVpnService : VpnService() {
         override fun showStartFailure(result: TunnelResult) = vpnNotificationManager.showStartFailure(result)
         override fun cancelWireGuardConfigIssue() = VpnNotificationManager.cancelWireGuardConfigIssue(this@AdBlockVpnService)
         override fun showStoppedNotification() = vpnNotificationManager.showStoppedNotification()
+        override fun showInternetCheckFailed() = vpnNotificationManager.showInternetCheckFailed()
 
         override fun stopForeground(removeNotification: Boolean) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {

@@ -127,7 +127,7 @@ public sealed partial class TrustedNetworksViewModel : PageViewModel
     }
 }
 
-/// <summary>Shows installed apps on Windows with an honest note about missing per-app usage data.</summary>
+/// <summary>Shows installed apps on Windows; per-app usage data is Android-only.</summary>
 public sealed partial class AppManagementViewModel : PageViewModel
 {
     private List<InstalledApp> _all = [];
@@ -144,7 +144,7 @@ public sealed partial class AppManagementViewModel : PageViewModel
     public bool HasApps => Apps.Count > 0;
     public bool ShowEmpty => Apps.Count == 0;
     public string EmptyText => "No installed app matches your search.";
-    public string Note => "Windows does not give desktop apps per-app DNS query counts without an administrator ETW or WFP session. Usage reports from Android are not available. This list shows installed apps that the Firewall page can block.";
+    public string Note => "App Management on Windows is a read-only list of installed apps for Firewall blocking. Android features such as per-app VPN routing, data usage, and per-app DNS query counts are not available on Windows. Per-app query counts need an administrator ETW or WFP session, which Sift does not use. Use Firewall to block an app with a Windows Firewall rule.";
 
     partial void OnSearchTextChanged(string value) => Rebuild();
 
@@ -161,7 +161,7 @@ public sealed partial class AppManagementViewModel : PageViewModel
     private void Apply(List<InstalledApp> apps)
     {
         _all = apps;
-        Status = $"{apps.Count} installed app{(apps.Count == 1 ? "" : "s")} · no per-app DNS usage data on Windows";
+        Status = $"{apps.Count} installed app{(apps.Count == 1 ? "" : "s")} · read-only list · no per-app usage data on Windows";
         Rebuild();
     }
 

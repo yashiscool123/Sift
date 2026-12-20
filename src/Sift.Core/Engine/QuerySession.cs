@@ -100,10 +100,11 @@ public sealed class QuerySession
     {
         lock (_gate)
         {
-            var list = new List<QueryRecord>(Math.Min(limit, _records.Count));
-            for (var i = _records.Count - 1; i >= 0 && list.Count < limit; i--)
+            var records = _records.ToArray();
+            var list = new List<QueryRecord>(Math.Min(limit, records.Length));
+            for (var i = records.Length - 1; i >= 0 && list.Count < limit; i--)
             {
-                var r = _records.ElementAt(i);
+                var r = records[i];
                 if (filter == QueryFilter.Blocked && !r.Blocked) continue;
                 if (filter == QueryFilter.Allowed && r.Blocked) continue;
                 list.Add(r);

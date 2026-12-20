@@ -10,8 +10,9 @@
     <string name="about_privacy_policy">Adatvédelmi irányelvek</string>
     <string name="about_contact">Kapcsolat</string>
     <string name="about_licenses">Nyílt forráskódú licencek</string>
-    <string name="about_no_data">🔒 Ez az alkalmazás nem gyűjt személyes adatokat</string>
+    <string name="about_no_data">🔒 Nem gyűjt személyes adatokat. A hibajelentések küldése opcionális.</string>
     <string name="settings_language">Nyelv</string>
+    <string name="settings_lite_mode_desc">Szűrőlisták kihagyása és ML-osztályozás használata az eszközön — alacsony RAM-használat</string>
     <string name="settings_title">Beállítások</string>
     <string name="settings_category_protection">Védelem</string>
     <string name="settings_category_protection_desc">DNS-szerver, protokoll, automatikus újracsatlakozás</string>
@@ -174,7 +175,7 @@
     <string name="settings_privacy_diagnostics_title">Adatvédelem és diagnosztika</string>
     <string name="settings_privacy_diagnostics_desc">Hibajelentések és helyi naplók kezelése</string>
     <string name="settings_crash_reporting_title">Névtelen hibajelentés</string>
-    <string name="settings_crash_reporting_subtitle">Hibanaplók automatikus küldése a hibák javításához. Személyes adatot nem tartalmaz.</string>
+    <string name="settings_crash_reporting_subtitle">Hibanaplók mentése és küldése a GitHub Issues felé, ha be van állítva. Személyes adatot nem tartalmaz.</string>
     <string name="settings_export_logs_title">Helyi naplók exportálása</string>
     <string name="settings_export_logs_subtitle">Offline hibakeresési naplók megosztása közvetlenül e-mailben, Telegramon stb.</string>
     <string name="settings_export_logs_chooser_title">Naplók megosztása</string>
@@ -434,6 +435,7 @@
     <string name="settings_nav_position_bottom">Alul</string>
     <string name="settings_nav_capsule_style">Kapszula stílusú navigáció</string>
     <string name="settings_nav_capsule_style_desc">Lebegő kapszula alakú navigációs sáv használata</string>
+    <string name="settings_reduce_motion_desc">Navigációs, témaváltási és átmeneti animációk kikapcsolása az akkumulátor kímélésére gyengébb eszközökön</string>
     <string name="settings_theme_and_colors">Téma és színek</string>
     <string name="settings_theme_and_colors_desc">Sötét mód, OLED és kiemelőszín</string>
     <string name="settings_navigation_desc">Címkék, lapok és a navigációs sáv elrendezése</string>

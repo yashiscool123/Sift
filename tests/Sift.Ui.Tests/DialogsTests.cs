@@ -16,7 +16,7 @@ public sealed class DialogsTests
         app.WaitButton("Change DNS response type");
 
         app.ClickButton("Change DNS response type");
-        app.WaitText("Choose the answer for a blocked domain. This setting is saved for when filtering starts.");
+        app.WaitText("Choose the answer for a blocked domain. It applies when filtering is active.");
         app.WaitText("DNS response type");
 
         app.SelectRadio("Custom IP");
@@ -28,7 +28,7 @@ public sealed class DialogsTests
         app.SetText("Blocked IP address", "0.0.0.0");
         app.ClickButton("Save");
         app.WaitText("DNS response type saved.");
-        app.WaitTextGone("Choose the answer for a blocked domain. This setting is saved for when filtering starts.");
+        app.WaitTextGone("Choose the answer for a blocked domain. It applies when filtering is active.");
         app.WaitFor(() => app.ReadDataFile("settings.json").Contains("0.0.0.0"), "custom blocked IP saved to settings.json");
     }
 

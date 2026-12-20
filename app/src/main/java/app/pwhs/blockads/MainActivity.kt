@@ -90,6 +90,7 @@ class MainActivity : ComponentActivity() {
             val appPrefs: AppPreferences = getKoin().get()
             val themeMode by appPrefs.themeMode.collectAsState(initial = AppPreferences.THEME_SYSTEM)
             val accentColor by appPrefs.accentColor.collectAsState(initial = AppPreferences.ACCENT_GREEN)
+            val reduceMotion by appPrefs.reduceMotion.collectAsState(initial = false)
 
             val isDark = when (themeMode) {
                 AppPreferences.THEME_DARK -> true
@@ -124,7 +125,7 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
             }
 
-            BlockadsTheme(themeMode = themeMode, accentColor = accentColor) {
+            BlockadsTheme(themeMode = themeMode, accentColor = accentColor, reduceMotion = reduceMotion) {
                 SiftApp(
                     showVpnConflictDialog = _showVpnConflictDialog.value,
                     onDismissVpnConflictDialog = { _showVpnConflictDialog.value = false },

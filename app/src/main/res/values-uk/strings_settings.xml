@@ -10,8 +10,9 @@
     <string name="about_privacy_policy">Політика конфіденційності</string>
     <string name="about_contact">Зв\'яжіться з нами</string>
     <string name="about_licenses">Ліцензії відкритого коду</string>
-    <string name="about_no_data">🔒 Цей додаток не збирає жодних особистих даних</string>
+    <string name="about_no_data">🔒 Особисті дані не збираються. Звіти про збої надсилаються за бажанням.</string>
     <string name="settings_language">Мова</string>
+    <string name="settings_lite_mode_desc">Пропускати списки фільтрів і використовувати ML-класифікацію на пристрої — низьке споживання RAM</string>
     <string name="settings_title">Налаштування</string>
     <string name="settings_category_protection">Захист</string>
     <string name="settings_category_protection_desc">DNS-сервер, протокол, автоперепідключення</string>
@@ -127,7 +128,7 @@
     <string name="settings_privacy_diagnostics_title">Конфіденційність &amp; Діагностика</string>
     <string name="settings_privacy_diagnostics_desc">Керування звітами про збої та локальними журналами</string>
     <string name="settings_crash_reporting_title">Анонімні звіти про помилки</string>
-    <string name="settings_crash_reporting_subtitle">Автоматично надсилати журнали помилок, щоб допомогти нам у їх усуненні. Особисті дані не збираються.</string>
+    <string name="settings_crash_reporting_subtitle">Зберігати журнали збоїв і надсилати їх до GitHub Issues, якщо налаштовано. Особисті дані не включаються.</string>
     <string name="settings_export_logs_title">Експорт локальних журналів</string>
     <string name="settings_export_logs_subtitle">Поділіться офлайн-журналами налагодження безпосередньо через Email, Telegram тощо.</string>
     <string name="settings_export_logs_chooser_title">Поділитися журналами</string>
@@ -412,6 +413,7 @@
     <string name="settings_nav_position_bottom">Знизу</string>
     <string name="settings_nav_capsule_style">Капсульний стиль навігації</string>
     <string name="settings_nav_capsule_style_desc">Використовувати плаваючу панель навігації у формі капсули</string>
+    <string name="settings_reduce_motion_desc">Вимкнути анімацію навігації, теми та переходів, щоб економити батарею на слабких пристроях</string>
     <string name="settings_theme_and_colors">Тема та кольори</string>
     <string name="settings_theme_and_colors_desc">Темний режим, OLED і акцентний колір</string>
     <string name="settings_navigation_desc">Підписи, вкладки та макет панелі навігації</string>

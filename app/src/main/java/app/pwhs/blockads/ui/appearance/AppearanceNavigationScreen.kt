@@ -36,12 +36,22 @@ fun AppearanceNavigationScreen(
         onNavigateBack = onNavigateBack,
         modifier = modifier
     ) {
-        AnimatedVisibility(visible = floatingCapsuleNav) {
-            NavigationGlassPreviewCard(
-                selectedPreset = liquidGlassPreset,
-                onSelectPreset = { viewModel.setLiquidGlassPreset(it) },
-                modifier = Modifier.padding(bottom = 16.dp),
-            )
+        if (reduceMotion) {
+            if (floatingCapsuleNav) {
+                NavigationGlassPreviewCard(
+                    selectedPreset = liquidGlassPreset,
+                    onSelectPreset = { viewModel.setLiquidGlassPreset(it) },
+                    modifier = Modifier.padding(bottom = 16.dp),
+                )
+            }
+        } else {
+            AnimatedVisibility(visible = floatingCapsuleNav) {
+                NavigationGlassPreviewCard(
+                    selectedPreset = liquidGlassPreset,
+                    onSelectPreset = { viewModel.setLiquidGlassPreset(it) },
+                    modifier = Modifier.padding(bottom = 16.dp),
+                )
+            }
         }
         NavigationCard(
             showBottomNavLabels = showBottomNavLabels,

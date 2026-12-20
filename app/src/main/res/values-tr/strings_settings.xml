@@ -11,8 +11,9 @@ Veri toplama yok. İzleme yok.&quot;</string>
     <string name="about_privacy_policy">&quot;Gizlilik Politikası&quot;</string>
     <string name="about_contact">&quot;Bize Ulaşın&quot;</string>
     <string name="about_licenses">&quot;Açık Kaynak Lisansları&quot;</string>
-    <string name="about_no_data">&quot;🔒 Bu uygulama hiçbir kişisel veri toplamaz.&quot;</string>
+    <string name="about_no_data">🔒 Hiçbir kişisel veri toplanmaz. Hata raporları isteğe bağlıdır.</string>
     <string name="settings_language">&quot;Dil&quot;</string>
+    <string name="settings_lite_mode_desc">Filtre listelerini atla ve cihaz üzerinde ML sınıflandırması kullan — düşük RAM kullanımı</string>
     <string name="settings_title">&quot;Ayarlar&quot;</string>
     <string name="settings_category_protection">&quot;Koruma&quot;</string>
     <string name="settings_category_protection_desc">&quot;DNS sunucusu, protokol, otomatik yeniden bağlantı&quot;</string>
@@ -128,7 +129,7 @@ Veri toplama yok. İzleme yok.&quot;</string>
     <string name="settings_privacy_diagnostics_title">Gizlilik &amp; Teşhis</string>
     <string name="settings_privacy_diagnostics_desc">Çökme raporlarını ve yerel günlükleri yönetin</string>
     <string name="settings_crash_reporting_title">Anonim Çökme Raporlama</string>
-    <string name="settings_crash_reporting_subtitle">Sorunları çözmemize yardımcı olmak için hata günlüklerini otomatik olarak gönderin. Hiçbir kişisel veri dahil edilmez.</string>
+    <string name="settings_crash_reporting_subtitle">Hata günlüklerini kaydet ve yapılandırıldığında GitHub Issues’a gönder. Kişisel veri dahil edilmez.</string>
     <string name="settings_export_logs_title">Yerel Günlükleri Dışa Aktar</string>
     <string name="settings_export_logs_subtitle">Çevrimdışı hata ayıklama günlüklerini doğrudan E-posta, Telegram vb. yoluyla paylaşın.</string>
     <string name="settings_export_logs_chooser_title">Günlükleri Paylaş</string>
@@ -413,6 +414,7 @@ Veri toplama yok. İzleme yok.&quot;</string>
     <string name="settings_nav_position_bottom">Alt</string>
     <string name="settings_nav_capsule_style">Kapsül Gezinme Stili</string>
     <string name="settings_nav_capsule_style_desc">Yüzen hap şeklinde gezinme çubuğu kullan</string>
+    <string name="settings_reduce_motion_desc">Düşük seviye cihazlarda pil tasarrufu için gezinme, tema ve geçiş animasyonlarını kapat</string>
     <string name="settings_theme_and_colors">Tema ve Renkler</string>
     <string name="settings_theme_and_colors_desc">Karanlık mod, OLED ve vurgu rengi</string>
     <string name="settings_navigation_desc">Etiketler, sekmeler ve gezinme çubuğu düzeni</string>

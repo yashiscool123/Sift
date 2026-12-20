@@ -402,7 +402,7 @@ p { color: var(--text-muted); font-size: 0.94rem; line-height: 1.55; margin-bott
 <div class="app-logo">%s</div>
 <div class="brand-row">
 <span>Sift Official</span>
-<svg class="verified" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+<svg class="verified" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
 </div>
 <h1>Sift Local Proxy</h1>
 <div class="subtitle">%s</div>

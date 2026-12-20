@@ -19,4 +19,12 @@ class ConnectionQualityProbeTest {
     fun physicalLossWinsOverEngineState() {
         assertEquals(ConnectionStatus.NO_PHYSICAL_INTERNET, ConnectionQualityProbe.classify(physicalOk = false, engineOk = false))
     }
+
+    @Test
+    fun tunnelWithoutInternetIsStalled() {
+        assertEquals(
+            ConnectionStatus.VPN_TUNNEL_STALLED,
+            ConnectionQualityProbe.classify(physicalOk = true, engineOk = true, internetOk = false)
+        )
+    }
 }

@@ -24,6 +24,7 @@ interface VpnSessionHost {
     fun showStartFailure(result: TunnelResult)
     fun cancelWireGuardConfigIssue()
     fun showStoppedNotification()
+    fun showInternetCheckFailed() {}
     fun stopForeground(removeNotification: Boolean)
     fun stopSelf()
     fun refreshPrivateDnsState()

@@ -262,6 +262,7 @@ fun LiquidGlassSwitch(
     uncheckedTrackColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
 ) {
     val inspectionMode = LocalInspectionMode.current
+    val userReduceMotion = LocalReduceMotion.current
     val view = LocalView.current
     val localDensity = LocalDensity.current
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -279,6 +280,8 @@ fun LiquidGlassSwitch(
 
     motion.reduceMotion = if (inspectionMode) {
         false
+    } else if (userReduceMotion) {
+        true
     } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         !ValueAnimator.areAnimatorsEnabled()
     } else {

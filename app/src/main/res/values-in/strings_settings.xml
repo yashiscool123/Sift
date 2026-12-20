@@ -10,8 +10,9 @@
     <string name="about_privacy_policy">Kebijakan Privasi</string>
     <string name="about_contact">Hubungi Kami</string>
     <string name="about_licenses">Lisensi Sumber Terbuka</string>
-    <string name="about_no_data">🔒 Aplikasi ini tidak mengumpulkan data pribadi apa pun</string>
+    <string name="about_no_data">🔒 Tidak ada data pribadi yang dikumpulkan. Laporan kerusakan bersifat opsional.</string>
     <string name="settings_language">Bahasa</string>
+    <string name="settings_lite_mode_desc">Lewati daftar filter dan gunakan klasifikasi ML di perangkat — penggunaan RAM rendah</string>
     <string name="settings_title">Pengaturan</string>
     <string name="settings_category_protection">Perlindungan</string>
     <string name="settings_category_protection_desc">Server DNS, protokol, sambung ulang otomatis</string>
@@ -127,7 +128,7 @@
     <string name="settings_privacy_diagnostics_title">Privasi &amp; Diagnostik</string>
     <string name="settings_privacy_diagnostics_desc">Kelola laporan kerusakan dan log lokal</string>
     <string name="settings_crash_reporting_title">Laporan Kerusakan Anonim</string>
-    <string name="settings_crash_reporting_subtitle">Kirim log kesalahan secara otomatis untuk membantu kami memperbaiki masalah. Tidak ada data pribadi yang disertakan.</string>
+    <string name="settings_crash_reporting_subtitle">Simpan log kerusakan dan kirim ke GitHub Issues saat dikonfigurasi. Tidak ada data pribadi yang disertakan.</string>
     <string name="settings_export_logs_title">Ekspor Log Lokal</string>
     <string name="settings_export_logs_subtitle">Bagikan log debug offline langsung melalui Email, Telegram, dll.</string>
     <string name="settings_export_logs_chooser_title">Bagikan Log</string>
@@ -412,6 +413,7 @@
     <string name="settings_nav_position_bottom">Bawah</string>
     <string name="settings_nav_capsule_style">Gaya Navigasi Kapsul</string>
     <string name="settings_nav_capsule_style_desc">Gunakan bilah navigasi mengambang berbentuk kapsul</string>
+    <string name="settings_reduce_motion_desc">Matikan animasi navigasi, tema, dan transisi untuk menghemat baterai di perangkat kelas bawah</string>
     <string name="settings_theme_and_colors">Tema &amp; Warna</string>
     <string name="settings_theme_and_colors_desc">Mode gelap, OLED, dan warna aksen</string>
     <string name="settings_navigation_desc">Label, tab, dan tata letak bilah navigasi</string>

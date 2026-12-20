@@ -16,8 +16,8 @@ import timber.log.Timber
 object SupportIntentHelper {
     const val TELEGRAM_URL = "https://t.me/blockads_android_chat"
     const val TELEGRAM_CHANNEL_URL = "https://t.me/blockads_android"
-    const val GITHUB_ISSUES_URL = "https://github.com/pass-with-high-score/blockads-android/issues/new"
-    const val SUPPORT_EMAIL = "support@pwhs.app"
+    const val GITHUB_ISSUES_URL = "https://github.com/yashiscool123/Sift/issues/new"
+    const val SUPPORT_EMAIL = "yashiscool@gmail.com"
 
     fun buildDiagnosticInfo(errorInfo: SupportErrorInfo): String = buildString {
         appendLine("--- Device & App Diagnostics ---")

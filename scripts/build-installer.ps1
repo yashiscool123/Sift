@@ -1,12 +1,30 @@
 param(
     [string]$Configuration = "Release",
     [switch]$SkipPublish,
-    [string]$InnoSetupPath = ""
+    [string]$InnoSetupPath = "",
+    [string]$Version = "",
+    [ValidateSet("stable", "beta", "nightly")]
+    [string]$Channel = "stable",
+    [string]$Tag = "",
+    [string]$FeedBaseUrl = "https://github.com/yashiscool123/Sift/releases/download"
 )
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $publishDir = Join-Path $root "build\sift-win"
+
+if ([string]::IsNullOrWhiteSpace($Version)) {
+    $issText = Get-Content (Join-Path $root "installer\sift.iss") -Raw
+    if ($issText -match '#define\s+MyAppVersion\s+"([^"]+)"') { $Version = $Matches[1] }
+    else { throw "Could not read MyAppVersion from installer\sift.iss." }
+}
+if ([string]::IsNullOrWhiteSpace($Tag)) {
+    $Tag = switch ($Channel) {
+        "beta" { "beta-$Version" }
+        "nightly" { "nightly-$Version" }
+        default { "v$Version" }
+    }
+}
 
 if (-not $SkipPublish) {
     $go = Get-Command go -ErrorAction SilentlyContinue
@@ -56,9 +74,10 @@ if (-not $iscc -or -not (Test-Path $iscc)) {
     exit 1
 }
 
-& $iscc (Join-Path $root "installer\sift.iss")
+& $iscc "/DMyAppVersion=$Version" (Join-Path $root "installer\sift.iss")
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed." }
-$installer = Join-Path $root "build\installer\SiftSetup-0.2.0.exe"
+$installer = Join-Path $root "build\installer\SiftSetup-$Version.exe"
+if (-not (Test-Path $installer)) { throw "Expected installer was not created: $installer" }
 Write-Host "Installer created: $installer"
 
 if ($env:SIFT_SIGN_CERT) {
@@ -67,3 +86,39 @@ if ($env:SIFT_SIGN_CERT) {
 } else {
     Write-Host "Installer is unsigned. Set SIFT_SIGN_CERT (and SIFT_CERT_PASSWORD) and run scripts\sign.ps1 to sign it."
 }
+
+$installerName = Split-Path $installer -Leaf
+$sha256 = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+$entry = [ordered]@{
+    version = $Version
+    tag = $Tag
+    name = "Sift $Version"
+    pageUrl = "https://github.com/yashiscool123/Sift/releases/tag/$Tag"
+    installerName = $installerName
+    installerUrl = "$($FeedBaseUrl.TrimEnd('/'))/$Tag/$installerName"
+    sha256 = $sha256
+}
+
+$feedPath = Join-Path $root "windows-update.json"
+$channels = [ordered]@{}
+if (Test-Path $feedPath) {
+    try {
+        $old = Get-Content $feedPath -Raw | ConvertFrom-Json
+        if ($old.PSObject.Properties.Name -contains "channels" -and $old.channels) {
+            foreach ($prop in $old.channels.PSObject.Properties) { $channels[$prop.Name] = $prop.Value }
+        }
+    } catch {
+        Write-Warning "Existing windows-update.json could not be read and will be replaced."
+    }
+}
+$channels[$Channel] = $entry
+$feed = [ordered]@{
+    schema = 1
+    updatedUtc = [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
+    channels = $channels
+}
+$json = $feed | ConvertTo-Json -Depth 6
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+[System.IO.File]::WriteAllText($feedPath, $json + [Environment]::NewLine, $utf8NoBom)
+[System.IO.File]::WriteAllText((Join-Path $root "build\installer\windows-update.json"), $json + [Environment]::NewLine, $utf8NoBom)
+Write-Host "Update feed entry written for channel '$Channel': $feedPath"

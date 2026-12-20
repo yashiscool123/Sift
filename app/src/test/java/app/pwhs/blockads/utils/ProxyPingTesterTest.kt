@@ -74,6 +74,24 @@ class ProxyPingTesterTest {
     }
 
     @Test
+    fun verifyNodeInternet_openPortWithoutProxy_returnsError() = runBlocking {
+        val server = ServerSocket(0)
+        val port = server.localPort
+        try {
+            val profile = ProxyProfile(
+                id = "p1",
+                protocol = app.pwhs.shared.data.entities.ProxyProtocol.SOCKS5,
+                server = "127.0.0.1",
+                port = port
+            )
+            val result = ProxyPingTester.verifyNodeInternet(profile, timeoutMs = 500)
+            assertTrue(result is NodePingResult.Error || result is NodePingResult.Timeout)
+        } finally {
+            server.close()
+        }
+    }
+
+    @Test
     fun pingNode_hysteria2_closedPort_returnsErrorOrTimeout() = runBlocking {
         val profile = ProxyProfile(
             id = "hy1",

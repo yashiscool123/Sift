@@ -92,7 +92,7 @@ fun HomeScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                painter = painterResource(if (vpnEnabled) R.drawable.ic_shield_on else R.drawable.ic_shield_off),
+                painter = painterResource(if (vpnEnabled) R.drawable.ic_notification_logo else R.drawable.ic_shield_off),
                 contentDescription = null,
                 tint = statusColor,
                 modifier = Modifier.size(26.dp),
@@ -198,7 +198,7 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             StatCard(
-                iconRes = R.drawable.ic_shield_on,
+                iconRes = R.drawable.ic_notification_logo,
                 label = stringResource(R.string.home_block_rate),
                 value = String.format(androidx.compose.ui.text.intl.Locale.current.platformLocale, "%.1f%%", blockRate),
                 modifier = Modifier.weight(1f),

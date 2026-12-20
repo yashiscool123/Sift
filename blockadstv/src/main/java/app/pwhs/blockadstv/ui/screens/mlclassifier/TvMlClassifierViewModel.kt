@@ -28,6 +28,8 @@ class TvMlClassifierViewModel(
 
     init {
         viewModelScope.launch {
+            settings.restoreDynamicRules()
+            refreshRuntime()
             settings.config.collect { config ->
                 _uiState.update {
                     it.copy(
@@ -105,9 +107,11 @@ class TvMlClassifierViewModel(
     }
 
     private fun clearDynamicRules() {
-        classifier.clearDynamicRules()
-        refreshRuntime()
-        emitToast(R.string.ml_classifier_dynamic_cleared)
+        viewModelScope.launch {
+            settings.clearDynamicRules()
+            refreshRuntime()
+            emitToast(R.string.ml_classifier_dynamic_cleared)
+        }
     }
 
     private fun refreshRuntime() {

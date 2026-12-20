@@ -10,7 +10,7 @@
     <string name="support_channel_github_title">Сообщить на GitHub</string>
     <string name="support_channel_github_desc">Создайте issue с подробностями ошибки и диагностикой</string>
     <string name="support_channel_email_title">Поддержка по эл. почте</string>
-    <string name="support_channel_email_desc">Отправьте подробности ошибки напрямую на support@pwhs.app</string>
+    <string name="support_channel_email_desc">Отправьте подробности ошибки напрямую на yashiscool@gmail.com</string>
     <string name="support_copy_details">Скопировать диагностику</string>
     <string name="support_copied">Диагностические данные скопированы в буфер обмена</string>
     <string name="support_need_help">Нужна помощь?</string>

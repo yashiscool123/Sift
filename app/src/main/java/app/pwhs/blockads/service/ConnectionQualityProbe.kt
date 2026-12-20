@@ -1,23 +1,22 @@
 package app.pwhs.blockads.service
 
+import app.pwhs.blockads.utils.InternetAccessProbe
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
-import java.net.InetAddress
-import java.net.InetSocketAddress
-import java.net.Socket
 
 /**
  * Diagnostics classification of network connectivity.
  */
 enum class ConnectionStatus {
-    /** Physical internet is reachable and the tunnel engine is running. */
+    /** Physical internet is reachable and the tunnel carries internet traffic. */
     HEALTHY,
 
     /** Physical internet (Wi-Fi/Cellular) is unavailable. */
     NO_PHYSICAL_INTERNET,
 
-    /** Physical internet is reachable, but the tunnel engine has stopped. */
+    /** Physical internet is reachable, but the tunnel or proxy cannot reach the internet. */
     VPN_TUNNEL_STALLED
 }
 
@@ -25,7 +24,8 @@ data class ProbeResult(
     val status: ConnectionStatus,
     val physicalOk: Boolean,
     val engineOk: Boolean,
-    val latencyMs: Long
+    val latencyMs: Long,
+    val internetOk: Boolean = engineOk
 )
 
 /**
@@ -33,72 +33,72 @@ data class ProbeResult(
  * Distinguishes between physical carrier/Wi-Fi connection loss vs VPN tunnel deadlock.
  */
 class ConnectionQualityProbe(
-    private val socketProtector: ((Socket) -> Boolean)? = null,
+    private val socketProtector: ((java.net.Socket) -> Boolean)? = null,
     private val isEngineRunning: () -> Boolean = { true },
+    private val checkTunnelInternet: (suspend () -> Boolean)? = null,
 ) {
     companion object {
-        private const val PROBE_TIMEOUT_MS = 2500
-        // Reliable public DNS IPs for physical internet TCP connectivity test
-        private const val CANARY_IP = "1.1.1.1"
-        private const val SECONDARY_CANARY_IP = "8.8.8.8"
-        private const val CANARY_PORT = 53
+        private const val PROBE_TIMEOUT_MS = 4000
 
-        fun classify(physicalOk: Boolean, engineOk: Boolean): ConnectionStatus = when {
+        fun classify(
+            physicalOk: Boolean,
+            engineOk: Boolean,
+            internetOk: Boolean = engineOk,
+        ): ConnectionStatus = when {
             !physicalOk -> ConnectionStatus.NO_PHYSICAL_INTERNET
-            !engineOk -> ConnectionStatus.VPN_TUNNEL_STALLED
+            !engineOk || !internetOk -> ConnectionStatus.VPN_TUNNEL_STALLED
             else -> ConnectionStatus.HEALTHY
         }
     }
 
     /**
-     * Probes external physical network using a protected socket (bypassing TUN).
-     * Returns true if socket connects successfully, false otherwise.
+     * Probes external physical network using an HTTP 204 request on a protected socket
+     * (bypassing TUN). Returns true only when real internet answers.
      */
     suspend fun probePhysicalInternet(): Boolean = withContext(Dispatchers.IO) {
-        if (probeSocket(CANARY_IP, CANARY_PORT)) return@withContext true
-        probeSocket(SECONDARY_CANARY_IP, CANARY_PORT)
-    }
-
-    private fun probeSocket(ip: String, port: Int): Boolean {
-        var channel: java.nio.channels.SocketChannel? = null
-        return try {
-            channel = java.nio.channels.SocketChannel.open()
-            channel.configureBlocking(true)
-            val socket = channel.socket()
-            socketProtector?.let { protector ->
-                val protected = protector(socket)
-                if (!protected) {
-                    Timber.w("Failed to protect probe socket")
-                }
+        try {
+            val result = InternetAccessProbe.probe(PROBE_TIMEOUT_MS, socketProtector)
+            if (!result.ok) {
+                Timber.d("Physical internet probe failed: ${result.error}")
             }
-            val endpoint = InetSocketAddress(InetAddress.getByName(ip), port)
-            socket.connect(endpoint, PROBE_TIMEOUT_MS)
-            true
+            result.ok
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            Timber.d("Physical internet probe failed for $ip: ${e.message}")
+            Timber.w(e, "Physical internet probe failed")
             false
-        } finally {
-            try {
-                channel?.close()
-            } catch (_: Exception) {}
         }
     }
 
     /**
-     * Executes the diagnosis: physical internet reachability, then tunnel engine liveness.
-     * Sift excludes itself from its own VPN, so a socket here can never reach the TUN's DNS.
+     * Executes the diagnosis: physical internet, engine liveness, then the active
+     * proxy/WireGuard path through [checkTunnelInternet]. Sift is excluded from the
+     * VPN, so direct mode falls back to the direct internet probe.
      */
     suspend fun runDiagnosis(): ProbeResult = withContext(Dispatchers.IO) {
         val start = System.currentTimeMillis()
         val physical = probePhysicalInternet()
-        val latency = System.currentTimeMillis() - start
         val engine = isEngineRunning()
+        val internet = if (physical && engine) {
+            try {
+                checkTunnelInternet?.invoke() ?: true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.w(e, "Tunnel internet probe failed")
+                false
+            }
+        } else {
+            false
+        }
+        val latency = System.currentTimeMillis() - start
 
         ProbeResult(
-            status = classify(physical, engine),
+            status = classify(physical, engine, internet),
             physicalOk = physical,
             engineOk = engine,
-            latencyMs = latency
+            latencyMs = latency,
+            internetOk = internet
         )
     }
 }

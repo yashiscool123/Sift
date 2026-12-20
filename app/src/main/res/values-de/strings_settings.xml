@@ -10,8 +10,9 @@
     <string name="about_privacy_policy">Datenschutzerklärung</string>
     <string name="about_contact">Kontakt</string>
     <string name="about_licenses">Open-Source-Lizenzen</string>
-    <string name="about_no_data">🔒 Diese App sammelt keine persönlichen Daten</string>
+    <string name="about_no_data">🔒 Es werden keine persönlichen Daten erfasst. Absturzberichte sind optional.</string>
     <string name="settings_language">Sprache</string>
+    <string name="settings_lite_mode_desc">Filterlisten überspringen und ML-Klassifizierung direkt auf dem Gerät verwenden — geringer RAM-Verbrauch</string>
     <string name="settings_title">Einstellungen</string>
     <string name="settings_category_protection">Schutz</string>
     <string name="settings_category_protection_desc">DNS-Server, Protokoll, Auto-Reconnection</string>
@@ -127,7 +128,7 @@
     <string name="settings_privacy_diagnostics_title">Datenschutz &amp; Diagnose</string>
     <string name="settings_privacy_diagnostics_desc">Absturzberichte und lokale Protokolle verwalten</string>
     <string name="settings_crash_reporting_title">Anonyme Absturzberichte</string>
-    <string name="settings_crash_reporting_subtitle">Fehlerprotokolle automatisch senden, um Probleme zu beheben. Es werden keine persönlichen Daten erfasst.</string>
+    <string name="settings_crash_reporting_subtitle">Absturzprotokolle speichern und sie bei Konfiguration an GitHub Issues senden. Es werden keine persönlichen Daten erfasst.</string>
     <string name="settings_export_logs_title">Lokale Protokolle exportieren</string>
     <string name="settings_export_logs_subtitle">Offline-Debug-Protokolle direkt per E-Mail, Telegram usw. teilen.</string>
     <string name="settings_export_logs_chooser_title">Protokolle teilen</string>
@@ -412,6 +413,7 @@
     <string name="settings_nav_position_bottom">Unten</string>
     <string name="settings_nav_capsule_style">Kapsel-Navigationsstil</string>
     <string name="settings_nav_capsule_style_desc">Schwebende Navigationsleiste in Pillenform verwenden</string>
+    <string name="settings_reduce_motion_desc">Navigations-, Design- und Übergangsanimationen deaktivieren, um auf schwachen Geräten Akku zu sparen</string>
     <string name="settings_theme_and_colors">Design &amp; Farben</string>
     <string name="settings_theme_and_colors_desc">Dunkelmodus, OLED und Akzentfarbe</string>
     <string name="settings_navigation_desc">Beschriftungen, Tabs und Layout der Navigationsleiste</string>

@@ -15,6 +15,8 @@ import app.pwhs.shared.data.dao.DnsLogDao
 import app.pwhs.blockadstv.data.datastore.TvPreferences
 import app.pwhs.blockadstv.data.repository.FilterListRepository
 import app.pwhs.blockadstv.utils.AppNameResolver
+import app.pwhs.blockadstv.utils.InternetAccessProbe
+import app.pwhs.blockadstv.utils.InternetProbeResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -205,6 +207,18 @@ class RootProxyService : Service() {
                 )
                 if (!iptablesOk) {
                     Timber.e("Failed to apply iptables rules")
+                    stopProxy()
+                    return@launch
+                }
+
+                val internetProbe = try {
+                    InternetAccessProbe.probe(timeoutMs = 6000)
+                } catch (e: Exception) {
+                    InternetProbeResult(ok = false, error = e.message ?: "Internet check failed")
+                }
+                if (!internetProbe.ok) {
+                    Timber.e("TV Root Proxy started but real internet check failed: ${internetProbe.error}")
+                    runCatching { tvPrefs.setRoutingMode(TvPreferences.ROUTING_MODE_DIRECT) }
                     stopProxy()
                     return@launch
                 }

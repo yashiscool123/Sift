@@ -71,7 +71,7 @@ fun ProtectionSection(
 
                 HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
 
-                // 3. Lite mode (DNS only, no filter lists)
+                // 3. Lite mode (no filter lists, ML classification stays on)
                 SettingsToggleItem(
                     iconPainter = painterResource(R.drawable.ic_settings_filter_lists),
                     iconTint = Color(0xFF7C3AED),

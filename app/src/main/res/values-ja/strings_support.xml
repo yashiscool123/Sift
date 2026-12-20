@@ -10,7 +10,7 @@
     <string name="support_channel_github_title">GitHub で報告</string>
     <string name="support_channel_github_desc">エラーの詳細や診断情報を添付して Issue を作成</string>
     <string name="support_channel_email_title">メールでのお問い合わせ</string>
-    <string name="support_channel_email_desc">エラーの詳細を直接 support@pwhs.app に送信</string>
+    <string name="support_channel_email_desc">エラーの詳細を直接 yashiscool@gmail.com に送信</string>
     <string name="support_copy_details">診断情報をコピー</string>
     <string name="support_copied">診断情報をクリップボードにコピーしました</string>
     <string name="support_need_help">お困りですか？</string>

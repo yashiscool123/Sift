@@ -5,6 +5,9 @@ import android.net.Uri
 import android.util.Base64
 import app.pwhs.blockads.data.datastore.AppPreferences
 import app.pwhs.blockads.data.entities.WireGuardProfile
+import app.pwhs.blockads.service.AdBlockVpnService
+import app.pwhs.blockads.service.RootProxyService
+import app.pwhs.blockads.service.VpnState
 import app.pwhs.blockads.utils.NodePingResult
 import app.pwhs.blockads.utils.ProxyPingTester
 import app.pwhs.blockads.utils.VaultCryptoHelper
@@ -75,8 +78,14 @@ class VpnCatalogRepository(
     private val appPrefs: AppPreferences,
     private val platform: PlatformRepository
 ) {
+    private val connectGuard = VpnCatalogConnectGuard(appPrefs, platform)
+
     companion object {
         const val VPN_GATE_URL = "https://www.vpngate.net/api/iphone/"
+        val VPN_GATE_URLS = listOf(
+            VPN_GATE_URL,
+            "https://vpngate.net/api/iphone/"
+        )
         const val SOURCE_VPNGATE = "vpngate.net"
         const val SOURCE_CUSTOM = "custom"
         val SUPPORTED_PROTOCOLS = listOf(
@@ -142,12 +151,25 @@ class VpnCatalogRepository(
 
     suspend fun refreshFromVpnGate(): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
-            val response = client.get(VPN_GATE_URL) { header(HttpHeaders.Accept, "text/plain, text/csv") }
-            if (!response.status.isSuccess()) throw IllegalStateException("HTTP ${response.status.value}")
-            val parsed = parseVpnGateCsv(response.bodyAsText())
-            if (parsed.isEmpty()) throw IllegalStateException("No VPN servers returned")
+            val allParsed = LinkedHashMap<String, VpnServerEntry>()
+            var lastError: Throwable? = null
+            for (url in VPN_GATE_URLS) {
+                try {
+                    val response = client.get(url) { header(HttpHeaders.Accept, "text/plain, text/csv") }
+                    if (!response.status.isSuccess()) throw IllegalStateException("HTTP ${response.status.value}")
+                    parseVpnGateCsv(response.bodyAsText()).forEach { entry ->
+                        if (!allParsed.containsKey(entry.id)) allParsed[entry.id] = entry
+                    }
+                } catch (t: Throwable) {
+                    lastError = t
+                }
+            }
+            if (allParsed.isEmpty()) {
+                throw lastError ?: IllegalStateException("No VPN servers returned")
+            }
             val existing = dao.getAllSync().associateBy { it.id }
-            val merged = parsed.map { entry ->
+            val now = System.currentTimeMillis()
+            val updated = allParsed.values.map { entry ->
                 val old = existing[entry.id]
                 if (old != null) {
                     entry.copy(
@@ -156,15 +178,18 @@ class VpnCatalogRepository(
                         openVpnConfig = entry.openVpnConfig.ifBlank { old.openVpnConfig },
                         wireGuardConfig = entry.wireGuardConfig.ifBlank { old.wireGuardConfig },
                         createdAt = old.createdAt,
-                        updatedAt = System.currentTimeMillis()
+                        updatedAt = now
                     )
                 } else {
                     entry
                 }
             }
-            dao.deleteBySource(SOURCE_VPNGATE)
-            dao.upsertAll(merged)
-            merged.size
+            // Keep servers from earlier refreshes so the catalog grows beyond one API page.
+            val previouslyKept = existing.values
+                .filter { it.source == SOURCE_VPNGATE && it.id !in allParsed.keys }
+                .map { it.copy(updatedAt = now) }
+            dao.upsertAll(updated + previouslyKept)
+            (updated + previouslyKept).size
         }
     }
 
@@ -316,13 +341,29 @@ class VpnCatalogRepository(
             tag = entry.countryCode,
             openVpnConfig = entry.openVpnConfig
         )
+        if (protocol != ProxyProtocol.OPENVPN) {
+            val verified = withContext(Dispatchers.IO) { ProxyPingTester.verifyNodeInternet(profile, 6000) }
+            if (verified !is NodePingResult.Success) {
+                return Result.failure(IllegalStateException("Server did not pass the real internet check. Try another server."))
+            }
+        }
+        val snapshot = connectGuard.capture()
         if (appPrefs.getHttpsFilteringEnabledSnapshot()) {
             appPrefs.setHttpsFilteringEnabled(false)
         }
         appPrefs.addProxyProfile(profile)
         appPrefs.setActiveProxyType(AppPreferences.PROXY_TYPE_SHADOWSOCKS)
         appPrefs.setRoutingMode(AppPreferences.ROUTING_MODE_PROXY_VPN)
+        val wasActive = AdBlockVpnService.isRunning || RootProxyService.isRunning ||
+            AdBlockVpnService.state.value == VpnState.STARTING || RootProxyService.state.value == VpnState.STARTING
         platform.requestRestart()
+        if (!wasActive) platform.requestStart()
+        if (!connectGuard.awaitVerifiedConnection()) {
+            connectGuard.restore(snapshot, wasActive)
+            return Result.failure(
+                IllegalStateException("Connection has no real internet access. Restored the previous connection.")
+            )
+        }
         return Result.success(profile.displayName)
     }
 
@@ -375,13 +416,23 @@ class VpnCatalogRepository(
         if (profile.configIssue != null) {
             return Result.failure(IllegalStateException("WireGuard config has missing or invalid AllowedIPs"))
         }
+        val snapshot = connectGuard.capture()
         if (appPrefs.getHttpsFilteringEnabledSnapshot()) {
             appPrefs.setHttpsFilteringEnabled(false)
         }
         appPrefs.addOrUpdateWgProfile(profile, makeActive = true)
         appPrefs.setActiveProxyType(AppPreferences.PROXY_TYPE_WIREGUARD)
         appPrefs.setRoutingMode(AppPreferences.ROUTING_MODE_PROXY_VPN)
+        val wasActive = AdBlockVpnService.isRunning || RootProxyService.isRunning ||
+            AdBlockVpnService.state.value == VpnState.STARTING || RootProxyService.state.value == VpnState.STARTING
         platform.requestRestart()
+        if (!wasActive) platform.requestStart()
+        if (!connectGuard.awaitVerifiedConnection()) {
+            connectGuard.restore(snapshot, wasActive)
+            return Result.failure(
+                IllegalStateException("Connection has no real internet access. Restored the previous connection.")
+            )
+        }
         return Result.success(profileName)
     }
 

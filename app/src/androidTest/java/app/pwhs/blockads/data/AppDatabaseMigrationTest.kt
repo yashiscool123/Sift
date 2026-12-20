@@ -8,7 +8,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-// Only 1.json, 4.json and the current schema are exported, so the chain is tested from those starting points.
+// Schema snapshots 1 and 4 exist, so the migration chain starts from both versions and validates the latest schema.
 @RunWith(AndroidJUnit4::class)
 class AppDatabaseMigrationTest {
 
@@ -67,6 +67,6 @@ class AppDatabaseMigrationTest {
 
     private companion object {
         const val DB = "migration-test"
-        const val LATEST = 15
+        const val LATEST = 23
     }
 }

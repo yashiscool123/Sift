@@ -15,6 +15,7 @@ public partial class App : Application
 
         var state = new AppState();
         _state = state;
+        CrashReporter.Install(state);
         ThemeManager.Apply(state.Settings);
         state.SettingsChanged += () => ThemeManager.Apply(state.Settings);
         SystemParameters.StaticPropertyChanged += (_, args) =>
@@ -27,8 +28,8 @@ public partial class App : Application
         var window = new MainWindow(viewModel);
         MainWindow = window;
         window.Show();
-        if (state.Settings.OnboardingCompleted && state.Settings.FilterAutoUpdate)
-            _ = state.RunFilterAutoUpdateAsync();
+        if (state.Settings.OnboardingCompleted)
+            state.TriggerFilterAutoUpdateInBackground();
     }
 
     protected override void OnExit(ExitEventArgs e)

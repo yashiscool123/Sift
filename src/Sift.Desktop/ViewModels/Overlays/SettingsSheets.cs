@@ -66,6 +66,7 @@ public sealed partial class PassphraseSheetViewModel : OverlayViewModel
     public override string Title { get; }
     public string Message { get; }
     public string ConfirmLabel { get; }
+    public string PassphraseLabel => _allowEmpty ? "PASSPHRASE (OPTIONAL)" : "PASSPHRASE";
     public bool HasError => ErrorText.Length > 0;
 
     partial void OnPassphraseChanged(string value) => ErrorText = "";
@@ -136,7 +137,10 @@ public sealed partial class RuleGuideSheetViewModel : OverlayViewModel
                 !doc.Category.Contains(text, StringComparison.OrdinalIgnoreCase) &&
                 !doc.Description.Contains(text, StringComparison.OrdinalIgnoreCase))
                 continue;
-            Entries.Add($"{doc.Name} ({doc.Category})\n{doc.Description}\nSyntax: {doc.Syntax}\nMatches: {doc.Matches}\nUse: {doc.Usage}");
+            var heading = doc.Name.EndsWith($" ({doc.Category})", StringComparison.OrdinalIgnoreCase)
+                ? doc.Name
+                : $"{doc.Name} ({doc.Category})";
+            Entries.Add($"{heading}\n{doc.Description}\nSyntax: {doc.Syntax}\nMatches: {doc.Matches}\nUse: {doc.Usage}");
         }
         OnPropertyChanged(nameof(HasEntries));
     }

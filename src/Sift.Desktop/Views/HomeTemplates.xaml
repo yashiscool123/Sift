@@ -92,7 +92,7 @@
                     </StackPanel>
                     <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,10,0,0"
                                Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                               Text="Windows protection needs a background service and administrator approval. Start local test runs the DNS engine on 127.0.0.1 only. System DNS is not changed." />
+                               Text="Start local test runs the DNS engine on 127.0.0.1 only and does not change system DNS. For system-wide protection, install the Windows service in Settings > System protection." />
                     <Button Content="Dismiss" HorizontalAlignment="Right" Style="{StaticResource TextButton}"
                             Command="{Binding DismissTipCommand}" Margin="0,4,0,0" />
                 </StackPanel>
@@ -330,7 +330,7 @@
                     <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                         <StackPanel>
                             <TextBlock Text="Top blocked domains" Style="{StaticResource TextCardTitle}" />
-                            <TextBlock Text="{Binding ReasonsEmpty}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0"
+                            <TextBlock Text="{Binding TopBlockedEmpty}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0"
                                        Visibility="{Binding HasTopBlocked, Converter={StaticResource BoolToVisInverted}}" />
                             <ItemsControl ItemsSource="{Binding TopBlockedLines}" Focusable="False" Margin="0,6,0,0"
                                           Visibility="{Binding HasTopBlocked, Converter={StaticResource BoolToVis}}">
@@ -393,16 +393,6 @@
             </StackPanel>
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                 <StackPanel MaxWidth="840" Margin="20,8,20,24">
-                    <Border Style="{StaticResource SegmentedHost}" HorizontalAlignment="Left" Margin="0,0,0,12">
-                        <StackPanel Orientation="Horizontal">
-                            <RadioButton Content="All" GroupName="LogsFilter" Style="{StaticResource SegmentRadio}"
-                                         IsChecked="{Binding IsFilterAll, Mode=OneWay}" Command="{Binding SetFilterCommand}" CommandParameter="All" />
-                            <RadioButton Content="Blocked" GroupName="LogsFilter" Style="{StaticResource SegmentRadio}"
-                                         IsChecked="{Binding IsFilterBlocked, Mode=OneWay}" Command="{Binding SetFilterCommand}" CommandParameter="Blocked" />
-                            <RadioButton Content="Allowed" GroupName="LogsFilter" Style="{StaticResource SegmentRadio}"
-                                         IsChecked="{Binding IsFilterAllowed, Mode=OneWay}" Command="{Binding SetFilterCommand}" CommandParameter="Allowed" />
-                        </StackPanel>
-                    </Border>
                     <WrapPanel Margin="0,0,0,4">
                         <ListBox Style="{StaticResource ChipListBox}" ItemsSource="{Binding Filters}"
                                  SelectedItem="{Binding SelectedFilter, Mode=TwoWay}" AutomationProperties.Name="Log filter" />

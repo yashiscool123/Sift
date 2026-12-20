@@ -10,8 +10,9 @@
     <string name="about_privacy_policy">개인정보 처리방침</string>
     <string name="about_contact">문의하기</string>
     <string name="about_licenses">오픈 소스 라이선스</string>
-    <string name="about_no_data">🔒 이 앱은 어떠한 개인 데이터도 수집하지 않습니다</string>
+    <string name="about_no_data">🔒 개인 데이터가 수집되지 않습니다. 충돌 보고는 선택 사항입니다.</string>
     <string name="settings_language">언어</string>
+    <string name="settings_lite_mode_desc">필터 목록을 건너뛰고 기기에서 ML 분류 사용 — 낮은 RAM 사용량</string>
     <string name="settings_title">설정</string>
     <string name="settings_category_protection">보호</string>
     <string name="settings_category_protection_desc">DNS 서버, 프로토콜, 자동 재연결</string>
@@ -127,7 +128,7 @@
     <string name="settings_privacy_diagnostics_title">개인정보 보호 &amp; 진단</string>
     <string name="settings_privacy_diagnostics_desc">크래시 보고서 및 로컬 로그 관리</string>
     <string name="settings_crash_reporting_title">익명 크래시 보고서</string>
-    <string name="settings_crash_reporting_subtitle">문제 해결을 돕기 위해 오류 로그를 자동으로 보냅니다. 개인 데이터는 포함되지 않습니다.</string>
+    <string name="settings_crash_reporting_subtitle">충돌 로그를 저장하고 구성된 경우 GitHub Issues로 전송합니다. 개인 데이터는 포함되지 않습니다.</string>
     <string name="settings_export_logs_title">로컬 로그 내보내기</string>
     <string name="settings_export_logs_subtitle">오프라인 디버그 로그를 이메일, Telegram 등을 통해 직접 공유하세요.</string>
     <string name="settings_export_logs_chooser_title">로그 공유</string>
@@ -412,6 +413,7 @@
     <string name="settings_nav_position_bottom">하단</string>
     <string name="settings_nav_capsule_style">캡슐형 탐색 스타일</string>
     <string name="settings_nav_capsule_style_desc">플로팅 알약 모양 탐색 모음 사용</string>
+    <string name="settings_reduce_motion_desc">저사양 기기의 배터리를 절약하기 위해 탐색, 테마 및 전환 애니메이션 끄기</string>
     <string name="settings_theme_and_colors">테마 및 색상</string>
     <string name="settings_theme_and_colors_desc">다크 모드, OLED 및 강조 색상</string>
     <string name="settings_navigation_desc">레이블, 탭 및 탐색 모음 레이아웃</string>

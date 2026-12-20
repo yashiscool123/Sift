@@ -40,7 +40,8 @@ class VpnConnectionSupervisor(
     private val onNetworkActiveChanged: (Network?) -> Unit,
     private val onRequestRestart: () -> Unit,
     private val blockedCountFlowProvider: (() -> Flow<Int>)? = null,
-    private val onBlockedCountUpdated: ((Int) -> Unit)? = null
+    private val onBlockedCountUpdated: ((Int) -> Unit)? = null,
+    private val checkTunnelInternet: (suspend () -> Boolean)? = null
 ) : VpnNetworkWatch {
 
     companion object {
@@ -124,7 +125,7 @@ class VpnConnectionSupervisor(
 
     private fun startConnectionProbing() {
         connectionProbeJob?.cancel()
-        connectionQualityProbe = ConnectionQualityProbe(socketProtector, isEngineRunning)
+        connectionQualityProbe = ConnectionQualityProbe(socketProtector, isEngineRunning, checkTunnelInternet)
 
         connectionProbeJob = scope.launch {
             var consecutiveVpnStalls = 0
@@ -139,7 +140,7 @@ class VpnConnectionSupervisor(
 
                 val probe = connectionQualityProbe ?: break
                 val result = probe.runDiagnosis()
-                Timber.d("ConnectionQualityProbe result: ${result.status} (physical=${result.physicalOk}, engine=${result.engineOk}, latency=${result.latencyMs}ms)")
+                Timber.d("ConnectionQualityProbe result: ${result.status} (physical=${result.physicalOk}, engine=${result.engineOk}, internet=${result.internetOk}, latency=${result.latencyMs}ms)")
 
                 when (result.status) {
                     ConnectionStatus.NO_PHYSICAL_INTERNET -> {

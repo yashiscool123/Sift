@@ -39,6 +39,12 @@ class GoTunnelAdapter(
     private var isRunning = false
 
     @Volatile
+    private var activeProxyProtocol: String = ""
+
+    @Volatile
+    private var activeProxyConfigJson: String = ""
+
+    @Volatile
     private var portRules: List<String> = emptyList()
 
     fun configureDns(
@@ -227,6 +233,9 @@ class GoTunnelAdapter(
         if (isRunning) return
         isRunning = true
 
+        activeProxyProtocol = proxyProtocol
+        activeProxyConfigJson = proxyConfigJson
+
         if (proxyProtocol.isNotEmpty() && proxyConfigJson.isNotEmpty()) {
             try {
                 engine.setProxyNodeConfig(proxyProtocol, proxyConfigJson)
@@ -311,8 +320,30 @@ class GoTunnelAdapter(
 
     fun stop() {
         isRunning = false
+        activeProxyProtocol = ""
+        activeProxyConfigJson = ""
         engine.stop()
         Timber.d("Go tunnel engine stopped")
+    }
+
+    /**
+     * Post-connect probe. Tests the active proxy through the engine. Sift is
+     * excluded from the VPN, so direct mode uses the normal internet probe.
+     */
+    suspend fun probeInternet(timeoutMs: Int): app.pwhs.blockadstv.utils.InternetProbeResult {
+        if (activeProxyProtocol.isNotEmpty() && activeProxyConfigJson.isNotEmpty()) {
+            return try {
+                val delay = engine.testProxyDelay(activeProxyProtocol, activeProxyConfigJson, timeoutMs.toLong())
+                if (delay >= 0) {
+                    app.pwhs.blockadstv.utils.InternetProbeResult(ok = true, latencyMs = delay)
+                } else {
+                    app.pwhs.blockadstv.utils.InternetProbeResult(ok = false, error = "Proxy did not answer the internet check")
+                }
+            } catch (e: Exception) {
+                app.pwhs.blockadstv.utils.InternetProbeResult(ok = false, error = e.message ?: "Proxy internet check failed")
+            }
+        }
+        return app.pwhs.blockadstv.utils.InternetAccessProbe.probe(timeoutMs = timeoutMs)
     }
 
     fun updateTries() {

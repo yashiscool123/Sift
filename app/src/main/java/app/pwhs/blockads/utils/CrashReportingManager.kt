@@ -11,8 +11,10 @@ object CrashReportingManager {
 
     fun toggleSentry(context: Context, isEnabled: Boolean) {
         if (isEnabled) {
+            CrashIssueReporter.setEnabled(context, true)
             enableSentry(context)
         } else {
+            CrashIssueReporter.setEnabled(context, false)
             disableSentry(context)
         }
     }
@@ -20,7 +22,7 @@ object CrashReportingManager {
     private fun enableSentry(context: Context) {
         // Reports go to the DSN this build was given, never to the upstream project's.
         if (BuildConfig.SENTRY_DSN.isBlank()) {
-            Timber.w("Crash reporting is not configured for this build; no DSN, nothing is sent.")
+            Timber.w("Sentry DSN is not configured; crash reports are handled by the GitHub issue reporter.")
             return
         }
         if (!Sentry.isEnabled()) {

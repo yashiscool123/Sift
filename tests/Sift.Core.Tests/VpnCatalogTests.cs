@@ -213,6 +213,59 @@ public class VpnCatalogTests : IDisposable
     }
 
     [Fact]
+    public void Parser_DuplicateRows_ReturnsOneServerWithLastFields()
+    {
+        var csv = "*vpn_servers\n" +
+                  "#header\n" +
+                  "host-a,192.0.2.44,100,5,50000000,Japan,JP,4,86400000,10,1000000000,1week,A,First,\n" +
+                  "host-b,192.0.2.44,200,8,60000000,Korea,KR,5,86400000,11,1000000000,1week,B,Second,\n";
+
+        var server = Assert.Single(VpnGateParser.Parse(csv));
+        Assert.Equal("host-b", server.HostName);
+        Assert.Equal("Korea", server.CountryLong);
+    }
+
+    [Fact]
+    public void Store_PurgeNonWorking_MatchesEmptyIdByIp()
+    {
+        var path = Path.Combine(_dir, "vpn-servers.json");
+        var store = new VpnServerStore(path);
+        store.Save([new VpnServer { Id = "", IP = "192.0.2.8", IsOnline = false }]);
+
+        Assert.Equal(1, store.PurgeNonWorking(["192.0.2.8"]));
+        Assert.Empty(store.Load());
+    }
+
+    [Fact]
+    public void Store_Merge_ResetsScanStateWhenIpChangesAndClearsMissingNote()
+    {
+        var scannedAt = new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero);
+        var existing = new List<VpnServer>
+        {
+            new() { Id = "192.0.2.1", IP = "192.0.2.1", IsOnline = true, LatencyMs = 42, LastCheckedUtc = scannedAt,
+                CatalogNote = "Not in latest VPN Gate list" },
+            new() { Id = "", IP = "192.0.2.9", IsOnline = false, LatencyMs = 30, LastCheckedUtc = scannedAt },
+        };
+        var fetched = new List<VpnServer>
+        {
+            new() { Id = "192.0.2.1", IP = "192.0.2.10", CountryLong = "Japan" },
+            new() { Id = "192.0.2.9", IP = "192.0.2.9", CountryLong = "Germany" },
+        };
+
+        var merged = VpnServerStore.Merge(existing, fetched);
+
+        Assert.Equal(2, merged.Count);
+        var changedIp = merged.Single(s => s.Id == "192.0.2.1");
+        Assert.Null(changedIp.IsOnline);
+        Assert.Null(changedIp.LatencyMs);
+        Assert.Equal("", changedIp.CatalogNote);
+        var matchedByIp = merged.Single(s => s.Id == "192.0.2.9");
+        Assert.False(matchedByIp.IsOnline);
+        Assert.Equal(30, matchedByIp.LatencyMs);
+        Assert.Equal("Germany", matchedByIp.CountryLong);
+    }
+
+    [Fact]
     public async Task Scanner_ClearsCatalogNote()
     {
         var server = new VpnServer

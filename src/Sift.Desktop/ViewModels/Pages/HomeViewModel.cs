@@ -36,10 +36,10 @@ public sealed partial class HomeViewModel : PageViewModel
     {
         EngineState.Running =>
             $"DNS filtering runs on {EngineOptions.DefaultHost}:{Engine.Port} for manual tests. " +
-            "Only Domain Rules entries are blocked. Windows DNS is not changed.",
+            "Enabled filter lists, Domain Rules and ML rules apply. Windows DNS is not changed.",
         EngineState.Starting => "Starting the local DNS helper on the loopback address.",
         EngineState.Faulted => Engine.LastError ?? "The local engine could not start.",
-        _ => "Protection is not set up yet. This build does not change DNS or filter traffic.",
+        _ => "Protection is not set up yet. Start local test, or open System protection in Settings to send system DNS through Sift.",
     };
 
     public string PowerCaption => Engine.State switch
@@ -117,7 +117,7 @@ public sealed partial class HomeViewModel : PageViewModel
     [RelayCommand]
     private void OpenTestPage() =>
         Host.ShowOverlay(new InfoSheetViewModel("Test ad blocking",
-            "Local test mode runs a DNS server on 127.0.0.1 only. The test page in a browser needs system DNS, which is not connected in this build."));
+            $"Local test mode runs a DNS server on {EngineOptions.DefaultHost}:{Engine.Port} only. To use a browser with it, install System protection in Settings so system DNS uses Sift, or point the browser to {EngineOptions.DefaultHost}:{Engine.Port}."));
 
     [RelayCommand]
     private void OpenDns() => Host.OpenSettingsPage(new DnsServerViewModel(Host, State));

@@ -14,6 +14,7 @@ import io.ktor.client.engine.cio.endpoint
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
+import kotlinx.coroutines.launch
 
 val tvAppModule = module {
     // HTTP client
@@ -45,7 +46,25 @@ val tvAppModule = module {
     single { TvPreferences(androidContext()) }
 
     // Repositories
-    single { MlDomainClassifier() }
+    single {
+        val mlPrefs = get<TvPreferences>().ml
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+        MlDomainClassifier().also { classifier ->
+            var saveJob: kotlinx.coroutines.Job? = null
+            fun scheduleSave() {
+                val encoded = classifier.allDynamicRulesSnapshot().map { it.encode() }.toSet()
+                val dismissed = classifier.dismissedDomainsSnapshot()
+                saveJob?.cancel()
+                saveJob = scope.launch {
+                    kotlinx.coroutines.delay(1_500)
+                    mlPrefs.setDynamicRules(encoded)
+                    mlPrefs.setDismissedRules(dismissed)
+                }
+            }
+            classifier.rulesChangedListener = { scheduleSave() }
+            classifier.dismissedChangedListener = { scheduleSave() }
+        }
+    }
     single { MlClassifierSettings(prefs = get<TvPreferences>().ml, classifier = get()) }
     single { FilterDownloadManager(androidContext(), get()) }
     single {

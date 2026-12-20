@@ -42,6 +42,7 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
+import kotlinx.coroutines.launch
 import org.koin.android.ext.koin.androidApplication
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
@@ -112,7 +113,24 @@ val appModule = module {
     }
 
     // Repository
-    single { MlDomainClassifier() }
+    single {
+        val mlPrefs = get<AppPreferences>().ml
+        MlDomainClassifier().also { classifier ->
+            var saveJob: kotlinx.coroutines.Job? = null
+            fun scheduleSave() {
+                val encoded = classifier.allDynamicRulesSnapshot().map { it.encode() }.toSet()
+                val dismissed = classifier.dismissedDomainsSnapshot()
+                saveJob?.cancel()
+                saveJob = app.pwhs.blockads.utils.AppScope.io.launch {
+                    kotlinx.coroutines.delay(1_500)
+                    mlPrefs.setDynamicRules(encoded)
+                    mlPrefs.setDismissedRules(dismissed)
+                }
+            }
+            classifier.rulesChangedListener = { scheduleSave() }
+            classifier.dismissedChangedListener = { scheduleSave() }
+        }
+    }
     single { MlClassifierSettings(prefs = get<AppPreferences>().ml, classifier = get()) }
     single { FilterDownloadManager(androidContext(), get()) }
     single {

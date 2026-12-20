@@ -10,7 +10,7 @@
     <string name="about_privacy_policy">Privacy Policy</string>
     <string name="about_contact">Contact Us</string>
     <string name="about_licenses">Open Source Licenses</string>
-    <string name="about_no_data">🔒 This app does not collect any personal data</string>
+    <string name="about_no_data">🔒 No personal data is collected. Crash reports are opt-in.</string>
     <string name="settings_language">Language</string>
     <string name="settings_title">Settings</string>
     <string name="settings_category_protection">Protection</string>
@@ -97,7 +97,7 @@
     <string name="settings_cancel">Cancel</string>
     <string name="settings_add_domain_hint">Domain (e.g. example.com)</string>
     <string name="settings_lite_mode">Lightweight Mode</string>
-    <string name="settings_lite_mode_desc">Skip filter lists and rely on secure DNS only — lowest RAM usage</string>
+    <string name="settings_lite_mode_desc">Skip filter lists and use ML classification on-device — low RAM usage</string>
     <string name="settings_auto_reconnect">Auto-reconnect</string>
     <string name="settings_auto_reconnect_desc">Restart ad blocker on device boot</string>
     <string name="settings_safe_search">SafeSearch</string>
@@ -255,7 +255,7 @@
     <string name="settings_privacy_diagnostics_title">Privacy &amp; Diagnostics</string>
     <string name="settings_privacy_diagnostics_desc">Manage crash reporting and local logs</string>
     <string name="settings_crash_reporting_title">Anonymous Crash Reporting</string>
-    <string name="settings_crash_reporting_subtitle">Automatically send error logs to help us fix issues. No personal data is included.</string>
+    <string name="settings_crash_reporting_subtitle">Save crash logs and send them to GitHub Issues when configured. No personal data is included.</string>
     <string name="settings_local_logging_title">Local Debug Logging</string>
     <string name="settings_local_logging_subtitle">Record offline debug logs on device for troubleshooting. Turn off to stop writing log files.</string>
     <string name="settings_export_logs_title">Export Local Logs</string>
@@ -487,7 +487,7 @@
     <string name="settings_nav_capsule_style">Capsule Navigation Style</string>
     <string name="settings_nav_capsule_style_desc">Use a floating pill-shaped navigation bar</string>
     <string name="settings_reduce_motion">Reduce Motion</string>
-    <string name="settings_reduce_motion_desc">Turn off navigation and transition animations to save battery on low-end devices</string>
+    <string name="settings_reduce_motion_desc">Turn off navigation, theme and transition animations to save battery on low-end devices</string>
     <string name="settings_glass_preview_title">Liquid Glass Preview</string>
     <string name="settings_glass_preview_desc">Tap or hold and drag across the pill to test</string>
     <string name="settings_glass_preset_clear">Clear</string>

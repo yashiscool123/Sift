@@ -10,7 +10,7 @@
     <string name="support_channel_github_title">在 GitHub 上反馈</string>
     <string name="support_channel_github_desc">提交 Issue 并附带错误详情与诊断信息</string>
     <string name="support_channel_email_title">邮件支持</string>
-    <string name="support_channel_email_desc">直接将错误详情发送至 support@pwhs.app</string>
+    <string name="support_channel_email_desc">直接将错误详情发送至 yashiscool@gmail.com</string>
     <string name="support_copy_details">复制诊断信息</string>
     <string name="support_copied">诊断信息已复制到剪贴板</string>
     <string name="support_need_help">需要帮助？</string>

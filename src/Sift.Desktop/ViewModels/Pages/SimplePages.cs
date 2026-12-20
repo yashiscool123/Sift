@@ -39,6 +39,7 @@ public sealed partial class StatisticsViewModel : PageViewModel
     public ObservableCollection<ActivityBar> ActivityRows { get; } = [];
     public ObservableCollection<string> TopBlockedLines { get; } = [];
     public bool HasTopBlocked => TopBlockedLines.Count > 0;
+    public string TopBlockedEmpty => "No blocked domains in this session yet.";
     public string EmptyTitle => HasData ? "Session in progress" : "No activity yet";
     public string EmptyText => HasData
         ? "No queries in this time range. The session only holds queries since the local test started."
@@ -342,7 +343,7 @@ public sealed partial class DnsServerViewModel : PageViewModel
     [RelayCommand]
     private void CheckLeak() =>
         Host.ShowOverlay(new InfoSheetViewModel("Check DNS leak",
-            "The DNS leak test needs system DNS and an authorized leak-test endpoint. It is not available in this build."));
+            "DNS leak testing is not implemented on Windows. Use System protection to check whether system DNS points to 127.0.0.1, and check the DNS Server page for the active upstream server."));
 
     [RelayCommand]
     private async Task PingAllAsync()
@@ -402,20 +403,39 @@ public sealed class LanguageViewModel : PageViewModel
     public string SelectedLanguage { get; set; } = "English";
     public string SystemLabel => "System language";
     public string SystemValue => "English (Windows)";
-    public string Note => "English is the only translated language in this build. Vietnamese will be added after translation review.";
+    public string Note => "English is the current interface language on Windows.";
 }
 
-public sealed class AboutViewModel : PageViewModel
+public sealed partial class AboutViewModel : PageViewModel
 {
     public AboutViewModel(IShell host, ShellState state) : base(host, state)
     {
     }
 
-    public string Brand => AppSettings.PlaceholderBrand;
+    public string Brand => AppSettings.AppName;
     public string Version => $"{Sift.Desktop.Services.AppVersion.Display} — Windows release";
     public string License => "GPL-3.0";
-    public string BrandNotice => "Sift is the app name for this build. It uses a generic mark; the BlockAds logo and app icon are not used.";
+    public string BrandNotice => "Sift is a free, open-source ad blocker for Windows. It shares the Sift name and GPL-3.0 code with the Android project.";
     public string Attribution => "Derived from the Sift Android project (GPL-3.0). Modified for Windows.";
-    public string PrivacyNote => "All data stays on this PC. There is no telemetry in this build.";
+    public string PrivacyNote => "All data stays on this PC unless you opt in to anonymous crash reports, which upload to GitHub Issues when configured.";
     public string DataFolderNote => "Settings and rules: %LOCALAPPDATA%\\Sift";
+    public string SourceCodeUrl => "https://github.com/yashiscool123/Sift";
+    public string WebsiteUrl => "https://github.com/yashiscool123/sift";
+    public string PrivacyPolicyUrl => "https://github.com/yashiscool123/Sift/blob/main/PrivacyPolicy.md";
+    public string LicenseUrl => "https://github.com/yashiscool123/Sift/blob/main/LICENSE";
+    public string ContactUrl => "mailto:yashiscool@gmail.com";
+
+    [RelayCommand]
+    private void OpenLink(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return;
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            Host.ShowSnackbar("Could not open link: " + ex.Message);
+        }
+    }
 }

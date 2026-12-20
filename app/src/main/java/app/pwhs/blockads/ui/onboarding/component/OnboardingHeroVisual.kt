@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -82,11 +83,10 @@ fun OnboardingGlowIcon(
             contentAlignment = Alignment.Center
         ) {
             when {
-                painter != null -> Icon(
+                painter != null -> Image(
                     painter = painter,
                     contentDescription = null,
-                    modifier = Modifier.size(iconSize),
-                    tint = accentColor
+                    modifier = Modifier.size(iconSize)
                 )
 
                 imageVector != null -> Icon(
@@ -130,7 +130,7 @@ fun OnboardingHeroPane(
             ) { page ->
                 when (page) {
                     0 -> OnboardingGlowIcon(
-                        painter = painterResource(R.drawable.ic_launcher_foreground),
+                        painter = painterResource(R.mipmap.ic_launcher_round),
                         outerSize = 180.dp,
                         innerSize = 128.dp,
                         iconSize = 72.dp

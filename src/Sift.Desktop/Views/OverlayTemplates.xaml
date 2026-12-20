@@ -128,7 +128,7 @@
                     </Button>
                 </Grid>
                 <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,10"
-                           Text="Choose the answer for a blocked domain. This setting is saved for when filtering starts." />
+                           Text="Choose the answer for a blocked domain. It applies when filtering is active." />
                 <RadioButton Style="{StaticResource OptionRadio}" GroupName="DnsResponse" Content="NXDOMAIN — the domain does not exist"
                              IsChecked="{Binding IsNxdomain, Mode=TwoWay}" AutomationProperties.Name="NXDOMAIN" />
                 <RadioButton Style="{StaticResource OptionRadio}" GroupName="DnsResponse" Content="REFUSED — the server refuses the query"
@@ -293,10 +293,19 @@
                                 <Button Style="{StaticResource RowButton}"
                                         Command="{Binding DataContext.ChooseCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                         CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}">
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
-                                        <TextBlock Text="{Binding Subtitle}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
-                                    </StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Subtitle}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <views:IconTextBlock Grid.Column="1" Text="&#xE73E;" Style="{StaticResource Glyph}"
+                                                             FontSize="14" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryBrush}"
+                                                             Visibility="{Binding IsSelected, Converter={StaticResource BoolToVis}}" />
+                                    </Grid>
                                 </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -320,6 +329,7 @@
                     </Button>
                 </Grid>
                 <TextBlock Text="{Binding Message}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                <TextBlock Text="{Binding PassphraseLabel}" Style="{StaticResource TextLabel}" Margin="2,0,0,4" />
                 <TextBox Style="{StaticResource InputBox}" Text="{Binding Passphrase, UpdateSourceTrigger=PropertyChanged}"
                          AutomationProperties.Name="Backup passphrase" />
                 <TextBlock Text="{Binding ErrorText}" Foreground="{DynamicResource ErrorBrush}" FontSize="13"
@@ -389,6 +399,7 @@
                     </Button>
                 </Grid>
                 <TextBlock Text="{Binding Note}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                <TextBlock Text="SEARCH GUIDE" Style="{StaticResource TextLabel}" Margin="2,0,0,4" />
                 <TextBox Style="{StaticResource InputBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                          AutomationProperties.Name="Search rule guide" Margin="0,0,0,8" />
                 <TextBlock Text="{Binding EmptyText}" Style="{StaticResource TextCaption}"

@@ -3,6 +3,7 @@ using Sift.Core.Backup;
 using Sift.Core.Engine;
 using Sift.Core.Filters;
 using Sift.Core.GeoIp;
+using Sift.Core.Ml;
 using Sift.Core.Models;
 using Sift.Core.Storage;
 using Sift.Core.SystemIntegration;
@@ -52,6 +53,7 @@ public sealed class AppState
     public AppSettings Settings { get; }
     public RuleStore RuleStore { get; }
     public EngineProcessHost Engine { get; } = new();
+    private int _filterAutoUpdateRunning;
     public event Action? SettingsChanged;
 
     public void Save()
@@ -60,12 +62,31 @@ public sealed class AppState
         SettingsChanged?.Invoke();
     }
 
+    /// <summary>Lightweight Mode keeps the ML classifier enabled, then learns rules from enabled filters.</summary>
+    private void EnsureMlRules()
+    {
+        if (Settings.LightweightMode && !Settings.MlEnabled)
+        {
+            Settings.MlEnabled = true;
+            _settingsStore.Save(Settings);
+        }
+        var learned = MlRuleLearner.Learn(Filters.EnabledDomains(), Settings);
+        if (learned > 0) _settingsStore.Save(Settings);
+    }
+
+    private int WriteEngineRules()
+    {
+        EnsureMlRules();
+        var mlLines = MlRuleFile.FormatLines(Settings.MlDynamicRules, Settings.MlExceptions);
+        return EngineRuleFile.Write(AppPaths.EngineRulesFile, RuleStore.Load(), mlLines);
+    }
+
     /// <summary>Writes the current Domain Rules and starts the loopback test engine.</summary>
     public async Task<bool> StartLocalEngineAsync(int port = EngineOptions.DefaultPort)
     {
         try
         {
-            EngineRuleFile.Write(AppPaths.EngineRulesFile, RuleStore.Load());
+            WriteEngineRules();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -83,7 +104,7 @@ public sealed class AppState
         if (Engine.State != EngineState.Running) return false;
         try
         {
-            EngineRuleFile.Write(AppPaths.EngineRulesFile, RuleStore.Load());
+            WriteEngineRules();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -133,15 +154,60 @@ public sealed class AppState
         FirewallRules.Save(backup.FirewallRules);
         Filters.Save(backup.FilterLists);
         Save();
+        if (Settings.LogRetentionDays > 0) Queries.PruneOlderThan(Settings.LogRetentionDays);
         RefreshEngineInBackground();
+        TriggerFilterAutoUpdateInBackground();
+    }
+
+    /// <summary>
+    /// Starts a non-blocking auto-update for due lists. Calls only when enabled and not manual,
+    /// so startup and import do not make unexpected requests.
+    /// </summary>
+    public void TriggerFilterAutoUpdateInBackground()
+    {
+        var enabled = Settings.FilterAutoUpdate;
+        var frequency = Settings.FilterUpdateFrequency;
+        if (!FilterAutoUpdate.ShouldRun(enabled, frequency)) return;
+        if (Interlocked.Exchange(ref _filterAutoUpdateRunning, 1) == 1) return;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await RunFilterAutoUpdateCoreAsync(enabled, frequency).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                // Background updates must not crash the app.
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _filterAutoUpdateRunning, 0);
+            }
+        });
     }
 
     /// <summary>Updates filter lists that are older than the auto-update interval. Returns updated count.</summary>
     public async Task<int> RunFilterAutoUpdateAsync()
     {
-        if (!Settings.FilterAutoUpdate || FilterAutoUpdate.IsManual(Settings.FilterUpdateFrequency)) return 0;
+        var enabled = Settings.FilterAutoUpdate;
+        var frequency = Settings.FilterUpdateFrequency;
+        if (!FilterAutoUpdate.ShouldRun(enabled, frequency)) return 0;
+        if (Interlocked.Exchange(ref _filterAutoUpdateRunning, 1) == 1) return 0;
+        try
+        {
+            return await RunFilterAutoUpdateCoreAsync(enabled, frequency).ConfigureAwait(false);
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _filterAutoUpdateRunning, 0);
+        }
+    }
+
+    private async Task<int> RunFilterAutoUpdateCoreAsync(bool enabled, string? frequency)
+    {
+        if (!FilterAutoUpdate.ShouldRun(enabled, frequency)) return 0;
         var all = Filters.Load();
-        var due = FilterAutoUpdate.DueLists(all, Settings.FilterUpdateFrequency, DateTimeOffset.UtcNow);
+        var due = FilterAutoUpdate.DueLists(all, frequency, DateTimeOffset.UtcNow);
         if (due.Count == 0) return 0;
         var updated = 0;
         foreach (var list in due)
@@ -158,7 +224,14 @@ public sealed class AppState
         }
         if (updated > 0)
         {
-            Filters.Save(all);
+            // Reload so lists added while the downloads ran are kept.
+            var latest = Filters.Load();
+            foreach (var info in due.Where(i => i.Error.Length == 0))
+            {
+                var index = latest.FindIndex(l => l.Id == info.Id);
+                if (index >= 0) latest[index] = info;
+            }
+            Filters.Save(latest);
             RefreshEngineInBackground();
         }
         return updated;

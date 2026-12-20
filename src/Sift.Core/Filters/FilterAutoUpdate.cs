@@ -9,6 +9,9 @@ public static class FilterAutoUpdate
     public static bool IsManual(string? frequency) =>
         string.Equals((frequency ?? "").Trim(), "Manual", StringComparison.OrdinalIgnoreCase);
 
+    public static bool ShouldRun(bool enabled, string? frequency) =>
+        enabled && !IsManual(frequency);
+
     public static TimeSpan? Interval(string? frequency) => (frequency ?? "").Trim().ToLowerInvariant() switch
     {
         "6 hours" or "6h" => TimeSpan.FromHours(6),

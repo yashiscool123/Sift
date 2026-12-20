@@ -30,6 +30,13 @@ val sentryDsn: String = providers.gradleProperty("sentry.dsn").orNull
     ?: localProperties.getProperty("sentry.dsn")
     ?: ""
 
+// Optional fine-grained GitHub token with Issues: write for the Sift repository.
+// It is never a default: without it crash reports stay local until a token is configured.
+val githubIssuesToken: String = (providers.gradleProperty("github.issues.token").orNull
+    ?: providers.environmentVariable("GITHUB_ISSUES_TOKEN").orNull
+    ?: localProperties.getProperty("github.issues.token")
+    ?: "").trim().replace("\"", "'")
+
 val syncBrowserRules = tasks.register<Copy>("syncBrowserRules") {
     from(rootProject.file("rules")) {
         include("*.json")
@@ -87,6 +94,7 @@ android {
         // Blank unless this build was given a DSN; see sentryDsn above.
         manifestPlaceholders["sentryDsn"] = sentryDsn
         buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
+        buildConfigField("String", "GITHUB_ISSUES_TOKEN", "\"$githubIssuesToken\"")
     }
 
     flavorDimensions += "distribution"

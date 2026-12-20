@@ -5,6 +5,8 @@ import app.pwhs.shared.data.dao.FilterListDao
 import app.pwhs.shared.data.entities.FilterList
 import app.pwhs.shared.data.prefs.MlClassifierPreferences
 import app.pwhs.shared.ml.MlDomainClassifier
+import app.pwhs.shared.ml.MlDynamicRule
+import app.pwhs.shared.ml.MlFilterDomainReader
 import app.pwhs.shared.ml.readConfig
 import app.pwhs.blockadstv.data.remote.FilterDownloadManager
 import app.pwhs.blockadstv.data.remote.RemoteFilterList
@@ -78,6 +80,8 @@ class FilterListRepository(
     suspend fun loadMlConfig() {
         val prefs = mlPrefs ?: return
         mlClassifier.updateConfig(prefs.readConfig())
+        val persisted = prefs.getDynamicRulesSnapshot().mapNotNull { MlDynamicRule.decode(it) }
+        mlClassifier.restoreDynamicRules(persisted, prefs.getDismissedRulesSnapshot())
     }
 
     suspend fun seedDefaultsIfNeeded() = withContext(Dispatchers.IO) {
@@ -235,6 +239,8 @@ class FilterListRepository(
                 val adBloomSb = StringBuilder()
                 val secBloomSb = StringBuilder()
                 var totalCount = 0
+                val learningDomains = ArrayList<String>()
+                val maxLearningDomains = 12_000
 
                 for (filter in enabledLists) {
                     if (filter.bloomUrl.isEmpty() || filter.trieUrl.isEmpty()) {
@@ -246,6 +252,14 @@ class FilterListRepository(
                     if (result.isSuccess) {
                         val paths = result.getOrNull() ?: continue
                         Timber.d("  OK: ${filter.name} bloom=${paths.bloomPath}, trie=${paths.triePath}")
+                        if (learningDomains.size < maxLearningDomains) {
+                            paths.triePath?.let { path ->
+                                learningDomains.addAll(
+                                    MlFilterDomainReader.readDomains(File(path), 1_000)
+                                        .take(maxLearningDomains - learningDomains.size)
+                                )
+                            }
+                        }
                         if (filter.category == FilterList.CATEGORY_SECURITY) {
                             paths.triePath?.let { secTrieSb.append(it).append(",") }
                             paths.bloomPath?.let { secBloomSb.append(it).append(",") }
@@ -272,6 +286,12 @@ class FilterListRepository(
                 securityBloomPaths = secBloomSb.toString().trimEnd(',')
 
                 _domainCountFlow.value = totalCount
+                if (learningDomains.isNotEmpty()) {
+                    val learned = runCatching {
+                        mlClassifier.learnFromFilterDomains(learningDomains, 256)
+                    }.onFailure { Timber.w(it, "ML learning from filters failed") }.getOrDefault(0)
+                    Timber.d("ML learned $learned rules from ${learningDomains.size} filter domains")
+                }
                 Result.success(totalCount)
             } catch (e: Exception) {
                 Timber.e(e, "Failed to load filters")

@@ -73,7 +73,8 @@ public sealed partial class SystemProtectionViewModel : PageViewModel
                 Message = "DNS engine file not found. Build native/sift-engine first.";
                 return;
             }
-            EngineRuleFile.Write(AppPaths.EngineRulesFile, State.App.RuleStore.Load());
+            EngineRuleFile.Write(AppPaths.EngineRulesFile, State.App.RuleStore.Load(),
+                Sift.Core.Ml.MlRuleFile.FormatLines(Settings.MlDynamicRules, Settings.MlExceptions));
             var artifacts = State.App.Filters.EnabledArtifacts();
             var options = EngineOptions.FromSettings(Settings, AppPaths.EngineRulesFile, 53,
                 artifacts.Select(a => a.Trie), artifacts.Select(a => a.Bloom));

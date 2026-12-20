@@ -26,7 +26,9 @@ class VpnSessionFixture(test: TestScope) {
     val events = mutableListOf<String>()
     val states = mutableListOf<VpnState>()
     val vpnEnabledWrites = mutableListOf<Boolean>()
+    val routingModeWrites = mutableListOf<String>()
     val phases = mutableListOf<String>()
+    var verifyResult = true
 
     /** Establish results, consumed in order; the last one repeats. */
     val tunnelResults = ArrayDeque<TunnelResult>()
@@ -57,6 +59,7 @@ class VpnSessionFixture(test: TestScope) {
         override fun showStartFailure(result: TunnelResult) { events += "startFailure($result)" }
         override fun cancelWireGuardConfigIssue() {}
         override fun showStoppedNotification() { events += "stopped-notice" }
+        override fun showInternetCheckFailed() { events += "internet-check-failed" }
         override fun stopForeground(removeNotification: Boolean) { events += "stopForeground(remove=$removeNotification)" }
         override fun stopSelf() { events += "stopSelf" }
         override fun refreshPrivateDnsState() { events += "privateDns" }
@@ -94,6 +97,7 @@ class VpnSessionFixture(test: TestScope) {
     private val prefs: AppPreferences = mockk {
         coEvery { getHttpsFilteringEnabledSnapshot() } returns false
         coEvery { setVpnEnabled(any()) } answers { vpnEnabledWrites += firstArg<Boolean>() }
+        coEvery { setRoutingMode(any()) } answers { routingModeWrites += firstArg<String>() }
         coEvery { setVpnRevokedByAnotherApp(any()) } returns Unit
         every { lastMilestoneBlocked } returns flowOf(0L)
     }
@@ -113,6 +117,7 @@ class VpnSessionFixture(test: TestScope) {
         elapsedRealtime = { elapsed },
         ioDispatcher = dispatcher,
         mainDispatcher = dispatcher,
+        verifyInternet = { verifyResult },
     )
 
     init {

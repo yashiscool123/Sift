@@ -6,6 +6,8 @@ import app.pwhs.shared.data.dao.FilterListDao
 import app.pwhs.shared.data.dao.WhitelistDomainDao
 import app.pwhs.shared.data.entities.FilterList
 import app.pwhs.shared.ml.MlDomainClassifier
+import app.pwhs.shared.ml.MlDynamicRule
+import app.pwhs.shared.ml.MlFilterDomainReader
 import app.pwhs.shared.ml.readConfig
 import app.pwhs.blockads.data.remote.FilterDownloadManager
 import io.ktor.client.HttpClient
@@ -188,7 +190,14 @@ class FilterListRepository(
         val domains = whitelistDomainDao.getEnabledDomains()
         whitelistedDomains.clear()
         whitelistedDomains.addAll(domains.map { it.lowercase() })
-        appPreferences?.ml?.let { mlClassifier.updateConfig(it.readConfig()) }
+        appPreferences?.ml?.let { mlPrefs ->
+            val config = mlPrefs.readConfig()
+            // Lightweight Mode has no filter lists, so the ML classifier must always be on.
+            val effective = if (isLiteModeEnabled()) config.copy(enabled = true) else config
+            mlClassifier.updateConfig(effective)
+            val persisted = mlPrefs.getDynamicRulesSnapshot().mapNotNull { MlDynamicRule.decode(it) }
+            mlClassifier.restoreDynamicRules(persisted, mlPrefs.getDismissedRulesSnapshot())
+        }
         Timber.d("Loaded ${whitelistedDomains.size} whitelisted domains")
     }
 
@@ -249,6 +258,8 @@ class FilterListRepository(
                 val secBloomSb = StringBuilder()
                 val ipsSb = StringBuilder()
                 var totalCount = 0
+                val learningDomains = ArrayList<String>()
+                val maxLearningDomains = 12_000
 
                 for (filter in enabledLists) {
                     val effectiveFilter = if ((filter.bloomUrl.isEmpty() || filter.trieUrl.isEmpty()) && filter.originalUrl.isNotBlank()) {
@@ -266,6 +277,14 @@ class FilterListRepository(
                     val result = downloadManager.downloadFilterList(effectiveFilter, forceUpdate = false)
                     if (result.isSuccess) {
                         val paths = result.getOrNull() ?: continue
+                        if (learningDomains.size < maxLearningDomains) {
+                            paths.triePath?.let { path ->
+                                learningDomains.addAll(
+                                    MlFilterDomainReader.readDomains(File(path), 1_000)
+                                        .take(maxLearningDomains - learningDomains.size)
+                                )
+                            }
+                        }
                         if (effectiveFilter.category == FilterList.CATEGORY_SECURITY) {
                             paths.triePath?.let { secTrieSb.append(it).append(",") }
                             paths.bloomPath?.let { secBloomSb.append(it).append(",") }
@@ -314,6 +333,12 @@ class FilterListRepository(
                 }
 
                 _domainCountFlow.value = totalCount
+                if (learningDomains.isNotEmpty()) {
+                    val learned = runCatching {
+                        mlClassifier.learnFromFilterDomains(learningDomains, 256)
+                    }.onFailure { Timber.w(it, "ML learning from filters failed") }.getOrDefault(0)
+                    Timber.d("ML learned $learned rules from ${learningDomains.size} filter domains")
+                }
                 val elapsed = System.currentTimeMillis() - startTime
                 Timber.d("Filter paths loaded in ${elapsed}ms, totalRules=$totalCount")
                 Result.success(totalCount)

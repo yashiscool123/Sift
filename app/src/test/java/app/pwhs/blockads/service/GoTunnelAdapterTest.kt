@@ -133,6 +133,18 @@ class GoTunnelAdapterTest {
     }
 
     @Test
+    fun `internet probe tests the active proxy through the engine`() = runBlocking {
+        every { f.engine.testProxyDelay("trojan", "{\"server\":\"proxy.test\"}", 1000L) } returns 42L
+        f.adapter.start(f.tunFd, proxyProtocol = "trojan", proxyConfigJson = "{\"server\":\"proxy.test\"}")
+
+        val result = f.adapter.probeInternet(1000)
+
+        assertTrue(result.ok)
+        assertEquals(42L, result.latencyMs)
+        verify { f.engine.testProxyDelay("trojan", "{\"server\":\"proxy.test\"}", 1000L) }
+    }
+
+    @Test
     fun `missing socket protector refuses to protect`() {
         f.adapter.start(f.tunFd)
         assertFalse(f.protector.captured.protect(7))

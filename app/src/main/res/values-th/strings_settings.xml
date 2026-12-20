@@ -10,8 +10,9 @@
     <string name="about_privacy_policy">นโยบายความเป็นส่วนตัว</string>
     <string name="about_contact">ติดต่อเรา</string>
     <string name="about_licenses">สัญญาอนุญาตโอเพนซอร์ส</string>
-    <string name="about_no_data">🔒 แอปนี้ไม่เก็บรวบรวมข้อมูลส่วนบุคคลใด ๆ</string>
+    <string name="about_no_data">🔒 ไม่มีการเก็บข้อมูลส่วนบุคคล รายงานข้อขัดข้องเป็นแบบเลือกใช้</string>
     <string name="settings_language">ภาษา</string>
+    <string name="settings_lite_mode_desc">ข้ามรายการตัวกรองและใช้การจำแนก ML บนอุปกรณ์ — ใช้ RAM ต่ำ</string>
     <string name="settings_title">การตั้งค่า</string>
     <string name="settings_category_protection">การปกป้อง</string>
     <string name="settings_category_protection_desc">เซิร์ฟเวอร์ DNS โปรโตคอล การเชื่อมต่อใหม่อัตโนมัติ</string>
@@ -127,7 +128,7 @@
     <string name="settings_privacy_diagnostics_title">ความเป็นส่วนตัว &amp; การวินิจฉัย</string>
     <string name="settings_privacy_diagnostics_desc">จัดการรายงานข้อขัดข้องและบันทึกในเครื่อง</string>
     <string name="settings_crash_reporting_title">รายงานข้อขัดข้องแบบไม่ระบุตัวตน</string>
-    <string name="settings_crash_reporting_subtitle">ส่งบันทึกข้อผิดพลาดโดยอัตโนมัติเพื่อช่วยเราแก้ไขปัญหา ไม่มีข้อมูลส่วนบุคคลรวมอยู่ด้วย</string>
+    <string name="settings_crash_reporting_subtitle">บันทึกบันทึกข้อขัดข้องและส่งไปยัง GitHub Issues เมื่อกำหนดค่าไว้ ไม่มีข้อมูลส่วนบุคคลรวมอยู่ด้วย</string>
     <string name="settings_export_logs_title">ส่งออกบันทึกในเครื่อง</string>
     <string name="settings_export_logs_subtitle">แชร์บันทึกการแก้ไขจุดบกพร่องแบบออฟไลน์โดยตรงผ่านอีเมล, Telegram ฯลฯ</string>
     <string name="settings_export_logs_chooser_title">แชร์บันทึก</string>
@@ -412,6 +413,7 @@
     <string name="settings_nav_position_bottom">ด้านล่าง</string>
     <string name="settings_nav_capsule_style">แถบนำทางแบบแคปซูล</string>
     <string name="settings_nav_capsule_style_desc">ใช้แถบนำทางแบบลอยรูปแคปซูล</string>
+    <string name="settings_reduce_motion_desc">ปิดแอนิเมชันการนำทาง ธีม และการเปลี่ยนหน้า เพื่อประหยัดแบตเตอรี่บนอุปกรณ์สเปกต่ำ</string>
     <string name="settings_theme_and_colors">ธีมและสี</string>
     <string name="settings_theme_and_colors_desc">โหมดมืด OLED และสีเน้น</string>
     <string name="settings_navigation_desc">ป้ายกำกับ แท็บ และเค้าโครงแถบนำทาง</string>

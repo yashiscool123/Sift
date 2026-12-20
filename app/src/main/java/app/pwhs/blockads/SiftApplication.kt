@@ -58,6 +58,9 @@ class SiftApplication : Application() {
             // Restore Crash Reporting & Diagnostic File Logging state dynamically
             val isCrashReportingEnabled = appPreferences.crashReportingEnabled.first()
             CrashReportingManager.toggleSentry(this@SiftApplication, isCrashReportingEnabled)
+            if (appPreferences.getLiteModeSnapshot()) {
+                appPreferences.ml.setEnabled(true)
+            }
             val isDiagnosticLoggingEnabled = appPreferences.diagnosticLoggingEnabled.first()
             FileLoggingTree.setEnabled(this@SiftApplication, isDiagnosticLoggingEnabled)
 
