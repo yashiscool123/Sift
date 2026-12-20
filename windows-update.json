@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedUtc": "2026-12-20T16:45:17Z",
+  "updatedUtc": "2026-12-20T16:50:24Z",
   "channels": {
     "stable": {
       "version": "0.2.0",
@@ -9,7 +9,7 @@
       "pageUrl": "https://github.com/yashiscool123/Sift/releases/tag/win-0.2.0",
       "installerName": "SiftSetup-0.2.0.exe",
       "installerUrl": "https://github.com/yashiscool123/Sift/releases/download/win-0.2.0/SiftSetup-0.2.0.exe",
-      "sha256": "958c1e168070779d5a152f461455af25924dc345c2bb42220de44bc4f5dbe0cc"
+      "sha256": "9a1b7818bd53390b000c7e7e2ef511c03ac45eafabb98ddae62ba0eafd7716d0"
     }
   }
 }

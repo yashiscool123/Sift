@@ -7,8 +7,16 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$root = Split-Path -Parent $PSScriptRoot
+if ([string]::IsNullOrWhiteSpace($CertPath)) {
+    $localCert = Join-Path $root "signing\sift-codesign.pfx"
+    if (Test-Path $localCert) {
+        $CertPath = $localCert
+        if ([string]::IsNullOrWhiteSpace($CertPassword)) { $CertPassword = "sift-local" }
+    }
+}
 if ([string]::IsNullOrWhiteSpace($CertPath) -or -not (Test-Path $CertPath)) {
-    Write-Error "A code-signing certificate (.pfx) is required. Pass -CertPath or set SIFT_SIGN_CERT."
+    Write-Error "A code-signing certificate (.pfx) is required. Set SIFT_SIGN_CERT (and SIFT_CERT_PASSWORD)."
     exit 1
 }
 $files = @()
@@ -49,10 +57,19 @@ if ($signtool) {
     $failed = $false
     foreach ($file in $files) {
         Write-Host "Signing: $file"
-        $result = Set-AuthenticodeSignature -FilePath $file -Certificate $cert -HashAlgorithm SHA256 -TimestampServer $TimestampUrl
-        Write-Host "Status: $($result.Status) $($result.StatusMessage)"
-        if ($result.Status -ne "Valid") { $failed = $true }
+        # No timestamp server here: offline builds cannot reach it reliably.
+        $result = Set-AuthenticodeSignature -FilePath $file -Certificate $cert -HashAlgorithm SHA256
+        if (-not $result.SignerCertificate) {
+            Write-Host "Status: $($result.Status) $($result.StatusMessage)"
+            $failed = $true
+        } elseif ($result.Status -ne "Valid") {
+            # A self-signed certificate gives UntrustedRoot/UnknownError even when the signature is valid.
+            Write-Warning "Signature present but not trusted on this PC ($($result.Status)). Install the certificate as trusted or use a trusted certificate for public releases."
+            Write-Host "Status: $($result.Status) $($result.StatusMessage)"
+        } else {
+            Write-Host "Status: $($result.Status)"
+        }
     }
-    if ($failed) { Write-Error "One or more files were not signed with a valid signature."; exit 1 }
+    if ($failed) { Write-Error "One or more files were not signed."; exit 1 }
 }
 Write-Host "Signing complete for $($files.Count) file(s)."

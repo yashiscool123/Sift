@@ -12,6 +12,7 @@ param(
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $publishDir = Join-Path $root "build\sift-win"
+$publishRoot = Join-Path $root "publish\windows\x64"
 
 if ([string]::IsNullOrWhiteSpace($Version)) {
     $issText = Get-Content (Join-Path $root "installer\sift.iss") -Raw
@@ -61,7 +62,8 @@ $iscc = $InnoSetupPath
 if ([string]::IsNullOrWhiteSpace($iscc)) {
     $candidates = @(
         "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
-        "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+        "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+        (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe")
     )
     $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
     if (-not $iscc) {
@@ -78,14 +80,26 @@ if (-not $iscc -or -not (Test-Path $iscc)) {
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed." }
 $installer = Join-Path $root "build\installer\SiftSetup-$Version.exe"
 if (-not (Test-Path $installer)) { throw "Expected installer was not created: $installer" }
-Write-Host "Installer created: $installer"
 
-if ($env:SIFT_SIGN_CERT) {
-    & (Join-Path $PSScriptRoot "sign.ps1") -Path $installer -CertPath $env:SIFT_SIGN_CERT
-    if ($LASTEXITCODE -ne 0) { throw "Installer signing failed." }
-} else {
-    Write-Host "Installer is unsigned. Set SIFT_SIGN_CERT (and SIFT_CERT_PASSWORD) and run scripts\sign.ps1 to sign it."
-}
+# Every published Windows file is signed. A missing certificate stops the build.
+& (Join-Path $PSScriptRoot "sign.ps1") -Path $installer
+if ($LASTEXITCODE -ne 0) { throw "Installer signing failed." }
+Write-Host "Installer created and signed: $installer"
+
+# Stage the release folder: publish\windows\x64 with the installer, app files and zip.
+$appDir = Join-Path $publishRoot "Sift-Windows-$Version"
+if (Test-Path $publishRoot) { Remove-Item $publishRoot -Recurse -Force }
+New-Item -ItemType Directory -Force -Path $appDir | Out-Null
+Copy-Item (Join-Path $publishDir "*") $appDir -Recurse -Force
+Copy-Item $installer $publishRoot -Force
+
+$appFiles = Get-ChildItem $appDir -Recurse -File | Where-Object { $_.Extension -in ".exe", ".dll" } | ForEach-Object { $_.FullName }
+& (Join-Path $PSScriptRoot "sign.ps1") -Path $appFiles
+if ($LASTEXITCODE -ne 0) { throw "Application signing failed." }
+
+$zip = Join-Path $publishRoot "Sift-Windows-$Version.zip"
+Compress-Archive -Path $appDir -DestinationPath $zip -CompressionLevel Optimal -Force
+if (-not (Test-Path $zip)) { throw "Zip was not created: $zip" }
 
 $installerName = Split-Path $installer -Leaf
 $sha256 = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -120,5 +134,6 @@ $feed = [ordered]@{
 $json = $feed | ConvertTo-Json -Depth 6
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllText($feedPath, $json + [Environment]::NewLine, $utf8NoBom)
-[System.IO.File]::WriteAllText((Join-Path $root "build\installer\windows-update.json"), $json + [Environment]::NewLine, $utf8NoBom)
+[System.IO.File]::WriteAllText((Join-Path $publishRoot "windows-update.json"), $json + [Environment]::NewLine, $utf8NoBom)
 Write-Host "Update feed entry written for channel '$Channel': $feedPath"
+Write-Host "Published Windows files to $publishRoot"

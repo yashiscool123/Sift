@@ -40,13 +40,37 @@ The APK set per module is `BlockAds_<version>_github-<abi>-release.apk` for
 `blockadstv` mirrors it with `BlockAdsTV_`. The AABs are
 `app-store-release.aab` and `blockadstv-store-release.aab`.
 
+## Published builds folder
+
+The project root is `Sift/`. All local release outputs go under `publish/`, split by OS and platform:
+
+```text
+publish/
+├─ android/
+│  ├─ phone/    phone release APKs (github, fdroid, store) and app-store-release.aab
+│  ├─ tv/       Android TV release APKs and blockadstv-store-release.aab
+│  └─ tunnel/   tunnel.aar
+└─ windows/
+   └─ x64/      SiftSetup-0.2.0.exe, Sift-Windows-0.2.0.zip,
+                Sift-Windows-0.2.0/ (app files with dependencies), windows-update.json
+```
+
+Only `publish/README.md` is committed; the binaries are ignored by Git. `scripts/publish-android.sh` copies the Android release APKs, AABs and `tunnel.aar` into `publish/android/` and stops when any APK is not signed.
+
+## Signing rules
+
+Every APK and installer file must be signed.
+
+- **Android release builds**: need `key.properties` and the keystore it names (default `release.jks`). Both stay local and are not committed. `:app` and `:blockadstv` stop the build when a release task runs without them. Debug builds use the local Android debug key.
+- **Windows installer and app files**: `scripts/build-installer.ps1` calls `scripts/sign.ps1` for the installer and every `.exe`/`.dll` in the app folder, and stops when no certificate is found. Set `SIFT_SIGN_CERT` and `SIFT_CERT_PASSWORD` to a trusted code-signing certificate for public releases. For local builds it uses the self-signed `signing\sift-codesign.pfx` made by `build\new-codesign-cert.ps1` (not committed). Windows does not trust this certificate, so SmartScreen warns on first run.
+
 ## Windows desktop release
 
-The tag workflow builds Android and Android TV artifacts. To publish Sift for Windows, run `scripts/build-installer.ps1` on Windows with Inno Setup 6 installed. The script reads `MyAppVersion` from `installer/sift.iss` (or use `-Version 0.2.0`), accepts `-Channel stable|beta|nightly` and `-Tag <tag>`, builds `SiftSetup-<version>.exe`, signs it when `SIFT_SIGN_CERT` is set, and writes the matching entry to `windows-update.json` and `build/installer/windows-update.json`. The feed entry includes the installer URL and its SHA-256 hash.
+The tag workflow builds Android and Android TV artifacts. To publish Sift for Windows, run `scripts/build-installer.ps1` on Windows with Inno Setup 6 installed. The script reads `MyAppVersion` from `installer/sift.iss` (or use `-Version 0.2.0`), accepts `-Channel stable|beta|nightly` and `-Tag <tag>`, builds `SiftSetup-<version>.exe`, signs it and the app files, and writes `publish\windows\x64\` with the signed installer, the `Sift-Windows-<version>\` app folder, its zip and `windows-update.json`. It also writes the matching entry to the root `windows-update.json`. The feed entry includes the installer URL and its SHA-256 hash.
+
+Use a `win-<version>` tag for Windows releases (for example `win-0.2.0`). A `v<version>` tag starts the Android tag workflow, which would add Android files to that release.
 
 Publish the installer asset on the GitHub Release for the tag, then commit and push the updated `windows-update.json` to `main`. The Windows update checker reads `https://raw.githubusercontent.com/yashiscool123/Sift/main/windows-update.json` first, channel by channel (`stable`, `beta`, `nightly`), and falls back to the GitHub releases API when the feed is unavailable or has no entry for that channel. Set `SIFT_UPDATE_FEED_URL` to test another feed URL. Check that the release asset name and tag in the feed match the uploaded asset; use the script output instead of editing the hash by hand.
-
-When `ISCC.exe` is not installed, run `dotnet publish src/Sift.Desktop/Sift.Desktop.csproj -c Release -o build/sift-win`, build/copy `Sift.Admin`, `Sift.Service` and `sift-engine.exe` as the script does, zip `build/sift-win`, and attach the zip to the GitHub Release with `gh release upload <tag> <zip> --clobber`. Also add or update the feed entry by hand if an installer is not built. Do not claim the installer was signed or compiled unless that step really ran.
 
 ## Repository configuration
 

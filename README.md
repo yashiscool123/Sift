@@ -4,7 +4,7 @@
   <p><strong>Sift</strong> is a free, open-source ad blocker for Android, Android TV, and Windows.</p>
 <p>It blocks ads, trackers, and malware system-wide using local VPN-based DNS filtering — no root required, no data collection.</p>
 <p>Built with Jetpack Compose and Material 3 on Android and Android TV, and WPF on Windows, with a milky glass look and glossy labels.</p>
-<p>Current release: <strong>v8.5.0</strong> (<code>app.pwhs.blockads</code>). Sift for Windows is <strong>v0.2.0</strong>.</p>
+<p>Current release: <strong>v8.6.0</strong> (<code>app.pwhs.blockads</code>). Sift for Windows is <strong>v0.2.0</strong>.</p>
 <p><em>A fork of <a href="https://github.com/pass-with-high-score/blockads-android">pass-with-high-score/blockads-android</a>, baselined at v7.2.2 and further developed by <a href="https://github.com/yashiscool123">yashiscool123</a>.</em></p>
   <br><br>
   <a href="https://github.com/yashiscool123/Sift/releases">
@@ -182,19 +182,29 @@ improve the app.
    ./gradlew :app:assembleDebug
    ./gradlew :blockadstv:assembleDebug
    ./gradlew :app:lintFdroidDebug :blockadstv:lintFdroidDebug
-   ./gradlew bundleRelease   # requires signing key
+   ./gradlew :app:assembleGithubRelease :blockadstv:assembleGithubRelease   # needs signing key
    ```
+   Release builds must be signed. Put `key.properties` and the keystore it names (default `release.jks`) in the project root; release tasks stop when they are missing. Both files stay local and are not committed.
 
 6. Build and test the Windows app (optional, .NET 10):
    ```bash
    dotnet build Sift.slnx
    dotnet test tests/Sift.Core.Tests/Sift.Core.Tests.csproj
    dotnet run --project src/Sift.Desktop
-   dotnet publish src/Sift.Desktop/Sift.Desktop.csproj -c Release -o build/sift-win
    ```
-   The script `scripts/build-installer.ps1` publishes the app, builds `Sift.Admin`/`Sift.Service` and compiles the Inno Setup installer when ISCC.exe is installed:
+   The script `scripts/build-installer.ps1` publishes the app, builds `Sift.Admin`/`Sift.Service`, compiles the Inno Setup 6 installer, signs the installer and app files, and writes the result to `publish/windows/x64/`:
    ```powershell
-   ./scripts/build-installer.ps1
+   ./scripts/build-installer.ps1 -Version 0.2.0 -Channel stable -Tag win-0.2.0
+   ```
+   Inno Setup 6 is required (ISCC.exe on PATH, in Program Files or in `%LOCALAPPDATA%\Programs\Inno Setup 6`). Signing is required: set `SIFT_SIGN_CERT` and `SIFT_CERT_PASSWORD` for a trusted certificate, or let the script use the local self-signed `signing\sift-codesign.pfx`. A self-signed certificate is not trusted by Windows, so SmartScreen warns on first run.
+
+### Published builds
+
+Release binaries live under `publish/`, split by OS and platform: `publish/android/phone`, `publish/android/tv`, `publish/android/tunnel` and `publish/windows/x64`. Git tracks only `publish/README.md`. Copy signed Android release files into `publish/android/` with:
+   ```bash
+   ./gradlew :app:assembleGithubRelease :app:assembleFdroidRelease :blockadstv:assembleGithubRelease :blockadstv:assembleFdroidRelease
+   ./gradlew --no-build-cache :app:bundleStoreRelease :blockadstv:bundleStoreRelease
+   ./scripts/publish-android.sh
    ```
 
 ---  

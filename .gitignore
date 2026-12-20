@@ -57,3 +57,11 @@ tests/**/obj/
 
 # Go helper build output
 native/**/bin/
+
+# Published release binaries (layout: publish/README.md)
+/publish/*
+!/publish/README.md
+
+# Local code-signing certificate
+/signing/
+*.pfx

@@ -66,9 +66,14 @@ android {
         }
     }
 
-    // Load signing config from key.properties (CI/CD)
+    // Load signing config from key.properties (CI/CD).
+    // Every release build must be signed: never fall back to an unsigned APK.
+    val isReleaseTask = gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) }
     val keyPropertiesFile = rootProject.file("key.properties")
     val useReleaseKeystore = keyPropertiesFile.exists()
+    if (isReleaseTask && !useReleaseKeystore) {
+        throw GradleException("Release builds must be signed: key.properties is missing. See docs/RELEASING.md.")
+    }
 
     if (useReleaseKeystore) {
         val keyProperties = Properties().apply {
@@ -78,7 +83,11 @@ android {
             create("release") {
                 val ksPath = keyProperties["storeFile"] as String
                 val ksFile = file(ksPath)
-                storeFile = if (ksFile.exists()) ksFile else rootProject.file(ksPath)
+                val resolvedKeystore = if (ksFile.exists()) ksFile else rootProject.file(ksPath)
+                if (isReleaseTask && !resolvedKeystore.exists()) {
+                    throw GradleException("Release builds must be signed: keystore not found at $ksPath. See docs/RELEASING.md.")
+                }
+                storeFile = resolvedKeystore
                 storePassword = keyProperties["storePassword"] as String
                 keyAlias = keyProperties["keyAlias"] as String
                 keyPassword = keyProperties["keyPassword"] as String
