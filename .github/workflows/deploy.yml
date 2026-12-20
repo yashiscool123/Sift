@@ -114,7 +114,9 @@ jobs:
           publish_legacy blockadstv SiftTV blockadstv-universal-release.apk
 
       - name: Build Store AAB
-        run: ./gradlew :app:bundleStoreRelease :blockadstv:bundleStoreRelease
+        # Bypass the Gradle build cache: a cached KSP output once omitted
+        # AppDatabase_Impl from the phone bundle and crashed the release guard.
+        run: ./gradlew --no-build-cache :app:bundleStoreRelease :blockadstv:bundleStoreRelease
 
       # A release once shipped with Room's generated database class missing from
       # one flavour and crashed on Settings, so gate Play and the release assets
