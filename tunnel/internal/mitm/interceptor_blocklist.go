@@ -51,16 +51,17 @@ func (b *BlocklistInterceptor) OnRequest(req *http.Request) (bool, *http.Respons
 	if b.blocker != nil && reqHost != "" && reqHost != b.baseHostname {
 		if blocked, reason := checkDomainBlock(b.blocker, reqHost); blocked {
 			logMitmQuery(b.blocker, b.flow, reqHost, true, reason, 65)
+			const blockedBody = "Blocked by Sift"
 			resp := &http.Response{
 				StatusCode:    http.StatusForbidden,
 				ProtoMajor:    1,
 				ProtoMinor:    1,
-				ContentLength: 19,
+				ContentLength: int64(len(blockedBody)),
 				Header:        make(http.Header),
-				Body:          io.NopCloser(strings.NewReader("Blocked by Sift")),
+				Body:          io.NopCloser(strings.NewReader(blockedBody)),
 			}
 			resp.Header.Set("Connection", "keep-alive")
-			resp.Header.Set("Content-Length", "19")
+			resp.Header.Set("Content-Length", intToStr(len(blockedBody)))
 			return true, resp
 		}
 	}

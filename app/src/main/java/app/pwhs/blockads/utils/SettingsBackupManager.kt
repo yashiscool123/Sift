@@ -235,7 +235,14 @@ class SettingsBackupManager(
         filterRepo.loadCustomRules()
 
         // 4. Apply the restored auto-update frequency without an immediate network request.
-        FilterUpdateScheduler.scheduleFilterUpdate(context, appPrefs)
+        // A scheduler failure must not undo a completed restore.
+        try {
+            FilterUpdateScheduler.scheduleFilterUpdate(context, appPrefs)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Keep the restored data even when the scheduler is unavailable.
+        }
     }
 
     private suspend fun restoreLegacySettings(backup: SettingsBackup) {
