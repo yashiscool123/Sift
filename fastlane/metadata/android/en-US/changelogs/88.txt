@@ -1,0 +1,5 @@
+- New Sift S logo in About, loading screens, widgets and notifications
+- Internet checks try HTTPS/443 then HTTP/80, and stop stuck connections with no internet
+- Sift keeps its own traffic outside the VPN and tests the proxy or WireGuard path after connect
+- VPN connect guard, saved ML rules, crash issue reports and TV support links
+- Windows: WireGuard and OpenVPN profile import, ML rule learner and update feed
