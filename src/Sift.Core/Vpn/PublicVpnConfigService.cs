@@ -10,7 +10,8 @@ public sealed record PublicVpnConfigFetchResult(
     IReadOnlyList<VpnServer> Servers,
     string? Error,
     int SourcesOk,
-    int SourcesFailed);
+    int SourcesFailed,
+    int UnreachableCount = 0);
 
 /// <summary>Parses public .ovpn and WireGuard .conf text into VPN database entries.</summary>
 public static partial class PublicVpnConfigParser
@@ -184,11 +185,39 @@ public sealed class PublicVpnConfigService
         }
         if (openVpn.Error is not null) errors.Add(openVpn.Error);
 
+        var reachable = new List<VpnServer>();
+        var unreachable = 0;
+        if (servers.Count > 0)
+        {
+            using var gate = new SemaphoreSlim(8);
+            var probed = await Task.WhenAll(servers.Select(async server =>
+            {
+                await gate.WaitAsync(ct).ConfigureAwait(false);
+                try
+                {
+                    return await VpnServerScanner.ProbePublicConfigAsync(server, 3000, ct).ConfigureAwait(false);
+                }
+                finally
+                {
+                    gate.Release();
+                }
+            })).ConfigureAwait(false);
+            foreach (var server in probed)
+            {
+                if (server.IsOnline == true) reachable.Add(server);
+                else unreachable++;
+            }
+        }
+
         var failed = 1 - ok;
-        var error = servers.Count == 0
-            ? (errors.Count > 0 ? "Could not import public VPN configs: " + string.Join("; ", errors) : "No public VPN configs were found.")
+        var error = reachable.Count == 0
+            ? (errors.Count > 0
+                ? "Could not import public VPN configs: " + string.Join("; ", errors)
+                : unreachable > 0
+                    ? "All downloaded public VPN configs were unreachable."
+                    : "No public VPN configs were found.")
             : null;
-        return new PublicVpnConfigFetchResult(servers, error, ok, failed);
+        return new PublicVpnConfigFetchResult(reachable, error, ok, failed, unreachable);
     }
 
     private static async Task<(List<VpnServer> Servers, string? Error)> FetchAutoOvpnAsync(CancellationToken ct)

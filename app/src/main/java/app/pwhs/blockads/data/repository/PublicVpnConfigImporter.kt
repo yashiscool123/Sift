@@ -9,10 +9,18 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.Socket
 
 @Serializable
 data class PublicConfigFile(
@@ -107,12 +115,53 @@ class PublicVpnConfigImporter(private val client: HttpClient) {
         const val AUTO_OVPN_SOURCE = "9xN/auto-ovpn"
         const val AUTO_OVPN_CONTENTS_URL = "https://api.github.com/repos/9xN/auto-ovpn/contents/configs"
         const val MAX_OVPN_FILES = 30
+        private const val PROBE_TIMEOUT_MS = 3000
     }
 
     suspend fun fetch(): List<VpnServerEntry> {
         val results = mutableListOf<VpnServerEntry>()
         fetchAutoOvpn(results)
-        return results
+        return probeReachable(results)
+    }
+
+    private suspend fun probeReachable(entries: List<VpnServerEntry>): List<VpnServerEntry> = coroutineScope {
+        entries.map { entry ->
+            async(Dispatchers.IO) { probeEntry(entry) }
+        }.awaitAll().filterNotNull()
+    }
+
+    private fun probeEntry(entry: VpnServerEntry): VpnServerEntry? {
+        val latency = tcpProbe(entry.host, entry.port)
+            ?: tcpProbe(entry.host, 443)
+            ?: icmpProbe(entry.host)
+            ?: return null
+        val now = System.currentTimeMillis()
+        return entry.copy(
+            isOnline = true,
+            latencyMs = latency,
+            lastCheckedMs = now,
+            notes = entry.notes + " · Reachable (${latency} ms)",
+            updatedAt = now
+        )
+    }
+
+    private fun tcpProbe(host: String, port: Int): Long? {
+        val started = System.nanoTime()
+        return try {
+            Socket().use { socket ->
+                socket.connect(InetSocketAddress(host, port), PROBE_TIMEOUT_MS)
+                ((System.nanoTime() - started) / 1_000_000L).coerceAtLeast(1L)
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun icmpProbe(host: String): Long? = try {
+        val address = InetAddress.getByName(host)
+        if (address.isReachable(PROBE_TIMEOUT_MS)) PROBE_TIMEOUT_MS.toLong() else null
+    } catch (_: Exception) {
+        null
     }
 
     private suspend fun fetchAutoOvpn(results: MutableList<VpnServerEntry>) {

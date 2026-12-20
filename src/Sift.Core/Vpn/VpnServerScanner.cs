@@ -42,6 +42,10 @@ public static class VpnServerScanner
     public static async Task<VpnServer> ScanOneAsync(VpnServer server, int timeoutMs = DefaultTimeoutMs, int probePort = 443, CancellationToken ct = default)
     {
         var updated = Clone(server);
+        if (server.IsPublicConfig)
+        {
+            return await ProbePublicConfigAsync(server, timeoutMs, ct).ConfigureAwait(false);
+        }
         if (server.IsImportedProfile)
         {
             updated.CatalogNote = "";
@@ -68,6 +72,62 @@ public static class VpnServerScanner
             true when tcp is not null => $"TCP {probePort} open ({tcp} ms)",
             true => $"ICMP reply ({ping} ms)",
             _ => $"No reply on TCP {probePort} or ICMP",
+        };
+        return updated;
+    }
+
+    /// <summary>Checks that a public .ovpn / .conf endpoint answers on its port, TCP 443, or ICMP.</summary>
+    public static async Task<VpnServer> ProbePublicConfigAsync(VpnServer server, int timeoutMs = 3000, CancellationToken ct = default)
+    {
+        var updated = Clone(server);
+        updated.CatalogNote = "";
+        updated.LastCheckedUtc = DateTimeOffset.UtcNow;
+        var host = server.OpenVpnRemote.Length > 0 ? server.OpenVpnRemote : server.HostName;
+        if (server.WireGuardConfig.Length > 0)
+        {
+            host = server.HostName;
+            var cut = host.LastIndexOf(':');
+            if (cut > 0) host = host[..cut];
+        }
+        host = host.Trim('[', ']');
+        var port = server.OpenVpnPort > 0
+            ? server.OpenVpnPort
+            : int.TryParse(server.HostName[(server.HostName.LastIndexOf(':') + 1)..], out var parsed) ? parsed : 1194;
+        IPAddress? ip = IPAddress.TryParse(host, out var literal) ? literal : null;
+        if (ip is null)
+        {
+            try
+            {
+                var addresses = await System.Net.Dns.GetHostAddressesAsync(host, ct).ConfigureAwait(false);
+                ip = addresses.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork) ?? addresses.FirstOrDefault();
+            }
+            catch (Exception ex) when (ex is SocketException or ArgumentException or OperationCanceledException)
+            {
+                ip = null;
+            }
+        }
+        if (ip is null)
+        {
+            updated.IsOnline = false;
+            updated.LatencyMs = null;
+            updated.ScanNote = "Host did not resolve";
+            return updated;
+        }
+        var tcp = await TcpProbeAsync(ip, port, timeoutMs, ct).ConfigureAwait(false);
+        var usedPort = port;
+        if (tcp is null && port != 443)
+        {
+            tcp = await TcpProbeAsync(ip, 443, timeoutMs, ct).ConfigureAwait(false);
+            usedPort = 443;
+        }
+        var ping = await IcmpProbeAsync(ip, timeoutMs, ct).ConfigureAwait(false);
+        updated.IsOnline = tcp is not null || ping is not null;
+        updated.LatencyMs = tcp ?? ping;
+        updated.ScanNote = updated.IsOnline switch
+        {
+            true when tcp is not null => $"Reachable · TCP {usedPort} open ({tcp} ms)",
+            true => $"Reachable · ICMP reply ({ping} ms)",
+            _ => $"Dead · no reply on TCP {port} or ICMP",
         };
         return updated;
     }

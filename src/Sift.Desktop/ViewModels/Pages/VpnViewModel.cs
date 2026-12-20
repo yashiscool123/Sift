@@ -73,7 +73,7 @@ public sealed partial class VpnViewModel : PageViewModel
     public IReadOnlyList<string> ProtocolChoices { get; } = ["Auto", "MS-SSTP", "L2TP/IPsec", "OpenVPN", "WireGuard", "SoftEther SSL-VPN"];
     public bool IsEmpty => Servers.Count == 0 && !IsBusy;
     public string Disclaimer => "DISCLAIMER: When you connect to a VPN server, all data you send and receive — browsing activity, IP address, DNS queries and other traffic that is not blocked — is shared with that VPN server and its operator. Free public VPN servers are often run by unknown third parties and can read or log your traffic. Use them only for non-sensitive traffic, and never for banking, passwords or private accounts.";
-    public string HowItWorks => "Sift downloads the live list of free public VPN Gate servers (University of Tsukuba), saves them in a local VPN server database, and scans each server for reachability and latency. Import public configs downloads public OpenVPN (.ovpn) and WireGuard (.conf) files from third-party GitHub lists and adds them to the same database. Refresh and Scan all offer to purge non-working servers from the database after your confirmation. Import profile adds local WireGuard (.conf) or OpenVPN (.ovpn) files; these stay on this PC and are not removed by refresh or purge. Use a self-contained profile with inline keys or certificates. Connect picks the first protocol the server offers that this PC can use: MS-SSTP or L2TP/IPsec through the built-in Windows VPN client (username vpn, password vpn; L2TP also uses pre-shared key vpn), OpenVPN through openvpn.exe when installed, WireGuard through wireguard.exe when installed, and SoftEther SSL-VPN through vpncmd.exe when installed. When connected, all Windows internet traffic goes through the full-tunnel VPN and is shared with the VPN server. Sift checks internet access through the tunnel and compares the public IP before and after connect.";
+    public string HowItWorks => "Sift downloads the live list of free public VPN Gate servers (University of Tsukuba), saves them in a local VPN server database, and scans each server for reachability and latency. Import public configs downloads public OpenVPN (.ovpn) files from the third-party GitHub list 9xN/auto-ovpn, checks that each server is reachable, and adds only reachable ones to the same database. Refresh and Scan all offer to purge non-working servers from the database after your confirmation. Import profile adds local WireGuard (.conf) or OpenVPN (.ovpn) files; these stay on this PC and are not removed by refresh or purge. Use a self-contained profile with inline keys or certificates. Connect picks the first protocol the server offers that this PC can use: MS-SSTP or L2TP/IPsec through the built-in Windows VPN client (username vpn, password vpn; L2TP also uses pre-shared key vpn), OpenVPN through openvpn.exe when installed, WireGuard through wireguard.exe when installed, and SoftEther SSL-VPN through vpncmd.exe when installed. When connected, all Windows internet traffic goes through the full-tunnel VPN and is shared with the VPN server. Sift checks internet access through the tunnel and compares the public IP before and after connect.";
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();
 
@@ -134,6 +134,8 @@ public sealed partial class VpnViewModel : PageViewModel
             }
             var added = 0;
             var replaced = 0;
+            var fetchedIds = result.Servers.Select(s => s.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var removedDead = _all.RemoveAll(s => s.IsPublicConfig && !fetchedIds.Contains(s.Id));
             foreach (var server in result.Servers)
             {
                 var index = _all.FindIndex(s => s.Id == server.Id);
@@ -148,9 +150,10 @@ public sealed partial class VpnViewModel : PageViewModel
             }
             ApplyFilter();
             UpdateCatalogNote();
-            ScanNote = $"Public configs: {added} added, {replaced} updated from third-party GitHub lists · {DateTime.Now:HH:mm}";
+            var deadNote = result.UnreachableCount + removedDead > 0 ? $" · {result.UnreachableCount + removedDead} dead removed" : "";
+            ScanNote = $"Public configs: {added} added, {replaced} updated, reachable only{deadNote} · {DateTime.Now:HH:mm}";
             var failed = result.SourcesFailed > 0 ? $" {result.SourcesFailed} source(s) failed." : "";
-            Host.ShowSnackbar($"Imported {result.Servers.Count} public VPN config(s). Traffic is shared with the VPN server when connected.{failed}");
+            Host.ShowSnackbar($"Imported {result.Servers.Count} reachable public VPN config(s).{deadNote}. Traffic is shared with the VPN server when connected.{failed}");
         }
         finally
         {

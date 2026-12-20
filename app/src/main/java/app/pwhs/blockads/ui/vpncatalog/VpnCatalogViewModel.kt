@@ -154,7 +154,7 @@ class VpnCatalogViewModel(
             error.value = null
             repository.refreshFromPublicConfigs().fold(
                 onSuccess = {
-                    message.value = "Imported $it public VPN config(s). Traffic is shared with the VPN server when connected."
+                    message.value = "Imported $it reachable public VPN config(s). Dead servers were removed. Traffic is shared with the VPN server when connected."
                 },
                 onFailure = { error.value = it.message ?: "Failed to import public VPN configs" }
             )

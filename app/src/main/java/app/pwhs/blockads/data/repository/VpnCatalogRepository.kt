@@ -203,6 +203,10 @@ class VpnCatalogRepository(
                 val old = existing[entry.id]
                 if (old != null) entry.copy(createdAt = old.createdAt, updatedAt = now) else entry
             }
+            val mergedIds = merged.map { it.id }.toSet()
+            existing.values
+                .filter { it.source.startsWith("public:") && it.id !in mergedIds }
+                .forEach { dao.deleteById(it.id) }
             dao.upsertAll(merged)
             merged.size
         }
