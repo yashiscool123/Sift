@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
 import java.text.SimpleDateFormat
 import java.util.Date
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,11 +72,10 @@ fun TailscalePeerDetailSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(
+    ModalBottomSheet(containerColor = Color.Transparent,
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        modifier = modifier
-    ) {
+        modifier = (modifier).milkyGlass(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -168,9 +168,8 @@ fun TailscalePeerDetailSheet(
 
             // IP Addresses Section
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                modifier = Modifier.fillMaxWidth()
-            ) {
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp))) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     val ipv4 = peer.ipv4 ?: peer.ips.firstOrNull { !it.contains(":") }
                     if (!ipv4.isNullOrEmpty()) {
@@ -202,9 +201,8 @@ fun TailscalePeerDetailSheet(
 
             // Connection & Route Details
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                modifier = Modifier.fillMaxWidth()
-            ) {
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp))) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     val osFormatted = TailscaleDeviceUtils.formatDeviceOs(peer.os)
                     if (osFormatted != "Unknown" && osFormatted.isNotBlank()) {
@@ -244,9 +242,8 @@ fun TailscalePeerDetailSheet(
 
             // Ping Probe Card
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                modifier = Modifier.fillMaxWidth()
-            ) {
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp))) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -328,9 +325,8 @@ fun TailscalePeerDetailSheet(
             // Send File (Taildrop) Card
             if (!peer.isSelf) {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                    modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp))) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()

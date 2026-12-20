@@ -176,7 +176,7 @@ public sealed partial class NavigationSettingsViewModel : PageViewModel
         set { if (value) SetPosition(NavigationPosition.Bottom); }
     }
 
-    public string SecondaryNote => "Auto uses Filter. The Proxy option shows a placeholder until proxy support arrives.";
+    public string SecondaryNote => "Auto uses Filter. The Proxy option shows the Proxy & VPN page.";
     public string PositionNote => "The bottom bar is always used in narrow windows.";
     public string ReduceMotionNote => "The interface does not animate in this build, so this setting has no visible effect yet.";
 

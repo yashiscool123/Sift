@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.milkyGlass
 
 private val ColorGreen = Color(0xFF10B981)
 private val ColorYellow = Color(0xFFF59E0B)
@@ -58,12 +59,10 @@ fun DnssecDetailsTab(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp)),
             shape = RoundedCornerShape(12.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-            )
-        ) {
+                containerColor = Color.Transparent)) {
             Column(modifier = Modifier.padding(14.dp)) {
                 // Header
                 Row(

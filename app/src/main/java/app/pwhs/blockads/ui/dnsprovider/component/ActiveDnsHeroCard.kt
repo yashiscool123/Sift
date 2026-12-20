@@ -39,6 +39,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
+import app.pwhs.blockads.ui.component.milkyGlassButton
 import app.pwhs.shared.data.entities.DnsProtocol
 
 @Composable
@@ -63,12 +66,11 @@ fun ActiveDnsHeroCard(
         DnsProtocol.PLAIN -> Triple("Plain UDP", Icons.Default.Wifi, MaterialTheme.colorScheme.outline)
     }
 
+    val cardShape = RoundedCornerShape(16.dp)
     Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        )
+        modifier = modifier.fillMaxWidth().milkyGlass(cardShape),
+        shape = cardShape,
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             // Header Row: Active indicator + Title
@@ -123,9 +125,9 @@ fun ActiveDnsHeroCard(
             // Provider Name
             Text(
                 text = providerName.ifBlank { stringResource(R.string.dns_custom_title) },
-                style = MaterialTheme.typography.titleLarge,
+                style = glossyTextStyle(MaterialTheme.typography.titleLarge),
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = Color.Unspecified,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -180,7 +182,12 @@ fun ActiveDnsHeroCard(
 
             androidx.compose.material3.OutlinedButton(
                 onClick = onTestDnsLeak,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .milkyGlassButton(
+                        RoundedCornerShape(10.dp),
+                        MaterialTheme.colorScheme.surfaceVariant,
+                    ),
                 shape = RoundedCornerShape(10.dp)
             ) {
                 Icon(
@@ -206,7 +213,12 @@ fun ActiveDnsHeroCard(
                 androidx.compose.material3.OutlinedButton(
                     onClick = onBenchmarkAll,
                     enabled = !isBenchmarking,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .milkyGlassButton(
+                            RoundedCornerShape(10.dp),
+                            MaterialTheme.colorScheme.surfaceVariant,
+                        ),
                     shape = RoundedCornerShape(10.dp)
                 ) {
                     if (isBenchmarking) {

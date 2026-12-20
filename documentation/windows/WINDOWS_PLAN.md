@@ -1,10 +1,12 @@
-# Windows Application Plan — Stage 1
+# Windows Application Plan
 
-**Status: proposed. Awaiting your approval. No Windows application code has been written.**
+**Status: approved and implemented through Stage 8 plus the remainder feature batch. Sift for Windows is version 0.2.0. This document is kept as the original design plan.**
 
-This plan turns the Android phone app (BlockAds 8.4.0) into a Windows desktop application that keeps the Android layout, visual identity, and workflows where Windows allows, and clearly states every item that cannot be equivalent.
+Current features, test results and limits are in [`README.md`](README.md) and [`../../ImplementationPlan.md`](../../ImplementationPlan.md). Items that this plan deferred, such as backup format compatibility, trusted networks and an update check, are now implemented or listed as honest limits in the current README.
 
-Related documents: [`FEATURE_INVENTORY.md`](FEATURE_INVENTORY.md) · [`SCREEN_MAP.md`](SCREEN_MAP.md) · [`ASSUMPTIONS.md`](ASSUMPTIONS.md)
+This plan turns the Android phone app into a Windows desktop application that keeps the Android layout, visual identity, and workflows where Windows allows, and clearly states every item that cannot be equivalent.
+
+Related documents: [`README.md`](README.md) · [`FEATURE_INVENTORY.md`](FEATURE_INVENTORY.md) · [`SCREEN_MAP.md`](SCREEN_MAP.md) · [`ASSUMPTIONS.md`](ASSUMPTIONS.md)
 
 ---
 

@@ -1,5 +1,6 @@
 package app.pwhs.blockads.ui.appearance.component
 
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import android.graphics.ComposeShader
 import android.graphics.LinearGradient
 import android.graphics.Paint
@@ -66,7 +67,7 @@ fun ColorPickerDialog(
     }
 
     AlertDialog(
-        containerColor = MaterialTheme.colorScheme.background,
+        modifier = Modifier.milkyGlassDialog(), containerColor = Color.Transparent ,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.custom_color_title)) },
         text = {

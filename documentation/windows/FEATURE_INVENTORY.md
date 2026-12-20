@@ -1,6 +1,6 @@
 # Feature and Screen Inventory — Windows Port Baseline
 
-Stage 1 reference inventory for the Windows version of the Android app. No Windows application code has been written yet.
+**Historical Stage 1 reference inventory for the Windows version of the Android app. The current Windows feature list is in [`README.md`](README.md), and the implementation status is in [`../../ImplementationPlan.md`](../../ImplementationPlan.md).**
 
 ## Reference and evidence
 

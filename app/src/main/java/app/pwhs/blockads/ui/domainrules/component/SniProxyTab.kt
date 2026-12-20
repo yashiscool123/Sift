@@ -52,6 +52,7 @@ import app.pwhs.blockads.R
 import app.pwhs.blockads.data.model.SniProxyRule
 import app.pwhs.blockads.data.model.SniProxyRuleCodec
 import app.pwhs.blockads.ui.domainrules.InstalledAppOption
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @Composable
 fun SniProxyTab(
@@ -174,9 +175,9 @@ private fun SniProxyRuleCard(
 
     Card(
         onClick = onClick,
-        modifier = Modifier
+        modifier = (Modifier
             .fillMaxWidth()
-            .alpha(if (rule.enabled) 1f else 0.72f),
+            .alpha(if (rule.enabled) 1f else 0.72f)).milkyGlass(RoundedCornerShape(18.dp)),
         shape = RoundedCornerShape(18.dp),
         border = BorderStroke(
             width = 1.dp,
@@ -187,9 +188,7 @@ private fun SniProxyRuleCard(
             }
         ),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
-    ) {
+            containerColor = Color.Transparent)) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -56,6 +57,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.pwhs.blockads.R
 import app.pwhs.blockads.data.remote.dnsleak.DnsLeakAnalyzeResponse
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
+import app.pwhs.blockads.ui.component.milkyGlassButton
 
 private val ColorGreen = Color(0xFF10B981)
 private val ColorRed = Color(0xFFEF4444)
@@ -80,7 +84,8 @@ fun DnsLeakTestBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        modifier = modifier
+        modifier = modifier.milkyGlass(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)),
+        containerColor = Color.Transparent
     ) {
         Column(
             modifier = Modifier
@@ -114,7 +119,7 @@ fun DnsLeakTestBottomSheet(
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = stringResource(R.string.dns_leak_test_title),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = glossyTextStyle(MaterialTheme.typography.titleMedium),
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -156,8 +161,17 @@ fun DnsLeakTestBottomSheet(
                     Spacer(modifier = Modifier.height(20.dp))
                     Button(
                         onClick = onStartTest,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .milkyGlassButton(
+                                RoundedCornerShape(12.dp),
+                                MaterialTheme.colorScheme.primary,
+                            ),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.Transparent,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
                     ) {
                         Text(stringResource(R.string.dns_leak_test_btn))
                     }
@@ -387,9 +401,14 @@ private fun ErrorView(
     onRetry: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .milkyGlass(
+                RoundedCornerShape(12.dp),
+                borderHighlight = MaterialTheme.colorScheme.error.copy(alpha = 0.6f),
+            ),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
@@ -398,7 +417,17 @@ private fun ErrorView(
                 color = MaterialTheme.colorScheme.onErrorContainer
             )
             Spacer(modifier = Modifier.height(12.dp))
-            Button(onClick = onRetry) {
+            Button(
+                onClick = onRetry,
+                modifier = Modifier.milkyGlassButton(
+                    RoundedCornerShape(10.dp),
+                    MaterialTheme.colorScheme.primary,
+                ),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+            ) {
                 Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(stringResource(R.string.dns_leak_retest))

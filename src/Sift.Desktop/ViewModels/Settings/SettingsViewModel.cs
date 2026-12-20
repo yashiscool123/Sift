@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Sift.Core.Dns;
 using Sift.Core.Models;
+using Sift.Desktop.Services;
 using Sift.Desktop.ViewModels.Overlays;
 using Sift.Desktop.ViewModels.Pages;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,6 +14,9 @@ public sealed partial class SettingsViewModel : PageViewModel
     private SettingsNavItem? _dnsRow;
     private SettingsActionItem? _dnsResponseRow;
     private SettingsNavItem? _mlRow;
+    private SettingsActionItem? _frequencyRow;
+    private SettingsActionItem? _retentionRow;
+    private SettingsActionItem? _updateChannelRow;
 
     [ObservableProperty]
     private PageViewModel? _detail;
@@ -28,7 +32,7 @@ public sealed partial class SettingsViewModel : PageViewModel
     }
 
     public ObservableCollection<SettingsItem> Items { get; } = [];
-    public string Footer => "Sift v0.1.0 · Local test build";
+    public string Footer => $"Sift v{AppVersion.Display}";
     public bool IsListVisible => State.IsWide || Detail is null;
     public bool IsDetailVisible => Detail is not null;
     public bool ShowCompactBack => Detail is not null && !State.IsWide;
@@ -52,6 +56,13 @@ public sealed partial class SettingsViewModel : PageViewModel
         if (_dnsRow is not null) _dnsRow.Subtitle = DnsSubtitle();
         if (_dnsResponseRow is not null) _dnsResponseRow.TrailingText = DnsResponseLabel();
         if (_mlRow is not null) _mlRow.Subtitle = MlSubtitle();
+        if (_frequencyRow is not null) _frequencyRow.TrailingText = Settings.FilterUpdateFrequency;
+        if (_retentionRow is not null)
+        {
+            _retentionRow.TrailingText = RetentionLabel();
+            _retentionRow.Subtitle = $"Keep logs for {RetentionLabel()}";
+        }
+        if (_updateChannelRow is not null) _updateChannelRow.TrailingText = Settings.UpdateChannel;
     }
 
     private string DnsSubtitle() => DnsProviderCatalog.Get(Settings.DnsProviderId).Name;
@@ -103,10 +114,10 @@ public sealed partial class SettingsViewModel : PageViewModel
             "Android automation intents have no Windows equivalent. This feature is not included."));
 
         Items.Add(new SettingsHeaderItem("Applications"));
-        Items.Add(Unavailable(Glyphs.Rules, Palette.Blue, "App Management",
-            "Per-app usage reports need network attribution on Windows. They arrive with the firewall stage or are listed as a gap."));
-        Items.Add(Unavailable(Glyphs.Lock, Palette.Teal, "Trusted networks",
-            "Trusted network auto-pause arrives with system protection. Windows can require location permission to read the Wi-Fi name."));
+        Items.Add(Nav(Glyphs.Rules, Palette.Blue, "App Management", "Installed apps and honest usage limits",
+            () => new AppManagementViewModel(Host, State)));
+        Items.Add(Nav(Glyphs.Lock, Palette.Teal, "Trusted networks", "Pause local test on trusted Wi-Fi",
+            () => new TrustedNetworksViewModel(Host, State)));
         Items.Add(Toggle(Glyphs.Check, Palette.Green, "Exclude LAN Traffic", "Keep local network traffic out of filtering when the engine runs.",
             () => Settings.ExcludeLanTraffic, v => Settings.ExcludeLanTraffic = v));
 
@@ -115,9 +126,9 @@ public sealed partial class SettingsViewModel : PageViewModel
             null, () => Host.SelectTab(TabKind.Filter)));
         Items.Add(Toggle(Glyphs.Refresh, Palette.Green, "Enable auto-update", "Update filter lists on a schedule when lists exist.",
             () => Settings.FilterAutoUpdate, v => Settings.FilterAutoUpdate = v));
-        Items.Add(new SettingsActionItem(Glyphs.Info, Palette.Orange, "Update frequency", Settings.FilterUpdateFrequency,
-            new CommunityToolkit.Mvvm.Input.RelayCommand(() => Info("Update frequency",
-                "Frequency options are not included in this build. No list is downloaded."))));
+        _frequencyRow = new SettingsActionItem(Glyphs.Info, Palette.Orange, "Update frequency",
+            "How often saved filter lists update", new CommunityToolkit.Mvvm.Input.RelayCommand(OpenFrequency), Settings.FilterUpdateFrequency);
+        Items.Add(_frequencyRow);
         Items.Add(Nav(Glyphs.Globe, Palette.Purple, "GeoIP Database", "Country lookup for Traffic Destinations",
             () => new GeoIpViewModel(Host, State)));
 
@@ -141,33 +152,28 @@ public sealed partial class SettingsViewModel : PageViewModel
         Items.Add(Toggle(Glyphs.Logs, Palette.Orange, "Local Debug Logging", "Keep a local debug log for diagnostics.",
             () => Settings.LocalDebugLogging, v => Settings.LocalDebugLogging = v));
         Items.Add(new SettingsActionItem(Glyphs.Download, Palette.Blue, "Export Local Logs",
-            new CommunityToolkit.Mvvm.Input.RelayCommand(() => Info("Export local logs",
-                "Log export is not included in this build. Session logs are in memory only."))));
+            new CommunityToolkit.Mvvm.Input.RelayCommand(ExportLogs)));
 
         Items.Add(new SettingsHeaderItem("Data"));
         Items.Add(new SettingsActionItem(Glyphs.Download, Palette.Green, "Export",
-            new CommunityToolkit.Mvvm.Input.RelayCommand(() => Info("Export settings",
-                "Backup export is not included in this build."))));
+            new CommunityToolkit.Mvvm.Input.RelayCommand(ExportBackup)));
         Items.Add(new SettingsActionItem(Glyphs.Download, Palette.Blue, "Import",
-            new CommunityToolkit.Mvvm.Input.RelayCommand(() => Info("Import settings",
-                "Backup import is not included in this build."))));
-        Items.Add(new SettingsActionItem(Glyphs.History, Palette.Orange, "Auto-delete old logs", $"Keep logs for {Settings.LogRetentionDays} days",
-            new CommunityToolkit.Mvvm.Input.RelayCommand(() => Info("Auto-delete old logs",
-                "Log retention is fixed for this build. Session logs are in memory only."))));
+            new CommunityToolkit.Mvvm.Input.RelayCommand(ImportBackup)));
+        _retentionRow = new SettingsActionItem(Glyphs.History, Palette.Orange, "Auto-delete old logs",
+            $"Keep logs for {RetentionLabel()}", new CommunityToolkit.Mvvm.Input.RelayCommand(OpenRetention), RetentionLabel());
+        Items.Add(_retentionRow);
         Items.Add(new SettingsActionItem(Glyphs.Delete, Palette.Red, "Clear logs", "Delete all query logs",
-            new CommunityToolkit.Mvvm.Input.RelayCommand(() => Info("Clear logs",
-                "Session logs are in memory only. Use Clear logs on the Logs page."))));
+            new CommunityToolkit.Mvvm.Input.RelayCommand(ClearLogs)));
         Items.Add(new SettingsActionItem(Glyphs.Refresh, Palette.Red, "Reset settings", "Restore all settings to their defaults",
             new CommunityToolkit.Mvvm.Input.RelayCommand(ConfirmReset)));
 
         Items.Add(new SettingsHeaderItem("About"));
         Items.Add(new SettingsActionItem(Glyphs.Refresh, Palette.Green, "Check for updates",
-            new CommunityToolkit.Mvvm.Input.RelayCommand(() => Info("Check for updates",
-                "Update checks are not included in this build. No update server was contacted."))));
-        Items.Add(new SettingsActionItem(Glyphs.Info, Palette.Blue, "Update channel", "Stable",
-            new CommunityToolkit.Mvvm.Input.RelayCommand(() => Info("Update channel",
-                "Stable is the only channel in this build."))));
-        Items.Add(Nav(Glyphs.Info, Palette.Purple, "About", "Version 0.1.0 · Local test build", () => new AboutViewModel(Host, State)));
+            new CommunityToolkit.Mvvm.Input.RelayCommand(CheckForUpdates)));
+        _updateChannelRow = new SettingsActionItem(Glyphs.Info, Palette.Blue, "Update channel",
+            "Release channel for update checks", new CommunityToolkit.Mvvm.Input.RelayCommand(OpenUpdateChannel), Settings.UpdateChannel);
+        Items.Add(_updateChannelRow);
+        Items.Add(Nav(Glyphs.Info, Palette.Purple, "About", $"Version {AppVersion.Display}", () => new AboutViewModel(Host, State)));
         Items.Add(new SettingsActionItem(Glyphs.Info, Palette.Pink, "Support Us", "Buy me a coffee",
             new CommunityToolkit.Mvvm.Input.RelayCommand(OpenSupport)));
     }

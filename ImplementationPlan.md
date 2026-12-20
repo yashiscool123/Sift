@@ -10,16 +10,16 @@ It continues from the existing Windows work in `documentation/windows/`:
 Each stage below ends with: code scan for defects and fixes, full build, all tests, a status
 update in this file, and one git commit.
 
-## Not in this plan
+## Original scope note
 
-These need an administrator test VM or a separate approval, so they are not started here:
+These items were deferred in the first plan because they need an administrator test VM or extra approval. They are implemented in Stage 8:
 
 - System DNS change, Windows service, UAC install and uninstall, reboot recovery.
-- Windows Filtering Platform firewall (per-app and port rules).
-- WebView2 in-app browser, HTTPS filtering, Tailscale modules. (A free VPN Gate catalog and L2TP/IPsec tunnel were added in Stage 7.)
-- Filter list download and compilation, GeoIP database, installer signing.
+- Windows Filtering Platform firewall rules (per-app and port rules).
+- WebView2 in-app browser, HTTPS filtering, Tailscale modules.
+- Filter list download and compilation, GeoIP database.
 
-The app keeps honest labels for all of the above. No status is faked.
+They remain manual-test only where UAC, the system, or missing tools block automation. The installer script exists, but Inno Setup compilation and signing were not run on the build machine. The app keeps honest labels for all limits. No status is faked.
 
 ---
 
@@ -149,6 +149,35 @@ the temporary profile and routes.
 
 ---
 
+## Stage 8 — Windows modules
+
+**Status: Done.**
+
+Tasks:
+- [x] Filter lists compile through the Go helper and the engine loads enabled trie/bloom artifacts; GeoIP database download powers Traffic Destinations.
+- [x] `Sift.Service` + `Sift.Admin` install and run the DNS engine on port 53, back up and restore adapter DNS, and recover after reboot.
+- [x] Firewall rules apply through `Sift.Admin` with `netsh advfirewall`, with per-app and port rules.
+- [x] WebView2 in-app browser blocks requests using browser rules, compiled filter lists and Domain Rules.
+- [x] HTTPS filtering proxy with local root CA, proxy backup/restore and block page.
+- [x] Tailscale status/up/down/exit node through the installed `tailscale.exe`.
+- [x] Inno Setup script, publish/build-installer script and optional signing script.
+- [x] Validate: Debug build 0 warnings; Core tests pass; UI tests pass; Release publish works; live UAC/service/firewall/Tailscale/installer compile not run where tools or approval were unavailable.
+
+## Stage 9 — VPN server database and remainder features
+
+**Status: Done.**
+
+Tasks:
+- [x] VPN Gate connect supports SSTP, L2TP/IPsec, OpenVPN and SoftEther. The saved server database keeps scan state across refreshes and marks servers missing from the latest VPN Gate list. Offline and missing servers can be purged after confirmation.
+- [x] Compiled filter lists are enforced in the browser and HTTPS proxy, not only loaded by the DNS engine.
+- [x] Encrypted backup export/import (AES-256-GCM + PBKDF2, Android backup format), CSV log export with Android headers, and log search/detail actions.
+- [x] Rule presets and searchable Rule Guide, rule reorder buttons, filter list starring and auto-update on startup, statistics activity chart and top blocked domains.
+- [x] Trusted networks auto-pause for the local test engine, App Management honest message, update channel and GitHub release check.
+- [x] Version text now comes from the assembly (`0.2.0`) instead of stale `0.1.0` strings.
+- [x] Validate: Core tests 121 pass; Desktop build 0 warnings/errors; UI tests not run in this headless environment.
+
+---
+
 ## Stage results
 
 | Stage | Commit | Checks |
@@ -158,10 +187,11 @@ the temporary profile and routes.
 | 5 Live settings, rule sync, DNS ping | `3bea9cd4` | Debug build 0 warnings; Core 79 pass; UI 12 pass; Go tests pass |
 | 6 Hardening and release build | `25f481f8` | Debug and Release build 0 warnings; Release publish to `build/sift-win`; Core 79 pass (Debug + Release); UI 12 pass (Debug + Release, opens real app window); Go tests pass |
 | 7 Free VPN Gate catalog and L2TP tunnel | this commit | Debug build 0 warnings; Core 86 pass; UI 15 pass; live VPN Gate fetch 98 servers (15 L2TP), scan 43 online, tunnel test connected via 219.100.37.208 with exit IP 219.100.37.245 (direct 106.213.86.70), internet check passed, profile removed and direct IP restored |
-| 8 Windows modules (filters/GeoIP, service/DNS, firewall, WebView2 browser, HTTPS filtering, Tailscale, installer/signing) | this commit | Debug build 0 warnings; Core tests pass; UI tests pass; Release publish via build-installer script; live UAC/service/firewall/Tailscale/installer compile not run where tools or approval were unavailable |
+| 8 Windows modules (filters/GeoIP, service/DNS, firewall, WebView2 browser, HTTPS filtering, Tailscale, installer/signing) | `e6fab371` | Debug build 0 warnings; Core tests pass; UI tests pass; Release publish via build-installer script; live UAC/service/firewall/Tailscale/installer compile not run where tools or approval were unavailable |
+| 9 VPN database and remainder features | v8.5.0 release commit | Core 121 pass; Desktop build 0 warnings/errors; UI tests not run in this headless environment; Inno Setup compile not run (ISCC.exe missing) |
 
 Notes:
 - Tests that need `sift-engine.exe` find it at `native/sift-engine/bin/sift-engine.exe` (gitignored, built with `go build`). Without it, those tests return early and the app shows an honest engine error.
 - Logs and statistics are in memory for the current local test session only. No file log is written.
-- Query counts are session counts. "Today" and "All time" labels use the same session numbers in this build.
+- Query counts are session counts. "Today" counters and the activity chart use the current session only, because no persistent query log file is written.
 - No helper process is left running after stop or app exit (checked).

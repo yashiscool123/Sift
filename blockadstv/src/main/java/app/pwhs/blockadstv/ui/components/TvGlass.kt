@@ -3,9 +3,8 @@ package app.pwhs.blockadstv.ui.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -15,101 +14,31 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
+import app.pwhs.shared.ui.glass.MilkyGlassPalette
+import app.pwhs.shared.ui.glass.milkyGlossyTextStyle
+import app.pwhs.shared.ui.glass.rememberMilkyGlassPalette
+import app.pwhs.shared.ui.glass.rememberMilkyGlossBrush
 
-/**
- * Milky glass palette for TV surfaces. Matches the phone and Windows themes:
- * light, dark and pure-black OLED.
- */
-@Immutable
-data class TvMilkyGlassStyle(
-    val isDark: Boolean,
-    val fillTop: Color,
-    val fillBottom: Color,
-    val rimTop: Color,
-    val rimBottom: Color,
-    val sheenTop: Color,
-    val glossTop: Color,
-    val glossBottom: Color,
-    val backdropTop: Color,
-    val backdropMiddle: Color,
-    val backdropBottom: Color,
-)
+typealias TvMilkyGlassStyle = MilkyGlassPalette
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-fun rememberTvMilkyGlassStyle(): TvMilkyGlassStyle {
-    val background = MaterialTheme.colorScheme.background
-    val isDark = background.luminance() < 0.5f
-    val isOled = isDark && background.luminance() <= 0.001f
-    return remember(isDark, isOled) {
-        when {
-            isOled -> TvMilkyGlassStyle(
-                isDark = true,
-                fillTop = Color(0xB314171C),
-                fillBottom = Color(0x80050508),
-                rimTop = Color(0x59FFFFFF),
-                rimBottom = Color(0x2EFFFFFF),
-                sheenTop = Color(0x3DFFFFFF),
-                glossTop = Color(0xFFFFFFFF),
-                glossBottom = Color(0xFFCFE3FA),
-                backdropTop = Color(0xFF000000),
-                backdropMiddle = Color(0xFF04080D),
-                backdropBottom = Color(0xFF020306),
-            )
-
-            isDark -> TvMilkyGlassStyle(
-                isDark = true,
-                fillTop = Color(0xB8253040),
-                fillBottom = Color(0x80121925),
-                rimTop = Color(0x66FFFFFF),
-                rimBottom = Color(0x33FFFFFF),
-                sheenTop = Color(0x3DFFFFFF),
-                glossTop = Color(0xFFFFFFFF),
-                glossBottom = Color(0xFFB8D4F2),
-                backdropTop = Color(0xFF071310),
-                backdropMiddle = Color(0xFF0A1720),
-                backdropBottom = Color(0xFF0B1018),
-            )
-
-            else -> TvMilkyGlassStyle(
-                isDark = false,
-                fillTop = Color(0xEAFFFFFF),
-                fillBottom = Color(0xB8FFFFFF),
-                rimTop = Color(0xE6FFFFFF),
-                rimBottom = Color(0xB3FFFFFF),
-                sheenTop = Color(0x66FFFFFF),
-                glossTop = Color(0xFF0F172A),
-                glossBottom = Color(0xFF475569),
-                backdropTop = Color(0xFFF4F8FB),
-                backdropMiddle = Color(0xFFE9F5EF),
-                backdropBottom = Color(0xFFE8F1FC),
-            )
-        }
-    }
-}
+fun rememberTvMilkyGlassStyle(): TvMilkyGlassStyle =
+    rememberMilkyGlassPalette(MaterialTheme.colorScheme.background)
 
 @Composable
-fun rememberTvGlossTextBrush(color: Color = Color.Unspecified): Brush {
-    val style = rememberTvMilkyGlassStyle()
-    return remember(color, style) {
-        if (color == Color.Unspecified) {
-            Brush.verticalGradient(listOf(style.glossTop, style.glossBottom))
-        } else {
-            Brush.verticalGradient(listOf(lerp(color, Color.White, 0.28f), color))
-        }
-    }
-}
+fun rememberTvGlossTextBrush(color: Color = Color.Unspecified): Brush =
+    rememberMilkyGlossBrush(rememberTvMilkyGlassStyle(), color)
 
 @Composable
 fun tvGlossyTextStyle(
     base: androidx.compose.ui.text.TextStyle,
     brush: Brush = rememberTvGlossTextBrush(),
-): androidx.compose.ui.text.TextStyle = base.copy(brush = brush)
+): androidx.compose.ui.text.TextStyle = milkyGlossyTextStyle(base, rememberTvMilkyGlassStyle(), brush)
 
 /**
  * Draws a milky glass fill, top sheen and lit rim for TV cards, buttons and nav items.
@@ -194,6 +123,21 @@ fun Modifier.tvSoftGlass(
             shape = shape,
         )
 }
+
+/**
+ * Standard milky glass surface for TV dialogs.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+fun Modifier.tvGlassDialog(
+    shape: Shape = RoundedCornerShape(20.dp),
+    borderHighlight: Color? = null,
+): Modifier = tvGlassChrome(
+    shape = shape,
+    borderWidth = 1.dp,
+    tintAlpha = 0.62f,
+    borderHighlight = borderHighlight,
+)
 
 /**
  * Glossy button fill with state color, top sheen and a lit rim.

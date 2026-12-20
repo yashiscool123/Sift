@@ -8,6 +8,7 @@ public sealed class FilterListInfo
     public string Url { get; set; } = "";
     public string Category { get; set; } = "Ad Blocking";
     public bool Enabled { get; set; } = true;
+    public bool Starred { get; set; }
     public bool IsBuiltIn { get; set; }
     public int RuleCount { get; set; }
     public DateTimeOffset? LastUpdatedUtc { get; set; }
@@ -17,3 +18,5 @@ public sealed class FilterListInfo
 public sealed record RecommendedFilter(string Id, string Name, string Url, string Description, string Category);
 
 public sealed record FilterCompileResult(int RuleCount, string? Error);
+
+public sealed record EnabledFilterDomains(int CompiledListCount, IReadOnlySet<string> Domains);

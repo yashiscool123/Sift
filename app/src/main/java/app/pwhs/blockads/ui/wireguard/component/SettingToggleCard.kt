@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @Composable
 fun SettingToggleCard(
@@ -32,10 +34,9 @@ fun SettingToggleCard(
     modifier: Modifier = Modifier,
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = (modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    ) {
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

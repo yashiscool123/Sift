@@ -18,6 +18,9 @@ public sealed partial class DomainRulesViewModel : PageViewModel
     [ObservableProperty]
     private string _searchText = "";
 
+    [ObservableProperty]
+    private bool _isReordering;
+
     public DomainRulesViewModel(IShell host, ShellState state) : base(host, state)
     {
         _allRules = state.RuleStore.Load();
@@ -41,7 +44,7 @@ public sealed partial class DomainRulesViewModel : PageViewModel
         ? "Clear the search to see all rules."
         : "Use Add to create a rule, or Import to paste a list. Rules are saved on this PC.";
     public string SniTitle => "SNI proxy rules";
-    public string SniText => "SNI proxy rules are not included in this build. No SNI rule is stored.";
+    public string SniText => "SNI proxy rules need a TLS routing tunnel. The Windows local DNS engine does not route TLS connections, so no SNI rule is stored.";
 
     private RuleListKind CurrentList => SelectedTab == "Whitelist" ? RuleListKind.Whitelist : RuleListKind.Blocklist;
 
@@ -116,19 +119,66 @@ public sealed partial class DomainRulesViewModel : PageViewModel
     }
 
     [RelayCommand]
-    private void Presets() =>
-        Host.ShowOverlay(new InfoSheetViewModel("Quick Rule Presets",
-            "Rule presets (QUIC, DoH, telemetry and others) are not included in this build. No rule was added."));
+    private void Presets() => Host.ShowOverlay(new PresetsSheetViewModel(this));
 
     [RelayCommand]
-    private void Reorder() =>
-        Host.ShowOverlay(new InfoSheetViewModel("Reorder priority",
-            "Rule priority reorder is not included in this build. The current order is the order in this list."));
+    private void Reorder()
+    {
+        IsReordering = !IsReordering;
+        Host.ShowSnackbar(IsReordering ? "Use Up and Down to change rule priority." : "Rule priority saved.");
+    }
 
     [RelayCommand]
-    private void Guide() =>
-        Host.ShowOverlay(new InfoSheetViewModel("Rule Guide",
-            "The searchable Rule Guide is not included in this build."));
+    private void MoveUp(DomainRule? rule) => Move(rule, -1);
+
+    [RelayCommand]
+    private void MoveDown(DomainRule? rule) => Move(rule, 1);
+
+    [RelayCommand]
+    private void Guide() => Host.ShowOverlay(new RuleGuideSheetViewModel());
+
+    /// <summary>Adds each rule of a preset to the blocklist, skipping duplicates.</summary>
+    public void AddPreset(RulePreset preset)
+    {
+        var added = 0;
+        foreach (var spec in preset.Rules)
+        {
+            var duplicate = _allRules.Any(r =>
+                r.List == preset.List && r.Type == spec.Type &&
+                string.Equals(r.Param, spec.Param, StringComparison.OrdinalIgnoreCase));
+            if (duplicate) continue;
+            _allRules.Add(new DomainRule
+            {
+                List = preset.List,
+                Type = spec.Type,
+                Param = spec.Param,
+                Policy = spec.Policy,
+            });
+            added++;
+        }
+        if (added == 0)
+        {
+            Host.ShowSnackbar("All rules in this preset already exist.");
+            return;
+        }
+        Persist();
+        Host.ShowSnackbar($"Added {added} rule{(added == 1 ? "" : "s")} from {preset.Name}.");
+    }
+
+    private void Move(DomainRule? rule, int delta)
+    {
+        if (rule is null) return;
+        var sameList = _allRules.Where(r => r.List == rule.List).ToList();
+        var position = sameList.FindIndex(r => r.Id == rule.Id);
+        var target = position + delta;
+        if (position < 0 || target < 0 || target >= sameList.Count) return;
+        var from = _allRules.IndexOf(sameList[position]);
+        var to = _allRules.IndexOf(sameList[target]);
+        var temp = _allRules[from];
+        _allRules[from] = _allRules[to];
+        _allRules[to] = temp;
+        Persist();
+    }
 
     /// <summary>Saves a new or edited rule. Returns an error message, or null on success.</summary>
     public string? SaveRule(DomainRule rule, bool isNew)

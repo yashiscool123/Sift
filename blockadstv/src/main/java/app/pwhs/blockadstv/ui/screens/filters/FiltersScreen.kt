@@ -54,6 +54,9 @@ import app.pwhs.blockadstv.data.repository.FilterListRepository
 import app.pwhs.blockadstv.ui.components.TvSwitch
 import app.pwhs.blockadstv.ui.components.TvTextInput
 import app.pwhs.blockadstv.ui.components.rememberInitialFocusRequester
+import app.pwhs.blockadstv.ui.components.tvGlassChrome
+import app.pwhs.blockadstv.ui.components.tvGlassDialog
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import app.pwhs.blockadstv.ui.theme.DangerRed
 import app.pwhs.blockadstv.ui.theme.NeonGreen
 import app.pwhs.blockadstv.ui.theme.TextSecondary
@@ -90,7 +93,7 @@ fun FiltersScreen(
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = "Filter Lists",
-                style = MaterialTheme.typography.headlineLarge,
+                style = tvGlossyTextStyle(MaterialTheme.typography.headlineLarge),
             )
         }
 
@@ -131,15 +134,11 @@ fun FiltersScreen(
             var isFocused by remember { mutableStateOf(false) }
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(
-                        if (isFocused) NeonGreen.copy(alpha = 0.2f)
-                        else MaterialTheme.colorScheme.surface
-                    )
-                    .border(
-                        width = if (isFocused) 2.dp else 1.dp,
-                        color = if (isFocused) NeonGreen else MaterialTheme.colorScheme.surfaceVariant,
+                    .tvGlassChrome(
                         shape = RoundedCornerShape(8.dp),
+                        borderWidth = if (isFocused) 2.dp else 1.dp,
+                        tintAlpha = if (isFocused) 0.62f else 0.38f,
+                        borderHighlight = if (isFocused) NeonGreen else null,
                     )
                     .onFocusChanged { isFocused = it.isFocused }
                     .focusable()
@@ -251,9 +250,7 @@ private fun CustomFilterDialog(
         Box(
             modifier = Modifier
                 .width(460.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .border(2.dp, NeonGreen, RoundedCornerShape(16.dp))
+                .tvGlassDialog(RoundedCornerShape(16.dp), borderHighlight = NeonGreen)
                 .padding(24.dp),
         ) {
             Column {
@@ -267,7 +264,7 @@ private fun CustomFilterDialog(
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = "Custom Filter",
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = tvGlossyTextStyle(MaterialTheme.typography.headlineSmall),
                     )
                 }
 
@@ -334,12 +331,11 @@ private fun FilterDialogButton(
 
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (isFocused) color.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceVariant)
-            .border(
-                width = if (isFocused) 2.dp else 1.dp,
-                color = if (isFocused) color else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused) 2.dp else 1.dp,
+                tintAlpha = if (isFocused) 0.6f else 0.38f,
+                borderHighlight = if (isFocused) color else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .focusable()
@@ -381,18 +377,11 @@ private fun FilterListItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(
-                if (isFocused) {
-                    MaterialTheme.colorScheme.surfaceVariant
-                } else {
-                    MaterialTheme.colorScheme.surface
-                }
-            )
-            .border(
-                width = if (isFocused) 2.dp else 1.dp,
-                color = if (isFocused) NeonGreen else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused) 2.dp else 1.dp,
+                tintAlpha = if (isFocused) 0.62f else 0.36f,
+                borderHighlight = if (isFocused) NeonGreen else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .focusable()
@@ -419,7 +408,7 @@ private fun FilterListItem(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = filter.name,
-                style = MaterialTheme.typography.titleMedium,
+                style = tvGlossyTextStyle(MaterialTheme.typography.titleMedium),
             )
             Text(
                 text = buildString {

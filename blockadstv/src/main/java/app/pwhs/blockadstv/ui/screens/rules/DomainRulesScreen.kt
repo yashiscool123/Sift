@@ -52,6 +52,8 @@ import app.pwhs.shared.data.entities.CustomDnsRule
 import app.pwhs.shared.data.entities.RuleType
 import app.pwhs.shared.data.entities.WhitelistDomain
 import app.pwhs.blockadstv.ui.components.TvTextInput
+import app.pwhs.blockadstv.ui.components.tvGlassChrome
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import app.pwhs.blockadstv.ui.theme.DangerRed
 import app.pwhs.blockadstv.ui.theme.NeonGreen
 import app.pwhs.blockadstv.ui.theme.TextSecondary
@@ -86,7 +88,10 @@ fun DomainRulesScreen(
                 modifier = Modifier.size(32.dp),
             )
             Spacer(modifier = Modifier.width(12.dp))
-            Text(text = "Domain Rules", style = MaterialTheme.typography.headlineLarge)
+            Text(
+                text = "Domain Rules",
+                style = tvGlossyTextStyle(MaterialTheme.typography.headlineLarge),
+            )
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -243,15 +248,11 @@ private fun DomainRuleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(
-                if (isFocused) MaterialTheme.colorScheme.surfaceVariant
-                else MaterialTheme.colorScheme.surface
-            )
-            .border(
-                width = if (isFocused) 2.dp else 1.dp,
-                color = if (isFocused) (if (isAllow) NeonGreen else DangerRed) else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused) 2.dp else 1.dp,
+                tintAlpha = if (isFocused) 0.62f else 0.36f,
+                borderHighlight = if (isFocused) (if (isAllow) NeonGreen else DangerRed) else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .focusable()
@@ -306,12 +307,11 @@ private fun ActionButton(
 
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (isFocused) color.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surface)
-            .border(
-                width = if (isFocused) 2.dp else 1.dp,
-                color = if (isFocused) color else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused) 2.dp else 1.dp,
+                tintAlpha = if (isFocused) 0.6f else 0.36f,
+                borderHighlight = if (isFocused) color else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .focusable()
@@ -359,18 +359,11 @@ private fun RulesTabChip(
             else -> TextSecondary
         },
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(
-                when {
-                    isFocused -> activeColor.copy(alpha = 0.25f)
-                    selected -> activeColor.copy(alpha = 0.14f)
-                    else -> MaterialTheme.colorScheme.surface
-                }
-            )
-            .border(
-                width = if (isFocused || selected) 2.dp else 1.dp,
-                color = if (isFocused || selected) activeColor else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused || selected) 2.dp else 1.dp,
+                tintAlpha = if (isFocused || selected) 0.56f else 0.34f,
+                borderHighlight = if (isFocused || selected) activeColor else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .focusable()

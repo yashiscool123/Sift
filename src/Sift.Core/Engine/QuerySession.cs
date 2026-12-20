@@ -62,6 +62,39 @@ public sealed class QuerySession
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Removes records older than the retention window. Days &lt;= 0 keeps every record.</summary>
+    public int PruneOlderThan(int days)
+    {
+        if (days <= 0) return 0;
+        return Prune(DateTimeOffset.Now.AddDays(-days));
+    }
+
+    /// <summary>Removes records older than the cutoff time and returns how many were removed.</summary>
+    public int Prune(DateTimeOffset cutoff)
+    {
+        int removed;
+        lock (_gate)
+        {
+            var keep = _records.Where(r => r.Time >= cutoff).ToList();
+            removed = _records.Count - keep.Count;
+            if (removed == 0) return 0;
+            _records.Clear();
+            foreach (var record in keep) _records.Enqueue(record);
+        }
+        Changed?.Invoke(this, EventArgs.Empty);
+        return removed;
+    }
+
+    public int CountSince(DateTimeOffset since)
+    {
+        lock (_gate) return _records.Count(r => r.Time >= since);
+    }
+
+    public int BlockedCountSince(DateTimeOffset since)
+    {
+        lock (_gate) return _records.Count(r => r.Time >= since && r.Blocked);
+    }
+
     /// <summary>Returns records newest first, with an optional blocked / allowed filter.</summary>
     public IReadOnlyList<QueryRecord> Snapshot(QueryFilter filter = QueryFilter.All, int limit = int.MaxValue)
     {

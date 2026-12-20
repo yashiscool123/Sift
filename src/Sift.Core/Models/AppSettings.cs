@@ -75,8 +75,13 @@ public sealed class AppSettings
     public bool LightweightMode { get; set; }
     public bool ExcludeLanTraffic { get; set; } = true;
     public bool FilterAutoUpdate { get; set; } = true;
-    public string FilterUpdateFrequency { get; set; } = "Daily";
+    public string FilterUpdateFrequency { get; set; } = "24 hours";
     public int LogRetentionDays { get; set; } = 7;
+
+    // Trusted networks and updates
+    public List<string> TrustedSsids { get; set; } = [];
+    public bool PauseOnTrustedNetwork { get; set; }
+    public string UpdateChannel { get; set; } = "Stable";
 
     // ML Domain Classifier
     public bool MlEnabled { get; set; }

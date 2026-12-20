@@ -48,6 +48,8 @@ import app.pwhs.blockads.ui.theme.DangerRed
 import app.pwhs.blockads.ui.theme.TextSecondary
 import app.pwhs.blockads.ui.theme.WhitelistAmber
 import com.google.accompanist.drawablepainter.rememberDrawablePainter
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -269,10 +271,9 @@ private fun ActionCard(
 ) {
     Card(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
+        modifier = (modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp)),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
+            containerColor = Color.Transparent),
         shape = RoundedCornerShape(12.dp)
     ) {
         Row(

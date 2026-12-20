@@ -26,6 +26,7 @@ public sealed partial class FilterRow : ObservableObject
     public bool HasError => Info.Error.Length > 0;
     public string Error => Info.Error;
     public string UpdateLabel => Info.LastUpdatedUtc is null ? "Download" : "Update";
+    public string StarLabel => Info.Starred ? "Unstar" : "Star";
     public bool CanDelete => !Info.IsBuiltIn;
     public string Detail => Info.LastUpdatedUtc is null
         ? "Not downloaded yet"
@@ -77,7 +78,7 @@ public sealed partial class FilterViewModel : PageViewModel
     }
 
     public ObservableCollection<FilterRow> Lists { get; } = [];
-    public IReadOnlyList<string> Chips { get; } = ["All", "Enabled", "Ad Blocking", "Privacy"];
+    public IReadOnlyList<string> Chips { get; } = ["All", "Starred", "Enabled", "Ad Blocking", "Privacy"];
     public IReadOnlyList<RecommendedFilter> Recommended => FilterListService.Recommended;
     public bool HasLists => Lists.Count > 0;
     public bool ShowEmpty => Lists.Count == 0;
@@ -118,6 +119,7 @@ public sealed partial class FilterViewModel : PageViewModel
                 f.Url.Contains(text, StringComparison.OrdinalIgnoreCase) ||
                 f.Category.Contains(text, StringComparison.OrdinalIgnoreCase));
         }
+        if (SelectedChip == "Starred") query = query.Where(f => f.Starred);
         Lists.Clear();
         foreach (var info in query.OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase))
             Lists.Add(new FilterRow(info, OnRowToggled));
@@ -236,6 +238,16 @@ public sealed partial class FilterViewModel : PageViewModel
         {
             IsBusy = false;
         }
+    }
+
+    [RelayCommand]
+    private void ToggleStar(FilterRow? row)
+    {
+        if (row is null) return;
+        row.Info.Starred = !row.Info.Starred;
+        _filters.Save(_all);
+        Rebuild();
+        Host.ShowSnackbar($"{row.Title}: {(row.Info.Starred ? "starred" : "unstarred")}.");
     }
 
     [RelayCommand]

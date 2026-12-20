@@ -1,15 +1,10 @@
-# Windows Version — Local Test Build
+# Sift for Windows
 
-**Status: local test mode works. The Go DNS engine runs on `127.0.0.1:53053` after you click Start local test. System DNS is not changed and no Windows service is installed. Branding: "Sift".**
+**Status: version 0.2.0. Stages 0 to 8 and the remainder feature batch are done. Branding: "Sift".**
 
-Stages 3 to 6 of the Windows implementation plan are done: local engine control,
-live query logs and statistics from real events, live reload on rule and DNS setting
-changes, real DNS latency ping, and the Release build. See
-[`../../ImplementationPlan.md`](../../ImplementationPlan.md) for every task and status.
-Not included: system DNS/service, WFP firewall, WebView2 browser, HTTPS filter,
-filter list download, GeoIP, signed installer.
+The Windows app has a local DNS engine and Windows service, compiled filter lists and GeoIP, live logs and statistics, domain rules with presets, firewall, WebView2 in-app browser, HTTPS filtering, Tailscale, VPN Gate catalog with persistent server database and tunnel connect, encrypted backup, CSV log export, trusted networks and update checks. See section "Source layout" and [`../../ImplementationPlan.md`](../../ImplementationPlan.md) for details and limits.
 
-The plan was approved with defaults: WPF on .NET 10 (C#), Windows 11 x64 primary with Windows 10 22H2 x64 best-effort, neutral placeholder brand until permission is confirmed, English first (Vietnamese planned), no app-specific endpoint calls without approval.
+The plan was approved with defaults: WPF on .NET 10 (C#), Windows 11 x64 primary with Windows 10 22H2 x64 best-effort, brand Sift, English UI, no app-specific endpoint calls without approval.
 
 See [`STAGE1_REPORT.md`](STAGE1_REPORT.md) for what Stage 1 contains, how to run it, what was verified, and what is still missing.
 
@@ -42,7 +37,7 @@ shows an honest engine error.
 
 To test blocking: add a Blocklist rule (for example `doubleclick.net`), click
 **Start local test** on Home, then run `nslookup -port=53053 doubleclick.net 127.0.0.1`.
-Logs, Home widgets and Statistics show real session data. Logs are in memory only.
+Logs, Home widgets and Statistics show real session data. Logs are in memory only; use Export to save a CSV file.
 
 ## Free VPN servers (Proxy & VPN)
 
@@ -50,7 +45,7 @@ Open Settings > **Proxy & VPN**, or set the secondary tab to **Proxy**. Sift dow
 list of free public VPN Gate servers (University of Tsukuba), saves scan results in
 `%LOCALAPPDATA%\Sift\vpn-servers.json`, and shows real attributes: country, host, score,
 speed, sessions, uptime, users, traffic, protocols, logging policy, operator, and scan result.
-**Scan all** sends a real TCP 443 connect and ICMP ping to each server.
+**Scan all** sends a real TCP 443 connect and ICMP ping to each server. The saved database keeps scan results across refreshes. Entries missing from the new VPN Gate list are marked "Not in latest VPN Gate list" without changing their last scan result or scan time. Servers marked offline by a scan and servers missing from the list are offered for purge after refresh or scan, with checkboxes to remove all or only selected servers after confirmation. A later scan of a missing server replaces that note with the new scan result.
 
 **Connect** picks the first protocol the server offers that this PC can use:
 - **MS-SSTP** or **L2TP/IPsec** through the built-in Windows VPN client (username `vpn`, password `vpn`; L2TP uses PSK `vpn`; full tunnel). SSTP uses the server `.opengw.net` host name. No extra client is needed.
@@ -69,11 +64,13 @@ error 720, repair that miniport in Device Manager.
 
 ```text
 Sift.slnx
-├─ src/Sift.Core/            models, settings, rules, ML exceptions, VPN Gate catalog/parser/scanner, JSON stores
-├─ src/Sift.Desktop/         WPF app: themes, views (DataTemplates), view-models, theme manager, VPN tunnel service
-├─ tests/Sift.Core.Tests/    xUnit tests (86 passing, includes loopback DNS and VPN scanner tests)
-├─ tests/Sift.Ui.Tests/      FlaUI UI tests (15 passing; launch Sift.exe with a temp data folder)
-└─ native/sift-engine/     Go DNS engine helper (loopback only, -control-stdin stop control)
+├─ src/Sift.Core/            models, settings, rules, backup crypto, logs, VPN catalog, filter lists, updates, JSON stores
+├─ src/Sift.Desktop/         WPF app: themes, views, view-models, browser/HTTPS/Tailscale/firewall/VPN services
+├─ src/Sift.Service/         Windows service that runs the DNS engine on port 53 and restores DNS
+├─ src/Sift.Admin/           UAC helper for service install, firewall rules and DNS restore
+├─ tests/Sift.Core.Tests/    xUnit tests (121 passing; includes loopback DNS, VPN scanner, backup and filter tests)
+├─ tests/Sift.Ui.Tests/      FlaUI UI tests (launch the app window with a temp data folder)
+└─ native/sift-engine/       Go DNS engine helper (loopback only, -control-stdin stop control)
 ```
 
 ## Recommendation in one minute
@@ -94,19 +91,34 @@ Sift.slnx
 
 ## Stage 8 Windows feature modules
 
-The following Windows equivalents are implemented in the app:
+The following Windows modules are implemented in the app (Stage 8; Core tests: 121 passing on 20 December 2026):
 
 - **Filter lists and GeoIP**: Filter page downloads recommended or custom lists, compiles them with the Go helper (`sift-engine.exe -compile-input`), stores trie and bloom artifacts, and the engine loads enabled artifacts (`-trie`, `-bloom`). Settings > GeoIP Database downloads the sapics/ip-location-db IPv4 CSV and saves a compact binary database used by Statistics > Traffic Destinations. Recommended source: sapics/ip-location-db (PDDL 1.0).
 - **System protection (`Sift.Service` + `Sift.Admin`)**: Settings > System protection installs the `SiftProtection` Windows service with UAC approval. The service runs `sift-engine.exe` on 127.0.0.1:53 (or the configured port), backs up active physical adapter IPv4 DNS, sets loopback DNS, and restarts the engine if it stops. Stop, disable or uninstall restores the saved DNS. On Windows shutdown the service keeps the DNS backup so the auto-start service reapplies loopback DNS after reboot. Built-in DoH apps can bypass system DNS.
 - **Firewall**: Firewall tab lists installed apps from the registry and lets you add outbound per-app Block rules, browse for any `.exe`, and add inbound/outbound TCP or UDP port rules on the Port Rules page. Each change saves desired rules to `%LOCALAPPDATA%\Sift\firewall-rules.json` and asks `Sift.Admin.exe` (UAC) to apply them with `netsh advfirewall` (Windows Firewall / WFP). Rule names start with `Sift - `. The admin helper keeps an applied snapshot in `%PROGRAMDATA%\Sift\firewall-applied.json` and only adds, deletes or replaces changed rules.
-- **In-app browser**: Home > Browser opens a real WebView2 page with address bar, back/forward/reload/home, external open, and request blocking using `browser_rules.json` (ad domains and ad path patterns) plus Domain Rules blocklist entries. Blocked requests get a 403 response inside the browser and are listed in the browser side panel. The WebView2 Runtime is required (already installed on most Windows 11 PCs). Logged-in state and history use a dedicated `%LOCALAPPDATA%\Sift\WebView2` profile.
-- **HTTPS filtering**: Settings > HTTPS Filtering (BETA) starts a local HTTP/HTTPS proxy on 127.0.0.1, creates a local root CA in the CurrentUser trusted root store (Windows shows a certificate consent dialog), backs up Windows Internet Settings proxy values, points the proxy to Sift, and blocks matching URLs with a 403 page. It uses browser rules and Domain Rules blocklist entries only (not compiled filter-list tries). Disable restores the saved proxy; app exit also restores it. Apps that ignore the Windows proxy or pin certificates bypass or fail. Remove certificate deletes the Sift root from the current user store.
+- **In-app browser**: Home > Browser opens a real WebView2 page with address bar, back/forward/reload/home, external open, and request blocking using `browser_rules.json` (ad domains and ad path patterns), enabled compiled filter lists, plus Domain Rules blocklist entries. Blocked requests get a 403 response inside the browser and are listed in the browser side panel. The WebView2 Runtime is required (already installed on most Windows 11 PCs). Logged-in state and history use a dedicated `%LOCALAPPDATA%\Sift\WebView2` profile.
+- **HTTPS filtering**: Settings > HTTPS Filtering (BETA) starts a local HTTP/HTTPS proxy on 127.0.0.1, creates a local root CA in the CurrentUser trusted root store (Windows shows a certificate consent dialog), backs up Windows Internet Settings proxy values, points the proxy to Sift, and blocks matching URLs with a 403 page. It uses browser rules, enabled compiled filter lists, and Domain Rules blocklist entries. Disable restores the saved proxy; app exit also restores it. Apps that ignore the Windows proxy or pin certificates bypass or fail. Remove certificate deletes the Sift root from the current user store.
 - **Tailscale**: Settings > Tailscale uses the installed `tailscale.exe` CLI (`status --json`, `up`, `down`, `logout`, `set --exit-node=<ip>`). It shows peers, online state and exit-node options. When Tailscale is not installed it says so and opens the official download page; it does not bundle Tailscale.
-- **Proxy/VPN**: Settings > Proxy & VPN remains the VPN Gate catalog, scanner and L2TP tunnel page from Stage 7. The Windows proxy backup/set/restore is used by HTTPS filtering. Android per-app proxy profiles, root proxy mode, automation intents and trusted-network auto-pause have no Windows equivalent in this build and stay marked unavailable.
+- **Proxy/VPN**: Settings > Proxy & VPN is the VPN Gate catalog, persistent server database, scanner and tunnel page. It connects with MS-SSTP or L2TP/IPsec through the built-in Windows VPN client, OpenVPN when installed, and SoftEther when installed. The Windows proxy backup/set/restore is used by HTTPS filtering. Android per-app proxy profiles, root proxy mode and automation intents have no Windows equivalent in this build and stay marked unavailable.
 - **Installer and signing**: `installer/sift.iss` is an Inno Setup 6 script that installs the published app, `Sift.Admin.exe`, `Sift.Service.exe` and `sift-engine.exe`, and runs `Sift.Admin.exe service-uninstall` on uninstall to remove the service and restore DNS. `scripts/build-installer.ps1` publishes the app and builds the installer if ISCC.exe is installed. `scripts/sign.ps1` signs files with signtool.exe (if present) or PowerShell `Set-AuthenticodeSignature`, using a certificate from `-CertPath` or `SIFT_SIGN_CERT` and password from `-CertPassword` or `SIFT_CERT_PASSWORD`.
+
+## Windows remainder features
+
+These Android features now have Windows equivalents:
+
+- **Backup**: Settings > Data > Export saves settings, Domain Rules, firewall rules and filter list settings to JSON. You can add a passphrase to encrypt the file with AES-256-GCM and PBKDF2-HMAC-SHA256 in the Android backup format. Import restores the file and replaces the current settings and saved lists after confirmation; onboarding state and window placement stay local.
+- **Logs**: Logs has search, a detail sheet with Block this domain and Whitelist domain actions, clear confirmation, and CSV export with the Android column layout. Settings > Data has Auto-delete old logs (keep all, 1, 3, 7 or 30 days), Clear logs, and Privacy > Export Local Logs. Logs are still in memory for the current session only.
+- **Rule helpers**: Domain Rules has Quick Rule Presets that add real HOST and HOST-SUFFIX blocklist rules (Block DoH resolvers, Telemetry & Analytics, Social Trackers, OEM Telemetry, Crypto Miners), a searchable Rule Guide, and Reorder with Up/Down buttons. The guide says which rule types the Windows DNS engine enforces.
+- **Statistics**: activity chart with 24 Hours, 7 Days, 4 Weeks and 12 Months ranges, today counters from local midnight, and a Top blocked domains card. Chart data comes from the current session only.
+- **Filter lists**: Star or unstar a list and filter by Starred. Update frequency (6, 12, 24, 48 hours or Manual) is saved, and due lists update when the app starts if Enable auto-update is on.
+- **Trusted networks**: Settings > Trusted networks reads the current Wi-Fi name with `netsh wlan show interfaces`, saves trusted networks, and pauses the local test engine while connected to one. It starts the engine again when the PC leaves the network and Auto-reconnect is on. The Windows service is not paused.
+- **App Management**: Settings > App Management lists installed apps. Windows gives no per-app DNS query counts without an administrator ETW or WFP session, so the page states that usage reports are not available.
+- **Updates**: Settings > Update channel saves Stable, Beta or Nightly. Check for updates reads the public GitHub releases feed and reports an update only when a release in that channel has a Windows `.exe` or `.msi` asset with a newer version. No Windows release feed exists yet, so the result is an honest message.
+
+Still Android-only or not implemented: Root Proxy Mode, Automation Intent Control, SNI proxy rules, and per-app targeting in Domain Rules. WireGuard/ProtonVPN/Tor/Shadowsocks proxy profiles, Android's APK updater, widgets, Quick Settings tile, and Tasker integration have no Windows equivalent.
 
 Limits that remain honest:
 - The admin helper is only started by user actions that need UAC; no test in the automated suite approves UAC or changes system DNS, firewall rules or the system proxy.
 - ISCC.exe, signtool.exe and Tailscale are not installed on the build machine used here, so the installer was not compiled or signed and Tailscale live commands were not run.
-- HTTPS filtering does not use the compiled trie/bloom filter lists; only browser rules and Domain Rules. Certificate pinning sites will fail while filtering is on.
+- HTTPS filtering enforces enabled compiled filter lists alongside browser rules and Domain Rules; certificate pinning sites will fail while filtering is on.
 

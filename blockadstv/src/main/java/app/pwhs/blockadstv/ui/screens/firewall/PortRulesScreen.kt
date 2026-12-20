@@ -42,6 +42,9 @@ import app.pwhs.shared.data.entities.PortProtocol
 import app.pwhs.shared.data.entities.PortRule
 import app.pwhs.blockadstv.ui.components.TvSwitch
 import app.pwhs.blockadstv.ui.components.TvTextInput
+import app.pwhs.blockadstv.ui.components.tvGlassChrome
+import app.pwhs.blockadstv.ui.components.tvGlassDialog
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import app.pwhs.blockadstv.ui.theme.NeonGreen
 import org.koin.androidx.compose.koinViewModel
 
@@ -64,9 +67,7 @@ fun PortRulesScreen(
             modifier = Modifier
                 .width(980.dp)
                 .height(660.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
+                .tvGlassDialog(RoundedCornerShape(16.dp))
                 .padding(28.dp),
         ) {
             Header()
@@ -167,7 +168,7 @@ private fun Header() {
         Column(Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.port_rules_title),
-                style = MaterialTheme.typography.headlineSmall,
+                style = tvGlossyTextStyle(MaterialTheme.typography.headlineSmall),
             )
             Text(
                 text = stringResource(R.string.port_rules_desc),
@@ -197,8 +198,7 @@ private fun AddRuleForm(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .tvGlassChrome(shape = RoundedCornerShape(10.dp), tintAlpha = 0.34f)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -240,8 +240,7 @@ private fun ToggleRow(title: String, checked: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .border(1.dp, MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+            .tvGlassChrome(shape = RoundedCornerShape(8.dp), tintAlpha = 0.34f)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -258,14 +257,11 @@ private fun RuleRow(rule: PortRule, onDelete: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(
-                if (isFocused) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface
-            )
-            .border(
-                width = if (isFocused) 2.dp else 1.dp,
-                color = if (isFocused) NeonGreen else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused) 2.dp else 1.dp,
+                tintAlpha = if (isFocused) 0.62f else 0.36f,
+                borderHighlight = if (isFocused) NeonGreen else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -300,12 +296,11 @@ private fun ActionChip(label: String, onClick: () -> Unit = {}) {
     var isFocused by remember { mutableStateOf(false) }
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(
-                width = if (isFocused) 2.dp else 1.dp,
-                color = if (isFocused) NeonGreen else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused) 2.dp else 1.dp,
+                tintAlpha = if (isFocused) 0.58f else 0.34f,
+                borderHighlight = if (isFocused) NeonGreen else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .clickable(onClick = onClick)

@@ -1,5 +1,7 @@
 package app.pwhs.blockads.ui.settings.component
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,8 +47,7 @@ fun BuildModeDialog(
     )
 
     AlertDialog(
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
+        modifier = modifier.milkyGlassDialog(), containerColor = Color.Transparent ,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.filter_build_mode)) },
         text = {

@@ -1,4 +1,5 @@
 using System.IO;
+using Sift.Core.Backup;
 using Sift.Core.Engine;
 using Sift.Core.Filters;
 using Sift.Core.GeoIp;
@@ -43,7 +44,9 @@ public sealed class AppState
 
     private void OnEngineEvent(EngineEvent evt)
     {
-        if (evt is EngineQueryEvent query) Queries.Add(query);
+        if (evt is not EngineQueryEvent query) return;
+        Queries.Add(query);
+        if (Settings.LogRetentionDays > 0) Queries.PruneOlderThan(Settings.LogRetentionDays);
     }
 
     public AppSettings Settings { get; }
@@ -121,6 +124,45 @@ public sealed class AppState
     public void StopVpnOnExit() => Vpn.StopOnExit();
 
     public void StopHttpsOnExit() => HttpsFiltering.StopOnExit();
+
+    /// <summary>Applies a restored backup to settings and saved lists, then refreshes the engine.</summary>
+    public void ApplyBackup(SiftBackup backup)
+    {
+        SiftBackupService.ApplySettings(Settings, backup.Settings);
+        RuleStore.Save(backup.Rules);
+        FirewallRules.Save(backup.FirewallRules);
+        Filters.Save(backup.FilterLists);
+        Save();
+        RefreshEngineInBackground();
+    }
+
+    /// <summary>Updates filter lists that are older than the auto-update interval. Returns updated count.</summary>
+    public async Task<int> RunFilterAutoUpdateAsync()
+    {
+        if (!Settings.FilterAutoUpdate || FilterAutoUpdate.IsManual(Settings.FilterUpdateFrequency)) return 0;
+        var all = Filters.Load();
+        var due = FilterAutoUpdate.DueLists(all, Settings.FilterUpdateFrequency, DateTimeOffset.UtcNow);
+        if (due.Count == 0) return 0;
+        var updated = 0;
+        foreach (var list in due)
+        {
+            try
+            {
+                var result = await Filters.AddOrUpdateAsync(list).ConfigureAwait(false);
+                if (result.Error.Length == 0) updated++;
+            }
+            catch (Exception)
+            {
+                // The list keeps its old artifacts on failure.
+            }
+        }
+        if (updated > 0)
+        {
+            Filters.Save(all);
+            RefreshEngineInBackground();
+        }
+        return updated;
+    }
 
     public void ResetSettings()
     {

@@ -42,6 +42,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
 import app.pwhs.shared.data.entities.ProxyProtocol
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 val ProxyFieldShape = RoundedCornerShape(12.dp)
 
@@ -61,12 +63,10 @@ fun CredentialsCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = (modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-        )
-    ) {
+            containerColor = Color.Transparent)) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)

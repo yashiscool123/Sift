@@ -38,7 +38,7 @@ public sealed class HttpsFilteringRuntime
             caInstalled = false;
         }
         var running = _proxy?.IsRunning == true;
-        var status = running ? $"Running on 127.0.0.1:{config.Port}. Windows proxy points to Sift." : config.Status;
+        var status = running ? RunningStatus(config.Port) : config.Status;
         if (string.IsNullOrWhiteSpace(status))
             status = config.Enabled ? "Filtering is scheduled but the proxy is not running in this session. Enable again." : "HTTPS filtering is off.";
         return new HttpsFilteringStatus(
@@ -67,11 +67,11 @@ public sealed class HttpsFilteringRuntime
             {
                 Enabled = true,
                 Port = proxy.Port,
-                Status = $"Running on 127.0.0.1:{proxy.Port}. Windows proxy points to Sift.",
+                Status = RunningStatus(proxy.Port),
                 UpdatedUtc = DateTimeOffset.UtcNow,
             });
             await Task.CompletedTask.ConfigureAwait(false);
-            return new SystemActionResult(true, $"HTTPS filtering started on 127.0.0.1:{proxy.Port}. Root certificate is trusted for the current user and Windows proxy is set.");
+            return new SystemActionResult(true, $"HTTPS filtering started on 127.0.0.1:{proxy.Port}. Root certificate is trusted for the current user and Windows proxy is set. URL filtering: browser rules, enabled compiled filter lists, and Domain Rules.");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException or System.Net.Sockets.SocketException or InvalidOperationException)
         {
@@ -144,13 +144,17 @@ public sealed class HttpsFilteringRuntime
         try { JsonFileStore.Save(AppPaths.HttpsFilteringFile, config); } catch (IOException) { }
     }
 
+    private static string RunningStatus(int port) =>
+        $"Running on 127.0.0.1:{port}. Windows proxy points to Sift. URL filtering: browser rules, enabled compiled filter lists, and Domain Rules.";
+
     private BrowserRequestFilter BuildFilter()
     {
         var rules = BrowserRuleSet.LoadFile(FindBrowserRulesFile());
         var blocked = _app.RuleStore.Load()
             .Where(r => r.Enabled && r.List == RuleListKind.Blocklist && r.Type is "HOST-SUFFIX" or "HOST")
             .Select(r => r.Param);
-        return new BrowserRequestFilter(rules, blocked);
+        var compiled = _app.Filters.EnabledDomains();
+        return new BrowserRequestFilter(rules, blocked, compiled.Domains, compiled.CompiledListCount);
     }
 
     private static string FindBrowserRulesFile()

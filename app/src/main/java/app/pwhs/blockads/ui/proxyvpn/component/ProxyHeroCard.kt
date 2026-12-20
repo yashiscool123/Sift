@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.pwhs.blockads.R
 import app.pwhs.blockads.data.datastore.AppPreferences
+import app.pwhs.blockads.ui.component.milkyGlass
 import app.pwhs.blockads.ui.theme.BlockadsTheme
 import app.pwhs.blockads.utils.CurrentNetworkType
 import kotlinx.coroutines.delay
@@ -124,10 +125,13 @@ fun ProxyHeroCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .milkyGlass(
+                shape = RoundedCornerShape(28.dp),
+                borderHighlight = borderColor,
+            ),
         shape = RoundedCornerShape(28.dp),
-        color = containerColor,
-        border = BorderStroke(1.dp, borderColor)
+        color = Color.Transparent,
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             val decorationScale = 1f + 0.12f * decorationProgress

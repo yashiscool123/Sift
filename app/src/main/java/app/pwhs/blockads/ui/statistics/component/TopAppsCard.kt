@@ -31,6 +31,8 @@ import app.pwhs.blockads.ui.theme.DangerRed
 import app.pwhs.blockads.ui.theme.TextSecondary
 import app.pwhs.blockads.utils.formatCount
 import com.google.accompanist.drawablepainter.rememberDrawablePainter
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @Composable
 fun TopAppsCard(
@@ -38,8 +40,8 @@ fun TopAppsCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = (modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp)),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         shape = RoundedCornerShape(16.dp)
     ) {
         Column(modifier = Modifier.padding(vertical = 4.dp)) {

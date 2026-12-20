@@ -32,11 +32,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.glossyTextStyle
 import app.pwhs.blockads.ui.theme.TextSecondary
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,13 +73,14 @@ fun FilterTopBar(
         title = {
             Text(
                 text = title,
+                style = glossyTextStyle(MaterialTheme.typography.titleLarge),
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.background
+            containerColor = Color.Transparent
         ),
         actions = {
             if (isUpdatingFilter) {

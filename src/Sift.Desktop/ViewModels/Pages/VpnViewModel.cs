@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using Sift.Core.Vpn;
 using Sift.Desktop.Services;
+using Sift.Desktop.ViewModels.Overlays;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -70,7 +71,7 @@ public sealed partial class VpnViewModel : PageViewModel
     public IReadOnlyList<string> Filters { get; } = ["All", "SSTP", "L2TP", "OpenVPN", "SSL-VPN", "Online"];
     public IReadOnlyList<string> ProtocolChoices { get; } = ["Auto", "MS-SSTP", "L2TP/IPsec", "OpenVPN", "SoftEther SSL-VPN"];
     public bool IsEmpty => Servers.Count == 0 && !IsBusy;
-    public string HowItWorks => "Sift downloads the live list of free public VPN Gate servers (University of Tsukuba) and scans each server for reachability and latency. Connect picks the first protocol the server offers that this PC can use: MS-SSTP or L2TP/IPsec through the built-in Windows VPN client (username vpn, password vpn; L2TP also uses pre-shared key vpn), OpenVPN through openvpn.exe when installed, and SoftEther SSL-VPN through vpncmd.exe when installed. SSTP uses the server .opengw.net host name. When connected, all Windows internet traffic goes through the full-tunnel VPN. Sift checks internet access through the tunnel and compares the public IP before and after connect.";
+    public string HowItWorks => "Sift downloads the live list of free public VPN Gate servers (University of Tsukuba), saves them in a local VPN server database, and scans each server for reachability and latency. Refresh and Scan all offer to purge non-working servers from the database after your confirmation. Connect picks the first protocol the server offers that this PC can use: MS-SSTP or L2TP/IPsec through the built-in Windows VPN client (username vpn, password vpn; L2TP also uses pre-shared key vpn), OpenVPN through openvpn.exe when installed, and SoftEther SSL-VPN through vpncmd.exe when installed. When connected, all Windows internet traffic goes through the full-tunnel VPN. Sift checks internet access through the tunnel and compares the public IP before and after connect.";
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();
 
@@ -136,7 +137,7 @@ public sealed partial class VpnViewModel : PageViewModel
                 }
                 return;
             }
-            _all = result.Servers.ToList();
+            _all = VpnServerStore.Merge(_all, result.Servers);
             SaveCatalog();
             ApplyFilter();
             UpdateCatalogNote();
@@ -150,6 +151,7 @@ public sealed partial class VpnViewModel : PageViewModel
             IsBusy = false;
             OnPropertyChanged(nameof(IsEmpty));
         }
+        OfferPurgeNonWorking();
     }
 
     [RelayCommand]
@@ -176,6 +178,37 @@ public sealed partial class VpnViewModel : PageViewModel
         {
             IsBusy = false;
             OnPropertyChanged(nameof(IsEmpty));
+        }
+        OfferPurgeNonWorking();
+    }
+
+    private void OfferPurgeNonWorking()
+    {
+        var nonWorking = _all.Where(s => s.IsNonWorking).ToList();
+        if (nonWorking.Count == 0) return;
+        Host.ShowOverlay(new VpnPurgeDialogViewModel(nonWorking, PurgeServers));
+    }
+
+    private void PurgeServers(IReadOnlyList<VpnServer> servers)
+    {
+        try
+        {
+            var removed = _store.PurgeNonWorking(servers.Select(s => s.Id));
+            if (removed == 0)
+            {
+                Host.ShowSnackbar("No non-working servers were removed.");
+                return;
+            }
+            _all = _store.Load();
+            ApplyFilter();
+            UpdateCatalogNote();
+            ScanNote = $"Purged {removed} non-working server(s) · {_all.Count} servers kept";
+            Host.ShowSnackbar($"Purged {removed} non-working VPN server(s).");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ScanNote = "Could not purge VPN servers: " + ex.Message;
+            Host.ShowSnackbar(ScanNote);
         }
     }
 

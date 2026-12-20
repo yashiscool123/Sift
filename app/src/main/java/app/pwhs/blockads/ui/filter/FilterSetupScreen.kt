@@ -1,5 +1,7 @@
 package app.pwhs.blockads.ui.filter
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -309,6 +311,8 @@ fun FilterSetupScreen(
 
         tagToDelete?.let { tag ->
             AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
                 onDismissRequest = { tagToDelete = null },
                 title = { Text(stringResource(R.string.filter_tag_delete)) },
                 text = { Text(stringResource(R.string.filter_tag_delete_confirm, tag)) },

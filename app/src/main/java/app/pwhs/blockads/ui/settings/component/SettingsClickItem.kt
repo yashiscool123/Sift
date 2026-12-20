@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import app.pwhs.blockads.ui.component.glossyTextStyle
 import app.pwhs.blockads.ui.theme.TextSecondary
 
 @Composable
@@ -45,7 +46,7 @@ fun SettingsClickItem(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium
+                style = glossyTextStyle(MaterialTheme.typography.titleMedium)
             )
             Text(
                 text = subtitle,

@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +23,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -30,6 +32,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
 import app.pwhs.blockads.data.repository.FilterCatalogEntry
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlassButton
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import app.pwhs.blockads.ui.theme.TextSecondary
 
 @Composable
@@ -48,7 +53,14 @@ fun FilterCatalogDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.filter_catalog_title)) },
+        modifier = Modifier.milkyGlassDialog(),
+        shape = RoundedCornerShape(24.dp), containerColor = Color.Transparent ,
+        title = {
+            Text(
+                text = stringResource(R.string.filter_catalog_title),
+                style = glossyTextStyle(MaterialTheme.typography.headlineSmall),
+            )
+        },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -82,8 +94,16 @@ fun FilterCatalogDialog(
                     )
                     Button(
                         onClick = onFetch,
+                        modifier = Modifier.milkyGlassButton(
+                            RoundedCornerShape(12.dp),
+                            MaterialTheme.colorScheme.primary,
+                        ),
                         enabled = !isLoading,
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.Transparent,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
                     ) {
                         Text(stringResource(R.string.filter_catalog_load))
                     }
@@ -148,7 +168,7 @@ private fun CatalogEntryRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = entry.name,
-                style = MaterialTheme.typography.titleSmall,
+                style = glossyTextStyle(MaterialTheme.typography.titleSmall),
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -176,7 +196,14 @@ private fun CatalogEntryRow(
                 strokeWidth = 2.dp
             )
         } else {
-            TextButton(onClick = onAdd, enabled = enabled) {
+            TextButton(
+                onClick = onAdd,
+                enabled = enabled,
+                modifier = Modifier.milkyGlassButton(
+                    RoundedCornerShape(8.dp),
+                    MaterialTheme.colorScheme.surfaceVariant,
+                ),
+            ) {
                 Text(stringResource(R.string.filter_catalog_add))
             }
         }

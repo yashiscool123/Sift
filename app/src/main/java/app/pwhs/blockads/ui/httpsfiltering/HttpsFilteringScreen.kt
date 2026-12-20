@@ -61,6 +61,8 @@ import app.pwhs.blockads.ui.httpsfiltering.component.CertificateStatusCard
 import app.pwhs.blockads.ui.httpsfiltering.component.ExplanationCard
 import app.pwhs.blockads.ui.httpsfiltering.component.MasterToggleCard
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -292,12 +294,10 @@ fun HttpsFilteringScreen(
                     // ── Browser List ──────────────────────────────────
                     item {
                         Card(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp)),
                             shape = RoundedCornerShape(16.dp),
                             colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surface
-                            )
-                        ) {
+                                containerColor = Color.Transparent)) {
                             Column {
                                 browsers.forEachIndexed { index, browser ->
                                     BrowserRow(

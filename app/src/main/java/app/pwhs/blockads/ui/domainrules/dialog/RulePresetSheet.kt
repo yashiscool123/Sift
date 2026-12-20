@@ -48,6 +48,8 @@ import app.pwhs.blockads.ui.domainrules.data.RulePreset
 import app.pwhs.blockads.ui.theme.DangerRed
 import app.pwhs.blockads.ui.theme.NeonGreen
 import app.pwhs.blockads.ui.theme.TextSecondary
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,11 +63,10 @@ fun RulePresetSheet(
         selected.sumOf { it.rules.size }
     }
 
-    ModalBottomSheet(
+    ModalBottomSheet(modifier = Modifier.milkyGlass(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)),
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.background
-    ) {
+        containerColor = Color.Transparent) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

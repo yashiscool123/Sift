@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.glossyTextStyle
 import app.pwhs.blockads.ui.settings.component.SettingIconBadge
 import app.pwhs.blockads.ui.settings.component.SettingsCard
 import app.pwhs.blockads.ui.theme.TextSecondary
@@ -71,7 +72,7 @@ fun DohBypassCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.dns_block_doh_bypass_title),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = glossyTextStyle(MaterialTheme.typography.titleMedium),
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(modifier = Modifier.height(2.dp))

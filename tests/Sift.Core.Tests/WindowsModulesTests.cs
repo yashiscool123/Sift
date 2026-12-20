@@ -38,6 +38,62 @@ public class BrowserFilterTests
         Assert.Equal("ads.example.com", BrowserRequestFilter.Normalize("||ads.example.com^"));
         Assert.Equal("ads.example.com", BrowserRequestFilter.Normalize("*.Ads.Example.com/"));
     }
+
+    [Fact]
+    public void Filter_BlocksCompiledFilterListDomains()
+    {
+        var rules = BrowserRuleSet.Parse("""{"adDomains":["doubleclick.net"]}""");
+        var filter = new BrowserRequestFilter(rules, ["rule.test"], ["compiled.test"], 2);
+        Assert.True(filter.IsBlocked(new Uri("https://ads.compiled.test/a.js"), out var reason));
+        Assert.Equal("Filter list: compiled.test", reason);
+        Assert.Equal(3, filter.RuleCount);
+        Assert.Equal(1, filter.BrowserRuleCount);
+        Assert.Equal(1, filter.DomainRuleCount);
+        Assert.Equal(2, filter.CompiledFilterListCount);
+        Assert.Equal(1, filter.CompiledFilterDomainCount);
+        Assert.Contains("2 compiled filter list(s) (1 domains)", filter.EnforcementSummary);
+    }
+}
+
+public class FilterListDomainTests
+{
+    [Fact]
+    public void EnabledDomains_ReadsOnlyEnabledCompiledLists()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "sift-filters-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var service = new FilterListService(dir);
+            var enabled = new FilterListInfo { Id = "ads", Name = "Ads", Enabled = true, RuleCount = 3 };
+            var disabled = new FilterListInfo { Id = "off", Name = "Off", Enabled = false, RuleCount = 1 };
+            var uncompiled = new FilterListInfo { Id = "raw", Name = "Raw", Enabled = true, RuleCount = 1 };
+            service.Save([enabled, disabled, uncompiled]);
+            Directory.CreateDirectory(Path.GetDirectoryName(service.RawPath("ads"))!);
+            File.WriteAllText(service.RawPath("ads"),
+                "! comment\n||ads.filter.test^\n@@||allowed.filter.test^\n0.0.0.0 tracker.filter.test\n||safe.filter.test^$important\n");
+            File.WriteAllText(service.TriePath("ads"), "trie");
+            File.WriteAllText(service.BloomPath("ads"), "bloom");
+            File.WriteAllText(service.RawPath("off"), "||off.filter.test^\n");
+            File.WriteAllText(service.TriePath("off"), "trie");
+            File.WriteAllText(service.BloomPath("off"), "bloom");
+            File.WriteAllText(service.RawPath("raw"), "||raw.filter.test^\n");
+
+            var result = service.EnabledDomains();
+
+            Assert.Equal(1, result.CompiledListCount);
+            Assert.Contains("ads.filter.test", result.Domains);
+            Assert.Contains("tracker.filter.test", result.Domains);
+            Assert.Contains("safe.filter.test", result.Domains);
+            Assert.DoesNotContain("allowed.filter.test", result.Domains);
+            Assert.DoesNotContain("off.filter.test", result.Domains);
+            Assert.DoesNotContain("raw.filter.test", result.Domains);
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch (IOException) { }
+        }
+    }
 }
 
 public class GeoIpTests
@@ -246,6 +302,27 @@ public class HttpsFilteringTests
     }
 
     [Fact]
+    public async Task Proxy_BlocksCompiledFilterListDomain()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "sift-proxy-filter-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var ca = CertificateAuthority.LoadOrCreate(Path.Combine(dir, "ca.pfx"));
+            var filter = new BrowserRequestFilter(new BrowserRuleSet(), [], ["compiled.test"], 1);
+            using var proxy = new HttpsProxyServer(0, ca, () => filter);
+            proxy.Start();
+            var blocked = await SendAsync(proxy.Port, "GET http://compiled.test/ad.js HTTP/1.1\r\nHost: compiled.test\r\n\r\n");
+            Assert.Contains("403", blocked);
+            Assert.Equal(1, proxy.BlockedCount);
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch (IOException) { }
+        }
+    }
+
+    [Fact]
     public async Task Proxy_BlocksAdDomain_AndForwardsPlainHttp()
     {
         var dir = Path.Combine(Path.GetTempPath(), "sift-proxy-" + Guid.NewGuid().ToString("N"));
@@ -327,6 +404,20 @@ public class TailscaleTests
         var exit = status.Peers.First(p => p.Name == "phone.tailnet.ts.net");
         Assert.True(exit.ExitNodeOption);
         Assert.True(exit.Online);
+    }
+
+    [Fact]
+    public void ParseStatusJson_ReadsSelfIp()
+    {
+        const string json = """
+            {
+              "BackendState": "Running",
+              "Self": { "HostName": "my-pc", "TailscaleIPs": ["", "100.64.0.1", "fd7a:115c:a1e0::1"] }
+            }
+            """;
+        var status = TailscaleClient.ParseStatusJson(json);
+        Assert.Equal("my-pc", status.SelfName);
+        Assert.Equal("100.64.0.1", status.SelfIp);
     }
 
     [Fact]

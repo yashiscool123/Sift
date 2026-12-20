@@ -22,6 +22,9 @@ import androidx.compose.foundation.verticalScroll
 import app.pwhs.blockadstv.ui.components.TvTextInput
 import app.pwhs.blockadstv.ui.components.bringIntoViewOnFocus
 import app.pwhs.blockadstv.ui.components.rememberInitialFocusRequester
+import app.pwhs.blockadstv.ui.components.tvGlassChrome
+import app.pwhs.blockadstv.ui.components.tvGlassDialog
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -83,9 +86,7 @@ fun CustomDnsDialog(
             modifier = Modifier
                 .width(660.dp)
                 .heightIn(max = 600.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(DarkBackground)
-                .border(2.dp, NeonGreen, RoundedCornerShape(16.dp))
+                .tvGlassDialog(RoundedCornerShape(16.dp), borderHighlight = NeonGreen)
                 .padding(24.dp),
         ) {
             Column(
@@ -104,7 +105,7 @@ fun CustomDnsDialog(
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = stringResource(R.string.dns_custom_dialog_title),
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = tvGlossyTextStyle(MaterialTheme.typography.headlineSmall),
                     )
                 }
 
@@ -330,16 +331,11 @@ private fun ProtocolChipItem(
 
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(
-                if (isSelected) NeonGreen.copy(alpha = 0.2f)
-                else if (isFocused) MaterialTheme.colorScheme.surfaceVariant
-                else MaterialTheme.colorScheme.surface,
-            )
-            .border(
-                width = if (isFocused || isSelected) 2.dp else 1.dp,
-                color = if (isFocused || isSelected) NeonGreen else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused || isSelected) 2.dp else 1.dp,
+                tintAlpha = if (isFocused || isSelected) 0.58f else 0.36f,
+                borderHighlight = if (isFocused || isSelected) NeonGreen else null,
             )
             .bringIntoViewOnFocus()
             .onFocusChanged { isFocused = it.isFocused }
@@ -363,12 +359,11 @@ private fun QuickTemplateChip(
 
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(if (isFocused) NeonGreen.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surface)
-            .border(
-                width = 1.dp,
-                color = if (isFocused) NeonGreen else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(6.dp),
+                borderWidth = if (isFocused) 2.dp else 1.dp,
+                tintAlpha = if (isFocused) 0.58f else 0.34f,
+                borderHighlight = if (isFocused) NeonGreen else null,
             )
             .bringIntoViewOnFocus()
             .onFocusChanged { isFocused = it.isFocused }
@@ -405,12 +400,11 @@ private fun TvDialogButton(
 
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(bg)
-            .border(
-                width = if (!isPrimary && isFocused) 1.5.dp else 0.dp,
-                color = if (!isPrimary && isFocused) NeonGreen else Color.Transparent,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused || isPrimary) 2.dp else 1.dp,
+                tintAlpha = if (isPrimary) 0.72f else if (isFocused) 0.58f else 0.34f,
+                borderHighlight = if (isFocused) NeonGreen else null,
             )
             .bringIntoViewOnFocus()
             .onFocusChanged { isFocused = it.isFocused }

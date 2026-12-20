@@ -22,6 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.pwhs.blockads.R
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @Composable
 fun SupportedFormatsCard(
@@ -29,11 +31,9 @@ fun SupportedFormatsCard(
 ) {
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        ),
+            containerColor = Color.Transparent),
         shape = RoundedCornerShape(16.dp),
-        modifier = modifier.fillMaxWidth()
-    ) {
+        modifier = (modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp))) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

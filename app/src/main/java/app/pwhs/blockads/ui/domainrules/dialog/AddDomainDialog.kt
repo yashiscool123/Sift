@@ -1,5 +1,7 @@
 package app.pwhs.blockads.ui.domainrules.dialog
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -28,8 +30,7 @@ fun AddDomainDialog(
     var domain by remember { mutableStateOf("") }
 
     AlertDialog(
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
+        modifier = modifier.milkyGlassDialog(), containerColor = Color.Transparent ,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (isAllow) R.string.add_whitelisted_domain_title else R.string.add_blocklist_domains_title)) },
         text = {

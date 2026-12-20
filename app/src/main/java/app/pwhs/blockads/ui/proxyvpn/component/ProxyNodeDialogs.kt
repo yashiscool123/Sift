@@ -1,5 +1,7 @@
 package app.pwhs.blockads.ui.proxyvpn.component
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -28,6 +30,8 @@ fun ProxyNodeRenameDialog(
 ) {
     var newName by remember(profile.id) { mutableStateOf(profile.name.ifEmpty { profile.tag }) }
     AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.wireguard_rename_dialog_title)) },
         text = {
@@ -69,6 +73,8 @@ fun ProxyNodeDeleteDialog(
     onDelete: (String) -> Unit
 ) {
     AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.shadowsocks_delete_confirm_title)) },
         text = {

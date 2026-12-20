@@ -39,6 +39,9 @@ import androidx.tv.material3.OutlinedButton
 import androidx.tv.material3.Text
 import app.pwhs.blockadstv.R
 import app.pwhs.blockadstv.ui.components.rememberInitialFocusRequester
+import app.pwhs.blockadstv.ui.components.tvGlassChrome
+import app.pwhs.blockadstv.ui.components.tvGlassDialog
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import app.pwhs.blockadstv.ui.theme.NeonGreen
 import app.pwhs.blockadstv.ui.theme.TextSecondary
 import app.pwhs.blockadstv.update.UpdateChannel
@@ -226,18 +229,11 @@ fun TvUpdateChannelDialog(
                             .then(
                                 if (index == 0) Modifier.focusRequester(firstFocusRequester) else Modifier
                             )
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(
-                                when {
-                                    isSelected -> NeonGreen.copy(alpha = 0.14f)
-                                    isFocused -> MaterialTheme.colorScheme.surfaceVariant
-                                    else -> MaterialTheme.colorScheme.surface
-                                }
-                            )
-                            .border(
-                                width = if (isFocused || isSelected) 2.dp else 1.dp,
-                                color = if (isFocused || isSelected) NeonGreen else MaterialTheme.colorScheme.surfaceVariant,
+                            .tvGlassChrome(
                                 shape = RoundedCornerShape(8.dp),
+                                borderWidth = if (isFocused || isSelected) 2.dp else 1.dp,
+                                tintAlpha = if (isFocused || isSelected) 0.58f else 0.36f,
+                                borderHighlight = if (isFocused || isSelected) NeonGreen else null,
                             )
                             .onFocusChanged { isFocused = it.isFocused }
                             .clickable { onSelect(channel) }
@@ -265,15 +261,12 @@ private fun TvDialogCard(
     Column(
         modifier = Modifier
             .width(460.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
+            .tvGlassDialog(RoundedCornerShape(16.dp))
             .padding(24.dp),
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = tvGlossyTextStyle(MaterialTheme.typography.headlineSmall),
         )
         Spacer(modifier = Modifier.height(12.dp))
         content()

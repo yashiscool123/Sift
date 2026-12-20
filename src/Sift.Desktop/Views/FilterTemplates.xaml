@@ -70,6 +70,9 @@
                                                    Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="{Binding StarLabel}" Style="{StaticResource TextButton}" MinHeight="38" Padding="8,4"
+                                                Command="{Binding DataContext.ToggleStarCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                CommandParameter="{Binding}" AutomationProperties.Name="{Binding StarLabel}" />
                                         <ToggleButton Style="{StaticResource SwitchToggle}" IsChecked="{Binding Enabled, Mode=TwoWay}"
                                                       Margin="0,0,8,0" AutomationProperties.Name="{Binding Title}" />
                                         <Button Content="{Binding UpdateLabel}" Style="{StaticResource TonalButton}"

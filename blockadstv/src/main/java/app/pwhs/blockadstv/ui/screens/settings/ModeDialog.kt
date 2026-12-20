@@ -36,6 +36,9 @@ import androidx.tv.material3.Text
 import app.pwhs.blockadstv.R
 import app.pwhs.blockadstv.data.datastore.TvPreferences
 import app.pwhs.blockadstv.ui.components.rememberInitialFocusRequester
+import app.pwhs.blockadstv.ui.components.tvGlassChrome
+import app.pwhs.blockadstv.ui.components.tvGlassDialog
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import app.pwhs.blockadstv.ui.theme.NeonGreen
 import app.pwhs.blockadstv.ui.theme.TextSecondary
 
@@ -52,15 +55,13 @@ fun ModeSelectionDialog(
         Box(
             modifier = Modifier
                 .width(460.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.border, RoundedCornerShape(16.dp))
+                .tvGlassDialog(RoundedCornerShape(16.dp))
                 .padding(24.dp),
         ) {
             Column {
                 Text(
                     text = stringResource(R.string.settings_mode_title),
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = tvGlossyTextStyle(MaterialTheme.typography.headlineSmall),
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(modifier = Modifier.height(16.dp))
@@ -109,16 +110,15 @@ private fun ModeDialogItem(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (isFocused) MaterialTheme.colorScheme.surfaceVariant else androidx.compose.ui.graphics.Color.Transparent)
-            .border(
-                width = if (isFocused) 1.5.dp else if (isSelected) 1.dp else 0.dp,
-                color = when {
+            .tvGlassChrome(
+                shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused) 2.dp else 1.dp,
+                tintAlpha = if (isSelected || isFocused) 0.58f else 0.34f,
+                borderHighlight = when {
                     isFocused -> MaterialTheme.colorScheme.primary
                     isSelected -> NeonGreen
-                    else -> androidx.compose.ui.graphics.Color.Transparent
+                    else -> null
                 },
-                shape = RoundedCornerShape(8.dp),
             )
             .onFocusChanged { isFocused = it.isFocused }
             .clickable(onClick = onClick)
@@ -138,9 +138,9 @@ private fun ModeDialogItem(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = tvGlossyTextStyle(MaterialTheme.typography.bodyMedium),
                     fontWeight = FontWeight.Bold,
-                    color = if (isSelected) NeonGreen else MaterialTheme.colorScheme.onSurface,
+                    color = if (isSelected) NeonGreen else androidx.compose.ui.graphics.Color.Unspecified,
                 )
                 Text(
                     text = subtitle,

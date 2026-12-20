@@ -42,6 +42,9 @@ import androidx.tv.material3.Text
 import app.pwhs.blockadstv.R
 import app.pwhs.blockadstv.ui.components.TvTextInput
 import app.pwhs.blockadstv.ui.components.rememberInitialFocusRequester
+import app.pwhs.blockadstv.ui.components.tvGlassChrome
+import app.pwhs.blockadstv.ui.components.tvGlassDialog
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import app.pwhs.blockadstv.ui.theme.NeonGreen
 import app.pwhs.blockadstv.ui.theme.TextSecondary
 import kotlinx.coroutines.delay
@@ -97,9 +100,7 @@ fun TvMlClassifierScreen(
             modifier = Modifier
                 .width(1040.dp)
                 .height(700.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
+                .tvGlassDialog(RoundedCornerShape(16.dp))
                 .padding(28.dp),
         ) {
             MlHeader(onDismiss)
@@ -208,7 +209,7 @@ private fun MlHeader(onDismiss: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.settings_ml_classifier_title),
-                style = MaterialTheme.typography.headlineSmall,
+                style = tvGlossyTextStyle(MaterialTheme.typography.headlineSmall),
             )
             Text(
                 text = stringResource(R.string.settings_ml_classifier_desc),
@@ -236,15 +237,14 @@ private fun MlStatusCard(state: TvMlClassifierUiState) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .tvGlassChrome(shape = RoundedCornerShape(10.dp), tintAlpha = 0.34f)
             .padding(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.ml_classifier_hero_title),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = tvGlossyTextStyle(MaterialTheme.typography.titleMedium),
                 )
                 Text(text = statusLabel, style = MaterialTheme.typography.labelMedium, color = statusColor)
             }
@@ -275,13 +275,12 @@ private fun MlPauseSection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .tvGlassChrome(shape = RoundedCornerShape(10.dp), tintAlpha = 0.34f)
             .padding(14.dp),
     ) {
         Text(
             text = stringResource(R.string.ml_classifier_pause_title),
-            style = MaterialTheme.typography.titleMedium,
+            style = tvGlossyTextStyle(MaterialTheme.typography.titleMedium),
         )
         Text(
             text = stringResource(R.string.ml_classifier_pause_desc),
@@ -332,8 +331,7 @@ private fun MlAddExceptionForm(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .tvGlassChrome(shape = RoundedCornerShape(10.dp), tintAlpha = 0.34f)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

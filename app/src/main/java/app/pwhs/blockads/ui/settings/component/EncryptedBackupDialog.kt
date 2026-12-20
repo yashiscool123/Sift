@@ -1,5 +1,7 @@
 package app.pwhs.blockads.ui.settings.component
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,6 +51,8 @@ fun EncryptedBackupDialog(
     }
 
     AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
         onDismissRequest = onDismiss,
         title = {
             Text(text = stringResource(titleRes), fontWeight = FontWeight.Bold)

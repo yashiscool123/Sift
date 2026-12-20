@@ -41,6 +41,8 @@ import app.pwhs.blockads.ui.appmanagement.data.AppUsageTimeRange
 import app.pwhs.blockads.ui.theme.DangerRed
 import app.pwhs.blockads.ui.theme.TextSecondary
 import com.google.accompanist.drawablepainter.rememberDrawablePainter
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,11 +58,10 @@ fun AppPrivacyReportSheet(
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(
+    ModalBottomSheet(containerColor = Color.Transparent,
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        modifier = modifier
-    ) {
+        modifier = (modifier).milkyGlass(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -99,12 +100,10 @@ fun AppPrivacyReportSheet(
                 }
             }
 
-            Card(
+            Card(modifier = Modifier.milkyGlass(RoundedCornerShape(16.dp)), 
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                )
-            ) {
+                    containerColor = Color.Transparent)) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -125,12 +124,10 @@ fun AppPrivacyReportSheet(
             }
 
             // Data Usage Card (RethinkDNS-style: Downloaded, Uploaded, Transferred in total)
-            Card(
+            Card(modifier = Modifier.milkyGlass(RoundedCornerShape(16.dp)), 
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                )
-            ) {
+                    containerColor = Color.Transparent)) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -210,12 +207,10 @@ fun AppPrivacyReportSheet(
             }
 
             // DNS Privacy Card (AdGuard-style)
-            Card(
+            Card(modifier = Modifier.milkyGlass(RoundedCornerShape(16.dp)), 
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                )
-            ) {
+                    containerColor = Color.Transparent)) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -262,12 +257,10 @@ fun AppPrivacyReportSheet(
             }
 
             // Top Domains Card
-            Card(
+            Card(modifier = Modifier.milkyGlass(RoundedCornerShape(16.dp)), 
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                )
-            ) {
+                    containerColor = Color.Transparent)) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()

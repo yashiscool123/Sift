@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @Composable
 fun AboutLinkItem(
@@ -26,12 +28,11 @@ fun AboutLinkItem(
 ) {
     Card(
         onClick = onClick,
-        modifier = modifier
+        modifier = (modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = 4.dp)).milkyGlass(RoundedCornerShape(12.dp)),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        ),
+            containerColor = Color.Transparent),
         shape = RoundedCornerShape(12.dp)
     ) {
         androidx.compose.foundation.layout.Row(

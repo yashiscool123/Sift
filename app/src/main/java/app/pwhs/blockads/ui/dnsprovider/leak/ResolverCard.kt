@@ -20,18 +20,19 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.data.remote.dnsleak.DnsLeakDetectedResolver
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @Composable
 fun ResolverCard(
     resolver: DnsLeakDetectedResolver,
     modifier: Modifier = Modifier
 ) {
+    val cardShape = RoundedCornerShape(10.dp)
     Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(10.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        )
+        modifier = modifier.fillMaxWidth().milkyGlass(cardShape),
+        shape = cardShape,
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -41,9 +42,9 @@ fun ResolverCard(
             ) {
                 Text(
                     text = resolver.org ?: "Unknown Resolver",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = glossyTextStyle(MaterialTheme.typography.bodyMedium),
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = Color.Unspecified
                 )
                 if (resolver.country != null && resolver.country.isNotBlank()) {
                     Text(

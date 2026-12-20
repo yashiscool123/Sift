@@ -33,10 +33,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
+import app.pwhs.blockads.ui.component.milkyGlassButton
 import app.pwhs.blockads.ui.httpsfiltering.CertStatus
 
 @Composable
@@ -47,15 +51,16 @@ fun CertificateStatusCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .milkyGlass(
+                RoundedCornerShape(16.dp),
+                borderHighlight = if (certStatus == CertStatus.NOT_INSTALLED) {
+                    MaterialTheme.colorScheme.error.copy(alpha = 0.55f)
+                } else null,
+            ),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = when (certStatus) {
-                CertStatus.INSTALLED -> MaterialTheme.colorScheme.surface
-                CertStatus.CHECKING, CertStatus.UNKNOWN -> MaterialTheme.colorScheme.surface
-                CertStatus.NOT_INSTALLED -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.25f)
-            }
-        )
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             // Header with status
@@ -107,7 +112,7 @@ fun CertificateStatusCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.https_filtering_ca_title),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = glossyTextStyle(MaterialTheme.typography.titleMedium),
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -153,6 +158,10 @@ fun CertificateStatusCard(
                     ) {
                         OutlinedButton(
                             onClick = onVerifyCert,
+                            modifier = Modifier.milkyGlassButton(
+                                RoundedCornerShape(10.dp),
+                                MaterialTheme.colorScheme.surfaceVariant,
+                            ),
                             shape = RoundedCornerShape(10.dp)
                         ) {
                             Icon(
@@ -193,8 +202,16 @@ fun CertificateStatusCard(
                             onClick = onOpenWizard,
                             modifier = Modifier
                                 .weight(1f)
-                                .height(46.dp),
-                            shape = RoundedCornerShape(12.dp)
+                                .height(46.dp)
+                                .milkyGlassButton(
+                                    RoundedCornerShape(12.dp),
+                                    MaterialTheme.colorScheme.primary,
+                                ),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color.Transparent,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                            ),
                         ) {
                             Text(
                                 text = androidx.compose.ui.res.stringResource(app.pwhs.blockads.R.string.cert_action_install),
@@ -210,7 +227,12 @@ fun CertificateStatusCard(
 
                         OutlinedButton(
                             onClick = onVerifyCert,
-                            modifier = Modifier.height(46.dp),
+                            modifier = Modifier
+                                .height(46.dp)
+                                .milkyGlassButton(
+                                    RoundedCornerShape(12.dp),
+                                    MaterialTheme.colorScheme.surfaceVariant,
+                                ),
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Icon(

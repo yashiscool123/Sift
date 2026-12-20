@@ -18,6 +18,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
+import app.pwhs.blockadstv.ui.components.tvGlassButton
+import app.pwhs.blockadstv.ui.components.tvGlassChrome
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -30,16 +32,15 @@ fun TvSwitch(
         label = "thumb_offset",
     )
 
-    val trackColor = if (checked) {
-        MaterialTheme.colorScheme.primary
+    val trackShape = RoundedCornerShape(12.dp)
+    val trackModifier = if (checked) {
+        Modifier.tvGlassButton(
+            shape = trackShape,
+            tint = MaterialTheme.colorScheme.primary,
+            borderHighlight = MaterialTheme.colorScheme.primary,
+        )
     } else {
-        MaterialTheme.colorScheme.surfaceVariant
-    }
-
-    val borderColor = if (checked) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+        Modifier.tvGlassChrome(shape = trackShape, tintAlpha = 0.34f)
     }
 
     val thumbColor = if (checked) {
@@ -52,13 +53,7 @@ fun TvSwitch(
         modifier = modifier
             .width(44.dp)
             .height(24.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(trackColor)
-            .border(
-                width = 1.dp,
-                color = borderColor,
-                shape = RoundedCornerShape(12.dp),
-            ),
+            .then(trackModifier),
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(

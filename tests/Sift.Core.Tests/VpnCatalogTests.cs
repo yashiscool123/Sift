@@ -146,6 +146,86 @@ public class VpnCatalogTests : IDisposable
     }
 
     [Fact]
+    public void Store_PurgeNonWorking_RemovesAllOrSelectedAndPersists()
+    {
+        var path = Path.Combine(_dir, "vpn-servers.json");
+        var store = new VpnServerStore(path);
+        var online = new VpnServer { Id = "192.0.2.1", IP = "192.0.2.1", IsOnline = true };
+        var offlineA = new VpnServer { Id = "192.0.2.2", IP = "192.0.2.2", IsOnline = false };
+        var offlineB = new VpnServer { Id = "192.0.2.3", IP = "192.0.2.3", IsOnline = false };
+        var uncheckedServer = new VpnServer { Id = "192.0.2.4", IP = "192.0.2.4" };
+        store.Save([online, offlineA, offlineB, uncheckedServer]);
+
+        var missing = new VpnServer { Id = "192.0.2.5", IP = "192.0.2.5", IsOnline = true, CatalogNote = "Not in latest VPN Gate list" };
+        store.Save([online, offlineA, offlineB, uncheckedServer, missing]);
+
+        Assert.Equal(1, store.PurgeNonWorking([offlineA.Id]));
+        var afterSelected = new VpnServerStore(path).Load();
+        Assert.Contains(afterSelected, s => s.Id == online.Id);
+        Assert.DoesNotContain(afterSelected, s => s.Id == offlineA.Id);
+        Assert.Contains(afterSelected, s => s.Id == offlineB.Id);
+        Assert.Contains(afterSelected, s => s.Id == uncheckedServer.Id);
+
+        Assert.Equal(2, store.PurgeNonWorking());
+        var afterAll = new VpnServerStore(path).Load();
+        Assert.Contains(afterAll, s => s.Id == online.Id);
+        Assert.DoesNotContain(afterAll, s => s.Id == offlineB.Id);
+        Assert.DoesNotContain(afterAll, s => s.Id == missing.Id);
+        Assert.Contains(afterAll, s => s.Id == uncheckedServer.Id);
+    }
+
+    [Fact]
+    public void Store_Merge_KeepsScanResultAndMarksMissingServersNotListed()
+    {
+        var scannedAt = new DateTimeOffset(2026, 12, 19, 11, 0, 0, TimeSpan.Zero);
+        var existing = new List<VpnServer>
+        {
+            new() { Id = "192.0.2.1", IP = "192.0.2.1", IsOnline = true, LatencyMs = 42, ScanNote = "TCP 443 open", LastCheckedUtc = scannedAt },
+            new() { Id = "192.0.2.2", IP = "192.0.2.2", IsOnline = true, LatencyMs = 55, ScanNote = "TCP 443 open", LastCheckedUtc = scannedAt },
+            new() { Id = "192.0.2.4", IP = "192.0.2.4" },
+        };
+        var fetched = new List<VpnServer>
+        {
+            new() { Id = "192.0.2.1", IP = "192.0.2.1", CountryLong = "Japan" },
+            new() { Id = "192.0.2.3", IP = "192.0.2.3", CountryLong = "Germany" },
+        };
+
+        var merged = VpnServerStore.Merge(existing, fetched);
+
+        Assert.Equal(4, merged.Count);
+        var kept = merged.Single(s => s.Id == "192.0.2.1");
+        Assert.Equal("Japan", kept.CountryLong);
+        Assert.True(kept.IsOnline);
+        Assert.Equal(42, kept.LatencyMs);
+        var missing = merged.Single(s => s.Id == "192.0.2.2");
+        Assert.True(missing.IsMissingFromCatalog);
+        Assert.True(missing.IsNonWorking);
+        Assert.Equal("Not in latest VPN Gate list", missing.CatalogNote);
+        Assert.True(missing.IsOnline);
+        Assert.Equal(55, missing.LatencyMs);
+        Assert.Equal("TCP 443 open", missing.ScanNote);
+        Assert.Equal(scannedAt, missing.LastCheckedUtc);
+        var unscannedMissing = merged.Single(s => s.Id == "192.0.2.4");
+        Assert.True(unscannedMissing.IsMissingFromCatalog);
+        Assert.Null(unscannedMissing.IsOnline);
+        Assert.Null(unscannedMissing.LastCheckedUtc);
+        Assert.Contains(merged, s => s.Id == "192.0.2.3");
+    }
+
+    [Fact]
+    public async Task Scanner_ClearsCatalogNote()
+    {
+        var server = new VpnServer
+        {
+            Id = "192.0.2.1", IP = "192.0.2.1", IsOnline = true, LatencyMs = 42,
+            CatalogNote = "Not in latest VPN Gate list",
+        };
+        var scanned = await VpnServerScanner.ScanOneAsync(server, timeoutMs: 200);
+        Assert.False(scanned.IsMissingFromCatalog);
+        Assert.Equal("", scanned.CatalogNote);
+    }
+
+    [Fact]
     public async Task Scanner_OnlineServer_ReportsTcpLatency()
     {
         using var listener = new TcpListener(IPAddress.Loopback, 0);

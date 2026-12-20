@@ -40,6 +40,9 @@ import androidx.tv.material3.Text
 import app.pwhs.blockadstv.R
 import app.pwhs.blockadstv.data.datastore.TvPreferences
 import app.pwhs.blockadstv.ui.components.rememberInitialFocusRequester
+import app.pwhs.blockadstv.ui.components.tvGlassChrome
+import app.pwhs.blockadstv.ui.components.tvGlassDialog
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import app.pwhs.blockadstv.ui.theme.NeonGreen
 import app.pwhs.blockadstv.ui.theme.TextSecondary
 
@@ -62,9 +65,7 @@ fun ThemeSelectionDialog(
         Box(
             modifier = Modifier
                 .width(520.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .border(2.dp, NeonGreen, RoundedCornerShape(16.dp))
+                .tvGlassDialog(RoundedCornerShape(16.dp), borderHighlight = NeonGreen)
                 .padding(24.dp),
         ) {
             Column {
@@ -78,7 +79,7 @@ fun ThemeSelectionDialog(
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = stringResource(R.string.settings_theme_title),
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = tvGlossyTextStyle(MaterialTheme.typography.headlineSmall),
                     )
                 }
 
@@ -154,9 +155,7 @@ fun LanguageSelectionDialog(
         Box(
             modifier = Modifier
                 .width(660.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .border(2.dp, NeonGreen, RoundedCornerShape(16.dp))
+                .tvGlassDialog(RoundedCornerShape(16.dp), borderHighlight = NeonGreen)
                 .padding(20.dp),
         ) {
             Column {
@@ -170,7 +169,7 @@ fun LanguageSelectionDialog(
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = stringResource(R.string.settings_language_title),
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = tvGlossyTextStyle(MaterialTheme.typography.headlineSmall),
                     )
                 }
 
@@ -221,16 +220,11 @@ private fun LanguageGridRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(
-                if (isSelected) NeonGreen.copy(alpha = 0.15f)
-                else if (isFocused) MaterialTheme.colorScheme.surfaceVariant
-                else MaterialTheme.colorScheme.surface,
-            )
-            .border(
-                width = if (isFocused || isSelected) 2.dp else 1.dp,
-                color = if (isFocused || isSelected) NeonGreen else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused || isSelected) 2.dp else 1.dp,
+                tintAlpha = if (isSelected) 0.58f else 0.36f,
+                borderHighlight = if (isFocused || isSelected) NeonGreen else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .clickable(onClick = onClick)
@@ -275,16 +269,11 @@ private fun SelectionRow(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(
-                if (isSelected) NeonGreen.copy(alpha = 0.15f)
-                else if (isFocused) MaterialTheme.colorScheme.surfaceVariant
-                else MaterialTheme.colorScheme.surface,
-            )
-            .border(
-                width = if (isFocused || isSelected) 2.dp else 1.dp,
-                color = if (isFocused || isSelected) NeonGreen else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused || isSelected) 2.dp else 1.dp,
+                tintAlpha = if (isSelected) 0.58f else 0.36f,
+                borderHighlight = if (isFocused || isSelected) NeonGreen else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .clickable(onClick = onClick)

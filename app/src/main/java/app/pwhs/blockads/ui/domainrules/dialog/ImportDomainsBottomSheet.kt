@@ -61,6 +61,8 @@ import app.pwhs.blockads.R
 import app.pwhs.blockads.ui.domainrules.DomainRuleParser
 import app.pwhs.blockads.ui.theme.TextSecondary
 import timber.log.Timber
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -99,10 +101,10 @@ fun ImportDomainsBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        modifier = modifier
+        modifier = (modifier
             .imePadding()
-            .navigationBarsPadding(),
-        containerColor = MaterialTheme.colorScheme.surface,
+            .navigationBarsPadding()).milkyGlass(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)),
+        containerColor = Color.Transparent,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(

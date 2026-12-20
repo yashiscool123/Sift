@@ -26,11 +26,21 @@ public sealed class VpnServerRow
         ? $"Connect with: {VpnProtocolPlanner.DisplayName(protocol)}"
         : $"Not connectable: {UnavailableLabel}";
     public string OperatorLine => string.IsNullOrWhiteSpace(Server.Operator) ? "" : $"Operator: {Server.Operator}";
-    public string ScanLine => Server.IsOnline switch
+    public string ScanLine => Server.IsMissingFromCatalog
+        ? Server.LastCheckedUtc is null
+            ? $"{Server.CatalogNote} · not scanned yet"
+            : $"{Server.CatalogNote} · last scan {ScanResult}"
+        : Server.IsOnline switch
+        {
+            true => $"Scan: online{(Server.LatencyMs is { } ms ? $" · {ms} ms" : "")} · {Server.LastCheckedUtc?.ToLocalTime():HH:mm}",
+            false => $"Scan: offline · {Server.LastCheckedUtc?.ToLocalTime():HH:mm}",
+            _ => "Scan: not checked yet",
+        };
+    public string ScanResult => Server.IsOnline switch
     {
-        true => $"Scan: online{(Server.LatencyMs is { } ms ? $" · {ms} ms" : "")} · {Server.LastCheckedUtc?.ToLocalTime():HH:mm}",
-        false => $"Scan: offline · {Server.LastCheckedUtc?.ToLocalTime():HH:mm}",
-        _ => "Scan: not checked yet",
+        true => $"online{(Server.LatencyMs is { } ms ? $" · {ms} ms" : "")} · {Server.LastCheckedUtc?.ToLocalTime():HH:mm}",
+        false => $"offline · {Server.LastCheckedUtc?.ToLocalTime():HH:mm}",
+        _ => "not checked yet",
     };
     public bool CanConnect => SelectedProtocol is not null;
     public string UnavailableLabel => _preferred is { } preferred

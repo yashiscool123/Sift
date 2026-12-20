@@ -1,5 +1,7 @@
 package app.pwhs.blockads.ui.home.component
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -43,8 +45,7 @@ fun OutlineKeyDialog(
     val invalidKeyMsg = stringResource(R.string.outline_dialog_invalid_key)
 
     AlertDialog(
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
+        modifier = modifier.milkyGlassDialog(), containerColor = Color.Transparent ,
         onDismissRequest = onDismiss,
         title = {
             Text(

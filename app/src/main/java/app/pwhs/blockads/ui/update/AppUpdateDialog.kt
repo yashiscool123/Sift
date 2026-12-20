@@ -1,5 +1,7 @@
 package app.pwhs.blockads.ui.update
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -41,6 +43,8 @@ fun AppUpdateDialog(
     when (state) {
         is UpdateState.Available -> {
             AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
                 onDismissRequest = { if (!state.info.isImmediate) onDismiss(false) },
                 title = {
                     Text(text = stringResource(R.string.update_available_title, state.info.versionName))
@@ -79,6 +83,8 @@ fun AppUpdateDialog(
         is UpdateState.Downloading -> {
             val percent = (state.progress * 100f).roundToInt().coerceIn(0, 100)
             AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
                 onDismissRequest = {},
                 title = { Text(stringResource(R.string.update_downloading, percent)) },
                 text = {
@@ -103,6 +109,8 @@ fun AppUpdateDialog(
             val notes = state.info?.changelog?.takeIf { it.isNotBlank() }
                 ?: stringResource(R.string.update_available_default_notes)
             AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
                 onDismissRequest = { onDismiss(false) },
                 title = { Text(titleText) },
                 text = {
@@ -135,6 +143,8 @@ fun AppUpdateDialog(
 
         is UpdateState.PlayReadyToInstall -> {
             AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
                 onDismissRequest = { onDismiss(false) },
                 title = { Text(stringResource(R.string.update_ready_install)) },
                 text = { Text(stringResource(R.string.update_available_default_notes)) },
@@ -153,6 +163,8 @@ fun AppUpdateDialog(
 
         is UpdateState.Error -> {
             AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
                 onDismissRequest = { onDismiss(false) },
                 title = { Text(stringResource(R.string.update_check_title)) },
                 text = { Text(stringResource(R.string.update_error_prefix, state.message)) },
@@ -175,6 +187,8 @@ fun UpdateChannelDialog(
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.update_channel_title)) },
         text = {

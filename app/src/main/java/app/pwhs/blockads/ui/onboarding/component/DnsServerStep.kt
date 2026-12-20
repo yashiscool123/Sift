@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.sp
 import app.pwhs.blockads.R
 import app.pwhs.blockads.data.entities.DnsProvider
 import app.pwhs.blockads.data.entities.DnsProviders
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
 
 private val ONBOARDING_DNS_PROVIDERS = listOf(
     DnsProviders.SYSTEM,
@@ -137,15 +139,14 @@ private fun DnsProviderCard(
 ) {
     Card(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .milkyGlass(
+                RoundedCornerShape(16.dp),
+                borderHighlight = if (isSelected) MaterialTheme.colorScheme.primary else null,
+            ),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isSelected)
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-            else
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        ),
-        border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null
+        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent)
     ) {
         Row(
             modifier = Modifier
@@ -175,7 +176,7 @@ private fun DnsProviderCard(
                 ) {
                     Text(
                         text = provider.name,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = glossyTextStyle(MaterialTheme.typography.titleMedium),
                         fontWeight = FontWeight.Bold,
                         color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                     )

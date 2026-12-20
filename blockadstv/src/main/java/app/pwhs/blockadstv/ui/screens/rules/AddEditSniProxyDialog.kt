@@ -39,6 +39,9 @@ import app.pwhs.blockadstv.data.model.SniProxyRule
 import app.pwhs.blockadstv.ui.components.TvTextInput
 import app.pwhs.blockadstv.ui.components.bringIntoViewOnFocus
 import app.pwhs.blockadstv.ui.components.rememberInitialFocusRequester
+import app.pwhs.blockadstv.ui.components.tvGlassChrome
+import app.pwhs.blockadstv.ui.components.tvGlassDialog
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import app.pwhs.blockadstv.ui.theme.DangerRed
 import app.pwhs.blockadstv.ui.theme.NeonGreen
 import app.pwhs.blockadstv.ui.theme.TextSecondary
@@ -64,15 +67,13 @@ fun AddEditSniProxyDialog(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
+                .tvGlassDialog(RoundedCornerShape(16.dp))
                 .padding(24.dp)
                 .verticalScroll(rememberScrollState()),
         ) {
             Text(
                 text = if (initialRule == null) "Add SNI Proxy Rule" else "Edit SNI Proxy Rule",
-                style = MaterialTheme.typography.headlineSmall,
+                style = tvGlossyTextStyle(MaterialTheme.typography.headlineSmall),
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
@@ -239,12 +240,11 @@ private fun DialogButton(
         style = MaterialTheme.typography.labelLarge,
         color = if (isFocused) color else TextSecondary,
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (isFocused) color.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant)
-            .border(
-                width = if (isFocused) 2.dp else 1.dp,
-                color = if (isFocused) color else Color.Transparent,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused) 2.dp else 1.dp,
+                tintAlpha = if (isFocused) 0.6f else 0.36f,
+                borderHighlight = if (isFocused) color else null,
             )
             .bringIntoViewOnFocus()
             .onFocusChanged { isFocused = it.isFocused }

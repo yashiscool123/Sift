@@ -23,6 +23,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,11 +40,10 @@ fun TailscaleSettingsSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(
+    ModalBottomSheet(containerColor = Color.Transparent,
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        modifier = modifier
-    ) {
+        modifier = (modifier).milkyGlass(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -64,12 +65,10 @@ fun TailscaleSettingsSheet(
             )
 
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp)),
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                )
-            ) {
+                    containerColor = Color.Transparent)) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -100,12 +99,10 @@ fun TailscaleSettingsSheet(
             }
 
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp)),
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                )
-            ) {
+                    containerColor = Color.Transparent)) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()

@@ -29,6 +29,8 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import app.pwhs.blockadstv.R
 import app.pwhs.blockadstv.ui.components.TvSwitch
+import app.pwhs.blockadstv.ui.components.tvGlassChrome
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import app.pwhs.blockadstv.ui.theme.NeonGreen
 import app.pwhs.blockadstv.ui.theme.TextSecondary
 import app.pwhs.shared.ml.MlCategory
@@ -44,12 +46,11 @@ internal fun MlActionChip(
     var isFocused by remember { mutableStateOf(false) }
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (isFocused) NeonGreen.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant)
-            .border(
-                width = if (isFocused) 2.dp else 1.dp,
-                color = if (isFocused) NeonGreen else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused) 2.dp else 1.dp,
+                tintAlpha = if (isFocused) 0.58f else 0.34f,
+                borderHighlight = if (isFocused) NeonGreen else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .clickable(onClick = onClick)
@@ -73,12 +74,11 @@ internal fun MlToggleRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(if (isFocused) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface)
-            .border(
-                width = if (isFocused) 2.dp else 1.dp,
-                color = if (isFocused) NeonGreen else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(10.dp),
+                borderWidth = if (isFocused) 2.dp else 1.dp,
+                tintAlpha = if (isFocused) 0.62f else 0.36f,
+                borderHighlight = if (isFocused) NeonGreen else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .clickable(onClick = onClick)
@@ -103,7 +103,7 @@ internal fun MlSectionTitle(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.titleMedium)
+            Text(text = title, style = tvGlossyTextStyle(MaterialTheme.typography.titleMedium))
             Text(text = description, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
         }
         if (action != null) {
@@ -139,8 +139,7 @@ internal fun MlExceptionRow(domain: String, onRemove: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .tvGlassChrome(shape = RoundedCornerShape(8.dp), tintAlpha = 0.34f)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -162,8 +161,7 @@ internal fun MlDynamicRuleRow(rule: MlDynamicRule, onAllow: () -> Unit, onRemove
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .tvGlassChrome(shape = RoundedCornerShape(8.dp), tintAlpha = 0.34f)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

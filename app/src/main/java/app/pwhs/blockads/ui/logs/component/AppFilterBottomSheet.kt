@@ -56,6 +56,7 @@ import app.pwhs.blockads.R
 import app.pwhs.shared.data.entities.DnsLogEntry
 import app.pwhs.blockads.ui.theme.TextSecondary
 import com.google.accompanist.drawablepainter.rememberDrawablePainter
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -95,11 +96,10 @@ fun AppFilterBottomSheet(
         else appNames.filter { it.contains(searchQuery.trim(), ignoreCase = true) }
     }
 
-    ModalBottomSheet(
+    ModalBottomSheet(containerColor = Color.Transparent,
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        modifier = modifier
-    ) {
+        modifier = (modifier).milkyGlass(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

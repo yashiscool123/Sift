@@ -52,6 +52,8 @@ import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
 import app.pwhs.blockads.ui.domainrules.InstalledAppOption
 import com.google.accompanist.drawablepainter.rememberDrawablePainter
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 fun parsePackageNameSet(raw: String): Set<String> {
     if (raw.isBlank()) return emptySet()
@@ -97,10 +99,10 @@ fun AppMultiPickerBottomSheet(
         }
     }
 
-    ModalBottomSheet(
+    ModalBottomSheet(modifier = Modifier.milkyGlass(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)),
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = Color.Transparent,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(

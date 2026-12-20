@@ -74,6 +74,46 @@
         </Border>
     </DataTemplate>
 
+    <!-- Purge non-working VPN servers dialog -->
+    <DataTemplate DataType="{x:Type ov:VpnPurgeDialogViewModel}">
+        <Border Style="{StaticResource DialogCard}" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="460">
+            <StackPanel>
+                <TextBlock Text="{Binding Title}" Style="{StaticResource TextSection}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Message}" Style="{StaticResource TextBody}" TextWrapping="Wrap"
+                           Foreground="{DynamicResource OnSurfaceVariantBrush}" Margin="0,8,0,0" />
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,6">
+                    <Button Content="Select all" Style="{StaticResource TonalButton}" Command="{Binding SelectAllCommand}"
+                            Padding="10,6" MinHeight="32" Margin="0,0,6,0" />
+                    <Button Content="Clear selection" Style="{StaticResource TonalButton}" Command="{Binding ClearSelectionCommand}"
+                            Padding="10,6" MinHeight="32" Margin="0,0,6,0" />
+                    <TextBlock Text="{Binding SelectedCountText}" Style="{StaticResource TextCaption}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+                <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <ItemsControl ItemsSource="{Binding Items}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource SurfaceVariantBrush}" CornerRadius="10" Padding="10,7" Margin="0,0,0,6">
+                                    <StackPanel>
+                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                  Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" />
+                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="24,2,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                    <Button Content="Cancel" Style="{StaticResource TonalButton}"
+                            Command="{Binding CloseCommand}" Margin="0,0,8,0" />
+                    <Button Content="{Binding ConfirmLabel}" Style="{StaticResource DangerButton}"
+                            Command="{Binding ConfirmCommand}" IsEnabled="{Binding HasSelection}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
     <!-- DNS response type sheet -->
     <DataTemplate DataType="{x:Type ov:DnsResponseSheetViewModel}">
         <Border Style="{StaticResource SheetCard}" VerticalAlignment="Bottom" HorizontalAlignment="Stretch"
@@ -228,6 +268,174 @@
                 </ScrollViewer>
                 
             </DockPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- Choice sheet -->
+    <DataTemplate DataType="{x:Type ov:ChoiceSheetViewModel}">
+        <Border Style="{StaticResource SheetCard}" VerticalAlignment="Bottom" HorizontalAlignment="Stretch"
+                MaxWidth="520" Margin="12,0,12,0">
+            <StackPanel>
+                <Border Style="{StaticResource SheetHandle}" />
+                <Grid Style="{StaticResource SheetTitleHeader}">
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource TextSection}" VerticalAlignment="Center"
+                               TextWrapping="Wrap" Margin="0,0,44,0" />
+                    <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" Command="{Binding CloseCommand}"
+                            ToolTip="Close" AutomationProperties.Name="Close">
+                        <views:IconTextBlock Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="16" />
+                    </Button>
+                </Grid>
+                <TextBlock Text="{Binding Message}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <ItemsControl ItemsSource="{Binding Options}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource RowButton}"
+                                        Command="{Binding DataContext.ChooseCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Subtitle}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- Passphrase sheet -->
+    <DataTemplate DataType="{x:Type ov:PassphraseSheetViewModel}">
+        <Border Style="{StaticResource SheetCard}" VerticalAlignment="Bottom" HorizontalAlignment="Stretch"
+                MaxWidth="520" Margin="12,0,12,0">
+            <StackPanel>
+                <Border Style="{StaticResource SheetHandle}" />
+                <Grid Style="{StaticResource SheetTitleHeader}">
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource TextSection}" VerticalAlignment="Center" />
+                    <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" Command="{Binding CloseCommand}"
+                            ToolTip="Close" AutomationProperties.Name="Close">
+                        <views:IconTextBlock Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="16" />
+                    </Button>
+                </Grid>
+                <TextBlock Text="{Binding Message}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                <TextBox Style="{StaticResource InputBox}" Text="{Binding Passphrase, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="Backup passphrase" />
+                <TextBlock Text="{Binding ErrorText}" Foreground="{DynamicResource ErrorBrush}" FontSize="13"
+                           TextWrapping="Wrap" Margin="2,6,0,0"
+                           Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                    <Button Content="Cancel" Style="{StaticResource TonalButton}" Command="{Binding CloseCommand}" Margin="0,0,8,0" />
+                    <Button Content="{Binding ConfirmLabel}" Style="{StaticResource PrimaryButton}" Command="{Binding ConfirmCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- Quick rule presets sheet -->
+    <DataTemplate DataType="{x:Type ov:PresetsSheetViewModel}">
+        <Border Style="{StaticResource SheetCard}" VerticalAlignment="Bottom" HorizontalAlignment="Stretch"
+                MaxWidth="560" Margin="12,0,12,0">
+            <StackPanel>
+                <Border Style="{StaticResource SheetHandle}" />
+                <Grid Style="{StaticResource SheetTitleHeader}">
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource TextSection}" VerticalAlignment="Center" />
+                    <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" Command="{Binding CloseCommand}"
+                            ToolTip="Close" AutomationProperties.Name="Close">
+                        <views:IconTextBlock Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="16" />
+                    </Button>
+                </Grid>
+                <TextBlock Text="{Binding Note}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                <ScrollViewer MaxHeight="340" VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <ItemsControl ItemsSource="{Binding Items}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource SurfaceVariantBrush}" CornerRadius="10" Padding="10,7" Margin="0,0,0,6">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Description}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding RuleCount}" Style="{StaticResource TextCaption}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="Add" Style="{StaticResource TonalButton}" VerticalAlignment="Center"
+                                                Command="{Binding DataContext.AddCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}" Padding="12,7" MinHeight="34" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- Rule guide sheet -->
+    <DataTemplate DataType="{x:Type ov:RuleGuideSheetViewModel}">
+        <Border Style="{StaticResource SheetCard}" VerticalAlignment="Bottom" HorizontalAlignment="Stretch"
+                MaxWidth="600" Margin="12,0,12,0">
+            <StackPanel>
+                <Border Style="{StaticResource SheetHandle}" />
+                <Grid Style="{StaticResource SheetTitleHeader}">
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource TextSection}" VerticalAlignment="Center" />
+                    <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" Command="{Binding CloseCommand}"
+                            ToolTip="Close" AutomationProperties.Name="Close">
+                        <views:IconTextBlock Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="16" />
+                    </Button>
+                </Grid>
+                <TextBlock Text="{Binding Note}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                <TextBox Style="{StaticResource InputBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="Search rule guide" Margin="0,0,0,8" />
+                <TextBlock Text="{Binding EmptyText}" Style="{StaticResource TextCaption}"
+                           Visibility="{Binding HasEntries, Converter={StaticResource BoolToVisInverted}}" />
+                <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <ItemsControl ItemsSource="{Binding Entries}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- Log detail sheet -->
+    <DataTemplate DataType="{x:Type ov:LogDetailSheetViewModel}">
+        <Border Style="{StaticResource SheetCard}" VerticalAlignment="Bottom" HorizontalAlignment="Stretch"
+                MaxWidth="560" Margin="12,0,12,0">
+            <StackPanel>
+                <Border Style="{StaticResource SheetHandle}" />
+                <Grid Style="{StaticResource SheetTitleHeader}">
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource TextSection}" VerticalAlignment="Center"
+                               TextWrapping="Wrap" Margin="0,0,44,0" />
+                    <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" Command="{Binding CloseCommand}"
+                            ToolTip="Close" AutomationProperties.Name="Close">
+                        <views:IconTextBlock Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="16" />
+                    </Button>
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Lines}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <WrapPanel Margin="0,14,0,0" HorizontalAlignment="Right">
+                    <Button Content="Block this domain" Style="{StaticResource TonalButton}" Command="{Binding BlockDomainCommand}"
+                            Margin="0,0,8,0" Padding="12,7" MinHeight="36" />
+                    <Button Content="Whitelist domain" Style="{StaticResource TonalButton}" Command="{Binding WhitelistDomainCommand}"
+                            Margin="0,0,8,0" Padding="12,7" MinHeight="36" />
+                    <Button Content="Close" Style="{StaticResource PrimaryButton}" Command="{Binding CloseCommand}"
+                            Padding="14,7" MinHeight="36" />
+                </WrapPanel>
+            </StackPanel>
         </Border>
     </DataTemplate>
 </ResourceDictionary>

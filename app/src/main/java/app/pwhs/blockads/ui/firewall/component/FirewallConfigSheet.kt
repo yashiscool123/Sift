@@ -1,5 +1,6 @@
 package app.pwhs.blockads.ui.firewall.component
 
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -68,6 +69,7 @@ import app.pwhs.blockads.ui.theme.TextSecondary
 import app.pwhs.blockads.ui.common.AppInfoData
 import com.google.accompanist.drawablepainter.rememberDrawablePainter
 import java.util.Locale
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,10 +86,9 @@ fun FirewallConfigSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.Transparent,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        modifier = modifier
-    ) {
+        modifier = (modifier).milkyGlass(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))) {
         FirewallConfigContent(
             app = app,
             existingRule = existingRule,
@@ -251,11 +252,9 @@ fun FirewallConfigContent(
             // Schedule Section
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                ),
+                    containerColor = Color.Transparent),
                 shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
+                modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp))) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -376,11 +375,9 @@ private fun ConfigToggleRow(
 ) {
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        ),
+            containerColor = Color.Transparent),
         shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
+        modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp))) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -471,8 +468,8 @@ private fun ScheduleTimePickerDialog(
     )
 
     AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.milkyGlassDialog(),
+        onDismissRequest = onDismiss, containerColor = Color.Transparent ,
         title = {
             Text(
                 text = title,

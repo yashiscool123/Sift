@@ -40,6 +40,10 @@ The APK set per module is `BlockAds_<version>_github-<abi>-release.apk` for
 `blockadstv` mirrors it with `BlockAdsTV_`. The AABs are
 `app-store-release.aab` and `blockadstv-store-release.aab`.
 
+## Windows desktop release
+
+The tag workflow builds Android and Android TV artifacts. To publish Sift for Windows 0.2.0, run `scripts/build-installer.ps1` on Windows. When `ISCC.exe` is not installed, run `dotnet publish src/Sift.Desktop/Sift.Desktop.csproj -c Release -o build/sift-win`, build/copy `Sift.Admin`, `Sift.Service` and `sift-engine.exe` as the script does, zip `build/sift-win`, and attach the zip to the GitHub Release with `gh release upload <tag> <zip> --clobber`. Do not claim the installer was signed or compiled unless that step really ran.
+
 ## Repository configuration
 
 Settings → Secrets and variables → Actions. Nothing here is committed.

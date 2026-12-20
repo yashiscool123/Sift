@@ -50,6 +50,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
 import app.pwhs.blockads.ui.theme.TextSecondary
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 enum class RuleTypeCategory(val label: String) {
     ALL("All"),
@@ -204,11 +206,10 @@ fun RuleTypePickerSheet(
         }
     }
 
-    ModalBottomSheet(
+    ModalBottomSheet(modifier = Modifier.milkyGlass(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)),
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.background
-    ) {
+        containerColor = Color.Transparent) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

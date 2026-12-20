@@ -33,6 +33,8 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import app.pwhs.blockadstv.R
 import app.pwhs.blockadstv.data.datastore.TvPreferences
+import app.pwhs.blockadstv.ui.components.tvGlassChrome
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import app.pwhs.blockadstv.ui.theme.NeonGreen
 import app.pwhs.blockadstv.ui.theme.TextSecondary
 
@@ -97,22 +99,15 @@ private fun ModeOptionCard(
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(
-                when {
-                    isFocused -> MaterialTheme.colorScheme.surfaceVariant
-                    isSelected -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-                    else -> MaterialTheme.colorScheme.surface
-                }
-            )
-            .border(
-                width = if (isFocused) 2.dp else if (isSelected) 1.5.dp else 1.dp,
-                color = when {
+            .tvGlassChrome(
+                shape = RoundedCornerShape(12.dp),
+                borderWidth = if (isFocused) 2.dp else if (isSelected) 1.5.dp else 1.dp,
+                tintAlpha = if (isFocused) 0.62f else if (isSelected) 0.5f else 0.34f,
+                borderHighlight = when {
                     isFocused -> MaterialTheme.colorScheme.primary
                     isSelected -> NeonGreen
-                    else -> MaterialTheme.colorScheme.border
+                    else -> null
                 },
-                shape = RoundedCornerShape(12.dp),
             )
             .onFocusChanged { isFocused = it.isFocused }
             .clickable(onClick = onClick)
@@ -129,9 +124,9 @@ private fun ModeOptionCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = tvGlossyTextStyle(MaterialTheme.typography.bodyLarge),
                     fontWeight = FontWeight.Bold,
-                    color = if (isSelected) NeonGreen else MaterialTheme.colorScheme.onSurface,
+                    color = if (isSelected) NeonGreen else androidx.compose.ui.graphics.Color.Unspecified,
                 )
             }
             Spacer(modifier = Modifier.height(6.dp))

@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
 import app.pwhs.blockads.data.remote.dnsleak.DnsLeakDetectedResolver
+import app.pwhs.blockads.ui.component.milkyGlassButton
 
 @Composable
 fun DnsResolversTab(
@@ -48,7 +49,12 @@ fun DnsResolversTab(
         // Retest Button
         OutlinedButton(
             onClick = onRetest,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .milkyGlassButton(
+                    RoundedCornerShape(12.dp),
+                    MaterialTheme.colorScheme.surfaceVariant,
+                ),
             shape = RoundedCornerShape(12.dp)
         ) {
             Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))

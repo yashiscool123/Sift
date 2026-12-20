@@ -1,6 +1,8 @@
 # Assumptions and Missing Information — Windows Port
 
-These items must be confirmed before or during Stage 1. Each has a proposed default so work can continue if you simply approve the plan.
+**Status: historical Stage 1 record. The plan was approved with the proposed defaults and the app is implemented. See [`README.md`](README.md) for current behavior and limits.**
+
+These items had to be confirmed before or during Stage 1. Each has a proposed default so work could continue after plan approval.
 
 ## A. Assumptions used in the plan
 

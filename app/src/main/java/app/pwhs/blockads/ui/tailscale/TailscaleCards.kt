@@ -58,6 +58,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @Composable
 fun TailscaleStatusCard(
@@ -69,9 +70,8 @@ fun TailscaleStatusCard(
     onSelectSelfPeer: (() -> Unit)? = null
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-    ) {
+        modifier = (modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp)),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent)) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -126,9 +126,8 @@ fun TailscaleStatusCard(
             if (uiState.isEnabled && !uiState.isVpnRunning) {
                 Spacer(modifier = Modifier.height(14.dp))
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                    modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp))) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -235,9 +234,8 @@ fun TailscaleWaitingAuthCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-    ) {
+        modifier = (modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp)),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent)) {
         Column(
             modifier = Modifier.padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -309,9 +307,8 @@ fun TailscaleSignInCard(
     }
 
     Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-    ) {
+        modifier = (modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp)),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent)) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

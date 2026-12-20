@@ -1,5 +1,7 @@
 package app.pwhs.blockads.ui.settings.component
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +34,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
 import app.pwhs.blockads.data.datastore.AppPreferences
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
+import app.pwhs.blockads.ui.component.milkyGlassButton
+import app.pwhs.blockads.ui.component.rememberGlossTextBrush
 
 private val DNS_RESPONSE_OPTIONS = listOf(
     Triple(
@@ -66,26 +72,27 @@ fun DnsResponseTypePane(
     ) {
         Text(
             text = stringResource(R.string.settings_dns_response_type),
-            style = MaterialTheme.typography.titleLarge,
+            style = glossyTextStyle(MaterialTheme.typography.titleLarge),
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
+            color = Color.Unspecified
         )
 
         Spacer(modifier = Modifier.height(4.dp))
 
         DNS_RESPONSE_OPTIONS.forEach { (type, labelRes, descRes) ->
             val isSelected = dnsResponseType == type
+            val cardShape = RoundedCornerShape(16.dp)
             Card(
                 onClick = { onUpdateResponseType(type) },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (isSelected)
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                    else
-                        MaterialTheme.colorScheme.surface
-                ),
-                border = if (isSelected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .milkyGlass(
+                        shape = cardShape,
+                        borderWidth = if (isSelected) 1.5.dp else 1.dp,
+                        borderHighlight = if (isSelected) MaterialTheme.colorScheme.primary else null,
+                    ),
+                shape = cardShape,
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
             ) {
                 Row(
                     modifier = Modifier
@@ -96,9 +103,14 @@ fun DnsResponseTypePane(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(labelRes),
-                            style = MaterialTheme.typography.titleMedium,
+                            style = glossyTextStyle(
+                                MaterialTheme.typography.titleMedium,
+                                rememberGlossTextBrush(
+                                    if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                ),
+                            ),
                             fontWeight = FontWeight.SemiBold,
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                            color = Color.Unspecified
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
@@ -129,10 +141,14 @@ fun DnsResponseTypeDialog(
     modifier: Modifier = Modifier
 ) {
     AlertDialog(
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
+        modifier = modifier.milkyGlassDialog(), containerColor = Color.Transparent ,
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_dns_response_type)) },
+        title = {
+            Text(
+                stringResource(R.string.settings_dns_response_type),
+                style = glossyTextStyle(MaterialTheme.typography.titleMedium),
+            )
+        },
         text = {
             Column {
                 DNS_RESPONSE_OPTIONS.forEach { (type, labelRes, descRes) ->
@@ -170,7 +186,13 @@ fun DnsResponseTypeDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.milkyGlassButton(
+                    RoundedCornerShape(10.dp),
+                    MaterialTheme.colorScheme.surfaceVariant,
+                ),
+            ) {
                 Text(stringResource(R.string.settings_cancel))
             }
         }

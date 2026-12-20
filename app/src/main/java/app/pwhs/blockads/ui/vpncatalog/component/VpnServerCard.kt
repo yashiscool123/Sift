@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.ui.proxyvpn.component.CountryFlag
 import app.pwhs.blockads.ui.theme.TextSecondary
 import app.pwhs.shared.data.entities.VpnServerEntry
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @Composable
 fun VpnServerCard(
@@ -40,10 +42,9 @@ fun VpnServerCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = (modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent)) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

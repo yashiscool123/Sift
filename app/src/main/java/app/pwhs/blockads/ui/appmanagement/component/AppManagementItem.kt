@@ -35,6 +35,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
 import app.pwhs.blockads.ui.appmanagement.data.AppManagementData
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
 import app.pwhs.blockads.ui.theme.DangerRed
 import app.pwhs.blockads.ui.theme.TextSecondary
 import com.google.accompanist.drawablepainter.rememberDrawablePainter
@@ -60,9 +62,12 @@ fun AppManagementItem(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 2.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .milkyGlass(
+                RoundedCornerShape(12.dp),
+                borderHighlight = if (app.isWhitelisted) MaterialTheme.colorScheme.primary.copy(alpha = 0.6f) else null,
+            )
             .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = backgroundColor),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         shape = RoundedCornerShape(12.dp)
     ) {
         Row(
@@ -87,7 +92,7 @@ fun AppManagementItem(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = app.label,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = glossyTextStyle(MaterialTheme.typography.bodyLarge),
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

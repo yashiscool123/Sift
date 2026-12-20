@@ -41,6 +41,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.unit.sp
 import app.pwhs.blockads.ui.theme.TextSecondary
 import androidx.compose.material.icons.filled.Edit
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
 import app.pwhs.blockads.utils.formatTimestamp
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -68,17 +70,14 @@ fun DomainItem(
 ) {
     val context = LocalContext.current
     Card(
-        colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) {
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-            } else {
-                MaterialTheme.colorScheme.surface
-            }
-        ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         shape = RoundedCornerShape(12.dp),
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .milkyGlass(
+                RoundedCornerShape(12.dp),
+                borderHighlight = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.65f) else null,
+            )
             .combinedClickable(
                 onClick = {
                     if (isSelectionMode) onToggleSelect() else if (!isReorderMode) onEdit()
@@ -123,7 +122,7 @@ fun DomainItem(
                 ) {
                     Text(
                         text = domain,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = glossyTextStyle(MaterialTheme.typography.bodyMedium),
                         fontWeight = FontWeight.Medium,
                         color = if (isEnabled) MaterialTheme.colorScheme.onSurface else TextSecondary.copy(alpha = 0.6f),
                         maxLines = 1,

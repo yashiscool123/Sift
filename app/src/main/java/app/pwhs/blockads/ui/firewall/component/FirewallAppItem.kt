@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
 import app.pwhs.shared.data.entities.FirewallRule
 import app.pwhs.blockads.ui.common.AppInfoData
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
 import com.google.accompanist.drawablepainter.rememberDrawablePainter
 
 @Composable
@@ -67,14 +69,12 @@ fun FirewallAppItem(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 3.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .milkyGlass(
+                RoundedCornerShape(14.dp),
+                borderHighlight = if (isBlocked) MaterialTheme.colorScheme.error.copy(alpha = 0.55f) else null,
+            )
             .clickable(onClick = onConfigure),
-        colors = CardDefaults.cardColors(containerColor = backgroundColor),
-        border = if (isBlocked) {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.3f))
-        } else {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
-        },
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         shape = RoundedCornerShape(14.dp)
     ) {
         Row(
@@ -101,7 +101,7 @@ fun FirewallAppItem(
             ) {
                 Text(
                     text = app.label,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = glossyTextStyle(MaterialTheme.typography.bodyLarge),
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

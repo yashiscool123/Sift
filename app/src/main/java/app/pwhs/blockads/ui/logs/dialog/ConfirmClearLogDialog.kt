@@ -1,5 +1,7 @@
 package app.pwhs.blockads.ui.logs.dialog
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,8 +19,7 @@ fun ConfirmClearLogDialog(
     onDismiss: () -> Unit
 ) {
     AlertDialog(
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
+        modifier = modifier.milkyGlassDialog(), containerColor = Color.Transparent ,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_clear_logs)) },
         text = { Text(stringResource(R.string.clear_logs_confirm_message)) },

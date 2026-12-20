@@ -1,6 +1,8 @@
 # Screen Map and Navigation Flows
 
-Stage 1 map of the phone app’s screens and flows. It is based on `HomeApp.kt`, `NavigationKey.kt`, `BottomBarScreen.kt`, source screens, screenshots, and the walkthrough.
+**Historical Stage 1 map of the phone app’s screens and flows. Current Windows navigation and features are described in [`README.md`](README.md).**
+
+The map is based on `HomeApp.kt`, `NavigationKey.kt`, `BottomBarScreen.kt`, source screens, screenshots, and the walkthrough. Old stage-1 mapping text below is kept for reference. It is based on `HomeApp.kt`, `NavigationKey.kt`, `BottomBarScreen.kt`, source screens, screenshots, and the walkthrough.
 
 ## 1. Top-level flow
 

@@ -1,5 +1,7 @@
 package app.pwhs.blockads.ui.mlclassifier
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -26,7 +28,7 @@ fun MlExceptionDialog(
     var domain by remember { mutableStateOf("") }
 
     AlertDialog(
-        containerColor = MaterialTheme.colorScheme.background,
+        modifier = Modifier.milkyGlassDialog(), containerColor = Color.Transparent ,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.ml_classifier_dialog_title)) },
         text = {

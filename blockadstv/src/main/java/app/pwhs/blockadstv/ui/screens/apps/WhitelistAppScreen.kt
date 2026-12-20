@@ -54,6 +54,8 @@ import app.pwhs.blockadstv.data.datastore.TvPreferences
 import app.pwhs.shared.data.entities.FirewallRule
 import app.pwhs.blockadstv.service.TvFirewallManager
 import app.pwhs.blockadstv.ui.components.TvSwitch
+import app.pwhs.blockadstv.ui.components.tvGlassChrome
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import app.pwhs.blockadstv.ui.theme.DangerRed
 import app.pwhs.blockadstv.ui.theme.NeonGreen
 import app.pwhs.blockadstv.ui.theme.TextSecondary
@@ -125,7 +127,10 @@ fun WhitelistAppScreen(
                 modifier = Modifier.size(32.dp),
             )
             Spacer(modifier = Modifier.width(12.dp))
-            Text(text = "App Control", style = MaterialTheme.typography.headlineLarge)
+            Text(
+                text = "App Control",
+                style = tvGlossyTextStyle(MaterialTheme.typography.headlineLarge),
+            )
         }
 
         Spacer(modifier = Modifier.height(14.dp))
@@ -246,16 +251,11 @@ private fun ModeTab(
 
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(
-                if (isSelected) activeColor.copy(alpha = 0.15f)
-                else if (isFocused) MaterialTheme.colorScheme.surfaceVariant
-                else MaterialTheme.colorScheme.surface
-            )
-            .border(
-                width = if (isFocused || isSelected) 2.dp else 1.dp,
-                color = if (isFocused || isSelected) activeColor else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(10.dp),
+                borderWidth = if (isFocused || isSelected) 2.dp else 1.dp,
+                tintAlpha = if (isSelected) 0.56f else 0.36f,
+                borderHighlight = if (isFocused || isSelected) activeColor else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .focusable()
@@ -305,15 +305,11 @@ private fun AppListItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(
-                if (isFocused) MaterialTheme.colorScheme.surfaceVariant
-                else MaterialTheme.colorScheme.surface
-            )
-            .border(
-                width = if (isFocused) 2.dp else 1.dp,
-                color = if (isFocused) activeColor else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused) 2.dp else 1.dp,
+                tintAlpha = if (isFocused) 0.62f else 0.36f,
+                borderHighlight = if (isFocused) activeColor else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .focusable()
@@ -350,7 +346,10 @@ private fun AppListItem(
 
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(text = appInfo.name, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = appInfo.name,
+                    style = tvGlossyTextStyle(MaterialTheme.typography.titleMedium),
+                )
                 if (appInfo.isSystemApp) {
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -381,16 +380,11 @@ private fun AppFilterChip(
 
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(
-                if (isSelected) NeonGreen.copy(alpha = 0.2f)
-                else if (isFocused) MaterialTheme.colorScheme.surfaceVariant
-                else MaterialTheme.colorScheme.surface
-            )
-            .border(
-                width = 1.dp,
-                color = if (isFocused || isSelected) NeonGreen else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(6.dp),
+                borderWidth = if (isFocused || isSelected) 2.dp else 1.dp,
+                tintAlpha = if (isFocused || isSelected) 0.56f else 0.34f,
+                borderHighlight = if (isFocused || isSelected) NeonGreen else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .focusable()

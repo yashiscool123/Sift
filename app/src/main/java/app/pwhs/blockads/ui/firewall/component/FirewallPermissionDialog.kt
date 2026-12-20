@@ -48,6 +48,8 @@ import com.google.accompanist.drawablepainter.rememberDrawablePainter
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,11 +62,10 @@ fun FirewallPermissionDialog(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(
+    ModalBottomSheet(modifier = Modifier.milkyGlass(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)),
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface
-    ) {
+        containerColor = Color.Transparent) {
         FirewallPermissionSheetContent(
             pendingItems = pendingItems,
             onAlwaysAllow = onAlwaysAllow,
@@ -153,12 +154,10 @@ private fun FirewallPromptRow(
     }
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(14.dp)),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        )
-    ) {
+            containerColor = Color.Transparent)) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

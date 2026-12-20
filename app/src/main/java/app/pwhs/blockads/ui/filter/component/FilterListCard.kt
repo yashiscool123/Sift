@@ -16,7 +16,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import app.pwhs.blockads.ui.component.milkyGlass
 import app.pwhs.shared.data.entities.FilterList
 
 fun LazyListScope.filterListItems(
@@ -40,9 +42,9 @@ fun LazyListScope.filterListItems(
         }
 
         Surface(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().milkyGlass(shape),
             shape = shape,
-            color = MaterialTheme.colorScheme.surface
+            color = Color.Transparent
         ) {
             Column {
                 FilterItem(
@@ -77,12 +79,14 @@ fun LazyGridScope.filterGridItems(
         key = { it.id },
         contentType = { "filter_item" }
     ) { filter ->
+        val shape = RoundedCornerShape(16.dp)
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(),
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surface
+                .fillMaxHeight()
+                .milkyGlass(shape),
+            shape = shape,
+            color = Color.Transparent
         ) {
             FilterItem(
                 filter = filter,
@@ -108,12 +112,11 @@ fun FilterListCard(
 ) {
     if (filters.isEmpty()) return
 
+    val shape = RoundedCornerShape(16.dp)
     Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        shape = RoundedCornerShape(16.dp)
+        modifier = modifier.fillMaxWidth().milkyGlass(shape),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = shape
     ) {
         Column {
             filters.forEachIndexed { index, filter ->

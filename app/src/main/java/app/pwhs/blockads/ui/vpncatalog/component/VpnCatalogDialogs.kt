@@ -1,5 +1,7 @@
 package app.pwhs.blockads.ui.vpncatalog.component
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,6 +58,8 @@ fun AddVpnServerDialog(
     var protocolMenuOpen by remember { mutableStateOf(false) }
 
     AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
         onDismissRequest = onDismiss,
         title = { Text("Add custom VPN server") },
         text = {
@@ -248,6 +252,8 @@ fun VpnCredentialsDialog(
     var password by remember { mutableStateOf("") }
 
     AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
         onDismissRequest = onDismiss,
         title = { Text("Credentials for ${server.name}") },
         text = {
@@ -294,6 +300,8 @@ fun VaultPassphraseDialog(
     var error by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {

@@ -1,5 +1,7 @@
 package app.pwhs.blockads.ui.filter.component
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import android.util.Patterns
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @Composable
 fun FilterUrlChipList(
@@ -108,11 +111,9 @@ fun FilterUrlChipList(
         urls.forEachIndexed { index, url ->
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-                ),
+                    containerColor = Color.Transparent),
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
+                modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp))) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -186,6 +187,8 @@ fun FilterUrlChipList(
                     (editTrimmed == currentEdit || !urls.any { it.equals(editTrimmed, ignoreCase = true) })
 
             AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
                 onDismissRequest = { editingUrl = null },
                 title = { Text(stringResource(R.string.filter_edit_url_dialog_title)) },
                 text = {

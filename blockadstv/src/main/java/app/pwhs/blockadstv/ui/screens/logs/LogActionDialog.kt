@@ -44,6 +44,9 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import app.pwhs.shared.data.entities.DnsLogEntry
 import app.pwhs.blockadstv.ui.components.rememberInitialFocusRequester
+import app.pwhs.blockadstv.ui.components.tvGlassChrome
+import app.pwhs.blockadstv.ui.components.tvGlassDialog
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import app.pwhs.blockadstv.ui.theme.DangerRed
 import app.pwhs.blockadstv.ui.theme.NeonGreen
 import app.pwhs.blockadstv.ui.theme.TextSecondary
@@ -64,9 +67,7 @@ fun LogActionDialog(
         Box(
             modifier = Modifier
                 .width(480.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .border(2.dp, NeonGreen, RoundedCornerShape(16.dp))
+                .tvGlassDialog(RoundedCornerShape(16.dp), borderHighlight = NeonGreen)
                 .padding(24.dp),
         ) {
             Column {
@@ -80,7 +81,8 @@ fun LogActionDialog(
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = if (entry.isBlocked) "Blocked Query" else "Allowed Query",
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = tvGlossyTextStyle(MaterialTheme.typography.headlineSmall),
+                        color = Color.Unspecified,
                     )
                 }
 
@@ -184,12 +186,11 @@ private fun DialogActionButton(
 
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (isFocused) color.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceVariant)
-            .border(
-                width = if (isFocused) 2.dp else 1.dp,
-                color = if (isFocused) color else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused) 2.dp else 1.dp,
+                tintAlpha = if (isFocused) 0.6f else 0.38f,
+                borderHighlight = if (isFocused) color else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .focusable()

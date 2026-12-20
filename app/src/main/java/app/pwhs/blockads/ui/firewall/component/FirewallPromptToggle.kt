@@ -26,6 +26,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
 import app.pwhs.blockads.ui.theme.BlockadsTheme
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @Composable
 fun FirewallPromptToggle(
@@ -34,14 +36,12 @@ fun FirewallPromptToggle(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier
+        modifier = (modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+            .padding(horizontal = 16.dp, vertical = 4.dp)).milkyGlass(RoundedCornerShape(14.dp)),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-        )
-    ) {
+            containerColor = Color.Transparent)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

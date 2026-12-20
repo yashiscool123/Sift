@@ -23,9 +23,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
+import app.pwhs.blockads.ui.component.rememberGlossTextBrush
 
 data class SettingsOptionItem<T>(
     val value: T,
@@ -53,26 +57,27 @@ fun <T> SettingsOptionPane(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge,
+            style = glossyTextStyle(MaterialTheme.typography.titleLarge),
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
+            color = Color.Unspecified
         )
 
         Spacer(modifier = Modifier.height(4.dp))
 
         options.forEach { option ->
             val isSelected = selectedValue == option.value
+            val cardShape = RoundedCornerShape(16.dp)
             Card(
                 onClick = { onSelect(option.value) },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (isSelected)
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                    else
-                        MaterialTheme.colorScheme.surface
-                ),
-                border = if (isSelected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .milkyGlass(
+                        shape = cardShape,
+                        borderWidth = if (isSelected) 1.5.dp else 1.dp,
+                        borderHighlight = if (isSelected) MaterialTheme.colorScheme.primary else null,
+                    ),
+                shape = cardShape,
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
             ) {
                 Row(
                     modifier = Modifier
@@ -83,9 +88,14 @@ fun <T> SettingsOptionPane(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(option.labelRes),
-                            style = MaterialTheme.typography.titleMedium,
+                            style = glossyTextStyle(
+                                MaterialTheme.typography.titleMedium,
+                                rememberGlossTextBrush(
+                                    if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                ),
+                            ),
                             fontWeight = FontWeight.SemiBold,
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                            color = Color.Unspecified
                         )
                         if (option.descRes != null) {
                             Spacer(modifier = Modifier.height(4.dp))

@@ -1,5 +1,7 @@
 package app.pwhs.blockads.ui.proxyvpn.component
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,6 +58,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
 import app.pwhs.shared.data.entities.ProxySubscription
 import java.net.URI
 import java.text.SimpleDateFormat
@@ -81,7 +85,8 @@ fun ManageSubscriptionsBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = Modifier.milkyGlass(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
         tonalElevation = 6.dp,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     ) {
@@ -277,6 +282,8 @@ fun ManageSubscriptionsBottomSheet(
     // Delete Subscription Dialog
     deleteTarget?.let { sub ->
         AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
             onDismissRequest = { deleteTarget = null },
             title = { Text("Delete Subscription") },
             text = {
@@ -331,12 +338,11 @@ private fun SubscriptionItemCard(
         }
     }
 
+    val cardShape = RoundedCornerShape(16.dp)
     Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-        )
+        modifier = modifier.fillMaxWidth().milkyGlass(cardShape),
+        shape = cardShape,
+        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent)
     ) {
         Row(
             modifier = Modifier
@@ -366,9 +372,9 @@ private fun SubscriptionItemCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Text(
-                        text = subscription.name,
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                            Text(
+                            text = subscription.name,
+                            style = glossyTextStyle(MaterialTheme.typography.titleSmall).copy(fontWeight = FontWeight.SemiBold),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -443,6 +449,8 @@ private fun AddSubscriptionDialog(
     var error by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
         onDismissRequest = onDismiss,
         title = { Text("Add Subscription Link") },
         text = {

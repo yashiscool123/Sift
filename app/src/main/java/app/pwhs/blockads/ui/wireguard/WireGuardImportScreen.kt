@@ -1,5 +1,7 @@
 package app.pwhs.blockads.ui.wireguard
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -68,6 +70,7 @@ import app.pwhs.blockads.ui.wireguard.component.ProfileRow
 import app.pwhs.blockads.ui.wireguard.component.SettingToggleCard
 import app.pwhs.blockads.utils.WireGuardGeoIpHelper
 import org.koin.androidx.compose.koinViewModel
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -250,6 +253,8 @@ fun WireGuardImportScreen(
 
     deleteTarget?.let { target ->
         AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
             onDismissRequest = { deleteTarget = null },
             title = { Text(stringResource(R.string.wireguard_delete_dialog_title, target.name)) },
             text = { Text(stringResource(R.string.wireguard_delete_dialog_text)) },
@@ -352,10 +357,9 @@ private fun SplitDnsCard(
     onValueChange: (String) -> Unit,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    ) {
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent)) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -399,6 +403,8 @@ private fun RenameDialog(
 ) {
     var text by remember { mutableStateOf(initialName) }
     AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.wireguard_rename_dialog_title)) },
         text = {

@@ -43,6 +43,8 @@ import androidx.tv.material3.Text
 import app.pwhs.blockadstv.data.datastore.TvPreferences
 import app.pwhs.blockadstv.data.model.SniProxyRule
 import app.pwhs.blockadstv.data.model.SniProxyRuleCodec
+import app.pwhs.blockadstv.ui.components.tvGlassChrome
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import app.pwhs.blockadstv.ui.theme.NeonGreen
 import app.pwhs.blockadstv.ui.theme.TextSecondary
 import app.pwhs.blockadstv.ui.theme.TextTertiary
@@ -162,15 +164,11 @@ private fun SniProxyRuleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(
-                if (rowFocused) MaterialTheme.colorScheme.surfaceVariant
-                else MaterialTheme.colorScheme.surface
-            )
-            .border(
-                width = if (rowFocused) 2.dp else 1.dp,
-                color = if (rowFocused) (if (rule.enabled) NeonGreen else MaterialTheme.colorScheme.primary) else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(10.dp),
+                borderWidth = if (rowFocused) 2.dp else 1.dp,
+                tintAlpha = if (rowFocused) 0.62f else 0.36f,
+                borderHighlight = if (rowFocused) (if (rule.enabled) NeonGreen else MaterialTheme.colorScheme.primary) else null,
             )
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -192,7 +190,7 @@ private fun SniProxyRuleRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = rule.name.ifBlank { rule.targetAddress },
-                    style = MaterialTheme.typography.titleMedium,
+                    style = tvGlossyTextStyle(MaterialTheme.typography.titleMedium),
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
@@ -218,12 +216,11 @@ private fun SniProxyRuleRow(
 
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
-                .background(if (editFocused) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant)
-                .border(
-                    width = if (editFocused) 2.dp else 1.dp,
-                    color = if (editFocused) MaterialTheme.colorScheme.primary else Color.Transparent,
+                .tvGlassChrome(
                     shape = RoundedCornerShape(8.dp),
+                    borderWidth = if (editFocused) 2.dp else 1.dp,
+                    tintAlpha = if (editFocused) 0.6f else 0.34f,
+                    borderHighlight = if (editFocused) MaterialTheme.colorScheme.primary else null,
                 )
                 .onFocusChanged { editFocused = it.isFocused }
                 .focusable()
@@ -265,12 +262,11 @@ private fun SniActionChip(
 
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (isFocused) accent.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surface)
-            .border(
-                width = if (isFocused) 2.dp else 1.dp,
-                color = if (isFocused) accent else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused) 2.dp else 1.dp,
+                tintAlpha = if (isFocused) 0.6f else 0.36f,
+                borderHighlight = if (isFocused) accent else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .focusable()

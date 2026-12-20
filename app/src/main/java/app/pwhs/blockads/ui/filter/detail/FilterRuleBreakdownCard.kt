@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
 import app.pwhs.blockads.ui.theme.TextSecondary
 import app.pwhs.blockads.utils.formatCount
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @Composable
 internal fun FilterRuleBreakdownCard(
@@ -85,11 +86,9 @@ internal fun FilterRuleBreakdownCard(
 
         Card(
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
-            ),
+                containerColor = Color.Transparent),
             shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
+            modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp))) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 breakdown.items.forEachIndexed { index, item ->
                     val isExpanded = expandedKind == item.kind

@@ -1,5 +1,7 @@
 package app.pwhs.blockads.ui.httpsfiltering
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,6 +65,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
+import app.pwhs.blockads.ui.component.milkyGlass
 
 private enum class SkippedFilter { ALL, AUTO_CUSTOM, BUILT_IN }
 
@@ -204,9 +207,8 @@ fun HttpsSkippedDomainsScreen(
                     items(filtered, key = { "${it.isBuiltIn}:${it.domain}" }) { item ->
                         Card(
                             shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
+                            colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                            modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp))) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
@@ -271,6 +273,8 @@ fun HttpsSkippedDomainsScreen(
 
     if (showAddDialog) {
         AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
             onDismissRequest = { showAddDialog = false },
             title = { Text(stringResource(R.string.https_skipped_dialog_title)) },
             text = {

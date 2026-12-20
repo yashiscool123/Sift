@@ -1,5 +1,6 @@
 package app.pwhs.blockads.ui.trustednetworks
 
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -254,6 +255,8 @@ fun TrustedNetworksScreen(
 
             if (showManualDialog) {
                 AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
                     onDismissRequest = { showManualDialog = false },
                     title = { Text(stringResource(R.string.trusted_networks_add_manual)) },
                     text = {

@@ -30,6 +30,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @Composable
 fun BuildModeCard(
@@ -40,16 +42,14 @@ fun BuildModeCard(
 ) {
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-        ),
+            containerColor = Color.Transparent),
         shape = RoundedCornerShape(16.dp),
-        modifier = modifier
+        modifier = (modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .clickable(enabled = enabled) {
                 onToggleBuildLocally()
-            }
-    ) {
+            }).milkyGlass(RoundedCornerShape(16.dp))) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

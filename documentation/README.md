@@ -10,9 +10,9 @@ Output folder for the exploration of the BlockAds 8.4.0 Android app in emulator 
 - Built `:app:assembleGithubDebug` with the project's current ML classifier changes and installed `app/build/outputs/apk/github/debug/BlockAds_8.4.0_github-x86_64-X64-debug.apk`; cleared app data and launched `app.pwhs.blockads`.
 - Exploration used normal navigation only, safe emulator test apps (`SleProbe`, `Streaming Link Extractor`), sample domains (`example.com`, `ads.example.com`), and local traffic from opening `m.youtube.com`. No purchases, messages, real accounts or personal data were used.
 
-## Windows version — Stage 1 plan
+## Windows version
 
-See [`windows/`](windows/) for the Windows port plan, feature inventory, screen map, and assumptions. It is awaiting approval before any Windows application code is written.
+Sift for Windows (WPF, .NET 10, version 0.2.0) is implemented in `src/` and `tests/`. See [`windows/README.md`](windows/README.md) for the current features, build steps, tests and honest limits, and [`../ImplementationPlan.md`](../ImplementationPlan.md) for the stage status. The other files in [`windows/`](windows/) are Stage 1 design and reference records; they are not the current feature list.
 
 ## Deliverables
 

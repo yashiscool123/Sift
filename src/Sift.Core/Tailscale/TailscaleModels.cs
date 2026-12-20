@@ -141,6 +141,8 @@ public sealed class TailscaleClient
             {
                 selfName = self.TryGetProperty("HostName", out var hn) ? hn.GetString() ?? "" : "";
                 if (self.TryGetProperty("DNSName", out var dn) && string.IsNullOrEmpty(selfName)) selfName = (dn.GetString() ?? "").TrimEnd('.');
+                if (self.TryGetProperty("TailscaleIPs", out var selfIps) && selfIps.ValueKind == JsonValueKind.Array)
+                    selfIp = selfIps.EnumerateArray().Select(x => x.GetString() ?? "").FirstOrDefault(x => x.Length > 0) ?? "";
             }
             var usingExit = false;
             if (root.TryGetProperty("Peer", out var peerMap) && peerMap.ValueKind == JsonValueKind.Object)
@@ -169,7 +171,6 @@ public sealed class TailscaleClient
                     });
                 }
             }
-            if (string.IsNullOrEmpty(selfIp) && peers.Count > 0) selfIp = "";
             return new TailscaleStatus
             {
                 Installed = installed,

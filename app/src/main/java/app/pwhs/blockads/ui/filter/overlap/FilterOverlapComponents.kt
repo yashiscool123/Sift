@@ -46,6 +46,8 @@ import app.pwhs.blockads.utils.FilterOverlapStat
 import app.pwhs.blockads.utils.OverlappingDomainEntry
 import app.pwhs.blockads.utils.PairwiseFilterOverlap
 import java.text.NumberFormat
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @Composable
 fun OverlapSummaryCard(
@@ -61,11 +63,10 @@ fun OverlapSummaryCard(
         stringResource(R.string.filter_overlap_headline_clean)
     }
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = (modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        ),
+            containerColor = Color.Transparent),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {

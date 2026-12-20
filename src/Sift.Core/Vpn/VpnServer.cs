@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Sift.Core.Vpn;
 
 /// <summary>One free public VPN Gate relay server with its catalog attributes and scan result.</summary>
@@ -32,6 +34,15 @@ public sealed class VpnServer
     public int? LatencyMs { get; set; }
     public string ScanNote { get; set; } = "";
     public DateTimeOffset? LastCheckedUtc { get; set; }
+
+    // Why a saved server is not in the latest catalog list. Empty when it is listed or was scanned since.
+    public string CatalogNote { get; set; } = "";
+
+    [JsonIgnore]
+    public bool IsMissingFromCatalog => CatalogNote.Length > 0;
+
+    [JsonIgnore]
+    public bool IsNonWorking => IsOnline == false || IsMissingFromCatalog;
 
     public string ProtocolList
     {

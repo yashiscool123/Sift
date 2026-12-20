@@ -4,7 +4,7 @@
   <p><strong>Sift</strong> is a free, open-source ad blocker for Android, Android TV, and Windows.</p>
 <p>It blocks ads, trackers, and malware system-wide using local VPN-based DNS filtering — no root required, no data collection.</p>
 <p>Built with Jetpack Compose and Material 3 on Android and Android TV, and WPF on Windows, with a milky glass look and glossy labels.</p>
-<p>Current release: <strong>v8.4.0</strong> (<code>app.pwhs.blockads</code>).</p>
+<p>Current release: <strong>v8.5.0</strong> (<code>app.pwhs.blockads</code>). Sift for Windows is <strong>v0.2.0</strong>.</p>
 <p><em>A fork of <a href="https://github.com/pass-with-high-score/blockads-android">pass-with-high-score/blockads-android</a>, baselined at v7.2.2 and further developed by <a href="https://github.com/yashiscool123">yashiscool123</a>.</em></p>
   <br><br>
   <a href="https://github.com/yashiscool123/Sift/releases">
@@ -33,25 +33,20 @@
 
 * **Sift for Android** (`app/`) — phone and tablet app with local VPN filtering, root proxy mode, HTTPS filtering, firewall, per-app rules, ML domain classifier, DNS provider catalog, VPN server catalog, widgets and Quick Settings tile.
 * **Sift TV** (`blockadstv/`) — Android TV app with D-pad navigation, glass cards, DNS setup, filter updates, proxy profiles, port firewall and query logs.
-* **Sift for Windows** (`src/`, `Sift.slnx`) — WPF app with local DNS test engine, live logs, rules, GeoIP filters, firewall, in-app browser, HTTPS filtering, Tailscale and Proxy & VPN tools.
+* **Sift for Windows** (`src/`, `Sift.slnx`) — WPF app (v0.2.0) with local DNS engine and Windows service, compiled filter lists, GeoIP, live logs and statistics, rules and presets, firewall, in-app browser, HTTPS filtering, Tailscale, VPN Gate catalog and tunnel tools, encrypted backup, trusted networks and update checks. See [`documentation/windows/README.md`](documentation/windows/README.md).
 
 ## Screenshots
 
-Latest Android phone screenshots (December 2026):
+Latest Android phone and Android TV screenshots of the milky glass UI (December 2026):
 
 <div align="center">
-  <img src="documentation/screenshots/02_home.png" width="200" alt="Sift Home screen">
-  <img src="documentation/screenshots/04_home_protected.png" width="200" alt="Sift Home screen while connecting">
-  <img src="documentation/screenshots/24_logs.png" width="200" alt="Sift query logs">
-  <img src="documentation/screenshots/22_statistics.png" width="200" alt="Sift statistics">
-  <br>
-  <img src="documentation/screenshots/13_settings.png" width="200" alt="Sift settings">
-  <img src="documentation/screenshots/21_browser.png" width="200" alt="Sift in-app browser">
-  <img src="documentation/screenshots/38_filter_detail.png" width="200" alt="Sift filter details">
-  <img src="documentation/screenshots/27_ml_classifier.png" width="200" alt="Sift ML domain classifier">
+  <img src="documentation/screenshots/glass_phone_home.png" width="200" alt="Sift phone Home screen with milky glass cards">
+  <img src="documentation/screenshots/glass_phone_home_protected.png" width="200" alt="Sift phone Home screen while connecting with milky glass cards">
+  <br><br>
+  <img src="documentation/screenshots/glass_tv_home.png" width="640" alt="Sift TV Home screen with milky glass cards">
 </div>
 
-More captures, including onboarding, DNS, firewall, rule presets, appearance and ML classifier flows, are in [`documentation/screenshots/`](documentation/screenshots/). Store screenshots live in [`fastlane/metadata/android/en-US/images/`](fastlane/metadata/android/en-US/images/).
+Older phone captures, including onboarding, DNS, firewall, rule presets, appearance and ML classifier flows, are kept in [`documentation/screenshots/`](documentation/screenshots/). Store screenshots live in [`fastlane/metadata/android/en-US/images/`](fastlane/metadata/android/en-US/images/).
 
 ---
 
@@ -71,7 +66,7 @@ More captures, including onboarding, DNS, firewall, rule presets, appearance and
 * Dark / Light / OLED / System theme with Material 3 dynamic colors and a milky glass look with glossy labels
 * 7 accent color options + Material You dynamic theming
 * Sift TV app for Android TV with remote-friendly navigation
-* Sift for Windows (WPF) with local DNS test engine, firewall, in-app browser, HTTPS filtering, Tailscale and Proxy & VPN tools
+* Sift for Windows (WPF) with local DNS engine and Windows service, compiled filter lists, firewall, in-app browser, HTTPS filtering, Tailscale, VPN Gate catalog with persistent server database, encrypted backup, CSV log export and trusted networks
 * On-device ML domain classifier for ads, telemetry, trackers, phishing and DGA domains
 * VPN server catalog with OpenVPN, WireGuard, SOCKS5 and MASQUE profiles
 * Quick Settings tile & home screen widget
@@ -195,6 +190,11 @@ improve the app.
    dotnet build Sift.slnx
    dotnet test tests/Sift.Core.Tests/Sift.Core.Tests.csproj
    dotnet run --project src/Sift.Desktop
+   dotnet publish src/Sift.Desktop/Sift.Desktop.csproj -c Release -o build/sift-win
+   ```
+   The script `scripts/build-installer.ps1` publishes the app, builds `Sift.Admin`/`Sift.Service` and compiles the Inno Setup installer when ISCC.exe is installed:
+   ```powershell
+   ./scripts/build-installer.ps1
    ```
 
 ---  

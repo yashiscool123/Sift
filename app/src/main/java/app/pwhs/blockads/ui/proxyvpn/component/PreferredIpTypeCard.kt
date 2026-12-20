@@ -22,11 +22,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
 import app.pwhs.blockads.data.datastore.AppPreferences
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @Composable
 fun PreferredIpTypeCard(
@@ -40,14 +43,14 @@ fun PreferredIpTypeCard(
         AppPreferences.PREFERRED_IP_IPV6 to R.string.preferred_ip_type_ipv6
     )
 
+    val cardShape = RoundedCornerShape(16.dp)
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-        )
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .milkyGlass(cardShape),
+        shape = cardShape,
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
     ) {
         Column(
             modifier = Modifier
@@ -68,9 +71,9 @@ fun PreferredIpTypeCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.preferred_ip_type_title),
-                        style = MaterialTheme.typography.titleSmall,
+                        style = glossyTextStyle(MaterialTheme.typography.titleSmall),
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = Color.Unspecified
                     )
                     Text(
                         text = stringResource(R.string.preferred_ip_type_desc),

@@ -1,0 +1,4 @@
+- New milky glass look on phone and Android TV, with glossy cards, labels and Sift icons
+- Updated Home, Settings, DNS, firewall, rules, logs and TV screens for clearer reading and easier taps
+- Fixed layout and contrast issues in dialogs, sheets and cards
+- Internal fixes for stability and filter handling

@@ -1,6 +1,6 @@
 # Windows Version — Stage 1 Report (UI Foundation)
 
-**Status: Stage 1 built and checked on this Windows 11 machine (19 December 2026).**
+**Historical snapshot of Stage 1, built and checked on this Windows 11 machine (19 December 2026). Later stages added the Windows service, firewall, browser, HTTPS filtering, Tailscale, VPN tools and the remainder features. See [`README.md`](README.md) and [`../../ImplementationPlan.md`](../../ImplementationPlan.md) for the current state; the "Deferred features" list below describes only Stage 1.**
 
 Plan approved with defaults. Branding is a neutral placeholder: **Sift** with a generic lock/shield mark. No BlockAds name, shield logo, or launcher icon is used.
 

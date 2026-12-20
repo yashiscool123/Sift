@@ -1,5 +1,7 @@
 package app.pwhs.blockads.ui.proxyvpn.component
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +26,8 @@ fun WireGuardRenameDialog(
 ) {
     var text by remember(target.id) { mutableStateOf(target.name) }
     AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.wireguard_rename_dialog_title)) },
         text = {
@@ -58,6 +62,8 @@ fun WireGuardDeleteDialog(
     onDelete: (id: String) -> Unit
 ) {
     AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.wireguard_delete_dialog_title, target.name)) },
         text = { Text(stringResource(R.string.wireguard_delete_dialog_text)) },

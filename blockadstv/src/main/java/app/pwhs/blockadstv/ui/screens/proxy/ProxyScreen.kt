@@ -33,6 +33,7 @@ import app.pwhs.blockadstv.R
 import app.pwhs.blockadstv.service.ServiceController
 import app.pwhs.blockadstv.ui.screens.proxy.component.AddProxyDialog
 import app.pwhs.blockadstv.ui.screens.proxy.component.AddSubscriptionDialog
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import app.pwhs.blockadstv.ui.screens.proxy.component.DialogButton
 import app.pwhs.blockadstv.ui.screens.proxy.component.ProxyModeSelector
 import app.pwhs.blockadstv.ui.screens.proxy.component.ProxyNodeItem
@@ -115,7 +116,7 @@ fun ProxyScreenContent(
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = stringResource(R.string.proxy_title),
-                style = MaterialTheme.typography.headlineLarge,
+                style = tvGlossyTextStyle(MaterialTheme.typography.headlineLarge),
             )
         }
 
@@ -144,7 +145,7 @@ fun ProxyScreenContent(
         ) {
             Text(
                 text = stringResource(R.string.proxy_nodes_title),
-                style = MaterialTheme.typography.titleMedium,
+                style = tvGlossyTextStyle(MaterialTheme.typography.titleMedium),
                 fontWeight = FontWeight.Bold,
             )
 

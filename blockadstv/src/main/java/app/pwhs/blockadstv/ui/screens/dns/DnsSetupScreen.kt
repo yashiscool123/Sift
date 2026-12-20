@@ -40,6 +40,8 @@ import androidx.tv.material3.Text
 import app.pwhs.blockadstv.R
 import app.pwhs.blockadstv.data.datastore.TvPreferences
 import app.pwhs.shared.data.entities.DnsProtocol
+import app.pwhs.blockadstv.ui.components.tvGlassChrome
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import app.pwhs.blockadstv.ui.theme.NeonGreen
 import app.pwhs.blockadstv.ui.theme.TextSecondary
 import app.pwhs.blockadstv.utils.DnsStampParser
@@ -130,7 +132,10 @@ fun DnsSetupScreen(
                 modifier = Modifier.size(32.dp),
             )
             Spacer(modifier = Modifier.width(12.dp))
-            Text(text = stringResource(R.string.dns_setup_title), style = MaterialTheme.typography.headlineLarge)
+            Text(
+                text = stringResource(R.string.dns_setup_title),
+                style = tvGlossyTextStyle(MaterialTheme.typography.headlineLarge),
+            )
         }
 
         Spacer(modifier = Modifier.height(6.dp))
@@ -262,20 +267,11 @@ private fun CustomDnsCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(
-                if (isActive) NeonGreen.copy(alpha = 0.1f)
-                else if (isFocused) MaterialTheme.colorScheme.surfaceVariant
-                else MaterialTheme.colorScheme.surface,
-            )
-            .border(
-                width = if (isFocused) 2.dp else 1.dp,
-                color = when {
-                    isActive -> NeonGreen
-                    isFocused -> NeonGreen
-                    else -> MaterialTheme.colorScheme.surfaceVariant
-                },
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused) 2.dp else 1.dp,
+                tintAlpha = if (isActive) 0.52f else 0.36f,
+                borderHighlight = if (isActive || isFocused) NeonGreen else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .clickable(onClick = onClick)
@@ -292,7 +288,7 @@ private fun CustomDnsCard(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.dns_custom_server_title),
-                style = MaterialTheme.typography.titleMedium,
+                style = tvGlossyTextStyle(MaterialTheme.typography.titleMedium),
                 color = if (isActive) NeonGreen else MaterialTheme.colorScheme.onSurface,
             )
             Text(
@@ -337,16 +333,11 @@ private fun ProtocolTab(
 
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(
-                if (isSelected) NeonGreen.copy(alpha = 0.15f)
-                else if (isFocused) MaterialTheme.colorScheme.surfaceVariant
-                else MaterialTheme.colorScheme.surface,
-            )
-            .border(
-                width = if (isFocused || isSelected) 2.dp else 1.dp,
-                color = if (isFocused || isSelected) NeonGreen else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(10.dp),
+                borderWidth = if (isFocused || isSelected) 2.dp else 1.dp,
+                tintAlpha = if (isSelected) 0.58f else 0.36f,
+                borderHighlight = if (isFocused || isSelected) NeonGreen else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .clickable(onClick = onClick)
@@ -388,20 +379,11 @@ private fun DnsPresetItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(
-                if (isActive) NeonGreen.copy(alpha = 0.1f)
-                else if (isFocused) MaterialTheme.colorScheme.surfaceVariant
-                else MaterialTheme.colorScheme.surface,
-            )
-            .border(
-                width = if (isFocused) 2.dp else 1.dp,
-                color = when {
-                    isActive -> NeonGreen
-                    isFocused -> NeonGreen
-                    else -> MaterialTheme.colorScheme.surfaceVariant
-                },
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused) 2.dp else 1.dp,
+                tintAlpha = if (isActive) 0.52f else 0.36f,
+                borderHighlight = if (isActive || isFocused) NeonGreen else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .clickable(onClick = onClick)
@@ -418,7 +400,10 @@ private fun DnsPresetItem(
         )
         Spacer(modifier = Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = preset.name, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = preset.name,
+                style = tvGlossyTextStyle(MaterialTheme.typography.titleMedium),
+            )
             Text(
                 text = if (isDoh) preset.dohUrl else "${preset.primary} / ${preset.secondary}",
                 style = MaterialTheme.typography.bodyMedium,

@@ -58,6 +58,8 @@ import app.pwhs.blockads.MainActivity
 import app.pwhs.blockads.R
 import org.koin.androidx.compose.koinViewModel
 import timber.log.Timber
+import androidx.compose.foundation.shape.RoundedCornerShape
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -234,9 +236,8 @@ fun TailscaleScreen(
                     }
                     item {
                         Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-                        ) {
+                            modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp)),
+                            colors = CardDefaults.cardColors(containerColor = Color.Transparent)) {
                             Column {
                                 uiState.peers.forEachIndexed { index, peer ->
                                     TailscalePeerItem(

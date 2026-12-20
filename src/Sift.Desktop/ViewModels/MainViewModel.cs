@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
 using System.Windows.Controls;
+using Sift.Core.Engine;
 using Sift.Core.Models;
+using Sift.Core.TrustedNetworks;
 using Sift.Desktop.Infrastructure;
 using Sift.Desktop.ViewModels.Pages;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -11,8 +13,11 @@ namespace Sift.Desktop.ViewModels;
 public sealed partial class MainViewModel : ObservableObject, IShell
 {
     private readonly AppState _app;
+    private readonly System.Windows.Threading.DispatcherTimer _trustedTimer = new() { Interval = TimeSpan.FromSeconds(15) };
     private Action? _overlayClosedCallback;
     private CancellationTokenSource? _snackbarCts;
+    private bool _pausedByTrusted;
+    private bool _checkingTrusted;
 
     [ObservableProperty]
     private bool _isOnboarding;
@@ -52,6 +57,40 @@ public sealed partial class MainViewModel : ObservableObject, IShell
         IsOnboarding = !app.Settings.OnboardingCompleted;
         if (!IsOnboarding) BuildShell();
         UpdateNavigationLayout();
+        _trustedTimer.Tick += async (_, _) => await EvaluateTrustedNetworkAsync();
+        _trustedTimer.Start();
+    }
+
+    private async Task EvaluateTrustedNetworkAsync()
+    {
+        if (_checkingTrusted) return;
+        _checkingTrusted = true;
+        try
+        {
+            if (!Settings.PauseOnTrustedNetwork && !_pausedByTrusted) return;
+            var ssid = await TrustedNetworkService.CurrentWifiSsidAsync();
+            var onTrusted = TrustedNetworkService.IsTrusted(Settings.TrustedSsids, ssid);
+            if (onTrusted && Settings.PauseOnTrustedNetwork && _app.Engine.State == EngineState.Running)
+            {
+                await _app.StopLocalEngineAsync();
+                _pausedByTrusted = true;
+                ShowSnackbar($"Paused local test on trusted network {ssid}.");
+            }
+            else if (!onTrusted && _pausedByTrusted)
+            {
+                _pausedByTrusted = false;
+                if (Settings.AutoReconnect && await _app.StartLocalEngineAsync())
+                    ShowSnackbar("Left trusted network. Local test started again.");
+            }
+        }
+        catch (Exception)
+        {
+            // The monitor keeps running; the next tick retries.
+        }
+        finally
+        {
+            _checkingTrusted = false;
+        }
     }
 
     public ShellState State { get; }

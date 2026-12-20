@@ -8,6 +8,8 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Sift.Desktop.ViewModels.Pages;
 
+public sealed record ActivityBar(string Label, int Count, double BarWidth, string Detail);
+
 public sealed partial class StatisticsViewModel : PageViewModel
 {
     [ObservableProperty]
@@ -27,15 +29,19 @@ public sealed partial class StatisticsViewModel : PageViewModel
     public IReadOnlyList<string> Ranges { get; } = ["24 Hours", "7 Days", "4 Weeks", "12 Months"];
     public string AllTimeQueries => Session.Count.ToString();
     public string AllTimeBlocked => Session.BlockedCount.ToString();
-    public string TodayQueries => AllTimeQueries;
-    public string TodayBlocked => AllTimeBlocked;
+    public string TodayQueries => Session.CountSince(TodayStart).ToString();
+    public string TodayBlocked => Session.BlockedCountSince(TodayStart).ToString();
     public string BlockRate => QuerySession.FormatBlockRate(Session.BlockedCount, Session.Count);
     public bool HasData => Session.Count > 0;
     public bool HasReasons => ReasonLines.Count > 0;
+    public bool HasActivity => ActivityRows.Any(a => a.Count > 0);
     public ObservableCollection<string> ReasonLines { get; } = [];
+    public ObservableCollection<ActivityBar> ActivityRows { get; } = [];
+    public ObservableCollection<string> TopBlockedLines { get; } = [];
+    public bool HasTopBlocked => TopBlockedLines.Count > 0;
     public string EmptyTitle => HasData ? "Session in progress" : "No activity yet";
     public string EmptyText => HasData
-        ? "The activity graph is not included in this build. The counts and lists on this page are real session data."
+        ? "No queries in this time range. The session only holds queries since the local test started."
         : "Statistics appear after you start local test on Home and send DNS queries to 127.0.0.1:53053.";
     public ObservableCollection<string> DestinationLines { get; } = [];
     public bool HasDestinations => DestinationLines.Count > 0;
@@ -43,6 +49,10 @@ public sealed partial class StatisticsViewModel : PageViewModel
         ? "Traffic destinations need the GeoIP database. Download it in Settings > GeoIP Database."
         : "No resolved destination addresses in this session yet.";
     public string ReasonsEmpty => "Block reasons appear after the engine blocks a query.";
+
+    private static DateTimeOffset TodayStart => new(DateTimeOffset.Now.Date);
+
+    partial void OnSelectedRangeChanged(string value) => Refresh();
 
     private void OnQueriesChanged(object? sender, EventArgs e)
     {
@@ -55,6 +65,9 @@ public sealed partial class StatisticsViewModel : PageViewModel
     {
         ReasonLines.Clear();
         foreach (var line in Session.BlockReasons(5)) ReasonLines.Add(line);
+        TopBlockedLines.Clear();
+        foreach (var line in Session.TopBlocked(8)) TopBlockedLines.Add(line);
+        BuildActivity();
         DestinationLines.Clear();
         var db = State.App.GeoIp.GetDatabase();
         if (db is not null)
@@ -78,17 +91,65 @@ public sealed partial class StatisticsViewModel : PageViewModel
         OnPropertyChanged(nameof(BlockRate));
         OnPropertyChanged(nameof(HasData));
         OnPropertyChanged(nameof(HasReasons));
+        OnPropertyChanged(nameof(HasActivity));
+        OnPropertyChanged(nameof(HasTopBlocked));
         OnPropertyChanged(nameof(EmptyTitle));
         OnPropertyChanged(nameof(EmptyText));
     }
+
+    private void BuildActivity()
+    {
+        ActivityRows.Clear();
+        var records = Session.Snapshot(QueryFilter.All, 1000);
+        var now = DateTimeOffset.Now;
+        var buckets = new List<(string Label, DateTimeOffset From, DateTimeOffset To)>();
+        if (SelectedRange == "24 Hours")
+        {
+            var start = new DateTimeOffset(now.Date.AddHours(now.Hour), now.Offset).AddHours(-23);
+            for (var i = 0; i < 24; i++)
+            {
+                var from = start.AddHours(i);
+                buckets.Add((from.ToLocalTime().ToString("HH:00"), from, from.AddHours(1)));
+            }
+        }
+        else if (SelectedRange == "12 Months")
+        {
+            var first = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, now.Offset).AddMonths(-11);
+            for (var i = 0; i < 12; i++)
+            {
+                var from = first.AddMonths(i);
+                buckets.Add((from.ToString("MMM"), from, from.AddMonths(1)));
+            }
+        }
+        else
+        {
+            var days = SelectedRange == "7 Days" ? 7 : 28;
+            var firstDay = new DateTimeOffset(now.Date, now.Offset).AddDays(-(days - 1));
+            for (var i = 0; i < days; i++)
+            {
+                var from = firstDay.AddDays(i);
+                buckets.Add((from.ToString("MM-dd"), from, from.AddDays(1)));
+            }
+        }
+        var counts = buckets.Select(b => records.Count(r => r.Time >= b.From && r.Time < b.To)).ToList();
+        var max = counts.Count == 0 ? 0 : counts.Max();
+        for (var i = 0; i < buckets.Count; i++)
+        {
+            var width = counts[i] == 0 || max == 0 ? 0 : Math.Max(4, 220.0 * counts[i] / max);
+            ActivityRows.Add(new ActivityBar(buckets[i].Label, counts[i], width, $"{buckets[i].Label}: {counts[i]} quer{(counts[i] == 1 ? "y" : "ies")}"));
+        }
+    }
 }
 
-public sealed record LogRow(string Domain, string Status, string Detail);
+public sealed record LogRow(QueryRecord Record, string Domain, string Status, string Detail);
 
 public sealed partial class LogsViewModel : PageViewModel
 {
     [ObservableProperty]
     private string _selectedFilter;
+
+    [ObservableProperty]
+    private string _searchText = "";
 
     public LogsViewModel(IShell host, ShellState state) : base(host, state)
     {
@@ -112,10 +173,11 @@ public sealed partial class LogsViewModel : PageViewModel
     public string EmptyTitle => Session.Count == 0 ? "No DNS query logs yet" : "No matching entries";
     public string EmptyText => Session.Count == 0
         ? "Start local test on Home, then send DNS queries to 127.0.0.1:53053. Logs stay in memory on this PC and clear when the app closes."
-        : "Choose another filter to see other entries.";
+        : "Choose another filter or clear the search to see other entries.";
     public string SortLabel => "Newest first";
 
     partial void OnSelectedFilterChanged(string value) => Refresh();
+    partial void OnSearchTextChanged(string value) => Refresh();
 
     [RelayCommand]
     private void SetFilter(string? filter)
@@ -124,11 +186,28 @@ public sealed partial class LogsViewModel : PageViewModel
     }
 
     [RelayCommand]
+    private void ShowDetail(LogRow? row)
+    {
+        if (row is null) return;
+        Host.ShowOverlay(new LogDetailSheetViewModel(Host, State, row.Record));
+    }
+
+    [RelayCommand]
     private void ClearLogs()
     {
         if (Session.Count == 0) return;
-        Session.Clear();
-        Host.ShowSnackbar("Logs cleared.");
+        Host.ShowOverlay(new ConfirmDialogViewModel("Clear logs", "Delete all query logs from this session? This cannot be undone.", "Clear", () =>
+        {
+            Session.Clear();
+            Host.ShowSnackbar("Logs cleared.");
+        }));
+    }
+
+    [RelayCommand]
+    private void ExportLogs()
+    {
+        var message = Sift.Desktop.Services.LogFileExporter.ExportWithDialog(Host, State);
+        if (message.Length > 0) Host.ShowSnackbar(message);
     }
 
     private QueryFilter Filter => SelectedFilter switch
@@ -148,13 +227,15 @@ public sealed partial class LogsViewModel : PageViewModel
     private void Refresh()
     {
         Rows.Clear();
+        var search = SearchText.Trim();
         foreach (var r in Session.Snapshot(Filter, 300))
         {
+            if (search.Length > 0 && !r.Domain.Contains(search, StringComparison.OrdinalIgnoreCase)) continue;
             var status = r.Blocked ? "Blocked" : "Allowed";
             var detail = r.Blocked
                 ? $"{r.Time:HH:mm:ss} · {r.Ms} ms · {QuerySession.BlockReasonLabel(r.BlockedBy)}"
                 : $"{r.Time:HH:mm:ss} · {r.Ms} ms · {(r.Ip.Length > 0 ? r.Ip : "no answer")}";
-            Rows.Add(new LogRow(r.Domain, status, detail));
+            Rows.Add(new LogRow(r, r.Domain, status, detail));
         }
         OnPropertyChanged(nameof(HasLogs));
         OnPropertyChanged(nameof(ShowEmpty));
@@ -331,7 +412,7 @@ public sealed class AboutViewModel : PageViewModel
     }
 
     public string Brand => AppSettings.PlaceholderBrand;
-    public string Version => "0.1.0 — Local test build";
+    public string Version => $"{Sift.Desktop.Services.AppVersion.Display} — Windows release";
     public string License => "GPL-3.0";
     public string BrandNotice => "Sift is the app name for this build. It uses a generic mark; the BlockAds logo and app icon are not used.";
     public string Attribution => "Derived from the Sift Android project (GPL-3.0). Modified for Windows.";

@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,10 +34,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
+import app.pwhs.blockads.ui.component.milkyGlassButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,8 +67,9 @@ fun FallbackDnsBottomSheet(
         sheetState = sheetState,
         modifier = modifier
             .imePadding()
-            .navigationBarsPadding(),
-        containerColor = MaterialTheme.colorScheme.surface
+            .navigationBarsPadding()
+            .milkyGlass(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)),
+        containerColor = Color.Transparent
     ) {
         Column(
             modifier = Modifier
@@ -73,7 +79,7 @@ fun FallbackDnsBottomSheet(
         ) {
             Text(
                 text = stringResource(R.string.settings_fallback_dns),
-                style = MaterialTheme.typography.titleLarge,
+                style = glossyTextStyle(MaterialTheme.typography.titleLarge),
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -136,7 +142,15 @@ fun FallbackDnsBottomSheet(
                 Spacer(modifier = Modifier.width(8.dp))
                 Button(
                     onClick = { onSave(fallbackInput) },
-                    shape = RoundedCornerShape(12.dp)
+                    modifier = Modifier.milkyGlassButton(
+                        RoundedCornerShape(12.dp),
+                        MaterialTheme.colorScheme.primary,
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
                 ) {
                     Text(stringResource(R.string.dns_custom_save))
                 }

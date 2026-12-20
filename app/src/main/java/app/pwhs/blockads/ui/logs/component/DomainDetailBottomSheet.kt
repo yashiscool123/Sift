@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
 import app.pwhs.shared.data.entities.DnsLogEntry
 import app.pwhs.blockads.data.repository.FilterListRepository
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
 import app.pwhs.blockads.ui.theme.DangerRed
 import app.pwhs.blockads.ui.theme.TextSecondary
 import app.pwhs.blockads.ui.theme.WhitelistAmber
@@ -64,10 +66,10 @@ fun DomainDetailBottomSheet(
     modifier: Modifier = Modifier
 ) {
     ModalBottomSheet(
-        modifier = modifier,
+        modifier = modifier.milkyGlass(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(),
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = androidx.compose.ui.graphics.Color.Transparent
     ) {
         DomainDetailContent(
             entry = entry,
@@ -157,9 +159,9 @@ fun DomainDetailContent(
             Column {
                 Text(
                     text = displayInfo.title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = glossyTextStyle(MaterialTheme.typography.titleMedium),
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
+                    color = androidx.compose.ui.graphics.Color.Unspecified
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
@@ -174,9 +176,9 @@ fun DomainDetailContent(
 
         // Detail info card
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().milkyGlass(RoundedCornerShape(12.dp)),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
+                containerColor = androidx.compose.ui.graphics.Color.Transparent
             ),
             shape = RoundedCornerShape(12.dp)
         ) {
@@ -262,9 +264,9 @@ fun DomainDetailContent(
             // Block action showing only when allowed and not whitelisted
             Card(
                 onClick = onAddToCustomBlockRules,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().milkyGlass(RoundedCornerShape(12.dp)),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = androidx.compose.ui.graphics.Color.Transparent
                 ),
                 shape = RoundedCornerShape(12.dp)
             ) {
@@ -295,9 +297,9 @@ fun DomainDetailContent(
         if (!isWhitelisted) {
             Card(
                 onClick = onAddToWhiteList,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().milkyGlass(RoundedCornerShape(12.dp)),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = androidx.compose.ui.graphics.Color.Transparent
                 ),
                 shape = RoundedCornerShape(12.dp)
             ) {
@@ -326,9 +328,9 @@ fun DomainDetailContent(
             // Wildcard Whitelist action
             Card(
                 onClick = onAddWildcardWhitelist,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().milkyGlass(RoundedCornerShape(12.dp)),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = androidx.compose.ui.graphics.Color.Transparent
                 ),
                 shape = RoundedCornerShape(12.dp)
             ) {
@@ -363,9 +365,9 @@ fun DomainDetailContent(
             val isAppWhitelisted = whitelistedApps.contains(entry.packageName)
             Card(
                 onClick = { viewModel.toggleWhitelistApp(entry.packageName) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().milkyGlass(RoundedCornerShape(12.dp)),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = androidx.compose.ui.graphics.Color.Transparent
                 ),
                 shape = RoundedCornerShape(12.dp)
             ) {
@@ -412,9 +414,9 @@ fun DomainDetailContent(
                         isBlock = !entry.isBlocked
                     )
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().milkyGlass(RoundedCornerShape(12.dp)),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = androidx.compose.ui.graphics.Color.Transparent
                 ),
                 shape = RoundedCornerShape(12.dp)
             ) {
@@ -454,9 +456,9 @@ fun DomainDetailContent(
             val isAppInFirewall = blockedFirewallPackages.contains(entry.packageName)
             Card(
                 onClick = { viewModel.toggleAppFirewall(entry.packageName) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().milkyGlass(RoundedCornerShape(12.dp)),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = androidx.compose.ui.graphics.Color.Transparent
                 ),
                 shape = RoundedCornerShape(12.dp)
             ) {
@@ -495,9 +497,9 @@ fun DomainDetailContent(
         // Copy domain
         Card(
             onClick = onCopyDomain,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().milkyGlass(RoundedCornerShape(12.dp)),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
+                containerColor = androidx.compose.ui.graphics.Color.Transparent
             ),
             shape = RoundedCornerShape(12.dp)
         ) {

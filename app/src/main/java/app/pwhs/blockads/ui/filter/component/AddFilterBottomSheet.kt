@@ -40,6 +40,7 @@ import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -65,6 +66,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -73,6 +75,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.milkyGlass
+import app.pwhs.blockads.ui.component.milkyGlassButton
 import app.pwhs.shared.data.entities.FilterList
 import app.pwhs.blockads.ui.filter.dialog.CreateFilterTagDialog
 import kotlinx.coroutines.launch
@@ -175,8 +179,9 @@ fun AddFilterBottomSheet(
         sheetState = sheetState,
         modifier = modifier
             .imePadding()
-            .navigationBarsPadding(),
-        containerColor = MaterialTheme.colorScheme.surface,
+            .navigationBarsPadding()
+            .milkyGlass(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)),
+        containerColor = Color.Transparent,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(
@@ -388,7 +393,12 @@ fun AddFilterBottomSheet(
             ) {
                 OutlinedButton(
                     onClick = handleDismiss,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .milkyGlassButton(
+                            RoundedCornerShape(14.dp),
+                            MaterialTheme.colorScheme.surfaceVariant,
+                        ),
                     shape = RoundedCornerShape(14.dp),
                     enabled = !isValidating
                 ) {
@@ -407,9 +417,18 @@ fun AddFilterBottomSheet(
                             }
                         }
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .milkyGlassButton(
+                            RoundedCornerShape(14.dp),
+                            MaterialTheme.colorScheme.primary,
+                        ),
                     shape = RoundedCornerShape(14.dp),
-                    enabled = isValid && !isValidating
+                    enabled = isValid && !isValidating,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
                 ) {
                     if (isValidating) {
                         Row(

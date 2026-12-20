@@ -1,5 +1,6 @@
 package app.pwhs.blockads.ui.browser.elementrules
 
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -65,6 +66,7 @@ import app.pwhs.blockads.R
 import app.pwhs.blockads.data.entities.ElementRule
 import kotlinx.coroutines.flow.collectLatest
 import org.koin.androidx.compose.koinViewModel
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -196,6 +198,8 @@ fun ElementRulesScreen(
 
     domainToDeleteAll?.let { domain ->
         AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
             onDismissRequest = { domainToDeleteAll = null },
             title = { Text(stringResource(R.string.element_rules_delete_all_title)) },
             text = { Text(stringResource(R.string.element_rules_delete_all_desc, domain)) },
@@ -220,11 +224,9 @@ fun ElementRulesScreen(
 private fun SummaryBanner(ruleCount: Int, domainCount: Int) {
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        ),
+            containerColor = Color.Transparent),
         shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
+        modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp))) {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -269,11 +271,9 @@ private fun DomainRulesCard(
 ) {
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        ),
+            containerColor = Color.Transparent),
         shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
+        modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp))) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

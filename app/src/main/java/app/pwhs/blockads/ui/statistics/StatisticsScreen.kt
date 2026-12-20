@@ -68,6 +68,8 @@ import app.pwhs.blockads.ui.theme.TextSecondary
 import app.pwhs.blockads.utils.formatCount
 import org.koin.androidx.compose.koinViewModel
 import java.util.Locale
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -193,10 +195,9 @@ fun StatisticsScreen(
             // Block rate card
             val blockRate = if (totalCount > 0) (blockedCount * 100f / totalCount) else 0f
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp)),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
+                    containerColor = Color.Transparent),
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Row(
@@ -266,10 +267,9 @@ fun StatisticsScreen(
             }
 
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp)),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
+                    containerColor = Color.Transparent),
                 shape = RoundedCornerShape(16.dp)
             ) {
                 val chartModifier = Modifier

@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.pwhs.blockads.R
 import app.pwhs.blockads.data.remote.dnsleak.DnsLeakAnalyzeResponse
+import app.pwhs.blockads.ui.component.milkyGlass
+import app.pwhs.blockads.ui.component.milkyGlassButton
 
 private val ColorGreen = Color(0xFF10B981)
 private val ColorRed = Color(0xFFEF4444)
@@ -58,12 +60,10 @@ fun DnsLeakOverviewTab(
     ) {
         // Network Identity Card
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp)),
             shape = RoundedCornerShape(12.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-            )
-        ) {
+                containerColor = Color.Transparent)) {
             Column(modifier = Modifier.padding(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
@@ -126,12 +126,10 @@ fun DnsLeakOverviewTab(
 
         // Security Checklist Card
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp)),
             shape = RoundedCornerShape(12.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-            )
-        ) {
+                containerColor = Color.Transparent)) {
             Column(
                 modifier = Modifier.padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -175,7 +173,12 @@ fun DnsLeakOverviewTab(
         // Retest Button
         OutlinedButton(
             onClick = onRetest,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .milkyGlassButton(
+                    RoundedCornerShape(12.dp),
+                    MaterialTheme.colorScheme.surfaceVariant,
+                ),
             shape = RoundedCornerShape(12.dp)
         ) {
             Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))

@@ -1,5 +1,9 @@
 package app.pwhs.blockads.ui.filter.dialog
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlassButton
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -11,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SuggestionChip
@@ -50,11 +55,12 @@ fun CreateFilterTagDialog(
     }
 
     AlertDialog(
+        containerColor = Color.Transparent,
         onDismissRequest = onDismiss,
         title = {
             Text(
                 text = stringResource(R.string.filter_tag_create_title),
-                style = MaterialTheme.typography.titleMedium,
+                style = glossyTextStyle(MaterialTheme.typography.titleMedium),
                 fontWeight = FontWeight.Bold
             )
         },
@@ -99,8 +105,16 @@ fun CreateFilterTagDialog(
                         onConfirm(tagName.trim())
                     }
                 },
+                modifier = Modifier.milkyGlassButton(
+                    RoundedCornerShape(10.dp),
+                    MaterialTheme.colorScheme.primary,
+                ),
                 enabled = tagName.isNotBlank(),
-                shape = RoundedCornerShape(10.dp)
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
             ) {
                 Text(stringResource(R.string.filter_tag_create))
             }
@@ -110,6 +124,5 @@ fun CreateFilterTagDialog(
                 Text(stringResource(R.string.settings_cancel))
             }
         },
-        modifier = modifier
-    )
+        modifier = modifier.milkyGlassDialog())
 }

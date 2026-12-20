@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +38,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
 import app.pwhs.blockads.data.logging.HttpDebugLogEntry
 import app.pwhs.blockads.data.logging.HttpLogAction
 import java.text.SimpleDateFormat
@@ -53,7 +56,7 @@ fun DebugLogCard(
     onSkipHttps: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val (badgeContainer, badgeContent, cardContainer) = when (entry.action) {
+    val (badgeContainer, badgeContent, _) = when (entry.action) {
         HttpLogAction.BLOCKED -> Triple(
             MaterialTheme.colorScheme.errorContainer,
             MaterialTheme.colorScheme.onErrorContainer,
@@ -81,10 +84,18 @@ fun DebugLogCard(
 
     Card(
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = cardContainer),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .milkyGlass(
+                RoundedCornerShape(14.dp),
+                borderHighlight = when (entry.action) {
+                    HttpLogAction.BLOCKED -> MaterialTheme.colorScheme.error
+                    HttpLogAction.SCRIPTLET -> MaterialTheme.colorScheme.tertiary
+                    HttpLogAction.SURROGATE -> MaterialTheme.colorScheme.primary
+                    HttpLogAction.ALLOWED -> null
+                },
+            )
             .clickable(onClick = onClick)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
@@ -112,7 +123,7 @@ fun DebugLogCard(
                     }
                     Text(
                         text = entry.rule.ifBlank { entry.source },
-                        style = MaterialTheme.typography.labelMedium,
+                        style = glossyTextStyle(MaterialTheme.typography.labelMedium),
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,

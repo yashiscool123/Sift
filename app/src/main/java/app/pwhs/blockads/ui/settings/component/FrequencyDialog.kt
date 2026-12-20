@@ -1,11 +1,16 @@
 package app.pwhs.blockads.ui.settings.component
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlassButton
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
@@ -30,10 +35,14 @@ fun FrequencyDialog(
 ) {
 
     AlertDialog(
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
+        modifier = modifier.milkyGlassDialog(), containerColor = Color.Transparent ,
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_auto_update_frequency)) },
+        title = {
+            Text(
+                stringResource(R.string.settings_auto_update_frequency),
+                style = glossyTextStyle(MaterialTheme.typography.titleMedium),
+            )
+        },
         text = {
             Column {
                 listOf(
@@ -69,7 +78,13 @@ fun FrequencyDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.milkyGlassButton(
+                    RoundedCornerShape(10.dp),
+                    MaterialTheme.colorScheme.surfaceVariant,
+                ),
+            ) {
                 Text(stringResource(R.string.settings_cancel))
             }
         }

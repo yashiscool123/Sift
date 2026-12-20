@@ -32,6 +32,8 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import app.pwhs.blockadstv.R
 import app.pwhs.shared.data.entities.ProxyProfile
+import app.pwhs.blockadstv.ui.components.tvGlassChrome
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import app.pwhs.blockadstv.ui.theme.AccentBlue
 import app.pwhs.blockadstv.ui.theme.DangerRed
 import app.pwhs.blockadstv.ui.theme.NeonGreen
@@ -54,22 +56,15 @@ fun ProxyNodeItem(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(
-                when {
-                    isFocused -> MaterialTheme.colorScheme.surfaceVariant
-                    isActive -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                    else -> MaterialTheme.colorScheme.surface
-                }
-            )
-            .border(
-                width = if (isFocused) 2.dp else if (isActive) 1.5.dp else 1.dp,
-                color = when {
+            .tvGlassChrome(
+                shape = RoundedCornerShape(10.dp),
+                borderWidth = if (isFocused) 2.dp else if (isActive) 1.5.dp else 1.dp,
+                tintAlpha = if (isFocused) 0.62f else if (isActive) 0.5f else 0.34f,
+                borderHighlight = when {
                     isFocused -> MaterialTheme.colorScheme.primary
                     isActive -> NeonGreen
-                    else -> MaterialTheme.colorScheme.border
+                    else -> null
                 },
-                shape = RoundedCornerShape(10.dp),
             )
             .onFocusChanged { isFocused = it.isFocused }
             .clickable(onClick = onSelect)
@@ -85,9 +80,9 @@ fun ProxyNodeItem(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = profile.displayName,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = tvGlossyTextStyle(MaterialTheme.typography.bodyLarge),
                         fontWeight = FontWeight.Bold,
-                        color = if (isActive) NeonGreen else MaterialTheme.colorScheme.onSurface,
+                        color = if (isActive) NeonGreen else androidx.compose.ui.graphics.Color.Unspecified,
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Box(
@@ -208,12 +203,11 @@ private fun TvSmallButton(
     Box(
         modifier = modifier
             .size(32.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (isFocused) MaterialTheme.colorScheme.surfaceVariant else androidx.compose.ui.graphics.Color.Transparent)
-            .border(
-                width = if (isFocused) 1.5.dp else 0.dp,
-                color = if (isFocused) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused) 1.5.dp else 1.dp,
+                tintAlpha = if (isFocused) 0.58f else 0.2f,
+                borderHighlight = if (isFocused) MaterialTheme.colorScheme.primary else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .clickable(onClick = onClick),

@@ -6,8 +6,10 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.ui.component.dpadFocusRing
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @Composable
 fun SettingsCard(
@@ -15,31 +17,23 @@ fun SettingsCard(
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    val cardColors = CardDefaults.cardColors(
-        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-    )
-    val cardBorder = androidx.compose.foundation.BorderStroke(
-        width = 1.dp,
-        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f)
-    )
+    val cardColors = CardDefaults.cardColors(containerColor = Color.Transparent)
     val cardShape = RoundedCornerShape(16.dp)
 
     if (onClick != null) {
         Card(
             onClick = onClick,
             colors = cardColors,
-            border = cardBorder,
             shape = cardShape,
-            modifier = modifier.dpadFocusRing(cardShape)
+            modifier = modifier.milkyGlass(cardShape).dpadFocusRing(cardShape)
         ) {
             content()
         }
     } else {
         Card(
             colors = cardColors,
-            border = cardBorder,
             shape = cardShape,
-            modifier = modifier
+            modifier = modifier.milkyGlass(cardShape)
         ) {
             content()
         }

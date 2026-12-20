@@ -1,5 +1,7 @@
 package app.pwhs.blockads.ui.firewall.ports
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -61,6 +63,7 @@ import app.pwhs.blockads.service.portrules.FirewallPlatform
 import app.pwhs.blockads.ui.common.AppInfoData
 import app.pwhs.blockads.ui.theme.TextSecondary
 import org.koin.androidx.compose.koinViewModel
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -190,9 +193,8 @@ fun PortRulesScreen(
 @Composable
 private fun StrictModeCard(isStrict: Boolean, onToggle: (Boolean) -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
+        modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp)),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -257,9 +259,8 @@ private fun RuleRow(rule: PortRule, label: String, onDelete: () -> Unit) {
     }.joinToString(" · ")
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
+        modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp)),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -301,6 +302,8 @@ private fun AddPortRuleDialog(
     val parsed = parsePortSpec(portText)
 
     AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.port_rules_add)) },
         text = {

@@ -64,6 +64,8 @@ import app.pwhs.blockads.ui.domainrules.loadInstalledAppOptions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -127,10 +129,8 @@ fun HttpsFilteringSettingsScreen(
                 Card(
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                        containerColor = Color.Transparent),
+                    modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp))) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -237,10 +237,8 @@ fun HttpsFilteringSettingsScreen(
                     onClick = onNavigateToSkippedDomains,
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                        containerColor = Color.Transparent),
+                    modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp))) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
@@ -279,10 +277,8 @@ fun HttpsFilteringSettingsScreen(
                 Card(
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                        containerColor = Color.Transparent),
+                    modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp))) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,

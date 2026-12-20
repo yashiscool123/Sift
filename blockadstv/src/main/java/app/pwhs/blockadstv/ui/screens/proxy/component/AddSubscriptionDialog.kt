@@ -30,6 +30,8 @@ import androidx.tv.material3.Text
 import app.pwhs.blockadstv.R
 import app.pwhs.blockadstv.ui.components.TvTextInput
 import app.pwhs.blockadstv.ui.components.rememberInitialFocusRequester
+import app.pwhs.blockadstv.ui.components.tvGlassDialog
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import app.pwhs.blockadstv.ui.theme.AccentBlue
 import app.pwhs.blockadstv.ui.theme.DangerRed
 import app.pwhs.blockadstv.ui.theme.TextSecondary
@@ -50,15 +52,13 @@ fun AddSubscriptionDialog(
         Box(
             modifier = Modifier
                 .width(520.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.border, RoundedCornerShape(16.dp))
+                .tvGlassDialog(RoundedCornerShape(16.dp))
                 .padding(24.dp),
         ) {
             Column {
                 Text(
                     text = stringResource(R.string.proxy_dialog_import_title),
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = tvGlossyTextStyle(MaterialTheme.typography.headlineSmall),
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(modifier = Modifier.height(6.dp))

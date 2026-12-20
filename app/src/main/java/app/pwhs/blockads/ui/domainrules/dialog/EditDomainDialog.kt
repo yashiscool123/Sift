@@ -1,5 +1,7 @@
 package app.pwhs.blockads.ui.domainrules.dialog
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -28,8 +30,7 @@ fun EditDomainDialog(
     var domain by remember { mutableStateOf(initialDomain) }
 
     AlertDialog(
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
+        modifier = modifier.milkyGlassDialog(), containerColor = Color.Transparent ,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.wireguard_action_edit)) },
         text = {

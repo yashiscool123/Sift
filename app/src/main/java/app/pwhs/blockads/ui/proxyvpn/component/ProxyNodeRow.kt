@@ -49,6 +49,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
 import app.pwhs.shared.data.entities.ProxyProfile
 import app.pwhs.blockads.data.geoip.GeoIpLookup
 import app.pwhs.blockads.utils.NodePingResult
@@ -98,24 +100,18 @@ fun ProxyNodeRow(
         "${profile.protocolBadgeText} • ${profile.server}:${profile.port}"
     }
 
+    val cardShape = RoundedCornerShape(16.dp)
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .milkyGlass(
+                shape = cardShape,
+                borderWidth = if (isActive) 1.5.dp else 1.dp,
+                borderHighlight = if (isActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.8f) else null,
+            )
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isActive) {
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.12f)
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-            }
-        ),
-        border = if (isActive) {
-            BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.8f))
-        } else {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
-        }
+        shape = cardShape,
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
     ) {
         Row(
             modifier = Modifier
@@ -132,9 +128,9 @@ fun ProxyNodeRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = cleanDisplayName,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = glossyTextStyle(MaterialTheme.typography.titleMedium),
                     fontWeight = if (isActive) FontWeight.Bold else FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = Color.Unspecified,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

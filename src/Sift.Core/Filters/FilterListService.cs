@@ -17,6 +17,8 @@ public sealed class FilterListService
     private readonly string _filtersDir;
     private readonly string _storePath;
     private readonly string? _enginePath;
+    private readonly object _domainCacheLock = new();
+    private readonly Dictionary<string, CachedDomains> _domainCache = new(StringComparer.OrdinalIgnoreCase);
 
     public FilterListService(string? rootDir = null, string? enginePath = null)
     {
@@ -49,12 +51,52 @@ public sealed class FilterListService
         var result = new List<(string, string)>();
         foreach (var list in lists ?? Load())
         {
-            if (!list.Enabled || string.IsNullOrWhiteSpace(list.Id) || list.RuleCount <= 0) continue;
-            var trie = TriePath(list.Id);
-            var bloom = BloomPath(list.Id);
-            if (File.Exists(trie) && File.Exists(bloom)) result.Add((trie, bloom));
+            if (!IsEnabledCompiled(list)) continue;
+            result.Add((TriePath(list.Id), BloomPath(list.Id)));
         }
         return result;
+    }
+
+    public EnabledFilterDomains EnabledDomains(IEnumerable<FilterListInfo>? lists = null)
+    {
+        var domains = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var listCount = 0;
+        foreach (var list in lists ?? Load())
+        {
+            if (!IsEnabledCompiled(list)) continue;
+            var rawPath = RawPath(list.Id);
+            if (!File.Exists(rawPath)) continue;
+            var parsed = LoadRawDomains(rawPath);
+            if (parsed.Count == 0) continue;
+            domains.UnionWith(parsed);
+            listCount++;
+        }
+        return new EnabledFilterDomains(listCount, domains);
+    }
+
+    private bool IsEnabledCompiled(FilterListInfo list) =>
+        list.Enabled &&
+        !string.IsNullOrWhiteSpace(list.Id) &&
+        list.RuleCount > 0 &&
+        File.Exists(TriePath(list.Id)) &&
+        File.Exists(BloomPath(list.Id));
+
+    private HashSet<string> LoadRawDomains(string rawPath)
+    {
+        var info = new FileInfo(rawPath);
+        lock (_domainCacheLock)
+        {
+            if (_domainCache.TryGetValue(rawPath, out var cached) &&
+                cached.LastWriteUtc == info.LastWriteTimeUtc &&
+                cached.Length == info.Length)
+                return cached.Domains;
+        }
+        var parsed = FilterListDomainParser.ParseFile(rawPath);
+        lock (_domainCacheLock)
+        {
+            _domainCache[rawPath] = new CachedDomains(info.LastWriteTimeUtc, info.Length, parsed);
+        }
+        return parsed;
     }
 
     public FilterListInfo CreateRecommended(RecommendedFilter recommended) => new()
@@ -243,4 +285,6 @@ public sealed class FilterListService
     {
         try { if (File.Exists(path)) File.Delete(path); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
+
+    private sealed record CachedDomains(DateTime LastWriteUtc, long Length, HashSet<string> Domains);
 }

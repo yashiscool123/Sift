@@ -24,6 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 /**
  * A single shimmering placeholder item mimicking the app list item structure.
@@ -36,12 +38,11 @@ fun AppItemSkeleton(
     subtitleWidth: Dp = 90.dp
 ) {
     Card(
-        modifier = modifier
+        modifier = (modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 3.dp),
+            .padding(horizontal = 16.dp, vertical = 3.dp)).milkyGlass(RoundedCornerShape(14.dp)),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)
-        ),
+            containerColor = Color.Transparent),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f)),
         shape = RoundedCornerShape(14.dp)
     ) {

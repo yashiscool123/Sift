@@ -31,6 +31,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
 import app.pwhs.shared.data.entities.FilterList
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.rememberGlossTextBrush
 import app.pwhs.blockads.ui.theme.TextSecondary
 import app.pwhs.blockads.utils.formatCount
 import app.pwhs.blockads.utils.formatDate
@@ -59,10 +61,14 @@ fun FilterItem(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = filter.name,
-                style = MaterialTheme.typography.titleSmall,
+                style = glossyTextStyle(
+                    MaterialTheme.typography.titleSmall,
+                    rememberGlossTextBrush(
+                        if (filter.isEnabled) MaterialTheme.colorScheme.onBackground else TextSecondary
+                    ),
+                ),
                 fontWeight = FontWeight.Medium,
-                color = if (filter.isEnabled) MaterialTheme.colorScheme.onBackground
-                else TextSecondary
+                color = Color.Unspecified
             )
 
             if (filter.isBuiltIn) {

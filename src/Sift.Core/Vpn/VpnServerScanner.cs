@@ -43,6 +43,7 @@ public static class VpnServerScanner
     {
         var updated = Clone(server);
         updated.LastCheckedUtc = DateTimeOffset.UtcNow;
+        updated.CatalogNote = "";
         if (!IPAddress.TryParse(server.IP, out var ip))
         {
             updated.IsOnline = false;
@@ -125,5 +126,6 @@ public static class VpnServerScanner
         LatencyMs = s.LatencyMs,
         ScanNote = s.ScanNote,
         LastCheckedUtc = s.LastCheckedUtc,
+        CatalogNote = s.CatalogNote,
     };
 }

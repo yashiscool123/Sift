@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
 import app.pwhs.shared.data.entities.FilterList
 import app.pwhs.blockads.ui.theme.TextSecondary
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @Composable
 fun CustomTabContent(
@@ -51,13 +53,11 @@ fun CustomTabContent(
         // Custom Filters Card
         Card(
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
-            ),
+                containerColor = Color.Transparent),
             shape = RoundedCornerShape(16.dp),
-            modifier = Modifier
+            modifier = (Modifier
                 .fillMaxWidth()
-                .animateContentSize()
-        ) {
+                .animateContentSize()).milkyGlass(RoundedCornerShape(16.dp))) {
             Column {
                 if (customFilters.isEmpty()) {
                     Text(

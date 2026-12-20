@@ -50,6 +50,8 @@ import androidx.compose.ui.unit.sp
 import app.pwhs.blockads.R
 import app.pwhs.blockads.data.entities.WireGuardProfile
 import app.pwhs.blockads.data.geoip.GeoIpLookup
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
 import app.pwhs.blockads.ui.proxyvpn.component.NodeLatencyBadge
 import app.pwhs.blockads.utils.NodePingResult
 import app.pwhs.blockads.utils.WireGuardGeoIpHelper
@@ -99,24 +101,17 @@ fun ProfileRow(
     Card(
         modifier = modifier
             .fillMaxWidth()
+            .milkyGlass(
+                RoundedCornerShape(16.dp),
+                borderHighlight = when {
+                    issue != null -> MaterialTheme.colorScheme.error.copy(alpha = 0.55f)
+                    isActive -> MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
+                    else -> null
+                },
+            )
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (issue != null) {
-                MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
-            } else if (isActive) {
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.12f)
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-            }
-        ),
-        border = if (issue != null) {
-            androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f))
-        } else if (isActive) {
-            androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.8f))
-        } else {
-            androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
-        }
+        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
     ) {
         Row(
             modifier = Modifier
@@ -153,7 +148,7 @@ fun ProfileRow(
                 ) {
                     Text(
                         text = cleanName,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = glossyTextStyle(MaterialTheme.typography.titleMedium),
                         fontWeight = if (isActive) FontWeight.Bold else FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

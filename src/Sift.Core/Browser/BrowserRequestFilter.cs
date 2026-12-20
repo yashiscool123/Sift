@@ -49,27 +49,67 @@ public sealed class BrowserRuleSet
     }
 }
 
-/// <summary>Decides if an in-app WebView2 request must be blocked using browser rules and Domain Rules.</summary>
+/// <summary>Decides if an in-app WebView2 request must be blocked using browser rules, enabled compiled filter lists and Domain Rules.</summary>
 public sealed class BrowserRequestFilter
 {
     private readonly HashSet<string> _domains;
+    private readonly HashSet<string> _coreDomains;
+    private readonly HashSet<string> _filterListDomains;
     private readonly string[] _pathPatterns;
 
-    public BrowserRequestFilter(BrowserRuleSet rules, IEnumerable<string> blockedDomains)
+    public BrowserRequestFilter(
+        BrowserRuleSet rules,
+        IEnumerable<string> blockedDomains,
+        IEnumerable<string>? compiledFilterDomains = null,
+        int compiledFilterListCount = 0)
     {
         _domains = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var domain in rules.AdDomains.Concat(blockedDomains))
+        _coreDomains = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        _filterListDomains = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        var browserDomains = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var domain in rules.AdDomains)
         {
             var normalized = Normalize(domain);
-            if (normalized.Length > 0) _domains.Add(normalized);
+            if (normalized.Length == 0) continue;
+            browserDomains.Add(normalized);
+            _domains.Add(normalized);
+            _coreDomains.Add(normalized);
         }
         _pathPatterns = rules.AdPathPatterns
             .Where(p => !string.IsNullOrWhiteSpace(p))
             .Select(p => p.Trim())
             .ToArray();
+        BrowserRuleCount = browserDomains.Count + _pathPatterns.Length;
+
+        var domainRules = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var domain in blockedDomains)
+        {
+            var normalized = Normalize(domain);
+            if (normalized.Length == 0) continue;
+            domainRules.Add(normalized);
+            _domains.Add(normalized);
+            _coreDomains.Add(normalized);
+        }
+        DomainRuleCount = domainRules.Count;
+
+        foreach (var domain in compiledFilterDomains ?? [])
+        {
+            var normalized = Normalize(domain);
+            if (normalized.Length == 0) continue;
+            _filterListDomains.Add(normalized);
+            _domains.Add(normalized);
+        }
+        CompiledFilterListCount = Math.Max(0, compiledFilterListCount);
     }
 
     public int RuleCount => _domains.Count + _pathPatterns.Length;
+    public int BrowserRuleCount { get; }
+    public int DomainRuleCount { get; }
+    public int CompiledFilterListCount { get; }
+    public int CompiledFilterDomainCount => _filterListDomains.Count;
+    public string EnforcementSummary =>
+        $"{BrowserRuleCount} browser rules + {DomainRuleCount} Domain Rules + {CompiledFilterListCount} compiled filter list(s) ({CompiledFilterDomainCount:N0} domains)";
 
     public bool IsBlocked(Uri uri, out string reason)
     {
@@ -81,7 +121,7 @@ public sealed class BrowserRequestFilter
             if (host.Equals(domain, StringComparison.OrdinalIgnoreCase) ||
                 host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase))
             {
-                reason = "Domain rule: " + domain;
+                reason = _coreDomains.Contains(domain) ? "Domain rule: " + domain : "Filter list: " + domain;
                 return true;
             }
         }

@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import app.pwhs.blockads.R
 import app.pwhs.blockads.ui.common.SupportErrorInfo
 import app.pwhs.blockads.utils.SupportIntentHelper
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,9 +66,8 @@ fun ErrorSupportBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
-        modifier = modifier
-    ) {
+        containerColor = Color.Transparent,
+        modifier = (modifier).milkyGlass(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -115,12 +115,10 @@ fun ErrorSupportBottomSheet(
             if (!errorInfo.details.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp)),
                     shape = RoundedCornerShape(12.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                    )
-                ) {
+                        containerColor = Color.Transparent)) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -240,15 +238,13 @@ private fun SupportChannelCard(
     iconTint: Color = MaterialTheme.colorScheme.primary
 ) {
     Card(
-        modifier = modifier
+        modifier = (modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)).milkyGlass(RoundedCornerShape(14.dp)),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-        )
-    ) {
+            containerColor = Color.Transparent)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

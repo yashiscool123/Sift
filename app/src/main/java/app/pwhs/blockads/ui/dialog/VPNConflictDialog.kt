@@ -1,5 +1,7 @@
 package app.pwhs.blockads.ui.dialog
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.material3.AlertDialog
@@ -19,9 +21,8 @@ fun VPNConflictDialog(
 ) {
     val context = LocalContext.current
 
-    AlertDialog(
-        containerColor = MaterialTheme.colorScheme.background,
-        modifier = modifier,
+    AlertDialog( containerColor = Color.Transparent ,
+        modifier = modifier.milkyGlassDialog(),
         onDismissRequest = onDismissVpnConflictDialog,
         title = {
             Text(text = stringResource(R.string.vpn_conflict_title))

@@ -1,5 +1,6 @@
 package app.pwhs.blockads.ui.settings.geoip
 
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -241,6 +242,8 @@ fun GeoIpScreenContent(
     // Custom URL Dialog
     if (uiState.showCustomUrlDialog) {
         AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
             onDismissRequest = { onIntent(GeoIpUiIntent.ShowCustomUrlDialog(false)) },
             title = { Text(stringResource(R.string.geoip_custom_url_dialog_title), fontWeight = FontWeight.Bold) },
             text = {

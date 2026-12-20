@@ -46,6 +46,8 @@ import app.pwhs.blockads.ui.theme.DangerRed
 import app.pwhs.blockads.ui.theme.TextSecondary
 import app.pwhs.blockads.utils.formatTimestamp
 import com.google.accompanist.drawablepainter.rememberDrawablePainter
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @Composable
 fun LogGroupCard(
@@ -69,10 +71,9 @@ fun LogGroupCard(
     val indicatorColor = if (hasBlocked) DangerRed else MaterialTheme.colorScheme.primary
 
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = (modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp)),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
+            containerColor = Color.Transparent),
         shape = RoundedCornerShape(12.dp)
     ) {
         Row(

@@ -46,6 +46,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import app.pwhs.blockads.R
 import app.pwhs.shared.data.entities.DnsLogEntry
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
+import app.pwhs.blockads.ui.component.rememberGlossTextBrush
 import app.pwhs.blockads.ui.logs.data.BlockSource
 import app.pwhs.blockads.ui.theme.DangerRed
 import app.pwhs.blockads.ui.theme.TextSecondary
@@ -97,12 +100,11 @@ fun LogEntryItem(
         else -> Icons.Default.CheckCircle
     }
 
+    val cardShape = RoundedCornerShape(12.dp)
     Card(
-        modifier = modifier,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        shape = RoundedCornerShape(12.dp)
+        modifier = modifier.milkyGlass(cardShape),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = cardShape
     ) {
         Row(
             modifier = Modifier
@@ -200,11 +202,11 @@ fun LogEntryItem(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = displayInfo.title,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = glossyTextStyle(MaterialTheme.typography.bodyMedium),
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onBackground
+                    color = Color.Unspecified
                 )
                 if (displayInfo.displayAppName.isNotEmpty()) {
                     val canFilterApp = !isSelectionMode && onFilterApp != null && entry.appName.isNotBlank()
@@ -333,8 +335,11 @@ fun LogEntryItem(
                 ) {
                     Text(
                         text = statusText,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = statusColor,
+                        style = glossyTextStyle(
+                            MaterialTheme.typography.labelSmall,
+                            rememberGlossTextBrush(statusColor),
+                        ),
+                        color = Color.Unspecified,
                         fontWeight = FontWeight.SemiBold
                     )
                     // Quick action: Block (for allowed) or Whitelist (for blocked)

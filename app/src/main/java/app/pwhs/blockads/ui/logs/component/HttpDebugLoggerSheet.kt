@@ -53,6 +53,7 @@ import app.pwhs.blockads.data.logging.HttpLogAction
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -81,10 +82,10 @@ fun HttpDebugLoggerSheet(
         }
     }
 
-    ModalBottomSheet(
+    ModalBottomSheet(modifier = Modifier.milkyGlass(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)),
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = Color(0xFF14141A),
+        containerColor = Color.Transparent,
         contentColor = Color.White,
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
     ) {

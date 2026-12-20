@@ -42,6 +42,8 @@ import app.pwhs.blockads.R
 import app.pwhs.shared.data.entities.CountryStat
 import app.pwhs.shared.data.entities.CountryTopDomain
 import app.pwhs.blockads.ui.statistics.DestinationTimeRange
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 /**
  * Traffic Destinations analytics section featuring an interactive World Map and top countries.
@@ -64,12 +66,11 @@ fun TrafficDestinationsSection(
     }
 
     Card(
-        modifier = modifier
+        modifier = (modifier
             .fillMaxWidth()
-            .animateContentSize(),
+            .animateContentSize()).milkyGlass(RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent)) {
         Column(modifier = Modifier.padding(16.dp)) {
             // Header
             Row(

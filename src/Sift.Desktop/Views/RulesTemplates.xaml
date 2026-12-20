@@ -85,6 +85,16 @@
                                             <TextBlock Text="All apps (Global)" Style="{StaticResource TextCaption}" Margin="0,2,0,0" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Content="Up" Style="{StaticResource TextButton}" MinHeight="32" Padding="6,4"
+                                                    ToolTip="Move rule up" AutomationProperties.Name="Move rule up"
+                                                    Visibility="{Binding DataContext.IsReordering, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVis}}"
+                                                    Command="{Binding DataContext.MoveUpCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" />
+                                            <Button Content="Down" Style="{StaticResource TextButton}" MinHeight="32" Padding="6,4"
+                                                    ToolTip="Move rule down" AutomationProperties.Name="Move rule down"
+                                                    Visibility="{Binding DataContext.IsReordering, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVis}}"
+                                                    Command="{Binding DataContext.MoveDownCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" />
                                             <Button Style="{StaticResource IconButton}" ToolTip="Edit rule" AutomationProperties.Name="Edit rule"
                                                     Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                     CommandParameter="{Binding}">

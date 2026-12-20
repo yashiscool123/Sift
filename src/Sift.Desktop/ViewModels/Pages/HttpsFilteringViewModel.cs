@@ -32,7 +32,7 @@ public sealed partial class HttpsFilteringViewModel : PageViewModel
         Refresh();
     }
 
-    public string HowItWorks => "HTTPS filtering starts a local HTTP/HTTPS proxy on 127.0.0.1. Windows Internet Settings (proxy) is backed up and pointed to the proxy. Sift creates a local root CA in your CurrentUser trusted root store, signs per-site certificates, and blocks matching requests by URL. Blocked requests return a 403 page. Only browser rules (ad domains and ad path patterns) and Domain Rules blocklist entries are used for URL filtering. Apps that ignore the Windows proxy, use their own VPN, or pin certificates can bypass or fail. Turning filtering off restores your saved Windows proxy settings. Removing the certificate removes Sift from your trusted root store.";
+    public string HowItWorks => "HTTPS filtering starts a local HTTP/HTTPS proxy on 127.0.0.1. Windows Internet Settings (proxy) is backed up and pointed to the proxy. Sift creates a local root CA in your CurrentUser trusted root store, signs per-site certificates, and blocks matching requests by URL. Blocked requests return a 403 page. URL filtering uses browser rules (ad domains and ad path patterns), enabled compiled filter lists, and Domain Rules blocklist entries. Apps that ignore the Windows proxy, use their own VPN, or pin certificates can bypass or fail. Turning filtering off restores your saved Windows proxy settings. Removing the certificate removes Sift from your trusted root store.";
 
     private void Refresh()
     {

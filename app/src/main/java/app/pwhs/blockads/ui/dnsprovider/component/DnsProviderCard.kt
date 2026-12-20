@@ -20,11 +20,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
 import app.pwhs.blockads.data.entities.DnsProvider
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @Composable
 fun DnsProviderCard(
@@ -33,13 +36,12 @@ fun DnsProviderCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val cardShape = RoundedCornerShape(12.dp)
     Card(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        shape = RoundedCornerShape(12.dp)
+        modifier = modifier.fillMaxWidth().milkyGlass(cardShape),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = cardShape
     ) {
         Row(
             modifier = Modifier
@@ -51,7 +53,7 @@ fun DnsProviderCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = provider.name,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = glossyTextStyle(MaterialTheme.typography.titleMedium),
                         fontWeight = FontWeight.Bold
                     )
                     if (provider.dohUrl != null) {

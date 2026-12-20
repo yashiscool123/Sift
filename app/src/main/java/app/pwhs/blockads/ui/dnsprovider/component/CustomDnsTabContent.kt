@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -29,6 +30,10 @@ import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
 import app.pwhs.shared.data.entities.DnsProtocol
 import app.pwhs.blockads.ui.settings.component.SettingsCard
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
+import app.pwhs.blockads.ui.component.milkyGlassButton
 
 @Composable
 fun CustomDnsTabContent(
@@ -56,7 +61,7 @@ fun CustomDnsTabContent(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.dns_custom_title),
-                            style = MaterialTheme.typography.titleMedium,
+                            style = glossyTextStyle(MaterialTheme.typography.titleMedium),
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -114,8 +119,17 @@ fun CustomDnsTabContent(
 
                 Button(
                     onClick = onConfigure,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .milkyGlassButton(
+                            RoundedCornerShape(12.dp),
+                            MaterialTheme.colorScheme.primary,
+                        ),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
                 ) {
                     Text(stringResource(R.string.dns_custom_configure_btn))
                 }
@@ -126,12 +140,10 @@ fun CustomDnsTabContent(
 
         // Explanatory card for protocols
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(14.dp)),
             shape = RoundedCornerShape(14.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-            )
-        ) {
+                containerColor = Color.Transparent)) {
             Row(
                 modifier = Modifier.padding(14.dp),
                 verticalAlignment = Alignment.Top

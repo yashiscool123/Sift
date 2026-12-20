@@ -25,6 +25,8 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import app.pwhs.blockadstv.R
 import app.pwhs.blockadstv.ui.components.rememberInitialFocusRequester
+import app.pwhs.blockadstv.ui.components.tvGlassDialog
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import app.pwhs.blockadstv.ui.theme.DangerRed
 import app.pwhs.blockadstv.ui.theme.TextSecondary
 
@@ -39,15 +41,13 @@ fun RootWarningDialog(
         Box(
             modifier = Modifier
                 .width(480.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, DangerRed.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+                .tvGlassDialog(RoundedCornerShape(16.dp), borderHighlight = DangerRed.copy(alpha = 0.7f))
                 .padding(24.dp),
         ) {
             Column {
                 Text(
                     text = stringResource(R.string.proxy_mode_root),
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = tvGlossyTextStyle(MaterialTheme.typography.headlineSmall),
                     fontWeight = FontWeight.Bold,
                     color = DangerRed,
                 )

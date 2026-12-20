@@ -1,5 +1,6 @@
 package app.pwhs.blockads.ui.filter.detail
 
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import android.content.ClipData
 import android.widget.Toast
 import androidx.compose.animation.animateContentSize
@@ -72,6 +73,7 @@ import app.pwhs.blockads.utils.formatDate
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -200,11 +202,9 @@ fun FilterDetailScreen(
             item {
                 Card(
                     colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ),
+                        containerColor = Color.Transparent),
                     shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                    modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp))) {
                     Column(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -396,11 +396,9 @@ fun FilterDetailScreen(
                     val isLocal = f.trieUrl.startsWith("local://")
                     Card(
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surface
-                        ),
+                            containerColor = Color.Transparent),
                         shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
+                        modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp))) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -455,11 +453,9 @@ fun FilterDetailScreen(
             item {
                 Card(
                     colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ),
+                        containerColor = Color.Transparent),
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                    modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp))) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -492,11 +488,9 @@ fun FilterDetailScreen(
             item {
                 Card(
                     colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ),
+                        containerColor = Color.Transparent),
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                    modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(12.dp))) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -551,7 +545,7 @@ fun FilterDetailScreen(
 
     if (showEditDialog) {
         AlertDialog(
-            containerColor = MaterialTheme.colorScheme.background,
+        modifier = Modifier.milkyGlassDialog(), containerColor = Color.Transparent ,
             onDismissRequest = { viewModel.closeEditDialog() },
             title = { Text(stringResource(R.string.edit_custom_filter)) },
             text = {

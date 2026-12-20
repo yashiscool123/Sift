@@ -1,5 +1,7 @@
 package app.pwhs.blockads.ui.settings.component
 
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlassDialog
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,6 +49,8 @@ fun AutomationSecurityDialog(
     val copiedMsg = stringResource(R.string.automation_dialog_copied)
 
     AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
         onDismissRequest = onDismiss,
         title = {
             Text(

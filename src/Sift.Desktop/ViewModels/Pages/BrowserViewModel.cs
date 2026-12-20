@@ -9,7 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Sift.Desktop.ViewModels.Pages;
 
-/// <summary>In-app WebView2 browser with request blocking from browser rules and Domain Rules.</summary>
+/// <summary>In-app WebView2 browser with request blocking from browser rules, enabled compiled filter lists and Domain Rules.</summary>
 public sealed partial class BrowserViewModel : PageViewModel
 {
     private bool _syncingAddress;
@@ -40,7 +40,7 @@ public sealed partial class BrowserViewModel : PageViewModel
     {
         _address = "https://www.bing.com/";
         Filter = BuildFilter();
-        StatusText = $"Ready · {Filter.RuleCount} browser rules + Domain Rules · blocked requests stay inside this browser only";
+        StatusText = $"Ready · {Filter.EnforcementSummary} · blocked requests stay inside this browser only";
     }
 
     public event Action<string>? NavigateRequested;
@@ -52,7 +52,7 @@ public sealed partial class BrowserViewModel : PageViewModel
     public int BlockedCount { get; private set; }
     public ObservableCollection<string> BlockedLines { get; } = [];
     public bool HasBlocked => BlockedLines.Count > 0;
-    public string FilterHint => "DNS filter list compilation applies to DNS queries. The browser blocks its built-in browser rules, ad path patterns, and blocked Domain Rules over HTTP/HTTPS.";
+    public string FilterHint => "The browser blocks its built-in browser rules, ad path patterns, enabled compiled filter lists, and blocked Domain Rules over HTTP/HTTPS.";
     public string HomeUrl => "https://www.bing.com/";
 
     public void EnsureInitialNavigation()
@@ -104,8 +104,8 @@ public sealed partial class BrowserViewModel : PageViewModel
     private void RefreshRules()
     {
         Filter = BuildFilter();
-        StatusText = $"Rules refreshed · {Filter.RuleCount} browser rules + Domain Rules";
-        Host.ShowSnackbar("Browser rules reloaded.");
+        StatusText = $"Rules refreshed · {Filter.EnforcementSummary}";
+        Host.ShowSnackbar("Browser rules and filter lists reloaded.");
     }
 
     [RelayCommand]
@@ -150,7 +150,8 @@ public sealed partial class BrowserViewModel : PageViewModel
         var blocked = State.App.RuleStore.Load()
             .Where(r => r.Enabled && r.List == RuleListKind.Blocklist && r.Type is "HOST-SUFFIX" or "HOST")
             .Select(r => r.Param);
-        return new BrowserRequestFilter(rules, blocked);
+        var compiled = State.App.Filters.EnabledDomains();
+        return new BrowserRequestFilter(rules, blocked, compiled.Domains, compiled.CompiledListCount);
     }
 
     private void Navigate(string? input)

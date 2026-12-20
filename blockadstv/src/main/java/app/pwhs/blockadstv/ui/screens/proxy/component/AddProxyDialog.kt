@@ -33,6 +33,9 @@ import androidx.tv.material3.Text
 import app.pwhs.blockadstv.R
 import app.pwhs.blockadstv.ui.components.TvTextInput
 import app.pwhs.blockadstv.ui.components.rememberInitialFocusRequester
+import app.pwhs.blockadstv.ui.components.tvGlassButton
+import app.pwhs.blockadstv.ui.components.tvGlassDialog
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import app.pwhs.blockadstv.ui.theme.DangerRed
 import app.pwhs.blockadstv.ui.theme.NeonGreen
 import app.pwhs.blockadstv.ui.theme.TextSecondary
@@ -51,15 +54,13 @@ fun AddProxyDialog(
         Box(
             modifier = Modifier
                 .width(520.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.border, RoundedCornerShape(16.dp))
+                .tvGlassDialog(RoundedCornerShape(16.dp))
                 .padding(24.dp),
         ) {
             Column {
                 Text(
                     text = stringResource(R.string.proxy_dialog_add_title),
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = tvGlossyTextStyle(MaterialTheme.typography.headlineSmall),
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(modifier = Modifier.height(6.dp))
@@ -126,18 +127,11 @@ internal fun DialogButton(
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(
-                when {
-                    isFocused -> if (isPrimary) NeonGreen.copy(alpha = 0.8f) else MaterialTheme.colorScheme.surfaceVariant
-                    isPrimary -> NeonGreen
-                    else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                }
-            )
-            .border(
-                width = if (isFocused) 2.dp else 0.dp,
-                color = if (isFocused) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent,
+            .tvGlassButton(
                 shape = RoundedCornerShape(8.dp),
+                tint = if (isPrimary) NeonGreen else MaterialTheme.colorScheme.surfaceVariant,
+                borderWidth = if (isFocused) 2.dp else 1.dp,
+                borderHighlight = if (isFocused) MaterialTheme.colorScheme.primary else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .clickable(onClick = onClick)

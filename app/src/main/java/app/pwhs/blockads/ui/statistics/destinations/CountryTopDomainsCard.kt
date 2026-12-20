@@ -36,6 +36,8 @@ import app.pwhs.blockads.service.IpDomainResolver
 import app.pwhs.blockads.ui.theme.DangerRed
 import app.pwhs.blockads.ui.theme.TextSecondary
 import app.pwhs.blockads.utils.formatCount
+import androidx.compose.ui.graphics.Color
+import app.pwhs.blockads.ui.component.milkyGlass
 
 /**
  * Card displaying top domains resolved to a selected destination country.
@@ -51,11 +53,10 @@ fun CountryTopDomainsCard(
     val countryEmoji = GeoIpLookup.countryCodeToEmoji(countryCode)
 
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = (modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(14.dp)),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-        ),
+            containerColor = Color.Transparent),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f))
     ) {
         Column(modifier = Modifier.padding(14.dp)) {

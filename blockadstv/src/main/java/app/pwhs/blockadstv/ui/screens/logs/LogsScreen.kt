@@ -58,6 +58,8 @@ import app.pwhs.shared.data.entities.CustomDnsRule
 import app.pwhs.shared.data.entities.DnsLogEntry
 import app.pwhs.shared.data.entities.RuleType
 import app.pwhs.shared.data.entities.WhitelistDomain
+import app.pwhs.blockadstv.ui.components.tvGlassChrome
+import app.pwhs.blockadstv.ui.components.tvGlossyTextStyle
 import app.pwhs.blockadstv.ui.theme.DangerRed
 import app.pwhs.blockadstv.ui.theme.NeonGreen
 import app.pwhs.blockadstv.ui.theme.TextSecondary
@@ -115,7 +117,7 @@ fun LogsScreen(
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = "Query Log",
-                style = MaterialTheme.typography.headlineLarge,
+                style = tvGlossyTextStyle(MaterialTheme.typography.headlineLarge),
                 modifier = Modifier.weight(1f),
             )
 
@@ -252,15 +254,11 @@ private fun LogEntryRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(
-                if (isFocused) MaterialTheme.colorScheme.surfaceVariant
-                else MaterialTheme.colorScheme.surface
-            )
-            .border(
-                width = if (isFocused) 2.dp else 1.dp,
-                color = if (isFocused) NeonGreen else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused) 2.dp else 1.dp,
+                tintAlpha = if (isFocused) 0.62f else 0.36f,
+                borderHighlight = if (isFocused) NeonGreen else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .focusable()
@@ -351,16 +349,10 @@ private fun LogFilterChip(
 
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(
-                if (isSelected) NeonGreen.copy(alpha = 0.2f)
-                else if (isFocused) MaterialTheme.colorScheme.surfaceVariant
-                else MaterialTheme.colorScheme.surface
-            )
-            .border(
-                width = 1.dp,
-                color = if (isFocused || isSelected) NeonGreen else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(6.dp),
+                tintAlpha = if (isFocused || isSelected) 0.58f else 0.36f,
+                borderHighlight = if (isFocused || isSelected) NeonGreen else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .focusable()
@@ -390,15 +382,11 @@ private fun ClearLogsButton(onClear: () -> Unit) {
 
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(
-                if (isFocused) DangerRed.copy(alpha = 0.2f)
-                else MaterialTheme.colorScheme.surface
-            )
-            .border(
-                width = if (isFocused) 2.dp else 1.dp,
-                color = if (isFocused) DangerRed else MaterialTheme.colorScheme.surfaceVariant,
+            .tvGlassChrome(
                 shape = RoundedCornerShape(8.dp),
+                borderWidth = if (isFocused) 2.dp else 1.dp,
+                tintAlpha = if (isFocused) 0.6f else 0.38f,
+                borderHighlight = if (isFocused) DangerRed else null,
             )
             .onFocusChanged { isFocused = it.isFocused }
             .focusable()

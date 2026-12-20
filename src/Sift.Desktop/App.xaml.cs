@@ -27,6 +27,8 @@ public partial class App : Application
         var window = new MainWindow(viewModel);
         MainWindow = window;
         window.Show();
+        if (state.Settings.OnboardingCompleted && state.Settings.FilterAutoUpdate)
+            _ = state.RunFilterAutoUpdateAsync();
     }
 
     protected override void OnExit(ExitEventArgs e)

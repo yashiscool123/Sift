@@ -16,6 +16,7 @@
                 <ResourceDictionary Source="/Views/RulesTemplates.xaml" />
                 <ResourceDictionary Source="/Views/SettingsTemplates.xaml" />
                 <ResourceDictionary Source="/Views/SettingsPagesTemplates.xaml" />
+                <ResourceDictionary Source="/Views/RemainingPagesTemplates.xaml" />
                 <ResourceDictionary Source="/Views/OverlayTemplates.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

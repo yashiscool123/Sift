@@ -38,6 +38,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.glossyTextStyle
+import app.pwhs.blockads.ui.component.milkyGlass
 
 @androidx.compose.material3.ExperimentalMaterial3Api
 @Composable
@@ -53,7 +55,11 @@ fun TorConnectBottomSheet(
     onOpenOrbot: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss) {
+    androidx.compose.material3.ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = Color.Transparent,
+        modifier = Modifier.milkyGlass(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
+    ) {
         TorConnectCard(
             isTorConnected = isTorConnected,
             torHost = torHost,
@@ -87,12 +93,11 @@ fun TorConnectCard(
     var hostText by remember(torHost) { mutableStateOf(torHost) }
     var portText by remember(torPort) { mutableStateOf(torPort.toString()) }
 
+    val cardShape = RoundedCornerShape(16.dp)
     Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-        )
+        modifier = modifier.fillMaxWidth().milkyGlass(cardShape),
+        shape = cardShape,
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -113,7 +118,7 @@ fun TorConnectCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.tor_card_title),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = glossyTextStyle(MaterialTheme.typography.titleMedium),
                         fontWeight = FontWeight.Bold
                     )
                 }
