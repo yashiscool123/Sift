@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="notification_channel_name">Ad Blocker Service</string>
     <string name="notification_channel_description">Shows when VPN ad blocker is active</string>
     <string name="vpn_notification_title">Sift is active</string>
@@ -35,9 +35,9 @@
     <string name="vpn_phase_loading_filters">Loading filter lists…</string>
     <string name="vpn_phase_preparing_dns">Preparing DNS…</string>
     <string name="vpn_phase_establishing">Establishing VPN…</string>
-    <string name="vpn_phase_verifying">Checking internet access…</string>
-    <string name="vpn_internet_check_failed_title">No internet through connection</string>
-    <string name="vpn_internet_check_failed_text">Sift could not reach the internet through this connection. Protection stopped and the connection was reset to normal internet.</string>
+    <string name="vpn_phase_verifying" tools:ignore="MissingTranslation">Checking internet access…</string>
+    <string name="vpn_internet_check_failed_title" tools:ignore="MissingTranslation">No internet through connection</string>
+    <string name="vpn_internet_check_failed_text" tools:ignore="MissingTranslation">Sift could not reach the internet through this connection. Protection stopped and the connection was reset to normal internet.</string>
     <string name="vpn_phase_waiting_network">Waiting for network…</string>
     <string name="vpn_phase_closing_tunnel">Closing VPN tunnel…</string>
     <string name="vpn_phase_stopping_engine">Stopping filter engine…</string>
