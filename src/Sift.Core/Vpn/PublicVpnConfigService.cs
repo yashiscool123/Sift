@@ -153,13 +153,11 @@ public static partial class PublicVpnConfigParser
     }
 }
 
-/// <summary>Downloads public .ovpn and WireGuard .conf files from documented third-party sources.</summary>
+/// <summary>Downloads public .ovpn files from the verified 9xN/auto-ovpn list.</summary>
 public sealed class PublicVpnConfigService
 {
     public const string AutoOvpnContentsUrl = "https://api.github.com/repos/9xN/auto-ovpn/contents/configs";
     public const string AutoOvpnSource = "9xN/auto-ovpn";
-    public const string WireGuardConfUrl = "https://raw.githubusercontent.com/colourlessking/wireguard-configs/main/AAAAAAAAAAAAAA.conf";
-    public const string WireGuardConfSource = "colourlessking/wireguard-configs";
     public const int MaxOpenVpnFiles = 30;
 
     private static readonly HttpClient Client = CreateClient();
@@ -186,18 +184,7 @@ public sealed class PublicVpnConfigService
         }
         if (openVpn.Error is not null) errors.Add(openVpn.Error);
 
-        var wireGuard = await FetchWireGuardConfAsync(ct).ConfigureAwait(false);
-        if (wireGuard is not null)
-        {
-            servers.Add(wireGuard);
-            ok++;
-        }
-        else
-        {
-            errors.Add(WireGuardConfSource + ": no usable WireGuard .conf.");
-        }
-
-        var failed = 2 - ok;
+        var failed = 1 - ok;
         var error = servers.Count == 0
             ? (errors.Count > 0 ? "Could not import public VPN configs: " + string.Join("; ", errors) : "No public VPN configs were found.")
             : null;
@@ -240,16 +227,4 @@ public sealed class PublicVpnConfigService
         }
     }
 
-    private static async Task<VpnServer?> FetchWireGuardConfAsync(CancellationToken ct)
-    {
-        try
-        {
-            var text = await Client.GetStringAsync(WireGuardConfUrl, ct).ConfigureAwait(false);
-            return PublicVpnConfigParser.ParseWireGuard(text, "WireGuard public config", WireGuardConfSource, "AAAAAAAAAAAAAA.conf");
-        }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
-        {
-            return null;
-        }
-    }
 }

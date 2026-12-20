@@ -50,12 +50,12 @@ public class PublicVpnConfigTests
     [Fact]
     public void ParseWireGuard_BuildsPublicServerEntry()
     {
-        var server = PublicVpnConfigParser.ParseWireGuard(WireGuardText, "AAAAAAAAAAAAAA.conf", PublicVpnConfigService.WireGuardConfSource, "AAAAAAAAAAAAAA.conf");
+        var server = PublicVpnConfigParser.ParseWireGuard(WireGuardText, "wg.conf", "test", "wg.conf");
 
         Assert.NotNull(server);
         Assert.Equal("198.51.100.20", server!.IP);
         Assert.Equal("198.51.100.20:51820", server.HostName);
-        Assert.Equal(PublicVpnConfigService.WireGuardConfSource, server.Operator);
+        Assert.Equal("test", server.Operator);
         Assert.True(server.SupportsWireGuard);
         Assert.True(server.IsPublicConfig);
         Assert.True(server.IsImportedProfile);

@@ -60,12 +60,12 @@ After connect, Sift sends a fresh HTTPS request to check internet access and com
 public exit IP with the direct IP. The status card shows Internet OK and the exit IP only when
 the check succeeds. Disconnect and app exit remove temporary profiles, accounts and routes.
 
-**Import public configs** downloads public OpenVPN `.ovpn` and WireGuard `.conf` files from
-documented third-party GitHub lists (`9xN/auto-ovpn` for OpenVPN, `colourlessking/wireguard-configs`
-for WireGuard) and saves them in the same local VPN server database (`vpn-servers.json`).
-These entries are marked `IsPublicConfig`, keep their full config text, are not marked missing by
-VPN Gate refresh, and connect through `openvpn.exe` / `wireguard.exe` like other profiles. Sift
-does not control these files and does not guarantee that they work or are safe. The sources are
+**Import public configs** downloads public OpenVPN `.ovpn` files from the third-party GitHub
+list `9xN/auto-ovpn` and saves them in the same local VPN server database (`vpn-servers.json`).
+The WireGuard public source was removed because it was one file from an unknown account with an
+embedded private key. These entries are marked `IsPublicConfig`, keep their full config text, are
+not marked missing by VPN Gate refresh, and connect through `openvpn.exe` like other profiles.
+Sift does not control these files and does not guarantee that they work or are safe. The source is
 listed in `src/Sift.Core/Vpn/PublicVpnConfigService.cs`.
 
 **Disclaimer**: the Proxy & VPN page always shows a disclaimer: when you connect to a VPN server,

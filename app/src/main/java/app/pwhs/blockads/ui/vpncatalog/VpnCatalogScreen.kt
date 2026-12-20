@@ -169,7 +169,7 @@ fun VpnCatalogScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "Public configs come from third-party GitHub lists: 9xN/auto-ovpn (OpenVPN .ovpn) and colourlessking/wireguard-configs (WireGuard .conf). Sift does not control them and does not guarantee that they work or are safe.",
+                        text = "Public configs come from a third-party GitHub list: 9xN/auto-ovpn (OpenVPN .ovpn). Sift does not control them and does not guarantee that they work or are safe.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp)

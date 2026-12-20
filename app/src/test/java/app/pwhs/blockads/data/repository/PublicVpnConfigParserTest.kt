@@ -35,12 +35,12 @@ class PublicVpnConfigParserTest {
 
     @Test
     fun parseWireGuard_buildsPublicEntry() {
-        val entry = PublicVpnConfigParser.parseWireGuard(wireGuardText, "AAAAAAAAAAAAAA.conf", PublicVpnConfigImporter.WIREGUARD_CONF_SOURCE)
+        val entry = PublicVpnConfigParser.parseWireGuard(wireGuardText, "wg.conf", "test")
         assertNotNull(entry)
         assertEquals("198.51.100.20", entry!!.host)
         assertEquals(51820, entry.port)
         assertEquals("wireguard", entry.protocol)
-        assertEquals("public:colourlessking/wireguard-configs", entry.source)
+        assertEquals("public:test", entry.source)
         assertEquals(wireGuardText, entry.wireGuardConfig)
     }
 

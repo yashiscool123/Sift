@@ -106,15 +106,12 @@ class PublicVpnConfigImporter(private val client: HttpClient) {
     companion object {
         const val AUTO_OVPN_SOURCE = "9xN/auto-ovpn"
         const val AUTO_OVPN_CONTENTS_URL = "https://api.github.com/repos/9xN/auto-ovpn/contents/configs"
-        const val WIREGUARD_CONF_SOURCE = "colourlessking/wireguard-configs"
-        const val WIREGUARD_CONF_URL = "https://raw.githubusercontent.com/colourlessking/wireguard-configs/main/AAAAAAAAAAAAAA.conf"
         const val MAX_OVPN_FILES = 30
     }
 
     suspend fun fetch(): List<VpnServerEntry> {
         val results = mutableListOf<VpnServerEntry>()
         fetchAutoOvpn(results)
-        fetchWireGuardConf(results)
         return results
     }
 
@@ -147,16 +144,4 @@ class PublicVpnConfigImporter(private val client: HttpClient) {
         }
     }
 
-    private suspend fun fetchWireGuardConf(results: MutableList<VpnServerEntry>) {
-        try {
-            val raw = client.get(WIREGUARD_CONF_URL)
-            if (!raw.status.isSuccess()) return
-            PublicVpnConfigParser.parseWireGuard(raw.bodyAsText(), "AAAAAAAAAAAAAA.conf", WIREGUARD_CONF_SOURCE)
-                ?.let { results.add(it) }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            // Source unavailable.
-        }
-    }
 }

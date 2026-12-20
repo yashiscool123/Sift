@@ -33,7 +33,7 @@
                         <StackPanel>
                             <TextBlock Text="VPN DISCLAIMER" Style="{StaticResource TextLabel}" />
                             <TextBlock Text="{Binding Disclaimer}" Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,6,0,0" />
-                            <TextBlock Text="Public config sources: github.com/9xN/auto-ovpn (OpenVPN .ovpn) and github.com/colourlessking/wireguard-configs (WireGuard .conf). These are third-party public files; Sift does not control them and does not guarantee that they work or are safe." Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <TextBlock Text="Public config source: github.com/9xN/auto-ovpn (OpenVPN .ovpn). These are third-party public files; Sift does not control them and does not guarantee that they work or are safe." Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0" />
                             <Button Content="Import public configs" Style="{StaticResource TonalButton}" Command="{Binding ImportPublicConfigsCommand}"
                                     Margin="0,10,0,0" Padding="12,8" MinHeight="38" HorizontalAlignment="Left"
                                     ToolTip="Download public .ovpn and .conf files into the VPN database" AutomationProperties.Name="Import public VPN configs" />

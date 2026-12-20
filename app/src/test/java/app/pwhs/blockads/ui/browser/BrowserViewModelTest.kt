@@ -4,6 +4,7 @@ import app.pwhs.blockads.data.repository.PlatformRepository
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
+import app.pwhs.blockads.data.datastore.AppPreferences
 import app.pwhs.blockads.data.entities.ElementRule
 import app.pwhs.blockads.ui.browser.data.SearchEngine
 import app.pwhs.blockads.ui.browser.data.SearchSuggestionRepository
@@ -64,7 +65,8 @@ class BrowserViewModelTest {
 
     private fun TestScope.newVm(): BrowserViewModel {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-        return BrowserViewModel(PlatformRepository(ApplicationProvider.getApplicationContext<Application>()), ruleRepo, suggestions, dao)
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        return BrowserViewModel(PlatformRepository(app), ruleRepo, suggestions, dao, AppPreferences(app))
             .also { advanceUntilIdle() }
     }
 
