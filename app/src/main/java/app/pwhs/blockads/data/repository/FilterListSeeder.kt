@@ -121,8 +121,17 @@ class FilterListSeeder(
 
         for (item in incoming) {
             val existing = existingByName[item.name]
-            val cat = item.category ?: FilterList.CATEGORY_AD
             val originalUrl = item.originalUrl ?: existing?.originalUrl ?: ""
+            val cat = if (AllowlistFilterDetector.isAllowlist(
+                    name = item.name,
+                    url = originalUrl,
+                    description = item.description.orEmpty()
+                )
+            ) {
+                FilterList.CATEGORY_ALLOWLIST
+            } else {
+                item.category ?: FilterList.CATEGORY_AD
+            }
             val zipUrl = item.downloadUrl ?: existing?.url ?: ""
 
             val filterId = if (existing != null) {

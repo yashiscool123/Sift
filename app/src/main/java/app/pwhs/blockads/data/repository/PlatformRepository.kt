@@ -22,6 +22,7 @@ import app.pwhs.shared.data.entities.FilterList
 import app.pwhs.blockads.data.model.SniProxyRule
 import app.pwhs.blockads.data.model.SniProxyRuleCodec
 import app.pwhs.blockads.service.AdBlockVpnService
+import app.pwhs.blockads.service.PauseController
 import app.pwhs.blockads.service.RootProxyService
 import app.pwhs.blockads.service.ServiceController
 import app.pwhs.blockads.service.TrustedNetworkManager
@@ -132,6 +133,30 @@ class PlatformRepository(private val context: Context) {
             AdBlockVpnService.ACTION_PAUSE_1H
         }
         val intent = Intent(appContext, serviceClass).apply { this.action = action }
+        appContext.startService(intent)
+    }
+
+    fun pauseVpn(durationMs: Long, untilWifiChange: Boolean) {
+        val serviceClass = when {
+            RootProxyService.isRunning -> RootProxyService::class.java
+            AdBlockVpnService.isRunning -> AdBlockVpnService::class.java
+            else -> return
+        }
+        val action = if (serviceClass == RootProxyService::class.java) {
+            RootProxyService.ACTION_PAUSE
+        } else {
+            AdBlockVpnService.ACTION_PAUSE
+        }
+        val untilMs = if (untilWifiChange) 0L else System.currentTimeMillis() + durationMs
+        val intent = Intent(appContext, serviceClass).apply {
+            this.action = action
+            putExtra(PauseController.EXTRA_PAUSE_UNTIL_MS, untilMs)
+            putExtra(PauseController.EXTRA_PAUSE_UNTIL_WIFI, untilWifiChange)
+            putExtra(
+                PauseController.EXTRA_PAUSE_WIFI_NETWORK_ID,
+                if (untilWifiChange) PauseController.currentWifiNetworkId(appContext) else -1
+            )
+        }
         appContext.startService(intent)
     }
 

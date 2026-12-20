@@ -161,9 +161,9 @@ object DnsStampParser {
         val padLen = (4 - (normalized.length % 4)) % 4
         val padded = normalized + "=".repeat(padLen)
         return try {
-            java.util.Base64.getDecoder().decode(padded)
-        } catch (_: Throwable) {
             android.util.Base64.decode(padded, android.util.Base64.DEFAULT)
+        } catch (_: Throwable) {
+            android.util.Base64.decode(padded, android.util.Base64.URL_SAFE)
         }
     }
 }

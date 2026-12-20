@@ -167,7 +167,9 @@ class VpnNotificationManager(private val context: Context) {
             builder
                 .setWhen(vpnStartTime)
                 .setShowWhen(true)
-                .setUsesChronometer(true)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                builder.setUsesChronometer(true)
+            }
         }
 
         if (isStopping) {
@@ -197,7 +199,10 @@ class VpnNotificationManager(private val context: Context) {
     private fun noIconAction(title: String, intent: PendingIntent): Notification.Action =
         Notification.Action.Builder(0, title, intent).build()
 
-    fun showPausedNotification() {
+    fun showPausedNotification(
+        untilMs: Long = System.currentTimeMillis() + 3_600_000L,
+        untilWifiChange: Boolean = false
+    ) {
         createChannels()
 
         val intent = Intent(context, MainActivity::class.java).apply {
@@ -230,14 +235,27 @@ class VpnNotificationManager(private val context: Context) {
             Notification.Builder(context)
         }
 
-        val notification = builder
+        builder
             .setContentTitle(context.getString(R.string.vpn_paused_title))
-            .setContentText(context.getString(R.string.vpn_paused_text))
+            .setContentText(
+                context.getString(
+                    if (untilWifiChange) R.string.vpn_paused_text_wifi else R.string.vpn_paused_text_timer
+                )
+            )
             .setSmallIcon(R.drawable.ic_shield_off)
             .setOngoing(false)
             .setContentIntent(pendingIntent)
             .addAction(noIconAction(context.getString(R.string.vpn_stopped_action_enable), startPendingIntent))
-            .build()
+        if (untilWifiChange) {
+            builder.setShowWhen(false)
+        } else {
+            builder.setWhen(untilMs).setShowWhen(true)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                builder.setUsesChronometer(true)
+                builder.setChronometerCountDown(true)
+            }
+        }
+        val notification = builder.build()
 
         notificationManager?.notify(NOTIFICATION_ID, notification)
     }

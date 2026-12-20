@@ -13,6 +13,7 @@ import app.pwhs.blockads.data.remote.FilterDownloadManager
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsChannel
+import io.ktor.client.statement.bodyAsText
 import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -79,6 +80,10 @@ class FilterListRepository(
     private val whitelistedDomains: MutableSet<String> =
         java.util.Collections.newSetFromMap(ConcurrentHashMap())
 
+    private val allowlistDomains: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    private val _allowlistFlow = MutableStateFlow<Set<String>>(emptySet())
+    val allowlistFlow: StateFlow<Set<String>> = _allowlistFlow.asStateFlow()
+
     @Volatile
     private var customRuleMatcher: CustomRuleMatcher = CustomRuleMatcher.EMPTY
 
@@ -137,7 +142,13 @@ class FilterListRepository(
         return false
     }
 
+    private fun isAllowlisted(domain: String): Boolean =
+        checkDomainAndParents(domain) {
+            allowlistDomains.contains(it) || whitelistedDomains.contains(it)
+        }
+
     fun isBlocked(domain: String): Boolean {
+        if (isAllowlisted(domain)) return false
         return when (customRuleMatcher.matchGlobal(domain)) {
             CustomRuleMatcher.MATCH_ALLOW -> false
             CustomRuleMatcher.MATCH_BLOCK -> true
@@ -149,6 +160,7 @@ class FilterListRepository(
     }
 
     fun hasCustomRule(domain: String): Long {
+        if (isAllowlisted(domain)) return 0L
         return when (customRuleMatcher.matchGlobal(domain)) {
             CustomRuleMatcher.MATCH_ALLOW -> 0L
             CustomRuleMatcher.MATCH_BLOCK -> {
@@ -169,6 +181,7 @@ class FilterListRepository(
     }
 
     fun getBlockReason(domain: String): String {
+        if (isAllowlisted(domain)) return ""
         return when (customRuleMatcher.matchGlobal(domain)) {
             CustomRuleMatcher.MATCH_ALLOW -> ""
             CustomRuleMatcher.MATCH_BLOCK -> BLOCK_REASON_CUSTOM_RULE
@@ -248,6 +261,7 @@ class FilterListRepository(
                 val enabledLists = filterListDao.getEnabled()
                 if (enabledLists.isEmpty() || isLiteModeEnabled()) {
                     clearCompiledFilterState()
+                    updateAllowlistDomains(emptySet())
                     return@withContext Result.success(0)
                 }
 
@@ -261,7 +275,16 @@ class FilterListRepository(
                 val learningDomains = ArrayList<String>()
                 val maxLearningDomains = 12_000
 
+                val allowlist = mutableSetOf<String>()
                 for (filter in enabledLists) {
+                    if (filter.category == FilterList.CATEGORY_ALLOWLIST) {
+                        allowlist.addAll(loadAllowlistDomainsFor(filter))
+                    }
+                }
+                updateAllowlistDomains(allowlist)
+
+                for (filter in enabledLists) {
+                    if (filter.category == FilterList.CATEGORY_ALLOWLIST) continue
                     val effectiveFilter = if ((filter.bloomUrl.isEmpty() || filter.trieUrl.isEmpty()) && filter.originalUrl.isNotBlank()) {
                         Timber.d("Compiling built-in filter locally: ${filter.name}")
                         CustomFilterLocalCompiler(context, client, filterListDao)
@@ -347,6 +370,76 @@ class FilterListRepository(
                 Result.failure(e)
             }
         }
+    }
+
+    private fun updateAllowlistDomains(domains: Set<String>) {
+        allowlistDomains.clear()
+        allowlistDomains.addAll(domains)
+        _allowlistFlow.value = domains
+    }
+
+    private suspend fun loadAllowlistDomainsFor(filter: FilterList): Set<String> {
+        val cacheFile = File(context.filesDir, "remote_filters/${filter.id}.allowlist.txt")
+        val rawUrls = filter.originalUrl.ifBlank { filter.url }
+            .lines()
+            .map { it.trim() }
+            .filter { it.startsWith("http://") || it.startsWith("https://") }
+        val cacheFresh = cacheFile.exists() && cacheFile.length() > 0L &&
+            (filter.lastUpdated <= 0L || cacheFile.lastModified() >= filter.lastUpdated)
+        if (cacheFresh) {
+            return runCatching { parseAllowlistDomains(cacheFile.readText()) }.getOrDefault(emptySet())
+        }
+        if (rawUrls.isEmpty()) {
+            return if (cacheFile.exists()) {
+                runCatching { parseAllowlistDomains(cacheFile.readText()) }.getOrDefault(emptySet())
+            } else {
+                emptySet()
+            }
+        }
+        return try {
+            val combined = StringBuilder()
+            for (url in rawUrls) {
+                combined.append(client.get(url).bodyAsText()).append('\n')
+            }
+            val text = combined.toString()
+            cacheFile.parentFile?.mkdirs()
+            cacheFile.writeText(text)
+            parseAllowlistDomains(text)
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to fetch allowlist filter ${filter.name}")
+            if (cacheFile.exists()) {
+                runCatching { parseAllowlistDomains(cacheFile.readText()) }.getOrDefault(emptySet())
+            } else {
+                emptySet()
+            }
+        }
+    }
+
+    private fun parseAllowlistDomains(text: String): Set<String> {
+        val domains = mutableSetOf<String>()
+        for (rawLine in text.lineSequence()) {
+            val line = rawLine.trim()
+            if (line.isEmpty() || line.startsWith("!") || line.startsWith("#") || line.startsWith("[")) continue
+            var token = line
+            val parts = line.split(' ', '\t').filter { it.isNotBlank() }
+            if (parts.size >= 2 && parts[0].matches(Regex("\\d{1,3}(\\.\\d{1,3}){3}"))) {
+                token = parts[1]
+            }
+            if (token.startsWith("@@")) token = token.removePrefix("@@")
+            if (token.startsWith("||")) token = token.removePrefix("||")
+            if (token.startsWith("|")) token = token.removePrefix("|")
+            token = token.substringBefore('^')
+                .substringBefore('$')
+                .substringBefore('/')
+                .substringBefore('|')
+                .trim()
+                .lowercase()
+            if (token.startsWith("*.")) token = token.removePrefix("*.")
+            if (token.isBlank() || token.contains('*') || token.contains(':') || !token.contains('.')) continue
+            if (!token.all { it.isLetterOrDigit() || it == '.' || it == '-' || it == '_' }) continue
+            domains.add(token)
+        }
+        return domains
     }
 
     private suspend fun isLiteModeEnabled(): Boolean =
@@ -701,6 +794,7 @@ class FilterListRepository(
 
             val matchedListNames = mutableListOf<String>()
             for (filter in enabledLists) {
+                if (filter.category == FilterList.CATEGORY_ALLOWLIST) continue
                 val trieFile = File(context.filesDir, "remote_filters/${filter.id}.trie")
                 if (!trieFile.exists() || trieFile.length() == 0L) continue
                 try {

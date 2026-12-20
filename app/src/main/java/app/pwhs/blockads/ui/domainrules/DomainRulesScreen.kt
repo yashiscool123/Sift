@@ -61,6 +61,7 @@ import app.pwhs.blockads.ui.domainrules.dialog.AddFilterRuleDialog
 import app.pwhs.blockads.ui.domainrules.dialog.EditFilterRuleDialog
 import app.pwhs.blockads.ui.domainrules.dialog.ImportDomainsBottomSheet
 import app.pwhs.blockads.ui.domainrules.dialog.RulePresetSheet
+import app.pwhs.blockads.ui.domainrules.dialog.RuleTesterSheet
 import app.pwhs.blockads.ui.domainrules.dialog.RuleTypesDocSheet
 import app.pwhs.blockads.ui.event.UiEventEffect
 import app.pwhs.blockads.ui.theme.TextSecondary
@@ -77,6 +78,8 @@ fun DomainRulesScreen(
     val profileFilterRules by viewModel.profileFilterRules.collectAsStateWithLifecycle()
     val sniProxyRules by viewModel.sniProxyRules.collectAsStateWithLifecycle()
     val installedApps by viewModel.installedApps.collectAsStateWithLifecycle()
+    val ruleTestResult by viewModel.ruleTestResult.collectAsStateWithLifecycle()
+    val isTestingRule by viewModel.isTestingRule.collectAsStateWithLifecycle()
 
     var searchQuery by remember { mutableStateOf("") }
     var showAddDialog by remember { mutableStateOf(false) }
@@ -86,6 +89,7 @@ fun DomainRulesScreen(
     var showImportDialog by remember { mutableStateOf(false) }
     var showRuleDocSheet by remember { mutableStateOf(false) }
     var showPresetSheet by remember { mutableStateOf(false) }
+    var showRuleTester by remember { mutableStateOf(false) }
     var editingRule by remember { mutableStateOf<ParsedFilterRule?>(null) }
     var selectedRuleIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var isReorderMode by remember { mutableStateOf(false) }
@@ -185,6 +189,7 @@ fun DomainRulesScreen(
                     isReorderMode = !isReorderMode
                 },
                 onOpenPresets = { showPresetSheet = true },
+                onOpenTester = { showRuleTester = true },
                 onOpenDocs = { showRuleDocSheet = true },
                 onOpenImport = { showImportDialog = true },
                 onAddClick = {
@@ -492,6 +497,19 @@ fun DomainRulesScreen(
         RulePresetSheet(
             onDismiss = { showPresetSheet = false },
             onApply = { presets -> viewModel.addPresetRules(presets) }
+        )
+    }
+
+    if (showRuleTester) {
+        RuleTesterSheet(
+            result = ruleTestResult,
+            isTesting = isTestingRule,
+            onTest = { domain -> viewModel.testDomain(domain) },
+            onClear = { viewModel.clearRuleTestResult() },
+            onDismiss = {
+                showRuleTester = false
+                viewModel.clearRuleTestResult()
+            }
         )
     }
 }

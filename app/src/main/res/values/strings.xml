@@ -135,6 +135,14 @@
     <string name="home_action_domain_rules">Domain Rules</string>
     <string name="home_action_pause_1h">Pause 1h</string>
     <string name="home_action_resume">Resume</string>
+    <string name="home_action_paused_wifi">Paused · Wi-Fi change</string>
+    <string name="home_action_resume_countdown">Resume · %1$s</string>
+    <string name="home_pause_dialog_title">Pause protection</string>
+    <string name="home_pause_15m">15 minutes</string>
+    <string name="home_pause_30m">30 minutes</string>
+    <string name="home_pause_1h">1 hour</string>
+    <string name="home_pause_4h">4 hours</string>
+    <string name="home_pause_until_wifi">Until Wi-Fi changes</string>
 
     <string name="home_widget_active_dns">Active DNS</string>
     <string name="home_widget_active_dns_desc">Current DNS resolver, protocol and encryption status</string>
@@ -185,6 +193,20 @@
     <string name="log_jump_to_latest_count">%1$d new</string>
     <string name="log_filter_query_type">Type: %1$s</string>
 
+    <string name="rule_tester_title">Test a domain</string>
+    <string name="rule_tester_subtitle">Check whether a domain is blocked and which rule or filter list matches it.</string>
+    <string name="rule_tester_hint">Domain (for example ads.example.com)</string>
+    <string name="rule_tester_run">Test domain</string>
+    <string name="rule_tester_blocked">Blocked</string>
+    <string name="rule_tester_allowed">Allowed</string>
+    <string name="rule_tester_blocking_lists">Matched filter lists: %1$s</string>
+    <string name="rule_tester_invalid_domain">Enter a valid domain.</string>
+    <string name="rule_tester_error">Could not test the domain.</string>
+    <string name="rule_tester_reason_whitelisted">Whitelisted / allow rule</string>
+    <string name="rule_tester_reason_custom_block">Custom block rule</string>
+    <string name="rule_tester_reason_filter_list">Blocked by filter list</string>
+    <string name="rule_tester_reason_ml">Blocked by ML classifier</string>
+    <string name="rule_tester_reason_allowed">No matching block rule</string>
     <string name="rule_presets_title">Quick Rule Presets</string>
     <string name="rule_presets_subtitle">Select one or more preset packs to add at once</string>
     <string name="rule_presets_apply">Add %1$d rules</string>

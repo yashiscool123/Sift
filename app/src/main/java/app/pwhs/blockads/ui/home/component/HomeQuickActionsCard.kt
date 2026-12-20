@@ -46,6 +46,7 @@ import app.pwhs.blockads.ui.theme.TextSecondary
 @Composable
 fun HomeQuickActionsCard(
     vpnEnabled: Boolean,
+    pausedLabel: String? = null,
     onTestAdBlock: () -> Unit,
     onDnsLeakTest: () -> Unit,
     onDomainRules: () -> Unit,
@@ -114,7 +115,7 @@ fun HomeQuickActionsCard(
                 )
                 QuickActionTile(
                     icon = if (vpnEnabled) Icons.Default.PauseCircle else Icons.Default.PlayArrow,
-                    label = stringResource(
+                    label = pausedLabel ?: stringResource(
                         if (vpnEnabled) R.string.home_action_pause_1h else R.string.home_action_resume
                     ),
                     accentColor = if (vpnEnabled) DangerRed else MaterialTheme.colorScheme.primary,

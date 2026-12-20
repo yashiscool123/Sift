@@ -79,6 +79,7 @@ fun HomeEditableStatsList(
     onRemoveWidget: (HomeWidgetId) -> Unit,
     onAddWidget: (HomeWidgetId) -> Unit,
     vpnEnabled: Boolean = false,
+    pausedLabel: String? = null,
     activeDnsInfo: ActiveDnsInfo = ActiveDnsInfo(),
     topApps: List<AppStat> = emptyList(),
     securityShieldInfo: SecurityShieldInfo = SecurityShieldInfo(),
@@ -368,6 +369,7 @@ fun HomeEditableStatsList(
 
                                 HomeWidgetId.QUICK_ACTIONS -> HomeQuickActionsCard(
                                     vpnEnabled = vpnEnabled,
+                                    pausedLabel = pausedLabel,
                                     onTestAdBlock = onTestAdBlock,
                                     onDnsLeakTest = onDnsLeakTest,
                                     onDomainRules = onNavigateToDomainRules,

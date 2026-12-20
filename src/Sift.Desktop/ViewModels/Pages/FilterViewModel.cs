@@ -74,11 +74,17 @@ public sealed partial class FilterViewModel : PageViewModel
         _all = _filters.Load();
         WeakEventManager<EngineProcessHost, EventArgs>.AddHandler(
             state.App.Engine, nameof(EngineProcessHost.StateChanged), OnEngineChanged);
+        foreach (var category in _all
+                     .Select(f => f.Category)
+                     .Where(c => !string.IsNullOrWhiteSpace(c))
+                     .Distinct(StringComparer.OrdinalIgnoreCase)
+                     .OrderBy(c => c, StringComparer.OrdinalIgnoreCase))
+            Chips.Add(category);
         Rebuild();
     }
 
     public ObservableCollection<FilterRow> Lists { get; } = [];
-    public IReadOnlyList<string> Chips { get; } = ["All", "Starred", "Enabled", "Ad Blocking", "Privacy"];
+    public ObservableCollection<string> Chips { get; } = ["All", "Starred", "Enabled"];
     public IReadOnlyList<RecommendedFilter> Recommended => FilterListService.Recommended;
     public bool HasLists => Lists.Count > 0;
     public bool ShowEmpty => Lists.Count == 0;
@@ -145,7 +151,8 @@ public sealed partial class FilterViewModel : PageViewModel
         var existing = _all.FirstOrDefault(f => string.Equals(f.Url, recommended.Url, StringComparison.OrdinalIgnoreCase));
         if (existing is not null)
         {
-            Host.ShowSnackbar("This filter list is already in your list.");
+            existing.Enabled = true;
+            await UpdateInfoAsync(existing, $"Enabling and compiling {existing.Name}…");
             return;
         }
         var info = _filters.CreateRecommended(recommended);

@@ -64,6 +64,7 @@ import app.pwhs.blockads.ui.home.component.HomeRateAppPrompt
 import app.pwhs.blockads.ui.home.component.HomeStatusHeader
 import app.pwhs.blockads.ui.home.component.HomeUpdateBannerSlot
 import app.pwhs.blockads.ui.home.component.MilestoneBottomSheet
+import app.pwhs.blockads.ui.home.component.PauseOptionsDialog
 import app.pwhs.blockads.ui.home.component.PowerButton
 import app.pwhs.blockads.ui.home.component.PrivateDnsWarningCard
 import app.pwhs.blockads.ui.home.component.RoutingModeBottomSheet
@@ -73,7 +74,9 @@ import app.pwhs.blockads.ui.home.component.VpnRevokedWarningCard
 import app.pwhs.blockads.ui.home.component.isVisible
 import app.pwhs.blockads.ui.home.component.rememberHomeTipState
 import app.pwhs.blockads.ui.logs.data.LogFilterStatus
+import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -115,6 +118,8 @@ fun HomeScreen(
     val privateDnsWarning by viewModel.privateDnsWarning.collectAsStateWithLifecycle()
     val pausedByTrusted by viewModel.pausedByTrusted.collectAsStateWithLifecycle()
     val pausedTrustedSsid by viewModel.pausedTrustedSsid.collectAsStateWithLifecycle()
+    val pauseUntilMs by viewModel.pauseUntilMs.collectAsStateWithLifecycle()
+    val pauseUntilWifiChange by viewModel.pauseUntilWifiChange.collectAsStateWithLifecycle()
     val vpnRevokedByAnotherApp by viewModel.vpnRevokedByAnotherApp.collectAsStateWithLifecycle()
     val isEditingHome by viewModel.isEditingHome.collectAsStateWithLifecycle()
     val activeHomeWidgets by viewModel.activeHomeWidgets.collectAsStateWithLifecycle()
@@ -132,6 +137,26 @@ fun HomeScreen(
     var selectedBlockedDomain by remember { mutableStateOf<SelectedBlockedDomain?>(null) }
     var showRoutingModeSheet by rememberSaveable { mutableStateOf(false) }
     var showLeakTestSheet by rememberSaveable { mutableStateOf(false) }
+    var showPauseOptions by remember { mutableStateOf(false) }
+    var pauseNowMs by remember { mutableStateOf(System.currentTimeMillis()) }
+
+    LaunchedEffect(vpnEnabled, pauseUntilMs, pauseUntilWifiChange) {
+        while (!vpnEnabled && (pauseUntilWifiChange || pauseUntilMs > System.currentTimeMillis())) {
+            pauseNowMs = System.currentTimeMillis()
+            delay(1_000L)
+        }
+        pauseNowMs = System.currentTimeMillis()
+    }
+
+    val pauseLabel = when {
+        vpnEnabled -> null
+        pauseUntilWifiChange -> stringResource(R.string.home_action_paused_wifi)
+        pauseUntilMs > pauseNowMs -> stringResource(
+            R.string.home_action_resume_countdown,
+            formatPauseRemaining(pauseUntilMs - pauseNowMs)
+        )
+        else -> null
+    }
 
     BackHandler(enabled = isEditingHome) {
         viewModel.setEditingHome(false)
@@ -284,6 +309,7 @@ fun HomeScreen(
                     onRemoveWidget = { viewModel.removeHomeWidget(it) },
                     onAddWidget = { viewModel.addHomeWidget(it) },
                     vpnEnabled = vpnEnabled,
+                    pausedLabel = pauseLabel,
                     activeDnsInfo = activeDnsInfo,
                     topApps = topApps,
                     securityShieldInfo = securityShieldInfo,
@@ -302,7 +328,7 @@ fun HomeScreen(
                     onTogglePauseProtection = {
                         if (!vpnConnecting && !vpnStopping) {
                             if (vpnEnabled) {
-                                viewModel.pauseVpn()
+                                showPauseOptions = true
                             } else {
                                 viewModel.dismissVpnRevokedWarning()
                                 onRequestVpnPermission()
@@ -468,7 +494,24 @@ fun HomeScreen(
                 )
             }
 
+            if (showPauseOptions) {
+                PauseOptionsDialog(
+                    onDismiss = { showPauseOptions = false },
+                    onSelect = { durationMs, untilWifiChange ->
+                        showPauseOptions = false
+                        viewModel.pauseVpn(durationMs, untilWifiChange)
+                    }
+                )
+            }
+
             HomeRateAppPrompt(blockedCount = blockedCount)
         }
     }
+}
+
+private fun formatPauseRemaining(remainingMs: Long): String {
+    val totalSeconds = (remainingMs / 1_000L).coerceAtLeast(0L)
+    val minutes = totalSeconds / 60L
+    val seconds = totalSeconds % 60L
+    return String.format(Locale.US, "%02d:%02d", minutes, seconds)
 }

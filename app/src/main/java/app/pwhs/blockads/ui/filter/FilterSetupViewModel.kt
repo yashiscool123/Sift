@@ -8,6 +8,7 @@ import app.pwhs.blockads.data.datastore.AppPreferences
 import app.pwhs.blockads.data.datastore.prefs.FilterPreferences
 import app.pwhs.shared.data.entities.FilterList
 import app.pwhs.shared.data.dao.FilterListDao
+import app.pwhs.blockads.data.repository.AllowlistFilterDetector
 import app.pwhs.blockads.data.repository.CustomFilterManager
 import app.pwhs.blockads.data.repository.FilterCatalogEntry
 import app.pwhs.blockads.data.repository.FilterCatalogRepository
@@ -218,6 +219,11 @@ class FilterSetupViewModel(
                 return
             }
             val combinedUrl = rawUrls.joinToString("\n")
+            val effectiveCategory = if (AllowlistFilterDetector.isAllowlist(name, combinedUrl)) {
+                FilterList.CATEGORY_ALLOWLIST
+            } else {
+                category
+            }
 
             // Check duplicate
             val existing = filterListDao.getByUrl(combinedUrl) ?: filterListDao.getByOriginalUrl(combinedUrl)
@@ -228,7 +234,7 @@ class FilterSetupViewModel(
 
             if (buildLocally) {
                 // Enqueue WorkManager job — returns immediately, compiles in background
-                customFilterManager.enqueueLocalCompile(combinedUrl, name.trim(), category)
+                customFilterManager.enqueueLocalCompile(combinedUrl, name.trim(), effectiveCategory)
                 _events.toast(R.string.filter_compile_enqueued)
                 _filterAddedEvent.tryEmit(Unit)
             } else {
@@ -238,7 +244,7 @@ class FilterSetupViewModel(
                 val result = customFilterManager.addCustomFilter(
                     urls = rawUrls,
                     displayName = name.trim(),
-                    category = category,
+                    category = effectiveCategory,
                     onProgress = { p -> _addFilterProgress.value = p },
                     onBytesProgress = { dl, total ->
                         _addFilterProgressDetail.value = app.pwhs.blockads.utils.ZipUtils.formatDownloadProgress(dl, total)
@@ -287,6 +293,11 @@ class FilterSetupViewModel(
                 return@launch
             }
 
+            val effectiveCategory = if (AllowlistFilterDetector.isAllowlist(nameTrimmed, urlTrimmed)) {
+                FilterList.CATEGORY_ALLOWLIST
+            } else {
+                category
+            }
             val isCurrentlyLocal = filter.trieUrl.startsWith("local://")
             val rawExistingUrl = filter.originalUrl.ifEmpty { filter.url }
             val urlChanged = urlTrimmed != rawExistingUrl.trim()
@@ -299,7 +310,7 @@ class FilterSetupViewModel(
                             name = nameTrimmed,
                             url = urlTrimmed,
                             originalUrl = urlTrimmed,
-                            category = category
+                            category = effectiveCategory
                         )
                     )
                     _events.toast(R.string.filter_compile_enqueued)
@@ -307,7 +318,7 @@ class FilterSetupViewModel(
                     filterListDao.update(
                         filter.copy(
                             name = nameTrimmed,
-                            category = category,
+                            category = effectiveCategory,
                             lastUpdated = System.currentTimeMillis()
                         )
                     )
@@ -321,7 +332,7 @@ class FilterSetupViewModel(
                     filter = filter,
                     newName = nameTrimmed,
                     newUrl = urlTrimmed,
-                    newCategory = category,
+                    newCategory = effectiveCategory,
                     onProgress = { p -> _addFilterProgress.value = p }
                 )
                 _isAddingCustomFilter.value = false

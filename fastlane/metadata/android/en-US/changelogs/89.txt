@@ -1,3 +1,2 @@
 - Import public OpenVPN (.ovpn) and WireGuard (.conf) configs into the VPN list, with a safety disclaimer
-- VPN catalog loading keeps working when one public source fails
 - Cleaner repository: stale working notes and build logs removed

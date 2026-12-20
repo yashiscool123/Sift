@@ -124,6 +124,18 @@ public sealed partial class SettingsViewModel
                 Rules = State.RuleStore.Load(),
                 FirewallRules = State.App.FirewallRules.Load(),
                 FilterLists = State.App.Filters.Load(),
+                VpnServers = State.App.VpnStore.Load().Select(s => new VpnServerBackup
+                {
+                    Id = s.Id,
+                    Name = s.ProfileName.Length > 0 ? s.ProfileName : (s.HostName.Length > 0 ? s.HostName : s.IP),
+                    Host = s.OpenVpnRemote.Length > 0 ? s.OpenVpnRemote : (s.IP.Length > 0 ? s.IP : s.HostName),
+                    Port = s.OpenVpnPort,
+                    Protocol = s.SupportsWireGuard ? "wireguard" : (s.SupportsOpenVpn ? "openvpn" : "vpn"),
+                    Country = s.CountryLong,
+                    CountryCode = s.CountryShort,
+                    OpenVpnConfig = s.OpenVpnConfig,
+                    WireGuardConfig = s.WireGuardConfig,
+                }).ToList(),
             };
             var payload = SiftBackupService.Serialize(backup, passphrase);
             File.WriteAllText(dialog.FileName, payload);
@@ -176,7 +188,7 @@ public sealed partial class SettingsViewModel
         var backup = result.Backup;
         var created = backup.CreatedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
         Host.ShowOverlay(new ConfirmDialogViewModel("Import backup",
-            $"Restore {backup.Rules.Count} domain rule(s), {backup.FirewallRules.Count} firewall rule(s), and {backup.FilterLists.Count} filter list(s) from {created}? Current settings and saved lists are replaced.",
+            $"Restore {backup.Rules.Count} domain rule(s), {backup.FirewallRules.Count} firewall rule(s), {backup.FilterLists.Count} filter list(s), and {backup.VpnServers.Count} VPN server(s) from {created}? Current settings and saved lists are replaced.",
             "Import", () =>
             {
                 State.App.ApplyBackup(backup);

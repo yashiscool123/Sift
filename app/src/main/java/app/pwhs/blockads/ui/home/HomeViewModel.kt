@@ -128,6 +128,8 @@ class HomeViewModel(
     // trusted Wi-Fi, so Home can show a distinct state instead of "Unprotected".
     val pausedByTrusted: StateFlow<Boolean> = appPrefs.pausedByTrusted.homeState(false)
     val pausedTrustedSsid: StateFlow<String> = appPrefs.pausedTrustedSsid.homeState("")
+    val pauseUntilMs: StateFlow<Long> = appPrefs.pauseUntilMs.homeState(0L)
+    val pauseUntilWifiChange: StateFlow<Boolean> = appPrefs.pauseUntilWifiChange.homeState(false)
     val vpnRevokedByAnotherApp: StateFlow<Boolean> = appPrefs.vpnRevokedByAnotherApp.homeState(false)
     val stabilityTipDismissed: StateFlow<Boolean> = appPrefs.stabilityTipDismissed.homeState(false)
     val stabilityTipDismissedAt: StateFlow<Long> = appPrefs.stabilityTipDismissedAt.homeState(0L)
@@ -483,6 +485,9 @@ class HomeViewModel(
     fun stopVpn() = platform.stopVpn()
 
     fun pauseVpn() = platform.pauseVpn()
+
+    fun pauseVpn(durationMs: Long, untilWifiChange: Boolean) =
+        platform.pauseVpn(durationMs, untilWifiChange)
 
     fun preloadFilter() {
         if (_isLoading.value || filterRepo.domainCount > 0) return

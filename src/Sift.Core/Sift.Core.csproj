@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\shared-data\filter_catalog.json" LogicalName="Sift.Core.filter_catalog.json" />
+  </ItemGroup>
+
 </Project>

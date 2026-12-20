@@ -36,8 +36,8 @@ android {
         applicationId = "app.pwhs.blockads"
         minSdk = 22
         targetSdk = 36
-        versionCode = 2027
-        versionName = "8.7.0"
+        versionCode = 2028
+        versionName = "8.8.0"
     }
 
     flavorDimensions += "distribution"
@@ -111,6 +111,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+        isCoreLibraryDesugaringEnabled = true
     }
     buildFeatures {
         compose = true
@@ -143,6 +144,7 @@ android {
     }
 
     sourceSets {
+        getByName("main").assets.directories += "${rootProject.projectDir}/shared-data"
         getByName("fdroid").assets.directories += "${rootProject.projectDir}/app/src/fdroid/assets"
         getByName("github").assets.directories += "${rootProject.projectDir}/app/src/fdroid/assets"
     }
@@ -241,6 +243,8 @@ dependencies {
     // TV Material
     implementation(libs.androidx.tv.material)
     implementation(libs.accompanist.drawablepainter)
+
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
     // Lifecycle
     implementation(libs.androidx.lifecycle.runtime.ktx)

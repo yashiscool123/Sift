@@ -22,10 +22,12 @@ public sealed class AppState
     {
         _settingsStore = settingsStore ?? new SettingsStore();
         RuleStore = ruleStore ?? new RuleStore();
+        RuleStore.EnsureDefaultsSeeded();
         Settings = _settingsStore.Load();
         VpnStore = new VpnServerStore();
         VpnCatalog = new VpnCatalogService();
         Filters = new FilterListService();
+        Filters.EnsureCatalogSeeded();
         GeoIp = new GeoIpService();
         FirewallRules = new FirewallRulesStore();
         Tailscale = new TailscaleClient();
@@ -153,10 +155,47 @@ public sealed class AppState
         RuleStore.Save(backup.Rules);
         FirewallRules.Save(backup.FirewallRules);
         Filters.Save(backup.FilterLists);
+        ApplyBackupVpnServers(backup.VpnServers);
         Save();
         if (Settings.LogRetentionDays > 0) Queries.PruneOlderThan(Settings.LogRetentionDays);
         RefreshEngineInBackground();
         TriggerFilterAutoUpdateInBackground();
+    }
+
+    private void ApplyBackupVpnServers(List<VpnServerBackup> backups)
+    {
+        if (backups.Count == 0) return;
+        var existing = VpnStore.Load();
+        foreach (var item in backups)
+        {
+            if (string.IsNullOrWhiteSpace(item.Host) &&
+                string.IsNullOrWhiteSpace(item.OpenVpnConfig) &&
+                string.IsNullOrWhiteSpace(item.WireGuardConfig)) continue;
+            var host = item.Host.Trim();
+            var duplicate = existing.Any(s =>
+                (item.Id.Length > 0 && s.Id.Equals(item.Id, StringComparison.OrdinalIgnoreCase)) ||
+                (host.Length > 0 && (s.IP.Equals(host, StringComparison.OrdinalIgnoreCase) || s.HostName.Equals(host, StringComparison.OrdinalIgnoreCase))));
+            if (duplicate) continue;
+            var isWireGuard = item.WireGuardConfig.Length > 0 || item.Protocol.Contains("wireguard", StringComparison.OrdinalIgnoreCase);
+            var isOpenVpn = item.OpenVpnConfig.Length > 0 || item.Protocol.Contains("openvpn", StringComparison.OrdinalIgnoreCase);
+            existing.Add(new VpnServer
+            {
+                Id = item.Id.Length > 0 ? item.Id : Guid.NewGuid().ToString("N"),
+                ProfileName = item.Name,
+                HostName = host,
+                IP = System.Net.IPAddress.TryParse(host, out _) ? host : "",
+                OpenVpnRemote = host,
+                OpenVpnPort = item.Port,
+                CountryLong = item.Country,
+                CountryShort = item.CountryCode,
+                OpenVpnConfig = item.OpenVpnConfig,
+                WireGuardConfig = item.WireGuardConfig,
+                SupportsOpenVpn = isOpenVpn,
+                SupportsWireGuard = isWireGuard,
+                IsCustomProfile = true,
+            });
+        }
+        VpnStore.Save(existing);
     }
 
     /// <summary>

@@ -57,6 +57,7 @@ class RootProxyService : Service() {
         const val ACTION_START = "app.pwhs.blockads.ROOT_START"
         const val ACTION_STOP = "app.pwhs.blockads.ROOT_STOP"
         const val ACTION_RESTART = "app.pwhs.blockads.ROOT_RESTART"
+        const val ACTION_PAUSE = "app.pwhs.blockads.ROOT_PAUSE"
         const val ACTION_PAUSE_1H = "app.pwhs.blockads.ROOT_PAUSE_1H"
         const val EXTRA_STARTED_FROM_BOOT = "extra_started_from_boot"
 
@@ -174,20 +175,35 @@ class RootProxyService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val startedFromBoot = intent?.getBooleanExtra(EXTRA_STARTED_FROM_BOOT, false) ?: false
 
-        when (intent?.action) {
+        val action = intent?.action
+        val isLegacyPause = action == ACTION_PAUSE_1H
+        val now = System.currentTimeMillis()
+        val pauseUntilMs = if (isLegacyPause) {
+            now + PauseController.DURATION_1_HOUR
+        } else {
+            intent?.getLongExtra(PauseController.EXTRA_PAUSE_UNTIL_MS, now + PauseController.DURATION_1_HOUR)
+                ?: (now + PauseController.DURATION_1_HOUR)
+        }
+        val pauseUntilWifi = !isLegacyPause &&
+            (intent?.getBooleanExtra(PauseController.EXTRA_PAUSE_UNTIL_WIFI, false) ?: false)
+        val wifiNetworkId = intent?.getIntExtra(PauseController.EXTRA_PAUSE_WIFI_NETWORK_ID, -1) ?: -1
+        when (action) {
             ACTION_STOP -> {
+                PauseController.clearPauseStateAsync(this)
                 stopProxy()
                 return START_NOT_STICKY
             }
-            ACTION_PAUSE_1H -> {
-                pauseProxy()
+            ACTION_PAUSE, ACTION_PAUSE_1H -> {
+                pauseProxy(pauseUntilMs, pauseUntilWifi, wifiNetworkId)
                 return START_NOT_STICKY
             }
             ACTION_RESTART -> {
+                PauseController.clearPauseStateAsync(this)
                 restartProxy()
                 return START_STICKY
             }
             else -> {
+                PauseController.clearPauseStateAsync(this)
                 startProxy(startedFromBoot)
                 return START_STICKY
             }
@@ -313,7 +329,11 @@ class RootProxyService : Service() {
         }
     }
 
-    private fun stopProxy(showPausedNotification: Boolean = false) {
+    private fun stopProxy(
+        showPausedNotification: Boolean = false,
+        pauseUntilMs: Long = System.currentTimeMillis() + PauseController.DURATION_1_HOUR,
+        pauseUntilWifi: Boolean = false
+    ) {
         Timber.d("Stopping Root Proxy mode")
         _state.value = VpnState.STOPPING
         watchdogJob?.cancel()
@@ -334,7 +354,7 @@ class RootProxyService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             if (showPausedNotification) {
                 stopForeground(STOP_FOREGROUND_DETACH)
-                showPausedNotification()
+                showPausedNotification(pauseUntilMs, pauseUntilWifi)
             } else {
                 stopForeground(STOP_FOREGROUND_REMOVE)
             }
@@ -342,7 +362,7 @@ class RootProxyService : Service() {
             @Suppress("DEPRECATION")
             if (showPausedNotification) {
                 stopForeground(false)
-                showPausedNotification()
+                showPausedNotification(pauseUntilMs, pauseUntilWifi)
             } else {
                 stopForeground(true)
             }
@@ -350,21 +370,28 @@ class RootProxyService : Service() {
         stopSelf()
     }
 
-    private fun pauseProxy() {
-        Timber.d("Pausing Root Proxy for 1 hour")
-
-        // Schedule resume after 1 hour
-        val resumeWork = OneTimeWorkRequestBuilder<RootProxyResumeWorker>()
-            .setInitialDelay(1, java.util.concurrent.TimeUnit.HOURS)
-            .build()
-        androidx.work.WorkManager.getInstance(this).enqueueUniqueWork(
-            RootProxyResumeWorker.WORK_NAME,
-            androidx.work.ExistingWorkPolicy.REPLACE,
-            resumeWork
-        )
+    private fun pauseProxy(untilMs: Long, untilWifiChange: Boolean, wifiNetworkId: Int) {
+        Timber.d("Pausing Root Proxy until=%d wifiChange=%s", untilMs, untilWifiChange)
+        serviceScope.launch {
+            appPrefs.setPauseState(untilMs, untilWifiChange, wifiNetworkId, rootProxy = true)
+        }
+        val workManager = androidx.work.WorkManager.getInstance(this)
+        if (untilWifiChange) {
+            workManager.cancelUniqueWork(RootProxyResumeWorker.WORK_NAME)
+        } else {
+            val delayMs = (untilMs - System.currentTimeMillis()).coerceAtLeast(0L)
+            val resumeWork = OneTimeWorkRequestBuilder<RootProxyResumeWorker>()
+                .setInitialDelay(delayMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+                .build()
+            workManager.enqueueUniqueWork(
+                RootProxyResumeWorker.WORK_NAME,
+                androidx.work.ExistingWorkPolicy.REPLACE,
+                resumeWork
+            )
+        }
 
         // Stop proxy and show paused notification
-        stopProxy(showPausedNotification = true)
+        stopProxy(showPausedNotification = true, pauseUntilMs = untilMs, pauseUntilWifi = untilWifiChange)
     }
 
     /**
@@ -516,7 +543,9 @@ class RootProxyService : Service() {
             builder
                 .setWhen(startTimestamp)
                 .setShowWhen(true)
-                .setUsesChronometer(true)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                builder.setUsesChronometer(true)
+            }
         }
 
         return builder
@@ -530,7 +559,10 @@ class RootProxyService : Service() {
     private fun noIconAction(title: String, intent: PendingIntent): Notification.Action =
         Notification.Action.Builder(0, title, intent).build()
     
-    private fun showPausedNotification() {
+    private fun showPausedNotification(
+        untilMs: Long = System.currentTimeMillis() + PauseController.DURATION_1_HOUR,
+        untilWifiChange: Boolean = false
+    ) {
         createNotificationChannel()
 
         val intent = Intent(this, MainActivity::class.java).apply {
@@ -563,14 +595,27 @@ class RootProxyService : Service() {
             Notification.Builder(this)
         }
 
-        val notification = builder
+        builder
             .setContentTitle(getString(R.string.vpn_paused_title))
-            .setContentText(getString(R.string.vpn_paused_text))
+            .setContentText(
+                getString(
+                    if (untilWifiChange) R.string.vpn_paused_text_wifi else R.string.vpn_paused_text_timer
+                )
+            )
             .setSmallIcon(R.drawable.ic_shield_off)
             .setOngoing(false)
             .setContentIntent(pendingIntent)
             .addAction(noIconAction(getString(R.string.vpn_stopped_action_enable), startPendingIntent))
-            .build()
+        if (untilWifiChange) {
+            builder.setShowWhen(false)
+        } else {
+            builder.setWhen(untilMs).setShowWhen(true)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                builder.setUsesChronometer(true)
+                builder.setChronometerCountDown(true)
+            }
+        }
+        val notification = builder.build()
 
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
         notificationManager?.notify(NOTIFICATION_ID, notification)

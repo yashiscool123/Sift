@@ -43,6 +43,10 @@ class VpnSecurityPreferences(private val dataStore: DataStore<Preferences>) {
         val KEY_HIDE_FROM_RECENTS = booleanPreferencesKey("hide_from_recents")
         val KEY_TRUSTED_SSIDS = stringSetPreferencesKey("trusted_ssids")
         val KEY_PAUSE_ON_TRUSTED = booleanPreferencesKey("pause_on_trusted")
+        val KEY_PAUSE_UNTIL_MS = longPreferencesKey("pause_until_ms")
+        val KEY_PAUSE_UNTIL_WIFI = booleanPreferencesKey("pause_until_wifi")
+        val KEY_PAUSE_WIFI_NETWORK_ID = intPreferencesKey("pause_wifi_network_id")
+        val KEY_PAUSE_ROOT_PROXY = booleanPreferencesKey("pause_root_proxy")
         val KEY_USE_SYSTEM_DNS_ON_TRUSTED = booleanPreferencesKey("use_system_dns_on_trusted")
         val KEY_PAUSED_BY_TRUSTED = booleanPreferencesKey("paused_by_trusted")
         val KEY_PAUSED_TRUSTED_SSID = stringPreferencesKey("paused_trusted_ssid")
@@ -81,6 +85,10 @@ class VpnSecurityPreferences(private val dataStore: DataStore<Preferences>) {
             prefs.remove(KEY_HIDE_FROM_RECENTS)
             prefs.remove(KEY_TRUSTED_SSIDS)
             prefs.remove(KEY_PAUSE_ON_TRUSTED)
+            prefs.remove(KEY_PAUSE_UNTIL_MS)
+            prefs.remove(KEY_PAUSE_UNTIL_WIFI)
+            prefs.remove(KEY_PAUSE_WIFI_NETWORK_ID)
+            prefs.remove(KEY_PAUSE_ROOT_PROXY)
             prefs.remove(KEY_USE_SYSTEM_DNS_ON_TRUSTED)
             prefs.remove(KEY_PAUSED_BY_TRUSTED)
             prefs.remove(KEY_PAUSED_TRUSTED_SSID)
@@ -214,6 +222,14 @@ class VpnSecurityPreferences(private val dataStore: DataStore<Preferences>) {
 
     val pausedTrustedSsid: Flow<String> = dataStore.data.map { prefs ->
         prefs[KEY_PAUSED_TRUSTED_SSID] ?: ""
+    }
+
+    val pauseUntilMs: Flow<Long> = dataStore.data.map { prefs ->
+        prefs[KEY_PAUSE_UNTIL_MS] ?: 0L
+    }
+
+    val pauseUntilWifiChange: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[KEY_PAUSE_UNTIL_WIFI] ?: false
     }
 
     val useSystemDnsOnTrustedEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
@@ -393,6 +409,38 @@ class VpnSecurityPreferences(private val dataStore: DataStore<Preferences>) {
 
     suspend fun getPausedByTrustedSnapshot(): Boolean =
         dataStore.data.map { it[KEY_PAUSED_BY_TRUSTED] ?: false }.first()
+
+    suspend fun setPauseState(
+        untilMs: Long,
+        untilWifiChange: Boolean,
+        wifiNetworkId: Int,
+        rootProxy: Boolean
+    ) {
+        dataStore.edit { prefs ->
+            prefs[KEY_PAUSE_UNTIL_MS] = untilMs
+            prefs[KEY_PAUSE_UNTIL_WIFI] = untilWifiChange
+            prefs[KEY_PAUSE_WIFI_NETWORK_ID] = wifiNetworkId
+            prefs[KEY_PAUSE_ROOT_PROXY] = rootProxy
+        }
+    }
+
+    suspend fun clearPauseState() {
+        dataStore.edit { prefs ->
+            prefs.remove(KEY_PAUSE_UNTIL_MS)
+            prefs.remove(KEY_PAUSE_UNTIL_WIFI)
+            prefs.remove(KEY_PAUSE_WIFI_NETWORK_ID)
+            prefs.remove(KEY_PAUSE_ROOT_PROXY)
+        }
+    }
+
+    suspend fun getPauseUntilWifiChangeSnapshot(): Boolean =
+        dataStore.data.map { it[KEY_PAUSE_UNTIL_WIFI] ?: false }.first()
+
+    suspend fun getPauseWifiNetworkIdSnapshot(): Int =
+        dataStore.data.map { it[KEY_PAUSE_WIFI_NETWORK_ID] ?: -1 }.first()
+
+    suspend fun getPauseRootProxySnapshot(): Boolean =
+        dataStore.data.map { it[KEY_PAUSE_ROOT_PROXY] ?: false }.first()
 
     suspend fun setVpnRevokedByAnotherApp(value: Boolean) {
         dataStore.edit { prefs ->

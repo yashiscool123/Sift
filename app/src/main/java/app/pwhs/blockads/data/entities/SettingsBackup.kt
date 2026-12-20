@@ -3,6 +3,7 @@ import app.pwhs.shared.data.entities.FilterList
 import app.pwhs.shared.data.entities.FirewallRule
 
 import app.pwhs.blockads.data.datastore.AppPreferences
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -27,7 +28,47 @@ data class SettingsBackup(
     val whitelistedApps: List<String> = emptyList(),
     val customRules: List<String> = emptyList(),
     val firewallRules: List<FirewallRuleBackup> = emptyList(),
-    val configProfiles: List<ConfigProfileBackup> = emptyList()
+    val configProfiles: List<ConfigProfileBackup> = emptyList(),
+    @SerialName("Rules") val windowsRules: List<WindowsDomainRuleBackup> = emptyList(),
+    @SerialName("FilterLists") val windowsFilterLists: List<WindowsFilterListBackup> = emptyList(),
+    @SerialName("VpnServers") val vpnServers: List<VpnServerBackup> = emptyList()
+)
+
+@Serializable
+data class WindowsDomainRuleBackup(
+    @SerialName("Id") val id: String = "",
+    @SerialName("List") val list: String = "Blocklist",
+    @SerialName("Type") val type: String = "HOST-SUFFIX",
+    @SerialName("Param") val param: String = "",
+    @SerialName("Policy") val policy: String = "REJECT",
+    @SerialName("TargetApp") val targetApp: String = "",
+    @SerialName("Enabled") val enabled: Boolean = true
+)
+
+@Serializable
+data class WindowsFilterListBackup(
+    @SerialName("Name") val name: String = "",
+    @SerialName("Url") val url: String = "",
+    @SerialName("Description") val description: String = "",
+    @SerialName("Category") val category: String = "Ad Blocking",
+    @SerialName("Enabled") val enabled: Boolean = true,
+    @SerialName("IsBuiltIn") val isBuiltIn: Boolean = false
+)
+
+@Serializable
+data class VpnServerBackup(
+    @SerialName("Id") val id: String = "",
+    @SerialName("Name") val name: String = "",
+    @SerialName("Host") val host: String = "",
+    @SerialName("Port") val port: Int = 443,
+    @SerialName("Protocol") val protocol: String = "socks5",
+    @SerialName("Country") val country: String = "",
+    @SerialName("CountryCode") val countryCode: String = "",
+    @SerialName("UsernameEnc") val usernameEnc: String = "",
+    @SerialName("PasswordEnc") val passwordEnc: String = "",
+    @SerialName("OpenVpnConfig") val openVpnConfig: String = "",
+    @SerialName("WireGuardConfig") val wireGuardConfig: String = "",
+    @SerialName("Notes") val notes: String = ""
 )
 
 @Serializable

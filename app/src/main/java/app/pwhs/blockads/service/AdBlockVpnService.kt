@@ -26,6 +26,7 @@ import app.pwhs.blockads.service.vpn.VpnSessionHost
 import app.pwhs.blockads.service.vpn.VpnStatusStore
 import app.pwhs.blockads.service.vpn.VpnTunnelBuilder
 import app.pwhs.blockads.utils.AppNameResolver
+import app.pwhs.blockads.utils.AppScope
 import app.pwhs.blockads.utils.BatteryMonitor
 import app.pwhs.blockads.utils.VpnUtils
 import app.pwhs.blockads.utils.startOfDayMillis
@@ -45,6 +46,7 @@ class AdBlockVpnService : VpnService() {
     companion object {
         const val ACTION_START = "app.pwhs.blockads.START_VPN"
         const val ACTION_STOP = "app.pwhs.blockads.STOP_VPN"
+        const val ACTION_PAUSE = PauseController.ACTION_PAUSE
         const val ACTION_PAUSE_1H = "app.pwhs.blockads.PAUSE_VPN_1H"
         const val ACTION_RESTART = "app.pwhs.blockads.RESTART_VPN"
         const val EXTRA_STARTED_FROM_BOOT = "extra_started_from_boot"
@@ -272,9 +274,12 @@ class AdBlockVpnService : VpnService() {
         serviceScope.launch {
             kotlinx.coroutines.flow.combine(
                 configDao.getActiveFlow(),
-                customDnsRuleDao.getAllFlow()
-            ) { activeConfig, customRules -> activeConfig to customRules }
-                .collect { (activeConfig, customRules) ->
+                customDnsRuleDao.getAllFlow(),
+                filterRepo.allowlistFlow
+            ) { activeConfig, customRules, allowlistDomains ->
+                Triple(activeConfig, customRules, allowlistDomains)
+            }
+                .collect { (activeConfig, customRules, allowlistDomains) ->
                     if (::goTunnelAdapter.isInitialized) {
                         portFirewall.seedDefaultsIfNeeded()
                         portFirewall.refresh()
@@ -286,10 +291,12 @@ class AdBlockVpnService : VpnService() {
                                     it.rule.contains(',')
                             }
                             .map { it.rule.trim() }
+                        val allowlistLines = allowlistDomains.map { "HOST-SUFFIX,$it,DIRECT" }
+                        val localLines = userRuleLines + allowlistLines
                         val merged = buildString {
-                            if (userRuleLines.isNotEmpty()) {
+                            if (localLines.isNotEmpty()) {
                                 appendLine("[filter_local]")
-                                userRuleLines.forEach { appendLine(it) }
+                                localLines.forEach { appendLine(it) }
                                 appendLine()
                             }
                             val base = activeConfig?.content.orEmpty()
@@ -330,25 +337,64 @@ class AdBlockVpnService : VpnService() {
         Timber.i(
             "VPN onStartCommand: action=${intent?.action ?: "null (system restart)"}, flags=$flags, startId=$startId, fromBoot=$startedFromBoot"
         )
-        return when (intent?.action) {
-            ACTION_STOP -> { isPaused = false; session.stop(); START_NOT_STICKY }
-            ACTION_PAUSE_1H -> { pauseVpn(); START_NOT_STICKY }
-            ACTION_RESTART -> { isPaused = false; session.restart(); START_STICKY }
-            else -> { isPaused = false; session.start(startedFromBoot); START_STICKY }
+        val action = intent?.action
+        val isLegacyPause = action == ACTION_PAUSE_1H
+        val now = System.currentTimeMillis()
+        val pauseUntilMs = if (isLegacyPause) {
+            now + PauseController.DURATION_1_HOUR
+        } else {
+            intent?.getLongExtra(PauseController.EXTRA_PAUSE_UNTIL_MS, now + PauseController.DURATION_1_HOUR)
+                ?: (now + PauseController.DURATION_1_HOUR)
+        }
+        val pauseUntilWifi = !isLegacyPause &&
+            (intent?.getBooleanExtra(PauseController.EXTRA_PAUSE_UNTIL_WIFI, false) ?: false)
+        val wifiNetworkId = intent?.getIntExtra(PauseController.EXTRA_PAUSE_WIFI_NETWORK_ID, -1) ?: -1
+        return when (action) {
+            ACTION_STOP -> {
+                PauseController.clearPauseStateAsync(this)
+                isPaused = false
+                session.stop()
+                START_NOT_STICKY
+            }
+            ACTION_PAUSE, ACTION_PAUSE_1H -> {
+                pauseVpn(pauseUntilMs, pauseUntilWifi, wifiNetworkId)
+                START_NOT_STICKY
+            }
+            ACTION_RESTART -> {
+                PauseController.clearPauseStateAsync(this)
+                isPaused = false
+                session.restart()
+                START_STICKY
+            }
+            else -> {
+                PauseController.clearPauseStateAsync(this)
+                isPaused = false
+                session.start(startedFromBoot)
+                START_STICKY
+            }
         }
     }
 
-    private fun pauseVpn() {
-        Timber.d("Pausing VPN for 1 hour")
+    private fun pauseVpn(untilMs: Long, untilWifiChange: Boolean, wifiNetworkId: Int) {
+        Timber.d("Pausing VPN until=%d wifiChange=%s", untilMs, untilWifiChange)
         isPaused = true
-        WorkManager.getInstance(this).enqueueUniqueWork(
-            VpnResumeWorker.WORK_NAME,
-            androidx.work.ExistingWorkPolicy.REPLACE,
-            OneTimeWorkRequestBuilder<VpnResumeWorker>().setInitialDelay(1, TimeUnit.HOURS).build()
-        )
+        AppScope.io.launch {
+            appPrefs.setPauseState(untilMs, untilWifiChange, wifiNetworkId, rootProxy = false)
+        }
+        val workManager = WorkManager.getInstance(this)
+        if (untilWifiChange) {
+            workManager.cancelUniqueWork(VpnResumeWorker.WORK_NAME)
+        } else {
+            val delayMs = (untilMs - System.currentTimeMillis()).coerceAtLeast(0L)
+            workManager.enqueueUniqueWork(
+                VpnResumeWorker.WORK_NAME,
+                androidx.work.ExistingWorkPolicy.REPLACE,
+                OneTimeWorkRequestBuilder<VpnResumeWorker>().setInitialDelay(delayMs, TimeUnit.MILLISECONDS).build()
+            )
+        }
         session.stop(
             showStoppedNotification = false,
-            onStopped = { vpnNotificationManager.showPausedNotification() }
+            onStopped = { vpnNotificationManager.showPausedNotification(untilMs, untilWifiChange) }
         )
     }
 

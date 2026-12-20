@@ -9,6 +9,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -25,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.pwhs.blockads.BuildConfig
 import app.pwhs.blockads.R
@@ -199,6 +201,27 @@ fun FilterSetupScreen(
                 searchQuery = searchQuery,
                 onSearchQueryChange = { viewModel.setSearchQuery(it) }
             )
+
+            if (allLists.isNotEmpty()) {
+                val enabledFilters = allLists.count { it.isEnabled }
+                val activeRules = allLists.filter { it.isEnabled }.sumOf { it.ruleCount }
+                val now = System.currentTimeMillis()
+                val staleThresholdMs = 7L * 24 * 60 * 60 * 1000
+                val outdatedFilters = allLists.count {
+                    it.isEnabled && it.lastUpdated > 0 && now - it.lastUpdated > staleThresholdMs
+                }
+                Text(
+                    text = stringResource(
+                        R.string.filter_health_summary,
+                        enabledFilters,
+                        activeRules,
+                        outdatedFilters
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                )
+            }
 
             if (!isStore) {
                 FilterTabRow(

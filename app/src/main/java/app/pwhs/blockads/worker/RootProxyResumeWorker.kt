@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Build
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import app.pwhs.blockads.data.datastore.AppPreferences
 import app.pwhs.blockads.service.RootProxyService
 import timber.log.Timber
 
@@ -19,6 +20,7 @@ class RootProxyResumeWorker(
 
     override suspend fun doWork(): Result {
         return try {
+            runCatching { AppPreferences(applicationContext).clearPauseState() }
             val intent = Intent(applicationContext, RootProxyService::class.java).apply {
                 action = RootProxyService.ACTION_START
             }

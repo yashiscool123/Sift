@@ -7,6 +7,14 @@ import app.pwhs.blockads.utils.ParsedFilterRule
 import app.pwhs.shared.data.entities.CustomDnsRule
 import app.pwhs.shared.data.entities.WhitelistDomain
 
+data class RuleTestResult(
+    val domain: String,
+    val blocked: Boolean,
+    val reason: String,
+    val blockingFilters: List<String>,
+    val isWhitelisted: Boolean,
+)
+
 data class DomainRulesUiState(
     val whitelistDomains: List<WhitelistDomain> = emptyList(),
     val blocklistDomains: List<CustomDnsRule> = emptyList(),

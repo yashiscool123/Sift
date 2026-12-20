@@ -19,6 +19,20 @@ plugins {
 // :app and :blockadstv pick their tunnel dependency the same way; keep the two
 // in step with the branches below.
 
+// API 22 (Android 5.1) compatibility: core 1.18+ raised minSdk to 23 and removed
+// the runtime guard around View.getRootWindowInsets(), which crashes Compose
+// startup on Lollipop devices such as Fire TV (AFTT).
+allprojects {
+    configurations.all {
+        resolutionStrategy {
+            force(
+                "androidx.core:core:1.16.0",
+                "androidx.core:core-ktx:1.16.0"
+            )
+        }
+    }
+}
+
 val tunnelAarOutput: Provider<RegularFile> = layout.buildDirectory.file("tunnel/tunnel.aar")
 
 tasks.register<Exec>("buildGoTunnel") {

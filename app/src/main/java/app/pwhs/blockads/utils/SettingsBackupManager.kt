@@ -17,7 +17,13 @@ import app.pwhs.shared.data.entities.FirewallRule
 import app.pwhs.blockads.data.entities.FirewallRuleBackup
 import app.pwhs.shared.data.entities.RuleType
 import app.pwhs.blockads.data.entities.SettingsBackup
+import app.pwhs.blockads.data.entities.VpnServerBackup
+import app.pwhs.blockads.data.entities.WindowsDomainRuleBackup
+import app.pwhs.blockads.data.entities.WindowsFilterListBackup
+import app.pwhs.shared.data.dao.VpnServerDao
+import app.pwhs.shared.data.entities.VpnServerEntry
 import app.pwhs.shared.data.entities.WhitelistDomain
+import app.pwhs.blockads.data.repository.AllowlistFilterDetector
 import app.pwhs.blockads.data.repository.FilterListRepository
 import app.pwhs.blockads.worker.DailySummaryScheduler
 import app.pwhs.blockads.worker.FilterUpdateScheduler
@@ -38,6 +44,7 @@ class SettingsBackupManager(
     private val firewallRuleDao: FirewallRuleDao,
     private val configDao: ConfigDao,
     private val filterRepo: FilterListRepository,
+    private val vpnServerDao: VpnServerDao? = null,
 ) {
 
     private val jsonPretty = Json {
@@ -111,9 +118,60 @@ class SettingsBackupManager(
             }
         }
 
+        val windowsRules = whitelistDomains.filter { it.isEnabled }.map { w ->
+            WindowsDomainRuleBackup(
+                list = "Whitelist",
+                type = "HOST-SUFFIX",
+                param = w.domain.lowercase(),
+                policy = "DIRECT"
+            )
+        } + customRules.filter {
+            it.isEnabled && it.ruleType != RuleType.COMMENT && it.packageName.isBlank()
+        }.mapNotNull { rule ->
+            val domain = rule.domain.ifBlank {
+                rule.rule.trim().removePrefix("||").removePrefix("@@")
+                    .substringBefore('^').substringBefore('$').substringBefore('/')
+            }.lowercase()
+            if (domain.isBlank()) null else WindowsDomainRuleBackup(
+                list = "Blocklist",
+                type = "HOST-SUFFIX",
+                param = domain,
+                policy = if (rule.ruleType == RuleType.ALLOW) "DIRECT" else "REJECT"
+            )
+        }
+        val windowsFilterLists = filterLists.map { filter ->
+            WindowsFilterListBackup(
+                name = filter.name,
+                url = filter.originalUrl.ifBlank { filter.url },
+                description = filter.description,
+                category = filter.category,
+                enabled = filter.isEnabled,
+                isBuiltIn = filter.isBuiltIn
+            )
+        }
+        val vpnServers = vpnServerDao?.getAllSync().orEmpty().map { server ->
+            VpnServerBackup(
+                id = server.id,
+                name = server.name,
+                host = server.host,
+                port = server.port,
+                protocol = server.protocol,
+                country = server.country,
+                countryCode = server.countryCode,
+                usernameEnc = server.usernameEnc,
+                passwordEnc = server.passwordEnc,
+                openVpnConfig = server.openVpnConfig,
+                wireGuardConfig = server.wireGuardConfig,
+                notes = server.notes
+            )
+        }
+
         val backup = SettingsBackup(
             version = 2,
-            configProfiles = configProfiles
+            configProfiles = configProfiles,
+            windowsRules = windowsRules,
+            windowsFilterLists = windowsFilterLists,
+            vpnServers = vpnServers
         )
 
         val serialized = jsonPretty.encodeToString(SettingsBackup.serializer(), backup)
@@ -230,6 +288,11 @@ class SettingsBackupManager(
             }
         }
 
+        // 2b. Cross-platform sections exported by the Windows app
+        restoreWindowsRules(backup.windowsRules)
+        restoreWindowsFilterLists(backup.windowsFilterLists)
+        restoreVpnServers(backup.vpnServers)
+
         // 3. Reload repository in-memory caches
         filterRepo.loadWhitelist()
         filterRepo.loadCustomRules()
@@ -242,6 +305,84 @@ class SettingsBackupManager(
             throw e
         } catch (_: Exception) {
             // Keep the restored data even when the scheduler is unavailable.
+        }
+    }
+
+    private suspend fun restoreWindowsRules(rules: List<WindowsDomainRuleBackup>) {
+        for (rule in rules) {
+            if (!rule.enabled) continue
+            val clean = rule.param.trim().lowercase().removePrefix("*.").trim('.')
+            if (clean.isBlank()) continue
+            val isAllow = rule.list.equals("Whitelist", ignoreCase = true) ||
+                rule.policy.equals("DIRECT", ignoreCase = true) ||
+                rule.policy.startsWith("PASS", ignoreCase = true)
+            if (isAllow) {
+                if (whitelistDomainDao.exists(clean) == 0) {
+                    whitelistDomainDao.insert(WhitelistDomain(domain = clean))
+                }
+            } else {
+                val ruleText = "||$clean^"
+                if (customDnsRuleDao.exists(ruleText) == 0) {
+                    customDnsRuleDao.insert(
+                        CustomDnsRule(
+                            rule = ruleText,
+                            ruleType = RuleType.BLOCK,
+                            domain = clean
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    private suspend fun restoreWindowsFilterLists(lists: List<WindowsFilterListBackup>) {
+        for (item in lists) {
+            if (item.isBuiltIn) continue
+            val name = item.name.trim()
+            val url = item.url.trim()
+            if (name.isBlank() || url.isBlank()) continue
+            if (filterListDao.getByUrl(url) != null || filterListDao.getByOriginalUrl(url) != null) continue
+            val category = if (AllowlistFilterDetector.isAllowlist(name, url, item.description)) {
+                FilterList.CATEGORY_ALLOWLIST
+            } else {
+                FilterList.CATEGORY_AD
+            }
+            filterListDao.insert(
+                FilterList(
+                    name = name,
+                    url = url,
+                    description = item.description,
+                    isEnabled = item.enabled,
+                    isBuiltIn = false,
+                    category = category,
+                    originalUrl = url
+                )
+            )
+        }
+    }
+
+    private suspend fun restoreVpnServers(servers: List<VpnServerBackup>) {
+        val dao = vpnServerDao ?: return
+        for (server in servers) {
+            if (server.host.isBlank() && server.openVpnConfig.isBlank() && server.wireGuardConfig.isBlank()) continue
+            dao.upsert(
+                VpnServerEntry(
+                    id = server.id.ifBlank { java.util.UUID.randomUUID().toString() },
+                    name = server.name.ifBlank { server.host.ifBlank { "Imported VPN" } },
+                    provider = "Imported",
+                    country = server.country,
+                    countryCode = server.countryCode,
+                    host = server.host,
+                    port = server.port,
+                    protocol = server.protocol,
+                    usernameEnc = server.usernameEnc,
+                    passwordEnc = server.passwordEnc,
+                    openVpnConfig = server.openVpnConfig,
+                    wireGuardConfig = server.wireGuardConfig,
+                    source = "import",
+                    notes = server.notes
+                )
+            )
         }
     }
 

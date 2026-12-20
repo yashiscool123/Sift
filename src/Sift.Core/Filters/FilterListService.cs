@@ -28,17 +28,48 @@ public sealed class FilterListService
         _enginePath = enginePath;
     }
 
-    public static IReadOnlyList<RecommendedFilter> Recommended { get; } =
-    [
-        new("adguard-dns", "AdGuard DNS filter", "https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt",
-            "DNS-level ads and trackers from AdGuard. GPL-3.0.", "Ad Blocking"),
-        new("stevenblack", "StevenBlack Unified Hosts", "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts",
-            "Unified hosts blocklist for ads and malware. MIT.", "Ad Blocking"),
-        new("easyprivacy", "EasyPrivacy", "https://easylist.to/easylist/easyprivacy.txt",
-            "Tracking and privacy filter list. CC BY-SA 3.0 / GPL-3.0.", "Privacy"),
-    ];
+    public static IReadOnlyList<RecommendedFilter> Recommended =>
+        FilterCatalog.Recommended
+            .Select(e => new RecommendedFilter(e.Id, e.Name, e.PrimaryUrl, e.Description, e.Category))
+            .ToList();
 
     public List<FilterListInfo> Load() => JsonFileStore.Load(_storePath, () => new List<FilterListInfo>());
+
+    /// <summary>Adds every shared catalog list that is not saved yet, without changing existing state.</summary>
+    public int EnsureCatalogSeeded()
+    {
+        var lists = Load();
+        var existingIds = new HashSet<string>(lists.Select(l => l.Id), StringComparer.OrdinalIgnoreCase);
+        var existingUrls = new HashSet<string>(lists.Select(l => l.Url), StringComparer.OrdinalIgnoreCase);
+        var added = 0;
+        foreach (var entry in FilterCatalog.All)
+        {
+            var id = CatalogId(entry.Id);
+            if (existingIds.Contains(id) || existingUrls.Contains(entry.PrimaryUrl)) continue;
+            lists.Add(new FilterListInfo
+            {
+                Id = id,
+                Name = entry.Name,
+                Url = entry.PrimaryUrl,
+                Description = entry.Description,
+                Category = string.IsNullOrWhiteSpace(entry.Category) ? "Other" : entry.Category,
+                Source = entry.Source,
+                Enabled = false,
+                IsBuiltIn = true,
+            });
+            existingIds.Add(id);
+            existingUrls.Add(entry.PrimaryUrl);
+            added++;
+        }
+        if (added > 0 || !File.Exists(_storePath)) Save(lists);
+        return added;
+    }
+
+    private static string CatalogId(string raw)
+    {
+        var safe = new string(raw.Where(c => char.IsLetterOrDigit(c) || c is '-' or '_').ToArray());
+        return safe.Length == 0 ? "filter" : safe;
+    }
 
     public void Save(IEnumerable<FilterListInfo> lists) => JsonFileStore.Save(_storePath, lists.ToList());
 

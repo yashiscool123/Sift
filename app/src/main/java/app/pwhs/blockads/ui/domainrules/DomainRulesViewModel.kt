@@ -23,10 +23,12 @@ import app.pwhs.blockads.ui.event.toast
 import app.pwhs.blockads.utils.ParsedFilterRule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -77,6 +79,12 @@ class DomainRulesViewModel(
 
     private val _undoRemovedRule = MutableSharedFlow<ParsedFilterRule>(extraBufferCapacity = 1)
     val undoRemovedRule: SharedFlow<ParsedFilterRule> = _undoRemovedRule.asSharedFlow()
+
+    private val _ruleTestResult = MutableStateFlow<RuleTestResult?>(null)
+    val ruleTestResult: StateFlow<RuleTestResult?> = _ruleTestResult.asStateFlow()
+
+    private val _isTestingRule = MutableStateFlow(false)
+    val isTestingRule: StateFlow<Boolean> = _isTestingRule.asStateFlow()
 
     // ── Whitelist ────────────────────────────────────────────
 
@@ -517,6 +525,46 @@ class DomainRulesViewModel(
             customDnsRuleDao.update(secondRule.copy(addedTimestamp = firstTs))
             filterRepo.loadCustomRules()
             requestVpnRestart()
+        }
+    }
+
+    fun clearRuleTestResult() {
+        _ruleTestResult.value = null
+    }
+
+    fun testDomain(domain: String) {
+        viewModelScope.launch {
+            val clean = sanitizeDomain(domain)
+            if (clean.isBlank()) {
+                _events.toast(R.string.rule_tester_invalid_domain)
+                return@launch
+            }
+            _isTestingRule.value = true
+            try {
+                filterRepo.loadWhitelist()
+                filterRepo.loadCustomRules()
+                val custom = filterRepo.hasCustomRule(clean)
+                val blocking = filterRepo.findBlockingFilterLists(clean)
+                val blocked = custom == 1L || blocking.isNotEmpty() || filterRepo.isBlocked(clean)
+                val reason = when {
+                    custom == 0L -> platform.getString(R.string.rule_tester_reason_whitelisted)
+                    custom == 1L -> platform.getString(R.string.rule_tester_reason_custom_block)
+                    blocking.isNotEmpty() -> platform.getString(R.string.rule_tester_reason_filter_list)
+                    blocked -> platform.getString(R.string.rule_tester_reason_ml)
+                    else -> platform.getString(R.string.rule_tester_reason_allowed)
+                }
+                _ruleTestResult.value = RuleTestResult(
+                    domain = clean,
+                    blocked = blocked,
+                    reason = reason,
+                    blockingFilters = blocking,
+                    isWhitelisted = custom == 0L
+                )
+            } catch (e: Exception) {
+                _events.toast(R.string.rule_tester_error)
+            } finally {
+                _isTestingRule.value = false
+            }
         }
     }
 

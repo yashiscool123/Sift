@@ -321,16 +321,12 @@ object WireGuardConfigParser {
     private fun decodeBase64Safe(input: String): String {
         val clean = input.trim()
         val bytes = try {
-            java.util.Base64.getDecoder().decode(clean)
+            android.util.Base64.decode(clean, android.util.Base64.DEFAULT)
         } catch (_: Exception) {
             try {
-                java.util.Base64.getUrlDecoder().decode(clean)
+                android.util.Base64.decode(clean, android.util.Base64.URL_SAFE)
             } catch (_: Exception) {
-                try {
-                    java.util.Base64.getMimeDecoder().decode(clean)
-                } catch (_: Exception) {
-                    android.util.Base64.decode(clean, android.util.Base64.DEFAULT)
-                }
+                android.util.Base64.decode(clean, android.util.Base64.DEFAULT or android.util.Base64.NO_WRAP)
             }
         }
         return String(bytes, StandardCharsets.UTF_8)

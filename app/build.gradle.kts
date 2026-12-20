@@ -86,8 +86,8 @@ android {
         applicationId = "app.pwhs.blockads"
         minSdk = 22
         targetSdk = 36
-        versionCode = 89
-        versionName = "8.7.0"
+        versionCode = 90
+        versionName = "8.8.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -172,11 +172,13 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+        isCoreLibraryDesugaringEnabled = true
     }
 
     sourceSets {
         // MigrationTestHelper reads exported schemas as assets.
         getByName("androidTest").assets.directories += "$projectDir/schemas"
+        getByName("main").assets.directories += "$rootProject.projectDir/shared-data"
         getByName("github").assets.directories += "$projectDir/src/fdroid/assets"
     }
 
@@ -304,6 +306,7 @@ ksp {
 }
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation(libs.androidx.core.ktx)
     implementation(project(":protonvpn"))
     implementation(project(":shared"))

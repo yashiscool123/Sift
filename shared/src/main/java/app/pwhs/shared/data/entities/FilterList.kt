@@ -25,5 +25,6 @@ data class FilterList(
     companion object {
         const val CATEGORY_AD = "AD"
         const val CATEGORY_SECURITY = "SECURITY"
+        const val CATEGORY_ALLOWLIST = "ALLOWLIST"
     }
 }

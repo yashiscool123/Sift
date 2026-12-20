@@ -1,0 +1,7 @@
+- Pause protection for 15 minutes, 30 minutes, 1 hour, 4 hours, or until Wi-Fi changes, with a live countdown and one-tap Resume
+- Subscribe to allowlist / whitelist filter lists alongside blocklists
+- Test any domain from Domain Rules to see if it is blocked and which rule or filter list matches it
+- Filter Setup now shows a filter health summary (enabled, rules, outdated)
+- Fixed Android 5.1 (API 22) startup crashes with API-compatible AndroidX/Compose versions and Java 8 library desugaring
+- Fixed API 22 crash risks in Base64 decoding and network checks
+- Backups now share filter lists, domain rules, and VPN servers between Windows and Android

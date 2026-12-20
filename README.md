@@ -102,9 +102,11 @@ The following roadmap reflects end-user feedback, security hardening priorities,
 ### Phase 2 — End-User Core Experience & Controls (v7.4.x)
 * [ ] **Interactive Query Log Actions & Attribution**: Tap any DNS query log entry to see exactly which filter list(s) blocked it, and one-tap **Allow / Block globally or per-app** directly from the log sheet.
 * [ ] **Per-App Domain Rules & App Exclusion**: Allow/block specific domains per application without disabling protection globally, plus quick per-app adblock bypass (`addDisallowedApplication` / UID exclusion).
-* [ ] **Pause Timer Choices & Quick Re-Enable**: Extend the notification/tile pause options beyond 1 hour (15m / 30m / 1h / 4h / until Wi-Fi change) with a live countdown.
-* [ ] **Whitelist Filter List Subscriptions**: Native support for subscribing to `allowlist` / `@@||` exception lists alongside blocklists so false positives can be managed automatically.
-* [ ] **Filter Health & Latency Testing**: Built-in DNS provider latency benchmark (ping/DoH/DoQ RTT) and custom DNS/domain rule tester before saving changes.
+* [x] **Pause Timer Choices & Quick Re-Enable**: Extend the notification/tile pause options beyond 1 hour (15m / 30m / 1h / 4h / until Wi-Fi change) with a live countdown.
+  * Done: pause picker on Home quick actions, timed resume worker, Wi-Fi-change receiver, countdown notification, and Resume action.
+* [x] **Whitelist Filter List Subscriptions**: Native support for subscribing to `allowlist` / `@@||` exception lists alongside blocklists so false positives can be managed automatically.
+  * Done: allowlist lists are detected on add/seed, parsed into exception domains, and applied as local DIRECT rules and Kotlin-side allow checks.
+* [x] **Filter Health & Rule Tester**: Filter health summary (enabled, rules, outdated) and a domain rule tester that shows block/allow status and matching filter lists.
 
 ### Phase 3 — Profiles, Automation & Network Intelligence (v7.5.x)
 * [ ] **Context-Aware Auto-Profiles**: Automatically switch DNS provider, WireGuard/proxy profile, and filter aggressiveness based on Trusted Wi-Fi SSID, cellular network, or roaming state.

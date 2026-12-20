@@ -173,6 +173,14 @@ class AppPreferences internal constructor(
     val useSystemDnsOnTrustedEnabled: Flow<Boolean> get() = vpnSecurity.useSystemDnsOnTrustedEnabled
     val pausedByTrusted: Flow<Boolean> get() = vpnSecurity.pausedByTrusted
     val pausedTrustedSsid: Flow<String> get() = vpnSecurity.pausedTrustedSsid
+    val pauseUntilMs: Flow<Long> get() = vpnSecurity.pauseUntilMs
+    val pauseUntilWifiChange: Flow<Boolean> get() = vpnSecurity.pauseUntilWifiChange
+    suspend fun setPauseState(untilMs: Long, untilWifiChange: Boolean, wifiNetworkId: Int, rootProxy: Boolean) =
+        vpnSecurity.setPauseState(untilMs, untilWifiChange, wifiNetworkId, rootProxy)
+    suspend fun clearPauseState() = vpnSecurity.clearPauseState()
+    suspend fun getPauseUntilWifiChangeSnapshot(): Boolean = vpnSecurity.getPauseUntilWifiChangeSnapshot()
+    suspend fun getPauseWifiNetworkIdSnapshot(): Int = vpnSecurity.getPauseWifiNetworkIdSnapshot()
+    suspend fun getPauseRootProxySnapshot(): Boolean = vpnSecurity.getPauseRootProxySnapshot()
     val httpsFilteringEnabled: Flow<Boolean> get() = vpnSecurity.httpsFilteringEnabled
     val filterHttp3: Flow<Boolean> get() = vpnSecurity.filterHttp3
     val filterExemptApps: Flow<Set<String>> get() = vpnSecurity.filterExemptApps

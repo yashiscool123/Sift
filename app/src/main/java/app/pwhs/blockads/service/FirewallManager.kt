@@ -78,7 +78,9 @@ class FirewallManager(
     @Suppress("DEPRECATION")
     private fun isBlockedOnCurrentNetwork(rule: FirewallRule): Boolean {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        if (sdkIntProvider() >= android.os.Build.VERSION_CODES.M) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M &&
+            sdkIntProvider() >= android.os.Build.VERSION_CODES.M
+        ) {
             val network = cm.activeNetwork ?: return true // No network → block
             var caps = cm.getNetworkCapabilities(network) ?: return true
 

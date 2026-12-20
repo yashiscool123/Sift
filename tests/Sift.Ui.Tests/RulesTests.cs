@@ -6,7 +6,7 @@ public sealed class RulesTests
     [Fact]
     public void AddRule_ValidatesPreview_SavesAndPersists()
     {
-        using var app = AppSession.Launch(AppSession.SeededSettings);
+        using var app = AppSession.Launch(AppSession.SeededSettings, "[]");
         app.WaitText("Not connected");
 
         app.SelectListItem("Domain Rules");

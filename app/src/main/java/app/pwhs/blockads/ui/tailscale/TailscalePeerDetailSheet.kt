@@ -47,7 +47,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -225,7 +224,7 @@ fun TailscalePeerDetailSheet(
                     )
 
                     val expiryText = if (peer.keyExpiry > 0) {
-                        val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm", LocalLocale.current.platformLocale)
+                        val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.getDefault())
                         sdf.format(Date(peer.keyExpiry * 1000))
                     } else {
                         stringResource(R.string.tailscale_key_never_expires)

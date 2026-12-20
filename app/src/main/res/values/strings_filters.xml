@@ -50,6 +50,7 @@
     <string name="filter_category_starred">Starred</string>
     <string name="filter_starred_empty">No starred filters yet. Tap the star icon on any filter to pin it here for quick access.</string>
     <string name="filter_setup_title">Filter Setup</string>
+    <string name="filter_health_summary">Health: %1$d enabled · %2$d rules · %3$d outdated</string>
     <string name="filter_built_in">Built-in</string>
     <string name="filter_custom">Custom</string>
     <string name="filter_custom_empty">No custom filters added yet</string>

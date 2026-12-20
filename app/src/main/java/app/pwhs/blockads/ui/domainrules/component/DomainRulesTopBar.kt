@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.outlined.Info
@@ -36,6 +37,7 @@ fun DomainRulesTopBar(
     onBulkDelete: () -> Unit,
     onToggleReorderMode: () -> Unit,
     onOpenPresets: () -> Unit,
+    onOpenTester: () -> Unit = {},
     onOpenDocs: () -> Unit,
     onOpenImport: () -> Unit,
     onAddClick: () -> Unit
@@ -124,6 +126,12 @@ fun DomainRulesTopBar(
                                 contentDescription = stringResource(R.string.rule_reorder_mode)
                             )
                         }
+                    }
+                    IconButton(onClick = onOpenTester) {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = stringResource(R.string.rule_tester_title)
+                        )
                     }
                     IconButton(onClick = onOpenDocs) {
                         Icon(

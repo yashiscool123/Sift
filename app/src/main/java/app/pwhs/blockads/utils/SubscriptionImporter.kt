@@ -119,13 +119,9 @@ object SubscriptionImporter {
         }
         return try {
             val bytes = try {
-                java.util.Base64.getDecoder().decode(text)
+                android.util.Base64.decode(text, android.util.Base64.DEFAULT)
             } catch (_: Exception) {
-                try {
-                    java.util.Base64.getUrlDecoder().decode(text)
-                } catch (_: Exception) {
-                    android.util.Base64.decode(text, android.util.Base64.DEFAULT)
-                }
+                android.util.Base64.decode(text, android.util.Base64.URL_SAFE)
             }
             String(bytes, Charsets.UTF_8)
         } catch (_: Exception) {

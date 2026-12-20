@@ -320,16 +320,12 @@ object ProxyLinkParser {
     private fun decodeBase64Safe(input: String): String {
         val clean = input.trim()
         val bytes = try {
-            java.util.Base64.getDecoder().decode(clean)
+            android.util.Base64.decode(clean, android.util.Base64.DEFAULT)
         } catch (_: Throwable) {
             try {
-                java.util.Base64.getUrlDecoder().decode(clean)
+                android.util.Base64.decode(clean, android.util.Base64.URL_SAFE)
             } catch (_: Throwable) {
-                try {
-                    java.util.Base64.getMimeDecoder().decode(clean)
-                } catch (_: Throwable) {
-                    android.util.Base64.decode(clean, android.util.Base64.DEFAULT)
-                }
+                android.util.Base64.decode(clean, android.util.Base64.DEFAULT or android.util.Base64.NO_WRAP)
             }
         }
         return String(bytes, Charsets.UTF_8)

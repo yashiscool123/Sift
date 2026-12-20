@@ -15,6 +15,24 @@ public sealed class SiftBackup
     public List<DomainRule> Rules { get; set; } = [];
     public List<FirewallRule> FirewallRules { get; set; } = [];
     public List<FilterListInfo> FilterLists { get; set; } = [];
+    public List<VpnServerBackup> VpnServers { get; set; } = [];
+}
+
+/// <summary>Cross-platform VPN server entry shared with Android backups.</summary>
+public sealed class VpnServerBackup
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Host { get; set; } = "";
+    public int Port { get; set; } = 443;
+    public string Protocol { get; set; } = "socks5";
+    public string Country { get; set; } = "";
+    public string CountryCode { get; set; } = "";
+    public string UsernameEnc { get; set; } = "";
+    public string PasswordEnc { get; set; } = "";
+    public string OpenVpnConfig { get; set; } = "";
+    public string WireGuardConfig { get; set; } = "";
+    public string Notes { get; set; } = "";
 }
 
 public sealed record BackupImportResult(SiftBackup? Backup, string? Error);
@@ -75,6 +93,7 @@ public static class SiftBackupService
             backup.Rules ??= [];
             backup.FirewallRules ??= [];
             backup.FilterLists ??= [];
+            backup.VpnServers ??= [];
             return new BackupImportResult(backup, null);
         }
         catch (InvalidOperationException ex)
