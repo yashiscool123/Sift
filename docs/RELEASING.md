@@ -70,7 +70,25 @@ The tag workflow builds Android and Android TV artifacts. To publish Sift for Wi
 
 Use a `win-<version>` tag for Windows releases (for example `win-0.2.0`). A `v<version>` tag starts the Android tag workflow, which would add Android files to that release.
 
-Publish the installer asset on the GitHub Release for the tag, then commit and push the updated `windows-update.json` to `main`. The Windows update checker reads `https://raw.githubusercontent.com/yashiscool123/Sift/main/windows-update.json` first, channel by channel (`stable`, `beta`, `nightly`), and falls back to the GitHub releases API when the feed is unavailable or has no entry for that channel. Set `SIFT_UPDATE_FEED_URL` to test another feed URL. Check that the release asset name and tag in the feed match the uploaded asset; use the script output instead of editing the hash by hand.
+### Windows tag workflow
+
+Pushing a `win-*` tag starts `.github/workflows/deploy-windows.yml`. The workflow runs on `windows-latest` and:
+
+1. reads the version from the tag (for example `win-0.2.0` gives `0.2.0`) and stops on any other tag shape;
+2. installs Go, .NET 10 and Inno Setup 6;
+3. writes the code-signing certificate from the `SIFT_SIGN_CERT_BASE64` secret (password in `SIFT_CERT_PASSWORD`) to `signing\sift-codesign.pfx`; when the secret is not set it makes a self-signed certificate and warns;
+4. runs `scripts/build-installer.ps1 -Version <version> -Channel stable -Tag <tag>`;
+5. creates or updates the GitHub Release for the tag with `SiftSetup-<version>.exe`, `Sift-Windows-<version>.zip` and `windows-update.json`;
+6. commits the updated `windows-update.json` to `main` when it changed.
+
+So a Windows release is one tag push:
+
+```sh
+git tag win-0.3.0
+git push origin win-0.3.0
+```
+
+To run the same steps by hand, run the script, upload the installer and zip with `gh release upload <tag> ... --clobber`, and commit `windows-update.json` to `main`. The Windows update checker reads `https://raw.githubusercontent.com/yashiscool123/Sift/main/windows-update.json` first, channel by channel (`stable`, `beta`, `nightly`), and falls back to the GitHub releases API when the feed is unavailable or has no entry for that channel. Set `SIFT_UPDATE_FEED_URL` to test another feed URL. Check that the release asset name and tag in the feed match the uploaded asset; use the script output instead of editing the hash by hand.
 
 ## Repository configuration
 
@@ -88,6 +106,15 @@ Secrets, all four required for a signed build:
 Optional: `SENTRY_AUTH_TOKEN` (written to `sentry.properties`) and
 `PLAY_STORE_KEY_BASE64` (Play upload; the step is skipped when unset, so a fork
 without Play access still publishes GitHub assets).
+
+For the Windows workflow (`deploy-windows.yml`), optional secrets:
+
+| secret | value |
+|---|---|
+| `SIFT_SIGN_CERT_BASE64` | `base64 -w0 sift-codesign.pfx` — a trusted code-signing certificate |
+| `SIFT_CERT_PASSWORD` | the certificate password |
+
+When `SIFT_SIGN_CERT_BASE64` is unset, the workflow makes a self-signed certificate. The installer is signed, but Windows SmartScreen warns on first run.
 
 Opt-in crash reports need a DSN this fork owns: `sentry.dsn` in
 `local.properties`, `-Psentry.dsn`, or `SENTRY_DSN`. There is no default — a

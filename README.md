@@ -198,6 +198,8 @@ improve the app.
    ```
    Inno Setup 6 is required (ISCC.exe on PATH, in Program Files or in `%LOCALAPPDATA%\Programs\Inno Setup 6`). Signing is required: set `SIFT_SIGN_CERT` and `SIFT_CERT_PASSWORD` for a trusted certificate, or let the script use the local self-signed `signing\sift-codesign.pfx`. A self-signed certificate is not trusted by Windows, so SmartScreen warns on first run.
 
+   To publish a Windows release, push a `win-*` tag (for example `win-0.2.0`). The workflow `.github/workflows/deploy-windows.yml` builds and signs the installer, uploads it with the zip to the GitHub Release, and commits the new `windows-update.json` to `main`. Set `SIFT_SIGN_CERT_BASE64` and `SIFT_CERT_PASSWORD` secrets for a trusted certificate.
+
 ### Published builds
 
 Release binaries live under `publish/`, split by OS and platform: `publish/android/phone`, `publish/android/tv`, `publish/android/tunnel` and `publish/windows/x64`. Git tracks only `publish/README.md`. Copy signed Android release files into `publish/android/` with:

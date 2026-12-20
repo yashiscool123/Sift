@@ -1,0 +1,131 @@
+name: Deploy Windows
+
+on:
+  push:
+    tags:
+      - 'win-*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-windows-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    name: Build & Publish Windows Installer
+    runs-on: windows-latest
+    env:
+      SIFT_CERT_PASSWORD: ${{ secrets.SIFT_CERT_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read version from tag
+        shell: pwsh
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          $tag = $env:TAG_NAME
+          if ($tag -notmatch '^win-(\d+\.\d+\.\d+)$') {
+            throw "Windows tags must look like win-<version> (for example win-0.2.0). Got: $tag"
+          }
+          Add-Content -Path $env:GITHUB_ENV -Value "VERSION=$($Matches[1])"
+          Add-Content -Path $env:GITHUB_ENV -Value "TAG=$tag"
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: native/sift-engine/go.mod
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install Inno Setup 6
+        shell: pwsh
+        run: choco install innosetup --no-progress -y
+
+      - name: Prepare signing certificate
+        shell: pwsh
+        env:
+          SIFT_SIGN_CERT_BASE64: ${{ secrets.SIFT_SIGN_CERT_BASE64 }}
+        run: |
+          New-Item -ItemType Directory -Force -Path signing | Out-Null
+          if ($env:SIFT_SIGN_CERT_BASE64) {
+            $path = Join-Path $PWD "signing\sift-codesign.pfx"
+            [IO.File]::WriteAllBytes($path, [Convert]::FromBase64String($env:SIFT_SIGN_CERT_BASE64))
+            Add-Content -Path $env:GITHUB_ENV -Value "SIFT_SIGN_CERT=$path"
+            Write-Host "Using the certificate from SIFT_SIGN_CERT_BASE64."
+          } else {
+            Write-Warning "Secret SIFT_SIGN_CERT_BASE64 is not set. Using a self-signed certificate; SmartScreen will warn."
+            ./build/new-codesign-cert.ps1
+          }
+
+      - name: Build signed installer, zip and update feed
+        shell: pwsh
+        run: |
+          ./scripts/build-installer.ps1 -Version $env:VERSION -Channel stable -Tag $env:TAG
+          if ($LASTEXITCODE -ne 0) { throw "build-installer.ps1 failed." }
+
+      - name: Write release notes
+        shell: pwsh
+        env:
+          SIFT_SIGN_CERT_BASE64: ${{ secrets.SIFT_SIGN_CERT_BASE64 }}
+        run: |
+          $feed = Get-Content publish/windows/x64/windows-update.json -Raw | ConvertFrom-Json
+          $sha = $feed.channels.stable.sha256
+          if ($env:SIFT_SIGN_CERT_BASE64) {
+            $signing = "The installer and app files are signed with the SIFT_SIGN_CERT_BASE64 certificate."
+          } else {
+            $signing = "The installer and app files are signed with a self-signed certificate. Windows does not trust it, so SmartScreen warns on first run."
+          }
+          $notes = @"
+          Sift for Windows $env:VERSION installer.
+
+          Files: SiftSetup-$env:VERSION.exe (installer), Sift-Windows-$env:VERSION.zip (portable app folder with dependencies).
+
+          $signing
+
+          SHA-256 of the installer: $sha
+          "@
+          $notes | Set-Content -Path build/release-notes.md -Encoding utf8
+
+      - name: Create or update GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = $env:TAG
+          $version = $env:VERSION
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release edit $tag --repo $env:GITHUB_REPOSITORY --title "Sift $version" --notes-file build/release-notes.md
+          } else {
+            gh release create $tag --repo $env:GITHUB_REPOSITORY --title "Sift $version" --notes-file build/release-notes.md
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Could not create or update release $tag." }
+          gh release upload $tag --repo $env:GITHUB_REPOSITORY --clobber `
+            "publish/windows/x64/SiftSetup-$version.exe" `
+            "publish/windows/x64/Sift-Windows-$version.zip" `
+            "publish/windows/x64/windows-update.json"
+          if ($LASTEXITCODE -ne 0) { throw "Could not upload release files." }
+
+      - name: Commit update feed to main
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add windows-update.json
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "chore: update Windows update feed for $env:TAG"
+            git push origin HEAD:main
+            if ($LASTEXITCODE -ne 0) { throw "Could not push windows-update.json to main." }
+          } else {
+            Write-Host "windows-update.json is already current."
+          }
