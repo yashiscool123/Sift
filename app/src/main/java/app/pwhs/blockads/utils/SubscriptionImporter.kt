@@ -1,4 +1,5 @@
 package app.pwhs.blockads.utils
+import app.pwhs.shared.utils.Base64Compat
 import app.pwhs.shared.utils.ProxyLinkParser
 
 import app.pwhs.shared.data.entities.ProxyProfile
@@ -118,12 +119,7 @@ object SubscriptionImporter {
             return text
         }
         return try {
-            val bytes = try {
-                android.util.Base64.decode(text, android.util.Base64.DEFAULT)
-            } catch (_: Exception) {
-                android.util.Base64.decode(text, android.util.Base64.URL_SAFE)
-            }
-            String(bytes, Charsets.UTF_8)
+            String(Base64Compat.decode(text), Charsets.UTF_8)
         } catch (_: Exception) {
             text
         }

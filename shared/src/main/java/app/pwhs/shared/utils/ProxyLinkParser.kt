@@ -403,22 +403,8 @@ object ProxyLinkParser {
         }
     }
 
-    @android.annotation.SuppressLint("NewApi")
     private fun decodeBase64Safe(input: String): String {
         val clean = input.trim()
-        val bytes = try {
-            java.util.Base64.getDecoder().decode(clean)
-        } catch (_: Throwable) {
-            try {
-                java.util.Base64.getUrlDecoder().decode(clean)
-            } catch (_: Throwable) {
-                try {
-                    java.util.Base64.getMimeDecoder().decode(clean)
-                } catch (_: Throwable) {
-                    android.util.Base64.decode(clean, android.util.Base64.DEFAULT)
-                }
-            }
-        }
-        return String(bytes, Charsets.UTF_8)
+        return String(Base64Compat.decode(clean), Charsets.UTF_8)
     }
 }

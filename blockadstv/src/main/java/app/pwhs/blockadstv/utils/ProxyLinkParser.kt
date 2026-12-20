@@ -2,6 +2,7 @@ package app.pwhs.blockadstv.utils
 
 import app.pwhs.shared.data.entities.ProxyProfile
 import app.pwhs.shared.data.entities.ProxyProtocol
+import app.pwhs.shared.utils.Base64Compat
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -319,15 +320,6 @@ object ProxyLinkParser {
     @android.annotation.SuppressLint("NewApi")
     private fun decodeBase64Safe(input: String): String {
         val clean = input.trim()
-        val bytes = try {
-            android.util.Base64.decode(clean, android.util.Base64.DEFAULT)
-        } catch (_: Throwable) {
-            try {
-                android.util.Base64.decode(clean, android.util.Base64.URL_SAFE)
-            } catch (_: Throwable) {
-                android.util.Base64.decode(clean, android.util.Base64.DEFAULT or android.util.Base64.NO_WRAP)
-            }
-        }
-        return String(bytes, Charsets.UTF_8)
+        return String(Base64Compat.decode(clean), Charsets.UTF_8)
     }
 }

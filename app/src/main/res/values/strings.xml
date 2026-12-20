@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">Sift</string>
     <string name="app_tagline">Ad-Free Browsing</string>
     <string name="nav_home">Home</string>
@@ -135,14 +135,14 @@
     <string name="home_action_domain_rules">Domain Rules</string>
     <string name="home_action_pause_1h">Pause 1h</string>
     <string name="home_action_resume">Resume</string>
-    <string name="home_action_paused_wifi">Paused · Wi-Fi change</string>
-    <string name="home_action_resume_countdown">Resume · %1$s</string>
-    <string name="home_pause_dialog_title">Pause protection</string>
-    <string name="home_pause_15m">15 minutes</string>
-    <string name="home_pause_30m">30 minutes</string>
-    <string name="home_pause_1h">1 hour</string>
-    <string name="home_pause_4h">4 hours</string>
-    <string name="home_pause_until_wifi">Until Wi-Fi changes</string>
+    <string name="home_action_paused_wifi" tools:ignore="MissingTranslation">Paused · Wi-Fi change</string>
+    <string name="home_action_resume_countdown" tools:ignore="MissingTranslation">Resume · %1$s</string>
+    <string name="home_pause_dialog_title" tools:ignore="MissingTranslation">Pause protection</string>
+    <string name="home_pause_15m" tools:ignore="MissingTranslation">15 minutes</string>
+    <string name="home_pause_30m" tools:ignore="MissingTranslation">30 minutes</string>
+    <string name="home_pause_1h" tools:ignore="MissingTranslation">1 hour</string>
+    <string name="home_pause_4h" tools:ignore="MissingTranslation">4 hours</string>
+    <string name="home_pause_until_wifi" tools:ignore="MissingTranslation">Until Wi-Fi changes</string>
 
     <string name="home_widget_active_dns">Active DNS</string>
     <string name="home_widget_active_dns_desc">Current DNS resolver, protocol and encryption status</string>
@@ -193,20 +193,20 @@
     <string name="log_jump_to_latest_count">%1$d new</string>
     <string name="log_filter_query_type">Type: %1$s</string>
 
-    <string name="rule_tester_title">Test a domain</string>
-    <string name="rule_tester_subtitle">Check whether a domain is blocked and which rule or filter list matches it.</string>
-    <string name="rule_tester_hint">Domain (for example ads.example.com)</string>
-    <string name="rule_tester_run">Test domain</string>
-    <string name="rule_tester_blocked">Blocked</string>
-    <string name="rule_tester_allowed">Allowed</string>
-    <string name="rule_tester_blocking_lists">Matched filter lists: %1$s</string>
-    <string name="rule_tester_invalid_domain">Enter a valid domain.</string>
-    <string name="rule_tester_error">Could not test the domain.</string>
-    <string name="rule_tester_reason_whitelisted">Whitelisted / allow rule</string>
-    <string name="rule_tester_reason_custom_block">Custom block rule</string>
-    <string name="rule_tester_reason_filter_list">Blocked by filter list</string>
-    <string name="rule_tester_reason_ml">Blocked by ML classifier</string>
-    <string name="rule_tester_reason_allowed">No matching block rule</string>
+    <string name="rule_tester_title" tools:ignore="MissingTranslation">Test a domain</string>
+    <string name="rule_tester_subtitle" tools:ignore="MissingTranslation">Check whether a domain is blocked and which rule or filter list matches it.</string>
+    <string name="rule_tester_hint" tools:ignore="MissingTranslation">Domain (for example ads.example.com)</string>
+    <string name="rule_tester_run" tools:ignore="MissingTranslation">Test domain</string>
+    <string name="rule_tester_blocked" tools:ignore="MissingTranslation">Blocked</string>
+    <string name="rule_tester_allowed" tools:ignore="MissingTranslation">Allowed</string>
+    <string name="rule_tester_blocking_lists" tools:ignore="MissingTranslation">Matched filter lists: %1$s</string>
+    <string name="rule_tester_invalid_domain" tools:ignore="MissingTranslation">Enter a valid domain.</string>
+    <string name="rule_tester_error" tools:ignore="MissingTranslation">Could not test the domain.</string>
+    <string name="rule_tester_reason_whitelisted" tools:ignore="MissingTranslation">Whitelisted / allow rule</string>
+    <string name="rule_tester_reason_custom_block" tools:ignore="MissingTranslation">Custom block rule</string>
+    <string name="rule_tester_reason_filter_list" tools:ignore="MissingTranslation">Blocked by filter list</string>
+    <string name="rule_tester_reason_ml" tools:ignore="MissingTranslation">Blocked by ML classifier</string>
+    <string name="rule_tester_reason_allowed" tools:ignore="MissingTranslation">No matching block rule</string>
     <string name="rule_presets_title">Quick Rule Presets</string>
     <string name="rule_presets_subtitle">Select one or more preset packs to add at once</string>
     <string name="rule_presets_apply">Add %1$d rules</string>

@@ -48,8 +48,8 @@
     <string name="vpn_notification_action_stop">Stop</string>
     <string name="vpn_paused_title">Sift paused</string>
     <string name="vpn_paused_text">Ad blocking paused for 1 hour. Will resume automatically.</string>
-    <string name="vpn_paused_text_timer">Ad blocking paused. Resumes automatically.</string>
-    <string name="vpn_paused_text_wifi">Ad blocking paused until Wi-Fi changes.</string>
+    <string name="vpn_paused_text_timer" tools:ignore="MissingTranslation">Ad blocking paused. Resumes automatically.</string>
+    <string name="vpn_paused_text_wifi" tools:ignore="MissingTranslation">Ad blocking paused until Wi-Fi changes.</string>
     <string name="accessibility_toggle_vpn">Toggle VPN protection</string>
     <string name="accessibility_vpn_active">VPN protection is active</string>
     <string name="accessibility_vpn_inactive">VPN protection is inactive</string>

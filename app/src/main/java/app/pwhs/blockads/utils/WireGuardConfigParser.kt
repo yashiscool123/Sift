@@ -4,6 +4,7 @@ import app.pwhs.blockads.data.entities.WireGuardConfig
 import app.pwhs.blockads.data.entities.WireGuardInterface
 import app.pwhs.blockads.data.entities.WireGuardPeer
 import app.pwhs.blockads.data.entities.WireGuardProfile
+import app.pwhs.shared.utils.Base64Compat
 import java.net.URI
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
@@ -320,15 +321,7 @@ object WireGuardConfigParser {
 
     private fun decodeBase64Safe(input: String): String {
         val clean = input.trim()
-        val bytes = try {
-            android.util.Base64.decode(clean, android.util.Base64.DEFAULT)
-        } catch (_: Exception) {
-            try {
-                android.util.Base64.decode(clean, android.util.Base64.URL_SAFE)
-            } catch (_: Exception) {
-                android.util.Base64.decode(clean, android.util.Base64.DEFAULT or android.util.Base64.NO_WRAP)
-            }
-        }
+        val bytes = Base64Compat.decode(clean)
         return String(bytes, StandardCharsets.UTF_8)
     }
 

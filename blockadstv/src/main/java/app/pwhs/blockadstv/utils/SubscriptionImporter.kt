@@ -1,7 +1,7 @@
 package app.pwhs.blockadstv.utils
 
-import android.util.Base64
 import app.pwhs.shared.data.entities.ProxyProfile
+import app.pwhs.shared.utils.Base64Compat
 import timber.log.Timber
 
 data class SubscriptionImportResult(
@@ -40,15 +40,11 @@ object SubscriptionImporter {
 
     private fun tryDecodeBase64(input: String): String? {
         val cleaned = input.replace("\r", "").replace("\n", "").trim()
-        val flags = listOf(Base64.DEFAULT, Base64.NO_WRAP, Base64.URL_SAFE)
-        for (flag in flags) {
-            try {
-                val bytes = Base64.decode(cleaned, flag)
-                val str = String(bytes, Charsets.UTF_8)
-                if (str.any { it in "\u0000\u0001\u0002\u0003" }) continue
-                if (str.contains("://")) return str
-            } catch (_: Exception) {}
+        return try {
+            val str = String(Base64Compat.decode(cleaned), Charsets.UTF_8)
+            if (str.any { it in "\u0000\u0001\u0002\u0003" }) null else str.takeIf { it.contains("://") }
+        } catch (_: Exception) {
+            null
         }
-        return null
     }
 }

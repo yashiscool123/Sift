@@ -2,6 +2,7 @@ package app.pwhs.blockadstv.utils
 
 import android.annotation.SuppressLint
 import app.pwhs.shared.data.entities.DnsProtocol
+import app.pwhs.shared.utils.Base64Compat
 import timber.log.Timber
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -160,10 +161,6 @@ object DnsStampParser {
         val normalized = input.replace('-', '+').replace('_', '/')
         val padLen = (4 - (normalized.length % 4)) % 4
         val padded = normalized + "=".repeat(padLen)
-        return try {
-            android.util.Base64.decode(padded, android.util.Base64.DEFAULT)
-        } catch (_: Throwable) {
-            android.util.Base64.decode(padded, android.util.Base64.URL_SAFE)
-        }
+        return Base64Compat.decode(padded)
     }
 }

@@ -178,7 +178,7 @@ android {
     sourceSets {
         // MigrationTestHelper reads exported schemas as assets.
         getByName("androidTest").assets.directories += "$projectDir/schemas"
-        getByName("main").assets.directories += "$rootProject.projectDir/shared-data"
+        getByName("main").assets.directories += "${rootProject.projectDir}/shared-data"
         getByName("github").assets.directories += "$projectDir/src/fdroid/assets"
     }
 
