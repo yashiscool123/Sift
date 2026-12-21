@@ -13,7 +13,7 @@
 # it must keep both its name and its members. The explicit rule for our database
 # is what makes that guarantee obvious when reading this file.
 -keep class * extends androidx.room.RoomDatabase { *; }
--keep class app.pwhs.blockads.data.AppDatabase_Impl { *; }
+-keep class app.ys.sift.data.AppDatabase_Impl { *; }
 -keep @androidx.room.Entity class *
 -keep @androidx.room.Dao interface *
 

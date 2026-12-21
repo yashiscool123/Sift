@@ -99,7 +99,7 @@ tasks.register("verifyTunnelAar") {
         if (actual != expected) {
             throw GradleException(
                 """
-                tunnel.aar checksum mismatch for app.pwhs:tunnel:$version
+                tunnel.aar checksum mismatch for app.ys:tunnel:$version
                   expected $expected
                   actual   $actual
                   file     $aar

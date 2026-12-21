@@ -7,8 +7,8 @@
  */
 (function() {
     'use strict';
-    if (window.__blockads_bg_play_injected) return;
-    window.__blockads_bg_play_injected = true;
+    if (window.__sift_bg_play_injected) return;
+    window.__sift_bg_play_injected = true;
 
     try {
         // 1. Force Page Visibility API properties to always report visible
@@ -62,8 +62,8 @@
                 isUserAction = false;
             }, 1000);
         }
-        window.__blockads_trigger_user_action = markUserAction;
-        window.__blockads_set_user_paused = function(paused) {
+        window.__sift_trigger_user_action = markUserAction;
+        window.__sift_set_user_paused = function(paused) {
             userPaused = !!paused;
             markUserAction();
         };
@@ -157,8 +157,8 @@
         // 6. Hook YouTube player pauseVideo API
         function hookMoviePlayer() {
             var mp = document.querySelector('#movie_player');
-            if (mp && !mp.__blockads_bg_hooked) {
-                mp.__blockads_bg_hooked = true;
+            if (mp && !mp.__sift_bg_hooked) {
+                mp.__sift_bg_hooked = true;
                 var origPauseVideo = mp.pauseVideo;
                 if (typeof origPauseVideo === 'function') {
                     mp.pauseVideo = function() {

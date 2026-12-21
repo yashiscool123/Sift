@@ -7,7 +7,7 @@
         errorLine1="                Notification.Action.Builder(null, &quot;Stop&quot;, stopPendingIntent).build()"
         errorLine2="                                    ~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockadstv/service/RootProxyService.kt"
+            file="src/main/java/app/ys/sifttv/service/RootProxyService.kt"
             line="379"
             column="37"/>
     </issue>
@@ -18,7 +18,7 @@
         errorLine1="                    runCatching { packageManager.getPackageUid(pkg, 0) }.getOrNull()"
         errorLine2="                                                 ~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockadstv/data/model/SniProxyRule.kt"
+            file="src/main/java/app/ys/sifttv/data/model/SniProxyRule.kt"
             line="83"
             column="50"/>
     </issue>
@@ -29,7 +29,7 @@
         errorLine1="                Notification.Action.Builder(null, &quot;Stop&quot;, stopPendingIntent).build()"
         errorLine2="                                    ~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockadstv/service/TvVpnService.kt"
+            file="src/main/java/app/ys/sifttv/service/TvVpnService.kt"
             line="518"
             column="37"/>
     </issue>
@@ -73,7 +73,7 @@
         errorLine1="    modifier: Modifier = Modifier,"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockadstv/ui/screens/home/HomeScreen.kt"
+            file="src/main/java/app/ys/sifttv/ui/screens/home/HomeScreen.kt"
             line="56"
             column="5"/>
     </issue>
@@ -4440,7 +4440,7 @@
         errorLine1="    var selectedTab by remember { mutableStateOf(0) } // 0 = Domain Rules, 1 = SNI Proxy IP"
         errorLine2="                                  ~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockadstv/ui/screens/rules/DomainRulesScreen.kt"
+            file="src/main/java/app/ys/sifttv/ui/screens/rules/DomainRulesScreen.kt"
             line="74"
             column="35"/>
     </issue>
@@ -4627,7 +4627,7 @@
         errorLine1="                .offset(x = thumbOffset + 2.dp)"
         errorLine2="                 ~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockadstv/ui/components/TvSwitch.kt"
+            file="src/main/java/app/ys/sifttv/ui/components/TvSwitch.kt"
             line="66"
             column="18"/>
     </issue>
@@ -4710,7 +4710,7 @@
         errorLine1="private val timeFormat = SimpleDateFormat(&quot;HH:mm:ss&quot;, Locale.getDefault())"
         errorLine2="                                                      ~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockadstv/ui/screens/logs/LogsScreen.kt"
+            file="src/main/java/app/ys/sifttv/ui/screens/logs/LogsScreen.kt"
             line="229"
             column="55"/>
     </issue>

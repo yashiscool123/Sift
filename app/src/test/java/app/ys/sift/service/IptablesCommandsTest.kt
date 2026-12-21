@@ -1,0 +1,88 @@
+package app.ys.sift.service
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Ignore
+import org.junit.Test
+
+class IptablesCommandsTest {
+
+    @Test
+    fun `ipv4 rules exempt own and whitelisted uids before redirecting DNS`() {
+        val cmds = IptablesManager.buildIpv4Commands(uid = 10123, blockDoT = true, whitelistUids = listOf(10200))
+        assertEquals(
+            listOf(
+                "iptables -t nat -N SIFT_DNS 2>/dev/null || true",
+                "iptables -t nat -A SIFT_DNS -m owner --uid-owner 10123 -j RETURN",
+                "iptables -t nat -A SIFT_DNS -m owner --uid-owner 10200 -j RETURN",
+                "iptables -t nat -A SIFT_DNS -p udp --dport 53 -j REDIRECT --to-ports 15353",
+                "iptables -t nat -A SIFT_DNS -p tcp --dport 53 -j REDIRECT --to-ports 15353",
+                "iptables -t nat -A OUTPUT -j SIFT_DNS",
+                "iptables -t filter -N SIFT_DOT 2>/dev/null || true",
+                "iptables -t filter -A SIFT_DOT -m owner --uid-owner 10123 -j RETURN",
+                "iptables -t filter -A SIFT_DOT -m owner --uid-owner 10200 -j RETURN",
+                "iptables -t filter -A SIFT_DOT -p tcp --dport 853 -j REJECT",
+                "iptables -t filter -A OUTPUT -j SIFT_DOT",
+            ),
+            cmds
+        )
+    }
+
+    @Test
+    fun `ipv6 rules mirror ipv4 and skip DoT blocking when disabled`() {
+        val v4 = IptablesManager.buildIpv4Commands(10123, blockDoT = false, whitelistUids = emptyList())
+        val v6 = IptablesManager.buildIpv6Commands(10123, blockDoT = false, whitelistUids = emptyList())
+        assertEquals(v4.map { it.replaceFirst("iptables", "ip6tables") }, v6)
+        assertTrue(v6.none { "853" in it })
+    }
+
+    @Test
+    fun `teardown removes every chain it created`() {
+        val cmds = IptablesManager.teardownCommands()
+        for (bin in listOf("iptables", "ip6tables")) {
+            assertTrue(cmds.contains("$bin -t nat -X SIFT_DNS 2>/dev/null"))
+            assertTrue(cmds.contains("$bin -t filter -X SIFT_DOT 2>/dev/null"))
+            assertTrue(cmds.contains("$bin -t filter -X SIFT_DISCOVERY 2>/dev/null"))
+        }
+    }
+
+    @Test
+    fun `local discovery blocking drops mDNS LLMNR NetBIOS and SSDP`() {
+        val v4 = IptablesManager.buildIpv4Commands(
+            uid = 10123,
+            blockDoT = false,
+            whitelistUids = emptyList(),
+            blockLocalDiscovery = true
+        )
+        for (port in listOf(5353, 5355, 137, 1900)) {
+            assertTrue(v4.contains("iptables -t filter -A SIFT_DISCOVERY -p udp --dport $port -j DROP"))
+        }
+        assertTrue(v4.contains("iptables -t filter -A OUTPUT -j SIFT_DISCOVERY"))
+
+        val v6 = IptablesManager.buildIpv6Commands(
+            uid = 10123,
+            blockDoT = false,
+            whitelistUids = emptyList(),
+            blockLocalDiscovery = true
+        )
+        assertTrue(v6.contains("ip6tables -t filter -A SIFT_DISCOVERY -p udp --dport 5353 -j DROP"))
+        assertTrue(v6.contains("ip6tables -t filter -A OUTPUT -j SIFT_DISCOVERY"))
+    }
+
+    @Test
+    fun `local discovery blocking is omitted when disabled`() {
+        val v4 = IptablesManager.buildIpv4Commands(10123, blockDoT = false, whitelistUids = emptyList())
+        assertTrue(v4.none { "SIFT_DISCOVERY" in it })
+    }
+
+    @Ignore("which Private DNS mode to restore (saved value vs system default) needs a decision")
+    @Test
+    fun `teardown does not overwrite the user's Private DNS mode`() {
+        val forced = IptablesManager.teardownCommands().filter { it.startsWith("settings put global private_dns_mode") }
+        assertFalse(
+            "teardown forces a Private DNS mode regardless of what the user had set: $forced",
+            forced.any { it.endsWith(" opportunistic") }
+        )
+    }
+}

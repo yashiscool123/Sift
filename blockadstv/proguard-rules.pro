@@ -19,7 +19,7 @@
 # Room resolves the generated *_Impl database class by name (Class.forName), so
 # it must keep both its name and its members.
 -keep class * extends androidx.room.RoomDatabase { *; }
--keep class app.pwhs.blockadstv.data.TvDatabase_Impl { *; }
+-keep class app.ys.sifttv.data.TvDatabase_Impl { *; }
 -keep @androidx.room.Entity class *
 -keep @androidx.room.Dao interface *
 

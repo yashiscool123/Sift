@@ -38,7 +38,7 @@
         android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Blockads">
+        android:theme="@style/Theme.Sift">
 
         <!-- Rotation and window resizes are handled in place so the Compose layout can
              reflow between portrait, landscape and multi-window without losing state. -->
@@ -49,13 +49,13 @@
             android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             tools:targetApi="n"
-            android:theme="@style/Theme.Blockads">
+            android:theme="@style/Theme.Sift">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <intent-filter>
-                <action android:name="app.pwhs.blockads.ACTION_TOGGLE_SHORTCUT" />
+                <action android:name="app.ys.sift.ACTION_TOGGLE_SHORTCUT" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <intent-filter>
@@ -111,7 +111,7 @@
             android:supportsPictureInPicture="true"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:resizeableActivity="true"
-            android:theme="@style/Theme.Blockads"
+            android:theme="@style/Theme.Sift"
             android:launchMode="singleTask" />
 
         <service
@@ -195,16 +195,16 @@
             android:name=".receiver.TaskerReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="app.pwhs.blockads.TASKER_START" />
-                <action android:name="app.pwhs.blockads.TASKER_STOP" />
-                <action android:name="app.pwhs.blockads.TASKER_START_PROXY" />
-                <action android:name="app.pwhs.blockads.TASKER_STOP_PROXY" />
-                <action android:name="app.pwhs.blockads.TASKER_PROXY_START" />
-                <action android:name="app.pwhs.blockads.TASKER_PROXY_STOP" />
-                <action android:name="app.pwhs.blockads.TASKER_TOGGLE_PROXY" />
-                <action android:name="app.pwhs.blockads.START_PROXY" />
-                <action android:name="app.pwhs.blockads.STOP_PROXY" />
-                <action android:name="app.pwhs.blockads.TOGGLE_PROXY" />
+                <action android:name="app.ys.sift.TASKER_START" />
+                <action android:name="app.ys.sift.TASKER_STOP" />
+                <action android:name="app.ys.sift.TASKER_START_PROXY" />
+                <action android:name="app.ys.sift.TASKER_STOP_PROXY" />
+                <action android:name="app.ys.sift.TASKER_PROXY_START" />
+                <action android:name="app.ys.sift.TASKER_PROXY_STOP" />
+                <action android:name="app.ys.sift.TASKER_TOGGLE_PROXY" />
+                <action android:name="app.ys.sift.START_PROXY" />
+                <action android:name="app.ys.sift.STOP_PROXY" />
+                <action android:name="app.ys.sift.TOGGLE_PROXY" />
             </intent-filter>
         </receiver>
 

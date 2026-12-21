@@ -1,0 +1,103 @@
+package app.ys.sift.data.entities
+import app.ys.shared.data.entities.FilterList
+import app.ys.shared.data.entities.FirewallRule
+
+import app.ys.sift.data.datastore.AppPreferences
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class SettingsBackup(
+    val version: Int = 1,
+    val upstreamDns: String = AppPreferences.Companion.DEFAULT_UPSTREAM_DNS,
+    val fallbackDns: String = AppPreferences.Companion.DEFAULT_FALLBACK_DNS,
+    val autoReconnect: Boolean = true,
+    val themeMode: String = AppPreferences.Companion.THEME_SYSTEM,
+    val appLanguage: String = AppPreferences.Companion.LANGUAGE_SYSTEM,
+    val dnsResponseType: String = AppPreferences.Companion.DNS_RESPONSE_CUSTOM_IP,
+    val safeSearchEnabled: Boolean = false,
+    val youtubeRestrictedMode: Boolean = false,
+    val dailySummaryEnabled: Boolean = true,
+    val milestoneNotificationsEnabled: Boolean = false,
+    val activeProfileType: String = "",
+    val highContrast: Boolean = false,
+    val firewallEnabled: Boolean = false,
+    val filterLists: List<FilterListBackup> = emptyList(),
+    val whitelistDomains: List<String> = emptyList(),
+    val blocklistDomains: List<String> = emptyList(),
+    val whitelistedApps: List<String> = emptyList(),
+    val customRules: List<String> = emptyList(),
+    val firewallRules: List<FirewallRuleBackup> = emptyList(),
+    val configProfiles: List<ConfigProfileBackup> = emptyList(),
+    @SerialName("Rules") val windowsRules: List<WindowsDomainRuleBackup> = emptyList(),
+    @SerialName("FilterLists") val windowsFilterLists: List<WindowsFilterListBackup> = emptyList(),
+    @SerialName("VpnServers") val vpnServers: List<VpnServerBackup> = emptyList()
+)
+
+@Serializable
+data class WindowsDomainRuleBackup(
+    @SerialName("Id") val id: String = "",
+    @SerialName("List") val list: String = "Blocklist",
+    @SerialName("Type") val type: String = "HOST-SUFFIX",
+    @SerialName("Param") val param: String = "",
+    @SerialName("Policy") val policy: String = "REJECT",
+    @SerialName("TargetApp") val targetApp: String = "",
+    @SerialName("Enabled") val enabled: Boolean = true
+)
+
+@Serializable
+data class WindowsFilterListBackup(
+    @SerialName("Name") val name: String = "",
+    @SerialName("Url") val url: String = "",
+    @SerialName("Description") val description: String = "",
+    @SerialName("Category") val category: String = "Ad Blocking",
+    @SerialName("Enabled") val enabled: Boolean = true,
+    @SerialName("IsBuiltIn") val isBuiltIn: Boolean = false
+)
+
+@Serializable
+data class VpnServerBackup(
+    @SerialName("Id") val id: String = "",
+    @SerialName("Name") val name: String = "",
+    @SerialName("Host") val host: String = "",
+    @SerialName("Port") val port: Int = 443,
+    @SerialName("Protocol") val protocol: String = "socks5",
+    @SerialName("Country") val country: String = "",
+    @SerialName("CountryCode") val countryCode: String = "",
+    @SerialName("UsernameEnc") val usernameEnc: String = "",
+    @SerialName("PasswordEnc") val passwordEnc: String = "",
+    @SerialName("OpenVpnConfig") val openVpnConfig: String = "",
+    @SerialName("WireGuardConfig") val wireGuardConfig: String = "",
+    @SerialName("Notes") val notes: String = ""
+)
+
+@Serializable
+data class ConfigProfileBackup(
+    val name: String,
+    val content: String,
+    val remoteUrl: String? = null,
+    val autoUpdate: Boolean = false,
+    val isActive: Boolean = false,
+    val isBuiltIn: Boolean = false,
+    val icon: String? = null
+)
+
+@Serializable
+data class FilterListBackup(
+    val name: String,
+    val url: String,
+    val isEnabled: Boolean = true
+)
+
+@Serializable
+data class FirewallRuleBackup(
+    val packageName: String,
+    val blockWifi: Boolean = true,
+    val blockMobileData: Boolean = true,
+    val scheduleEnabled: Boolean = false,
+    val scheduleStartHour: Int = 22,
+    val scheduleStartMinute: Int = 0,
+    val scheduleEndHour: Int = 6,
+    val scheduleEndMinute: Int = 0,
+    val isEnabled: Boolean = true
+)

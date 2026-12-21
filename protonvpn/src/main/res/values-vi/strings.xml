@@ -2,7 +2,7 @@
 <resources>
     <string name="proton_title">Proton VPN</string>
     <string name="proton_choice_desc">Đăng nhập Proton và nhập máy chủ WireGuard</string>
-    <string name="proton_subtitle">Đăng nhập tài khoản Proton để lấy máy chủ WireGuard trực tiếp vào BlockAds.</string>
+    <string name="proton_subtitle">Đăng nhập tài khoản Proton để lấy máy chủ WireGuard trực tiếp vào Sift.</string>
     <string name="proton_disclaimer">Tích hợp không chính thức. Mật khẩu được xác thực trực tiếp với Proton qua SRP-6a và không bao giờ lưu trên máy.</string>
     <string name="proton_username">Tên đăng nhập hoặc Email</string>
     <string name="proton_password">Mật khẩu</string>
@@ -55,8 +55,8 @@
     <string name="proton_plus_badge">PLUS</string>
     <string name="proton_sheet_profile_name">Tên cấu hình</string>
     <string name="proton_sheet_dns_title">Định tuyến DNS</string>
-    <string name="proton_sheet_dns_blockads">Bộ lọc DNS của BlockAds (Khuyên dùng)</string>
-    <string name="proton_sheet_dns_blockads_desc">Giữ nguyên chặn quảng cáo &amp; luật DNS tùy chỉnh của BlockAds</string>
+    <string name="proton_sheet_dns_sift">Bộ lọc DNS của Sift (Khuyên dùng)</string>
+    <string name="proton_sheet_dns_sift_desc">Giữ nguyên chặn quảng cáo &amp; luật DNS tùy chỉnh của Sift</string>
     <string name="proton_sheet_dns_proton">DNS nội bộ Proton (10.2.0.1)</string>
     <string name="proton_sheet_dns_proton_desc">Đi thẳng DNS qua máy chủ Proton</string>
     <string name="proton_sheet_activate_now">Kích hoạt ngay sau khi nhập</string>

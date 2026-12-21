@@ -1,0 +1,367 @@
+package app.ys.sift.ui.filter
+
+import androidx.compose.ui.graphics.Color
+import app.ys.sift.ui.component.milkyGlassDialog
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.ys.sift.BuildConfig
+import app.ys.sift.R
+import app.ys.sift.data.datastore.AppPreferences
+import app.ys.sift.ui.component.UndoSnackbarHost
+import app.ys.sift.ui.event.UiEventEffect
+import app.ys.sift.ui.filter.component.AddFilterBottomSheet
+import app.ys.sift.ui.filter.component.FilterCatalogDialog
+import app.ys.sift.ui.filter.component.FilterCategoryPager
+import app.ys.sift.ui.filter.component.FilterSearchBar
+import app.ys.sift.ui.filter.component.FilterTabRow
+import app.ys.sift.ui.filter.component.FilterTopBar
+import app.ys.sift.ui.filter.component.TAG_STARRED
+import app.ys.sift.ui.filter.data.FilterCategoryTab
+import app.ys.sift.ui.filter.data.resolvedCategory
+import app.ys.sift.ui.filter.dialog.CreateFilterTagDialog
+import app.ys.shared.data.entities.FilterList as FilterListEntity
+import kotlinx.coroutines.launch
+import org.koin.androidx.compose.koinViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FilterSetupScreen(
+    modifier: Modifier = Modifier,
+    canNavigateBack: Boolean = false,
+    onNavigateBack: () -> Unit = {},
+    viewModel: FilterSetupViewModel = koinViewModel(),
+    onNavigateToFilterDetail: (filterId: Long) -> Unit = {},
+    onNavigateToOverlap: () -> Unit = {},
+    externalFilterId: Long? = null,
+    onExternalFilterIdConsumed: () -> Unit = {},
+) {
+    val allLists by viewModel.filterLists.collectAsStateWithLifecycle()
+    val filterLists by viewModel.filteredFilterLists.collectAsStateWithLifecycle()
+    val isUpdatingFilter by viewModel.isUpdatingFilter.collectAsStateWithLifecycle()
+    val updateProgress by viewModel.updateProgress.collectAsStateWithLifecycle()
+    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val starredUrls by viewModel.starredFilterUrls.collectAsStateWithLifecycle()
+    val filterBuildMode by viewModel.filterBuildMode.collectAsStateWithLifecycle()
+    val supportErrorInfo by viewModel.supportErrorInfo.collectAsStateWithLifecycle()
+    val customFilterTags by viewModel.customFilterTags.collectAsStateWithLifecycle()
+    val selectedTag by viewModel.selectedTag.collectAsStateWithLifecycle()
+    val useDefaultFilters by viewModel.useDefaultFiltersInStore.collectAsStateWithLifecycle()
+    val catalogEntries by viewModel.catalogEntries.collectAsStateWithLifecycle()
+    val catalogQuery by viewModel.catalogQuery.collectAsStateWithLifecycle()
+    val catalogSourceUrl by viewModel.catalogSourceUrl.collectAsStateWithLifecycle()
+    val isCatalogLoading by viewModel.isCatalogLoading.collectAsStateWithLifecycle()
+    val catalogError by viewModel.catalogError.collectAsStateWithLifecycle()
+    val addingCatalogEntryId by viewModel.addingCatalogEntryId.collectAsStateWithLifecycle()
+
+    var showCatalogDialog by remember { mutableStateOf(false) }
+    var showAddDialog by remember { mutableStateOf(false) }
+    var filterToEdit by remember { mutableStateOf<FilterListEntity?>(null) }
+    var showCreateTagDialog by remember { mutableStateOf(false) }
+    var tagToDelete by remember { mutableStateOf<String?>(null) }
+    var isSearchVisible by remember { mutableStateOf(false) }
+
+    val isStore = BuildConfig.IS_STORE && !useDefaultFilters
+    val categories = remember(isStore) {
+        if (isStore) {
+            listOf(FilterCategoryTab.CUSTOM)
+        } else {
+            FilterCategoryTab.entries
+        }
+    }
+
+    val pagerState = rememberPagerState(initialPage = 0) { categories.size }
+    LaunchedEffect(categories.size) {
+        if (pagerState.currentPage >= categories.size) {
+            pagerState.scrollToPage(0)
+        }
+    }
+    val coroutineScope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val resources = LocalContext.current.resources
+
+    UiEventEffect(viewModel.events)
+
+    LaunchedEffect(viewModel) {
+        viewModel.undoDeleteEvent.collect { filter ->
+            snackbarHostState.currentSnackbarData?.dismiss()
+            var handled = false
+            try {
+                val result = snackbarHostState.showSnackbar(
+                    message = resources.getString(R.string.filter_list_removed_named, filter.name),
+                    actionLabel = resources.getString(R.string.action_undo),
+                    withDismissAction = true,
+                    duration = SnackbarDuration.Short
+                )
+                handled = true
+                if (result == SnackbarResult.ActionPerformed) {
+                    viewModel.cancelDeleteFilterList(filter)
+                } else {
+                    viewModel.commitDeleteFilterList(filter)
+                }
+            } finally {
+                if (!handled) {
+                    viewModel.commitDeleteFilterList(filter)
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.filterAddedEvent.collect {
+            showAddDialog = false
+            filterToEdit = null
+        }
+    }
+
+    val activeCounts = remember(allLists, starredUrls) {
+        val counts = mutableMapOf<FilterCategoryTab, Int>()
+        for (tab in categories) {
+            counts[tab] = 0
+        }
+        for (filter in allLists) {
+            if (!filter.isEnabled) continue
+            counts[FilterCategoryTab.ALL] = (counts[FilterCategoryTab.ALL] ?: 0) + 1
+            if (starredUrls.contains(filter.url)) {
+                counts[FilterCategoryTab.STARRED] = (counts[FilterCategoryTab.STARRED] ?: 0) + 1
+            }
+            if (!filter.isBuiltIn) {
+                counts[FilterCategoryTab.CUSTOM] = (counts[FilterCategoryTab.CUSTOM] ?: 0) + 1
+            } else {
+                val cat = filter.resolvedCategory()
+                counts[cat] = (counts[cat] ?: 0) + 1
+            }
+        }
+        counts
+    }
+
+    val tagActiveCounts = remember(allLists, starredUrls, customFilterTags) {
+        val counts = mutableMapOf<String, Int>()
+        counts["__all__"] = allLists.count { it.isEnabled }
+        counts[TAG_STARRED] = allLists.count { it.isEnabled && starredUrls.contains(it.url) }
+        for (tag in customFilterTags) {
+            counts[tag] = allLists.count { it.isEnabled && it.category.equals(tag, ignoreCase = true) }
+        }
+        counts
+    }
+
+    Scaffold(
+        modifier = modifier,
+        snackbarHost = { UndoSnackbarHost(snackbarHostState) },
+        topBar = {
+            FilterTopBar(
+                title = if (isStore) stringResource(R.string.settings_category_filters) else stringResource(R.string.filter_setup_title),
+                isSearchVisible = isSearchVisible,
+                onToggleSearch = {
+                    isSearchVisible = !isSearchVisible
+                    if (!isSearchVisible) viewModel.setSearchQuery("")
+                },
+                canNavigateBack = canNavigateBack,
+                onNavigateBack = onNavigateBack,
+                onOpenOverlap = onNavigateToOverlap,
+                isUpdatingFilter = isUpdatingFilter,
+                updateProgress = updateProgress,
+                onUpdateAllFilters = { viewModel.updateAllFilters() },
+                showUseDefaultOption = BuildConfig.IS_STORE,
+                useDefaultFilters = useDefaultFilters,
+                onToggleUseDefaultFilters = { viewModel.setStoreUseDefaultFilters(!useDefaultFilters) }
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            FilterSearchBar(
+                visible = isSearchVisible,
+                searchQuery = searchQuery,
+                onSearchQueryChange = { viewModel.setSearchQuery(it) }
+            )
+
+            if (allLists.isNotEmpty()) {
+                val enabledFilters = allLists.count { it.isEnabled }
+                val activeRules = allLists.filter { it.isEnabled }.sumOf { it.ruleCount }
+                val now = System.currentTimeMillis()
+                val staleThresholdMs = 7L * 24 * 60 * 60 * 1000
+                val outdatedFilters = allLists.count {
+                    it.isEnabled && it.lastUpdated > 0 && now - it.lastUpdated > staleThresholdMs
+                }
+                Text(
+                    text = stringResource(
+                        R.string.filter_health_summary,
+                        enabledFilters,
+                        activeRules,
+                        outdatedFilters
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                )
+            }
+
+            if (!isStore) {
+                FilterTabRow(
+                    selectedTab = categories[pagerState.currentPage],
+                    onTabSelected = { tab ->
+                        coroutineScope.launch {
+                            val targetIndex = categories.indexOf(tab)
+                            if (targetIndex >= 0) {
+                                pagerState.animateScrollToPage(targetIndex)
+                            }
+                        }
+                    },
+                    activeCounts = activeCounts
+                )
+            }
+
+            FilterCategoryPager(
+                pagerState = pagerState,
+                categories = categories,
+                filterLists = filterLists,
+                starredUrls = starredUrls,
+                isStore = isStore,
+                selectedTag = selectedTag,
+                isSearching = searchQuery.isNotBlank(),
+                searchQuery = searchQuery,
+                customFilterTags = customFilterTags,
+                tagActiveCounts = tagActiveCounts,
+                externalFilterId = externalFilterId,
+                onExternalFilterIdConsumed = onExternalFilterIdConsumed,
+                onNavigateToFilterDetail = onNavigateToFilterDetail,
+                onToggleFilter = { viewModel.toggleFilterList(it) },
+                onRequestDeleteFilter = { viewModel.requestDeleteFilterList(it) },
+                onEditFilter = { filterToEdit = it },
+                onToggleStar = { viewModel.toggleStarredFilter(it) },
+                onShowAddDialog = { showAddDialog = true },
+                onBrowseCatalog = { showCatalogDialog = true },
+                onSelectTag = { viewModel.selectTag(it) },
+                onCreateTagClick = { showCreateTagDialog = true },
+                onDeleteTag = { tagToDelete = it }
+            )
+        }
+
+        val isAddingCustomFilter by viewModel.isAddingCustomFilter.collectAsStateWithLifecycle()
+        val addFilterProgress by viewModel.addFilterProgress.collectAsStateWithLifecycle()
+        val addFilterProgressDetail by viewModel.addFilterProgressDetail.collectAsStateWithLifecycle()
+        LaunchedEffect(showCatalogDialog) {
+            if (showCatalogDialog && catalogEntries.isEmpty() && !isCatalogLoading) {
+                viewModel.fetchFilterCatalog()
+            }
+        }
+        if (showCatalogDialog) {
+            FilterCatalogDialog(
+                entries = catalogEntries,
+                query = catalogQuery,
+                sourceUrl = catalogSourceUrl,
+                isLoading = isCatalogLoading,
+                error = catalogError,
+                addingEntryId = addingCatalogEntryId,
+                onQueryChange = { viewModel.setCatalogQuery(it) },
+                onSourceUrlChange = { viewModel.setCatalogSourceUrl(it) },
+                onFetch = { viewModel.fetchFilterCatalog() },
+                onAdd = { viewModel.addCatalogEntry(it) },
+                onDismiss = {
+                    showCatalogDialog = false
+                    viewModel.clearCatalogError()
+                }
+            )
+        }
+
+        if (showAddDialog || filterToEdit != null) {
+            AddFilterBottomSheet(
+                onDismiss = {
+                    if (!isAddingCustomFilter) {
+                        showAddDialog = false
+                        filterToEdit = null
+                    }
+                },
+                onAdd = { name, url, category, buildLocally ->
+                    if (!isAddingCustomFilter) {
+                        viewModel.addFilterList(name, url, category, buildLocally)
+                    }
+                },
+                filterToEdit = filterToEdit,
+                onEdit = { filter, name, url, category, buildLocally ->
+                    if (!isAddingCustomFilter) {
+                        viewModel.editFilterList(filter, name, url, category, buildLocally)
+                    }
+                },
+                availableTags = customFilterTags,
+                defaultCategory = if (selectedTag != TAG_STARRED) (selectedTag ?: "") else "",
+                onCreateTag = { viewModel.createTag(it) },
+                existingUrls = filterLists.map { it.url },
+                isValidating = isAddingCustomFilter,
+                progress = addFilterProgress,
+                progressDetail = addFilterProgressDetail,
+                defaultBuildLocally = filterBuildMode == AppPreferences.BUILD_MODE_LOCAL
+            )
+        }
+
+        if (showCreateTagDialog) {
+            CreateFilterTagDialog(
+                onDismiss = { showCreateTagDialog = false },
+                onConfirm = { newTag ->
+                    viewModel.createTag(newTag)
+                    showCreateTagDialog = false
+                },
+                existingTags = customFilterTags
+            )
+        }
+
+        tagToDelete?.let { tag ->
+            AlertDialog(
+        modifier = Modifier.milkyGlassDialog(),
+        containerColor = Color.Transparent,
+                onDismissRequest = { tagToDelete = null },
+                title = { Text(stringResource(R.string.filter_tag_delete)) },
+                text = { Text(stringResource(R.string.filter_tag_delete_confirm, tag)) },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            viewModel.deleteTag(tag)
+                            tagToDelete = null
+                        }
+                    ) {
+                        Text(stringResource(R.string.filter_tag_delete))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { tagToDelete = null }) {
+                        Text(stringResource(R.string.settings_cancel))
+                    }
+                }
+            )
+        }
+
+        supportErrorInfo?.let { errorInfo ->
+            app.ys.sift.ui.component.ErrorSupportBottomSheet(
+                errorInfo = errorInfo,
+                onDismiss = viewModel::dismissSupportError
+            )
+        }
+    }
+}

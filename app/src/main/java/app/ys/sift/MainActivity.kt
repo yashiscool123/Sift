@@ -1,0 +1,279 @@
+package app.ys.sift
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.VpnService
+import android.os.Build
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.core.content.ContextCompat
+import app.ys.sift.data.datastore.AppPreferences
+import app.ys.sift.utils.LocaleHelper
+import app.ys.sift.utils.QuickImportHandler
+import app.ys.sift.utils.QuickImportResult
+import app.ys.sift.service.AdBlockVpnService
+import app.ys.sift.service.IptablesManager
+import app.ys.sift.service.RootProxyService
+import app.ys.sift.ui.SiftApp
+import app.ys.sift.ui.theme.SiftTheme
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import org.koin.java.KoinJavaComponent.getKoin
+
+class MainActivity : ComponentActivity() {
+
+    companion object {
+        const val EXTRA_START_VPN = "extra_start_vpn"
+        const val EXTRA_SHOW_VPN_CONFLICT_DIALOG = "extra_show_vpn_conflict_dialog"
+        const val ACTION_TOGGLE_SHORTCUT = "app.ys.sift.ACTION_TOGGLE_SHORTCUT"
+    }
+
+    private var widgetIntentHandled = false
+    private val _showVpnConflictDialog = mutableStateOf(false)
+
+    private val vpnPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            startVpnService()
+        }
+    }
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { _ ->
+        // Proceed regardless — notification is optional but nice to have
+        continueVpnToggle()
+    }
+
+    override fun attachBaseContext(newBase: Context) {
+        // Apply saved locale for pre-API 33 devices without stalling the main thread indefinitely.
+        val appPrefs = AppPreferences(newBase)
+        val savedLang = runBlocking(Dispatchers.IO) {
+            withTimeoutOrNull(500L) { appPrefs.appLanguage.first() } ?: AppPreferences.LANGUAGE_SYSTEM
+        }
+        super.attachBaseContext(LocaleHelper.wrapContext(newBase, savedLang))
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        // Apply hide-from-recents preference off the critical startup path.
+        val appPrefsInit: AppPreferences = getKoin().get()
+        lifecycleScope.launch(Dispatchers.IO) {
+            val hideFromRecents = appPrefsInit.hideFromRecents.first()
+            withContext(Dispatchers.Main) {
+                val am = getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+                am.appTasks.firstOrNull()?.setExcludeFromRecents(hideFromRecents)
+            }
+        }
+
+        enableEdgeToEdge()
+        setContent {
+            val appPrefs: AppPreferences = getKoin().get()
+            val themeMode by appPrefs.themeMode.collectAsState(initial = AppPreferences.THEME_SYSTEM)
+            val accentColor by appPrefs.accentColor.collectAsState(initial = AppPreferences.ACCENT_GREEN)
+            val reduceMotion by appPrefs.reduceMotion.collectAsState(initial = false)
+
+            val isDark = when (themeMode) {
+                AppPreferences.THEME_DARK -> true
+                AppPreferences.THEME_LIGHT -> false
+                else -> isSystemInDarkTheme()
+            }
+
+            // Update status bar icons when theme changes
+            DisposableEffect(isDark) {
+                enableEdgeToEdge(
+                    statusBarStyle = if (isDark) {
+                        SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(
+                            android.graphics.Color.TRANSPARENT,
+                            android.graphics.Color.TRANSPARENT
+                        )
+                    },
+                    navigationBarStyle = if (isDark) {
+                        SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(
+                            android.graphics.Color.TRANSPARENT,
+                            android.graphics.Color.TRANSPARENT
+                        )
+                    }
+                )
+                androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !isDark
+                    isAppearanceLightNavigationBars = !isDark
+                }
+                onDispose {}
+            }
+
+            SiftTheme(themeMode = themeMode, accentColor = accentColor, reduceMotion = reduceMotion) {
+                SiftApp(
+                    showVpnConflictDialog = _showVpnConflictDialog.value,
+                    onDismissVpnConflictDialog = { _showVpnConflictDialog.value = false },
+                    onShowVpnConflictDialog = { _showVpnConflictDialog.value = true },
+                    onRequestVpnPermission = { handleVpnToggle() }
+                )
+            }
+        }
+        if (intent?.getBooleanExtra(EXTRA_SHOW_VPN_CONFLICT_DIALOG, false) == true) {
+            _showVpnConflictDialog.value = true
+            intent.removeExtra(EXTRA_SHOW_VPN_CONFLICT_DIALOG)
+        }
+        handleWidgetIntent(intent)
+        handleShortcutIntent(intent)
+        handleQuickImportIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_SHOW_VPN_CONFLICT_DIALOG, false)) {
+            _showVpnConflictDialog.value = true
+            intent.removeExtra(EXTRA_SHOW_VPN_CONFLICT_DIALOG)
+        }
+        widgetIntentHandled = false
+        handleWidgetIntent(intent)
+        handleShortcutIntent(intent)
+        handleQuickImportIntent(intent)
+    }
+
+    private fun handleQuickImportIntent(intent: Intent?) {
+        if (!QuickImportHandler.isImportIntent(intent)) return
+        val copy = Intent(intent)
+        intent?.action = null
+        intent?.data = null
+        val appPrefs: AppPreferences = getKoin().get()
+        lifecycleScope.launch {
+            when (val result = QuickImportHandler.handleIntent(this@MainActivity, copy, appPrefs)) {
+                is QuickImportResult.Success -> {
+                    Toast.makeText(this@MainActivity, result.message, Toast.LENGTH_LONG).show()
+                }
+                is QuickImportResult.Error -> {
+                    Toast.makeText(this@MainActivity, result.message, Toast.LENGTH_LONG).show()
+                }
+                QuickImportResult.NotApplicable -> Unit
+            }
+        }
+    }
+
+    private fun handleWidgetIntent(intent: Intent?) {
+        if (!widgetIntentHandled && intent?.getBooleanExtra(EXTRA_START_VPN, false) == true) {
+            widgetIntentHandled = true
+            val appPrefs: AppPreferences = getKoin().get()
+            lifecycleScope.launch {
+                val routingMode = appPrefs.routingMode.first()
+                if (routingMode == AppPreferences.ROUTING_MODE_ROOT) {
+                    if (!RootProxyService.isRunning) handleVpnToggle()
+                } else {
+                    if (!AdBlockVpnService.isRunning) handleVpnToggle()
+                }
+            }
+        }
+    }
+
+    private fun handleShortcutIntent(intent: Intent?) {
+        if (intent?.action == ACTION_TOGGLE_SHORTCUT) {
+            // Clear action synchronously before async dispatch so configuration changes don't replay it.
+            intent.action = null
+            val appPrefs: AppPreferences = getKoin().get()
+            lifecycleScope.launch {
+                val routingMode = appPrefs.routingMode.first()
+                if (routingMode == AppPreferences.ROUTING_MODE_ROOT) {
+                    if (RootProxyService.isRunning) {
+                        RootProxyService.stop(this@MainActivity)
+                    } else {
+                        handleVpnToggle()
+                    }
+                } else {
+                    if (AdBlockVpnService.isRunning) {
+                        val stopIntent = Intent(this@MainActivity, AdBlockVpnService::class.java).apply {
+                            action = AdBlockVpnService.ACTION_STOP
+                        }
+                        startService(stopIntent)
+                    } else {
+                        handleVpnToggle()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun handleVpnToggle() {
+        // Check notification permission first (Android 13+)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(
+                    this, Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                return
+            }
+        }
+        continueVpnToggle()
+    }
+
+    private fun continueVpnToggle() {
+        val appPrefs: AppPreferences = getKoin().get()
+        lifecycleScope.launch(Dispatchers.IO) {
+            val routingMode = appPrefs.routingMode.first()
+
+            if (routingMode == AppPreferences.ROUTING_MODE_ROOT) {
+                if (IptablesManager.isRootAvailable()) {
+                    withContext(Dispatchers.Main) {
+                        RootProxyService.start(this@MainActivity)
+                    }
+                } else {
+                    // If root is lost, fallback to Direct mode and request VPN permission
+                    appPrefs.setRoutingMode(AppPreferences.ROUTING_MODE_DIRECT)
+                    withContext(Dispatchers.Main) {
+                        requestVpnPermission()
+                    }
+                }
+            } else {
+                withContext(Dispatchers.Main) {
+                    requestVpnPermission()
+                }
+            }
+        }
+    }
+
+    private fun requestVpnPermission() {
+        val intent = VpnService.prepare(this)
+        if (intent != null) {
+            vpnPermissionLauncher.launch(intent)
+        } else {
+            // Already have permission
+            startVpnService()
+        }
+    }
+
+    private fun startVpnService() {
+        val intent = Intent(this, AdBlockVpnService::class.java).apply {
+            action = AdBlockVpnService.ACTION_START
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(intent)
+        } else {
+            startService(intent)
+        }
+    }
+}

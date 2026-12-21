@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "app.pwhs.blockads.protonvpn"
+    namespace = "app.ys.sift.protonvpn"
     compileSdk {
         version = release(37) {
             minorApiLevel = 1

@@ -10,7 +10,7 @@ plugins {
 }
 
 android {
-    namespace = "app.pwhs.blockadstv"
+    namespace = "app.ys.sifttv"
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
@@ -18,7 +18,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.pwhs.blockads"
+        applicationId = "app.ys.sift"
         minSdk = 22
         targetSdk = 36
         versionCode = 2029
@@ -173,7 +173,7 @@ kotlin {
 }
 
 // Where the Go tunnel comes from. See the root build file and docs/TUNNEL.md.
-//   unset      the published app.pwhs:tunnel release artifact, checksum-verified
+//   unset      the published app.ys:tunnel release artifact, checksum-verified
 //   local      built from tunnel/ by :buildGoTunnel
 //   prebuilt   an aar already sitting at build/tunnel/tunnel.aar, used as-is
 val tunnelSource = providers.gradleProperty("tunnel.source").orNull

@@ -1,6 +1,6 @@
 default_platform(:android)
 
-# :app and :blockadstv share one applicationId (app.pwhs.blockads).
+# :app and :blockadstv share one applicationId (app.ys.sift).
 # Google Play routes them by uses-feature: leanback to TV, and touch/phone to everything else.
 # TV uses the form factor track prefix "tv:", e.g. "tv:internal", "tv:beta", "tv:production".
 #
@@ -147,7 +147,7 @@ platform :android do
       gradle(task: ":app:bundleStoreRelease") unless File.exist?(File.expand_path("../" + PHONE_AAB, __dir__))
       upload_to_play_store(
         track:                   phone_track,
-        package_name:            "app.pwhs.blockads",
+        package_name:            "app.ys.sift",
         aab:                     PHONE_AAB,
         json_key:                "fastlane/play-store-key.json",
         skip_upload_metadata:    true,
@@ -169,7 +169,7 @@ platform :android do
       gradle(task: ":blockadstv:bundleStoreRelease") unless File.exist?(File.expand_path("../" + TV_AAB, __dir__))
       upload_to_play_store(
         track:                   tv_track,
-        package_name:            "app.pwhs.blockads",
+        package_name:            "app.ys.sift",
         aab:                     TV_AAB,
         json_key:                "fastlane/play-store-key.json",
         skip_upload_metadata:    true,
@@ -187,7 +187,7 @@ platform :android do
       gradle(task: ":app:bundleStoreRelease") unless File.exist?(File.expand_path("../" + PHONE_AAB, __dir__))
       upload_to_play_store(
         track:                   phone_track,
-        package_name:            "app.pwhs.blockads",
+        package_name:            "app.ys.sift",
         aab:                     PHONE_AAB,
         json_key:                "fastlane/play-store-key.json",
         skip_upload_metadata:    true,

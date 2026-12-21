@@ -2,7 +2,7 @@
 <resources>
     <string name="proton_title">Proton VPN</string>
     <string name="proton_choice_desc">Sign in to Proton and import WireGuard servers</string>
-    <string name="proton_subtitle">Sign in with your Proton account to import WireGuard servers directly into BlockAds.</string>
+    <string name="proton_subtitle">Sign in with your Proton account to import WireGuard servers directly into Sift.</string>
     <string name="proton_disclaimer">Unofficial integration. Credentials are authenticated directly with Proton via SRP-6a and are never stored.</string>
     <string name="proton_username">Username or Email</string>
     <string name="proton_password">Password</string>
@@ -57,8 +57,8 @@
     <string name="proton_plus_badge">PLUS</string>
     <string name="proton_sheet_profile_name">Profile name</string>
     <string name="proton_sheet_dns_title">DNS Routing</string>
-    <string name="proton_sheet_dns_blockads">BlockAds DNS Filtering (Recommended)</string>
-    <string name="proton_sheet_dns_blockads_desc">Keep BlockAds ad-blocking &amp; custom DNS rules active inside the tunnel</string>
+    <string name="proton_sheet_dns_sift">Sift DNS Filtering (Recommended)</string>
+    <string name="proton_sheet_dns_sift_desc">Keep Sift ad-blocking &amp; custom DNS rules active inside the tunnel</string>
     <string name="proton_sheet_dns_proton">Proton Internal DNS (10.2.0.1)</string>
     <string name="proton_sheet_dns_proton_desc">Route DNS directly to Proton\'s gateway resolver</string>
     <string name="proton_sheet_activate_now">Activate immediately after import</string>

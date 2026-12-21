@@ -149,7 +149,7 @@ jobs:
 
           sha256: \`$(cat gradle/tunnel.aar.sha256)\`
 
-          Consumed as \`app.pwhs:tunnel:$VERSION\`; see docs/TUNNEL.md." \
+          Consumed as \`app.ys:tunnel:$VERSION\`; see docs/TUNNEL.md." \
             "dist/tunnel-$VERSION.aar" \
             "dist/tunnel-$VERSION-sources.jar"
 

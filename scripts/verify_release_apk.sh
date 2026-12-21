@@ -48,13 +48,13 @@ check_artifact() {
 }
 
 check_artifact "phone github APK" app/build/outputs/apk/github/release \
-    "Sift_*_github-arm64-v8a-A8-release.apk" "app/pwhs/blockads/data/AppDatabase_Impl"
+    "Sift_*_github-arm64-v8a-A8-release.apk" "app/ys/sift/data/AppDatabase_Impl"
 check_artifact "TV github APK" blockadstv/build/outputs/apk/github/release \
-    "SiftTV_*_github-arm64-v8a-A8-release.apk" "app/pwhs/blockadstv/data/TvDatabase_Impl"
+    "SiftTV_*_github-arm64-v8a-A8-release.apk" "app/ys/sifttv/data/TvDatabase_Impl"
 check_artifact "phone store AAB" app/build/outputs/bundle/storeRelease \
-    "*.aab" "app/pwhs/blockads/data/AppDatabase_Impl"
+    "*.aab" "app/ys/sift/data/AppDatabase_Impl"
 check_artifact "TV store AAB" blockadstv/build/outputs/bundle/storeRelease \
-    "*.aab" "app/pwhs/blockadstv/data/TvDatabase_Impl"
+    "*.aab" "app/ys/sifttv/data/TvDatabase_Impl"
 
 echo "verified $checked artifact(s)"
 exit "$fail"

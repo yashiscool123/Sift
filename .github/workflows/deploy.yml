@@ -54,12 +54,12 @@ jobs:
 
       # Signing
       - name: Decode keystore
-        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > blockads-release.jks
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > sift-release.jks
 
       - name: Create key.properties
         run: |
           cat > key.properties <<EOF
-          storeFile=blockads-release.jks
+          storeFile=sift-release.jks
           storePassword=${{ secrets.STORE_PASSWORD }}
           keyAlias=${{ secrets.KEY_ALIAS }}
           keyPassword=${{ secrets.KEY_PASSWORD }}

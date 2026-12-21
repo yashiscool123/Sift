@@ -7,9 +7,9 @@
         android:shortcutLongLabel="@string/shortcut_toggle_vpn"
         android:shortcutShortLabel="@string/shortcut_toggle_vpn_short">
         <intent
-            android:action="app.pwhs.blockads.ACTION_TOGGLE_SHORTCUT"
-            android:targetClass="app.pwhs.blockads.MainActivity"
-            android:targetPackage="app.pwhs.blockads" />
+            android:action="app.ys.sift.ACTION_TOGGLE_SHORTCUT"
+            android:targetClass="app.ys.sift.MainActivity"
+            android:targetPackage="app.ys.sift" />
         <categories android:name="android.shortcut.conversation" />
     </shortcut>
 </shortcuts>

@@ -7,7 +7,7 @@
         errorLine1="    bytes >= 1024 * 1024 -> String.format(&quot;%.1f MB&quot;, bytes / (1024.0 * 1024.0))"
         errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/filter/detail/FilterRuleBreakdownCard.kt"
+            file="src/main/java/app/ys/sift/ui/filter/detail/FilterRuleBreakdownCard.kt"
             line="275"
             column="29"/>
     </issue>
@@ -18,7 +18,7 @@
         errorLine1="    bytes >= 1024 -> String.format(&quot;%.1f KB&quot;, bytes / 1024.0)"
         errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/filter/detail/FilterRuleBreakdownCard.kt"
+            file="src/main/java/app/ys/sift/ui/filter/detail/FilterRuleBreakdownCard.kt"
             line="276"
             column="22"/>
     </issue>
@@ -29,7 +29,7 @@
         errorLine1="                    val loadedApps = pm.getInstalledApplications(PackageManager.GET_META_DATA or PackageManager.MATCH_UNINSTALLED_PACKAGES)"
         errorLine2="                                                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/appmanagement/AppManagementViewModel.kt"
+            file="src/main/java/app/ys/sift/ui/appmanagement/AppManagementViewModel.kt"
             line="136"
             column="98"/>
     </issue>
@@ -40,7 +40,7 @@
         errorLine1="    val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {"
         errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/home/component/HomeBackgroundVpnTipCard.kt"
+            file="src/main/java/app/ys/sift/ui/home/component/HomeBackgroundVpnTipCard.kt"
             line="363"
             column="25"/>
     </issue>
@@ -51,7 +51,7 @@
         errorLine1="            val fallback = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)"
         errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/home/component/HomeBackgroundVpnTipCard.kt"
+            file="src/main/java/app/ys/sift/ui/home/component/HomeBackgroundVpnTipCard.kt"
             line="370"
             column="35"/>
     </issue>
@@ -62,7 +62,7 @@
         errorLine1="            pm.queryIntentActivities(browserIntent, PackageManager.MATCH_ALL)"
         errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/httpsfiltering/HttpsFilteringViewModel.kt"
+            file="src/main/java/app/ys/sift/ui/httpsfiltering/HttpsFilteringViewModel.kt"
             line="322"
             column="53"/>
     </issue>
@@ -73,7 +73,7 @@
         errorLine1="        val intent1 = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {"
         errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/onboarding/OnboardingScreen.kt"
+            file="src/main/java/app/ys/sift/ui/onboarding/OnboardingScreen.kt"
             line="146"
             column="30"/>
     </issue>
@@ -84,7 +84,7 @@
         errorLine1="        val intent2 = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)"
         errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/onboarding/OnboardingScreen.kt"
+            file="src/main/java/app/ys/sift/ui/onboarding/OnboardingScreen.kt"
             line="149"
             column="30"/>
     </issue>
@@ -95,7 +95,7 @@
         errorLine1="                                    Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {"
         errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/onboarding/OnboardingScreen.kt"
+            file="src/main/java/app/ys/sift/ui/onboarding/OnboardingScreen.kt"
             line="263"
             column="44"/>
     </issue>
@@ -106,7 +106,7 @@
         errorLine1="                                        Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)"
         errorLine2="                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/onboarding/OnboardingScreen.kt"
+            file="src/main/java/app/ys/sift/ui/onboarding/OnboardingScreen.kt"
             line="270"
             column="48"/>
     </issue>
@@ -117,14 +117,14 @@
         errorLine1="                    val intent = Intent(Settings.ACTION_VPN_SETTINGS).apply {"
         errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/dialog/VPNConflictDialog.kt"
+            file="src/main/java/app/ys/sift/ui/dialog/VPNConflictDialog.kt"
             line="36"
             column="41"/>
     </issue>
 
     <issue
         id="NewApi"
-        message="`&lt;app.pwhs.blockads.service.AdBlockTileService>` requires API level 24 (current min is 22)"
+        message="`&lt;app.ys.sift.service.AdBlockTileService>` requires API level 24 (current min is 22)"
         errorLine1="        &lt;service"
         errorLine2="        ^">
         <location
@@ -139,7 +139,7 @@
         errorLine1="            val network = cm.activeNetwork ?: return true // No network → block"
         errorLine2="                             ~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/service/FirewallManager.kt"
+            file="src/main/java/app/ys/sift/service/FirewallManager.kt"
             line="82"
             column="30"/>
     </issue>
@@ -150,7 +150,7 @@
         errorLine1="                java.util.Base64.getDecoder().decode(text)"
         errorLine2="                                 ~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/utils/SubscriptionImporter.kt"
+            file="src/main/java/app/ys/sift/utils/SubscriptionImporter.kt"
             line="121"
             column="34"/>
     </issue>
@@ -161,7 +161,7 @@
         errorLine1="                java.util.Base64.getDecoder().decode(text)"
         errorLine2="                                              ~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/utils/SubscriptionImporter.kt"
+            file="src/main/java/app/ys/sift/utils/SubscriptionImporter.kt"
             line="121"
             column="47"/>
     </issue>
@@ -172,7 +172,7 @@
         errorLine1="                    java.util.Base64.getUrlDecoder().decode(text)"
         errorLine2="                                     ~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/utils/SubscriptionImporter.kt"
+            file="src/main/java/app/ys/sift/utils/SubscriptionImporter.kt"
             line="124"
             column="38"/>
     </issue>
@@ -183,7 +183,7 @@
         errorLine1="                    java.util.Base64.getUrlDecoder().decode(text)"
         errorLine2="                                                     ~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/utils/SubscriptionImporter.kt"
+            file="src/main/java/app/ys/sift/utils/SubscriptionImporter.kt"
             line="124"
             column="54"/>
     </issue>
@@ -194,7 +194,7 @@
         errorLine1="            java.util.Base64.getDecoder().decode(clean)"
         errorLine2="                             ~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/utils/WireGuardConfigParser.kt"
+            file="src/main/java/app/ys/sift/utils/WireGuardConfigParser.kt"
             line="324"
             column="30"/>
     </issue>
@@ -205,7 +205,7 @@
         errorLine1="            java.util.Base64.getDecoder().decode(clean)"
         errorLine2="                                          ~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/utils/WireGuardConfigParser.kt"
+            file="src/main/java/app/ys/sift/utils/WireGuardConfigParser.kt"
             line="324"
             column="43"/>
     </issue>
@@ -216,7 +216,7 @@
         errorLine1="                java.util.Base64.getUrlDecoder().decode(clean)"
         errorLine2="                                 ~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/utils/WireGuardConfigParser.kt"
+            file="src/main/java/app/ys/sift/utils/WireGuardConfigParser.kt"
             line="327"
             column="34"/>
     </issue>
@@ -227,7 +227,7 @@
         errorLine1="                java.util.Base64.getUrlDecoder().decode(clean)"
         errorLine2="                                                 ~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/utils/WireGuardConfigParser.kt"
+            file="src/main/java/app/ys/sift/utils/WireGuardConfigParser.kt"
             line="327"
             column="50"/>
     </issue>
@@ -238,7 +238,7 @@
         errorLine1="                    java.util.Base64.getMimeDecoder().decode(clean)"
         errorLine2="                                     ~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/utils/WireGuardConfigParser.kt"
+            file="src/main/java/app/ys/sift/utils/WireGuardConfigParser.kt"
             line="330"
             column="38"/>
     </issue>
@@ -249,7 +249,7 @@
         errorLine1="                    java.util.Base64.getMimeDecoder().decode(clean)"
         errorLine2="                                                      ~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/utils/WireGuardConfigParser.kt"
+            file="src/main/java/app/ys/sift/utils/WireGuardConfigParser.kt"
             line="330"
             column="55"/>
     </issue>
@@ -425,7 +425,7 @@
         errorLine1="            config.setLocales(LocaleList(locale))"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/utils/LocaleHelper.kt"
+            file="src/main/java/app/ys/sift/utils/LocaleHelper.kt"
             line="75"
             column="13"/>
     </issue>
@@ -436,7 +436,7 @@
         errorLine1="        ?: java.util.Locale.getDefault()"
         errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/home/component/MilestoneBottomSheet.kt"
+            file="src/main/java/app/ys/sift/ui/home/component/MilestoneBottomSheet.kt"
             line="49"
             column="12"/>
     </issue>
@@ -656,7 +656,7 @@
         errorLine1="    val resources = LocalContext.current.resources"
         errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/domainrules/DomainRulesScreen.kt"
+            file="src/main/java/app/ys/sift/ui/domainrules/DomainRulesScreen.kt"
             line="96"
             column="21"/>
     </issue>
@@ -667,7 +667,7 @@
         errorLine1="    val resources = LocalContext.current.resources"
         errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/filter/FilterSetupScreen.kt"
+            file="src/main/java/app/ys/sift/ui/filter/FilterSetupScreen.kt"
             line="120"
             column="21"/>
     </issue>
@@ -678,7 +678,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/dnsprovider/component/ActiveDnsHeroCard.kt"
+            file="src/main/java/app/ys/sift/ui/dnsprovider/component/ActiveDnsHeroCard.kt"
             line="55"
             column="5"/>
     </issue>
@@ -689,7 +689,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/component/AdaptiveNavigation.kt"
+            file="src/main/java/app/ys/sift/ui/component/AdaptiveNavigation.kt"
             line="123"
             column="5"/>
     </issue>
@@ -700,7 +700,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/domainrules/dialog/AddFilterRuleDialog.kt"
+            file="src/main/java/app/ys/sift/ui/domainrules/dialog/AddFilterRuleDialog.kt"
             line="487"
             column="5"/>
     </issue>
@@ -711,7 +711,7 @@
         errorLine1="    modifier: Modifier = Modifier,"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/settings/component/AdvancedSection.kt"
+            file="src/main/java/app/ys/sift/ui/settings/component/AdvancedSection.kt"
             line="29"
             column="5"/>
     </issue>
@@ -722,7 +722,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/settings/component/ApplicationsSection.kt"
+            file="src/main/java/app/ys/sift/ui/settings/component/ApplicationsSection.kt"
             line="23"
             column="5"/>
     </issue>
@@ -733,7 +733,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/browser/component/BrowserBentoMenuSheet.kt"
+            file="src/main/java/app/ys/sift/ui/browser/component/BrowserBentoMenuSheet.kt"
             line="74"
             column="5"/>
     </issue>
@@ -744,7 +744,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/browser/component/BrowserBottomOmnibox.kt"
+            file="src/main/java/app/ys/sift/ui/browser/component/BrowserBottomOmnibox.kt"
             line="66"
             column="5"/>
     </issue>
@@ -755,7 +755,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/browser/BrowserScreen.kt"
+            file="src/main/java/app/ys/sift/ui/browser/BrowserScreen.kt"
             line="80"
             column="5"/>
     </issue>
@@ -766,7 +766,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/browser/component/BrowserShortcuts.kt"
+            file="src/main/java/app/ys/sift/ui/browser/component/BrowserShortcuts.kt"
             line="78"
             column="5"/>
     </issue>
@@ -777,7 +777,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/browser/component/BrowserWebView.kt"
+            file="src/main/java/app/ys/sift/ui/browser/component/BrowserWebView.kt"
             line="50"
             column="5"/>
     </issue>
@@ -788,7 +788,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/dnsprovider/component/DnsCategoryChips.kt"
+            file="src/main/java/app/ys/sift/ui/dnsprovider/component/DnsCategoryChips.kt"
             line="26"
             column="5"/>
     </issue>
@@ -799,7 +799,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/dnsprovider/component/DnsProviderGroupCard.kt"
+            file="src/main/java/app/ys/sift/ui/dnsprovider/component/DnsProviderGroupCard.kt"
             line="45"
             column="5"/>
     </issue>
@@ -810,7 +810,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/onboarding/component/DnsServerStep.kt"
+            file="src/main/java/app/ys/sift/ui/onboarding/component/DnsServerStep.kt"
             line="136"
             column="5"/>
     </issue>
@@ -821,7 +821,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/logs/component/DomainDetailBottomSheet.kt"
+            file="src/main/java/app/ys/sift/ui/logs/component/DomainDetailBottomSheet.kt"
             line="64"
             column="5"/>
     </issue>
@@ -832,7 +832,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/logs/component/DomainDetailBottomSheet.kt"
+            file="src/main/java/app/ys/sift/ui/logs/component/DomainDetailBottomSheet.kt"
             line="95"
             column="5"/>
     </issue>
@@ -843,7 +843,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/domainrules/component/DomainItem.kt"
+            file="src/main/java/app/ys/sift/ui/domainrules/component/DomainItem.kt"
             line="67"
             column="5"/>
     </issue>
@@ -854,7 +854,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/domainrules/dialog/EditFilterRuleDialog.kt"
+            file="src/main/java/app/ys/sift/ui/domainrules/dialog/EditFilterRuleDialog.kt"
             line="16"
             column="5"/>
     </issue>
@@ -865,7 +865,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/browser/elementrules/ElementRulesScreen.kt"
+            file="src/main/java/app/ys/sift/ui/browser/elementrules/ElementRulesScreen.kt"
             line="74"
             column="5"/>
     </issue>
@@ -876,7 +876,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/filter/component/FilterListCard.kt"
+            file="src/main/java/app/ys/sift/ui/filter/component/FilterListCard.kt"
             line="107"
             column="5"/>
     </issue>
@@ -887,7 +887,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/domainrules/dialog/FilterRuleFormComponents.kt"
+            file="src/main/java/app/ys/sift/ui/domainrules/dialog/FilterRuleFormComponents.kt"
             line="34"
             column="5"/>
     </issue>
@@ -898,7 +898,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/domainrules/dialog/FilterRuleFormComponents.kt"
+            file="src/main/java/app/ys/sift/ui/domainrules/dialog/FilterRuleFormComponents.kt"
             line="64"
             column="5"/>
     </issue>
@@ -909,7 +909,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/firewall/component/FirewallTopBar.kt"
+            file="src/main/java/app/ys/sift/ui/firewall/component/FirewallTopBar.kt"
             line="53"
             column="5"/>
     </issue>
@@ -920,7 +920,7 @@
         errorLine1="    modifier: Modifier = Modifier,"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/home/component/HomeEditableStatsList.kt"
+            file="src/main/java/app/ys/sift/ui/home/component/HomeEditableStatsList.kt"
             line="100"
             column="5"/>
     </issue>
@@ -931,7 +931,7 @@
         errorLine1="    modifier: Modifier = Modifier,"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/httpsfiltering/HttpsFilteringScreen.kt"
+            file="src/main/java/app/ys/sift/ui/httpsfiltering/HttpsFilteringScreen.kt"
             line="72"
             column="5"/>
     </issue>
@@ -942,7 +942,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/logs/component/LogFilterControlBar.kt"
+            file="src/main/java/app/ys/sift/ui/logs/component/LogFilterControlBar.kt"
             line="69"
             column="5"/>
     </issue>
@@ -953,7 +953,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/appearance/component/NavigationCard.kt"
+            file="src/main/java/app/ys/sift/ui/appearance/component/NavigationCard.kt"
             line="57"
             column="5"/>
     </issue>
@@ -964,7 +964,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/home/component/PowerButton.kt"
+            file="src/main/java/app/ys/sift/ui/home/component/PowerButton.kt"
             line="52"
             column="5"/>
     </issue>
@@ -975,7 +975,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/settings/component/PrivacySection.kt"
+            file="src/main/java/app/ys/sift/ui/settings/component/PrivacySection.kt"
             line="42"
             column="5"/>
     </issue>
@@ -986,7 +986,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/settings/component/ProtectionSection.kt"
+            file="src/main/java/app/ys/sift/ui/settings/component/ProtectionSection.kt"
             line="32"
             column="5"/>
     </issue>
@@ -997,7 +997,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/proxyvpn/component/ProxyHeroCard.kt"
+            file="src/main/java/app/ys/sift/ui/proxyvpn/component/ProxyHeroCard.kt"
             line="81"
             column="5"/>
     </issue>
@@ -1008,7 +1008,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/proxyvpn/component/ProxyMorphShapes.kt"
+            file="src/main/java/app/ys/sift/ui/proxyvpn/component/ProxyMorphShapes.kt"
             line="220"
             column="5"/>
     </issue>
@@ -1019,7 +1019,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/proxyvpn/component/ProxyNodeToolsMenu.kt"
+            file="src/main/java/app/ys/sift/ui/proxyvpn/component/ProxyNodeToolsMenu.kt"
             line="37"
             column="5"/>
     </issue>
@@ -1030,7 +1030,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/proxyvpn/component/ProxyNodesTabContent.kt"
+            file="src/main/java/app/ys/sift/ui/proxyvpn/component/ProxyNodesTabContent.kt"
             line="79"
             column="5"/>
     </issue>
@@ -1041,7 +1041,7 @@
         errorLine1="    modifier: Modifier = Modifier,"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/proxyvpn/ProxyVpnScreen.kt"
+            file="src/main/java/app/ys/sift/ui/proxyvpn/ProxyVpnScreen.kt"
             line="88"
             column="5"/>
     </issue>
@@ -1052,7 +1052,7 @@
         errorLine1="    modifier: Modifier = Modifier,"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/theme/ThemeCrossFade.kt"
+            file="src/main/java/app/ys/sift/ui/theme/ThemeCrossFade.kt"
             line="31"
             column="5"/>
     </issue>
@@ -1063,7 +1063,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/home/component/TopBlockedSection.kt"
+            file="src/main/java/app/ys/sift/ui/home/component/TopBlockedSection.kt"
             line="33"
             column="5"/>
     </issue>
@@ -1074,7 +1074,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/statistics/destinations/TrafficDestinationsSection.kt"
+            file="src/main/java/app/ys/sift/ui/statistics/destinations/TrafficDestinationsSection.kt"
             line="57"
             column="5"/>
     </issue>
@@ -1085,7 +1085,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/proxyvpn/component/WireGuardTabContent.kt"
+            file="src/main/java/app/ys/sift/ui/proxyvpn/component/WireGuardTabContent.kt"
             line="71"
             column="5"/>
     </issue>
@@ -1203,7 +1203,7 @@
     <issue
         id="MissingTranslation"
         message="&quot;automation_dialog_usage&quot; is not translated in &quot;kk&quot; (Kazakh), &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;ko&quot; (Korean), &quot;pt&quot; (Portuguese), &quot;in&quot; (Indonesian), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;hu&quot; (Hungarian), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;cs&quot; (Czech), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;th&quot; (Thai), &quot;uk&quot; (Ukrainian), &quot;ja&quot; (Japanese), &quot;pl&quot; (Polish), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;automation_dialog_usage&quot;>Example: am broadcast -a app.pwhs.blockads.TASKER_START --es token &amp;lt;token&amp;gt;&lt;/string>"
+        errorLine1="    &lt;string name=&quot;automation_dialog_usage&quot;>Example: am broadcast -a app.ys.sift.TASKER_START --es token &amp;lt;token&amp;gt;&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
@@ -2017,7 +2017,7 @@
     <issue
         id="Untranslatable"
         message="The resource string &quot;app_name&quot; is marked as translatable=&quot;false&quot;, but is translated to &quot;fr&quot; (French) here"
-        errorLine1="    &lt;string name=&quot;app_name&quot; translatable=&quot;false&quot;>BlockAds&lt;/string>"
+        errorLine1="    &lt;string name=&quot;app_name&quot; translatable=&quot;false&quot;>Sift&lt;/string>"
         errorLine2="                            ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values-fr/strings.xml"
@@ -2394,7 +2394,7 @@
         errorLine1="            Log.e(&quot;FileLoggingTree&quot;, &quot;Failed to write local log&quot;, e)"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/utils/FileLoggingTree.kt"
+            file="src/main/java/app/ys/sift/utils/FileLoggingTree.kt"
             line="121"
             column="13"/>
     </issue>
@@ -2867,7 +2867,7 @@
         errorLine1="            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/service/vpn/VpnTunnelBuilder.kt"
+            file="src/main/java/app/ys/sift/service/vpn/VpnTunnelBuilder.kt"
             line="274"
             column="17"/>
     </issue>
@@ -2878,7 +2878,7 @@
         errorLine1="        var activeTunnelAdapter: GoTunnelAdapter? = null"
         errorLine2="        ^">
         <location
-            file="src/main/java/app/pwhs/blockads/service/AdBlockVpnService.kt"
+            file="src/main/java/app/ys/sift/service/AdBlockVpnService.kt"
             line="95"
             column="9"/>
     </issue>
@@ -2900,7 +2900,7 @@
         errorLine1="    var filterOption by remember { mutableStateOf(0) }"
         errorLine2="                                   ~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/appmanagement/AppManagementScreen.kt"
+            file="src/main/java/app/ys/sift/ui/appmanagement/AppManagementScreen.kt"
             line="91"
             column="36"/>
     </issue>
@@ -3502,7 +3502,7 @@
     <issue
         id="TypographyDashes"
         message="Replace &quot;--&quot; with an &quot;em dash&quot; character (—, &amp;#8212;) ?"
-        errorLine1="    &lt;string name=&quot;automation_dialog_usage&quot;>Example: am broadcast -a app.pwhs.blockads.TASKER_START --es token &amp;lt;token&amp;gt;&lt;/string>"
+        errorLine1="    &lt;string name=&quot;automation_dialog_usage&quot;>Example: am broadcast -a app.ys.sift.TASKER_START --es token &amp;lt;token&amp;gt;&lt;/string>"
         errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
@@ -5062,7 +5062,7 @@
         errorLine1="        val scheme = android.net.Uri.parse(candidate).scheme?.lowercase()"
         errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/browser/BrowserActivity.kt"
+            file="src/main/java/app/ys/sift/ui/browser/BrowserActivity.kt"
             line="66"
             column="22"/>
     </issue>
@@ -5073,7 +5073,7 @@
         errorLine1="                            getSharedPreferences(&quot;browser_settings&quot;, Context.MODE_PRIVATE)"
         errorLine2="                            ^">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/browser/BrowserActivity.kt"
+            file="src/main/java/app/ys/sift/ui/browser/BrowserActivity.kt"
             line="124"
             column="29"/>
     </issue>
@@ -5084,7 +5084,7 @@
         errorLine1="            val uri = Uri.parse(displayUrl)"
         errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/browser/component/BrowserBottomOmnibox.kt"
+            file="src/main/java/app/ys/sift/ui/browser/component/BrowserBottomOmnibox.kt"
             line="70"
             column="23"/>
     </issue>
@@ -5095,7 +5095,7 @@
         errorLine1="                        Bitmap.createScaledBitmap(rawBmp, w, h, true)"
         errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/browser/media/BrowserMediaService.kt"
+            file="src/main/java/app/ys/sift/ui/browser/media/BrowserMediaService.kt"
             line="211"
             column="25"/>
     </issue>
@@ -5106,7 +5106,7 @@
         errorLine1="        val initiator = referer?.let { runCatching { Uri.parse(it).host }.getOrNull() }"
         errorLine2="                                                     ~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/browser/interceptor/BrowserRequestLogger.kt"
+            file="src/main/java/app/ys/sift/ui/browser/interceptor/BrowserRequestLogger.kt"
             line="45"
             column="54"/>
     </issue>
@@ -5117,7 +5117,7 @@
         errorLine1="            val host = runCatching { Uri.parse(url).host }.getOrNull().orEmpty().lowercase(Locale.US)"
         errorLine2="                                     ~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/browser/interceptor/BrowserRequestLogger.kt"
+            file="src/main/java/app/ys/sift/ui/browser/interceptor/BrowserRequestLogger.kt"
             line="86"
             column="38"/>
     </issue>
@@ -5128,7 +5128,7 @@
         errorLine1="                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(effect.url))"
         errorLine2="                                                                ~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/browser/BrowserScreen.kt"
+            file="src/main/java/app/ys/sift/ui/browser/BrowserScreen.kt"
             line="200"
             column="65"/>
     </issue>
@@ -5139,7 +5139,7 @@
         errorLine1="            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(uiState.displayUrl))"
         errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/browser/BrowserScreen.kt"
+            file="src/main/java/app/ys/sift/ui/browser/BrowserScreen.kt"
             line="446"
             column="53"/>
     </issue>
@@ -5150,7 +5150,7 @@
         errorLine1="                    val domain = runCatching { Uri.parse(intent.url).host?.removePrefix(&quot;www.&quot;) }.getOrNull()"
         errorLine2="                                               ~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/browser/BrowserViewModel.kt"
+            file="src/main/java/app/ys/sift/ui/browser/BrowserViewModel.kt"
             line="144"
             column="48"/>
     </issue>
@@ -5161,7 +5161,7 @@
         errorLine1="                val activeHost = android.net.Uri.parse(activeUrl).host"
         errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/browser/BrowserViewModel.kt"
+            file="src/main/java/app/ys/sift/ui/browser/BrowserViewModel.kt"
             line="215"
             column="34"/>
     </issue>
@@ -5172,7 +5172,7 @@
         errorLine1="                                Uri.parse(url ?: &quot;&quot;).host ?: &quot;&quot;"
         errorLine2="                                ~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/browser/component/BrowserWebView.kt"
+            file="src/main/java/app/ys/sift/ui/browser/component/BrowserWebView.kt"
             line="104"
             column="33"/>
     </issue>
@@ -5183,7 +5183,7 @@
         errorLine1="                                val host = runCatching { Uri.parse(webView.url ?: uiState.displayUrl).host }.getOrNull().orEmpty()"
         errorLine2="                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/browser/component/BrowserWebView.kt"
+            file="src/main/java/app/ys/sift/ui/browser/component/BrowserWebView.kt"
             line="179"
             column="58"/>
     </issue>
@@ -5194,7 +5194,7 @@
         errorLine1="        set(value) = prefs.edit().putBoolean(KEY_VPN_ENABLED, value).apply()"
         errorLine2="                     ~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/data/datastore/DirectBootPreferences.kt"
+            file="src/main/java/app/ys/sift/data/datastore/DirectBootPreferences.kt"
             line="29"
             column="22"/>
     </issue>
@@ -5205,7 +5205,7 @@
         errorLine1="        set(value) = prefs.edit().putBoolean(KEY_AUTO_RECONNECT, value).apply()"
         errorLine2="                     ~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/data/datastore/DirectBootPreferences.kt"
+            file="src/main/java/app/ys/sift/data/datastore/DirectBootPreferences.kt"
             line="33"
             column="22"/>
     </issue>
@@ -5216,7 +5216,7 @@
         errorLine1="        set(value) = prefs.edit().putString(KEY_ROUTING_MODE, value).apply()"
         errorLine2="                     ~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/data/datastore/DirectBootPreferences.kt"
+            file="src/main/java/app/ys/sift/data/datastore/DirectBootPreferences.kt"
             line="37"
             column="22"/>
     </issue>
@@ -5227,7 +5227,7 @@
         errorLine1="    runCatching { android.net.Uri.parse(url) }.getOrNull()?.let { uri ->"
         errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/browser/DownloadFileNameExtractor.kt"
+            file="src/main/java/app/ys/sift/ui/browser/DownloadFileNameExtractor.kt"
             line="21"
             column="19"/>
     </issue>
@@ -5238,7 +5238,7 @@
         errorLine1="                context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)"
         errorLine2="                ^">
         <location
-            file="src/main/java/app/pwhs/blockads/utils/FileLoggingTree.kt"
+            file="src/main/java/app/ys/sift/utils/FileLoggingTree.kt"
             line="34"
             column="17"/>
     </issue>
@@ -5249,7 +5249,7 @@
         errorLine1="        data = Uri.parse(&quot;package:${context.packageName}&quot;)"
         errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/home/component/HomeBackgroundVpnTipCard.kt"
+            file="src/main/java/app/ys/sift/ui/home/component/HomeBackgroundVpnTipCard.kt"
             line="364"
             column="16"/>
     </issue>
@@ -5260,7 +5260,7 @@
         errorLine1="        data = Uri.parse(&quot;package:${context.packageName}&quot;)"
         errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/home/component/HomeBackgroundVpnTipCard.kt"
+            file="src/main/java/app/ys/sift/ui/home/component/HomeBackgroundVpnTipCard.kt"
             line="364"
             column="16"/>
     </issue>
@@ -5271,7 +5271,7 @@
         errorLine1="                data = Uri.parse(&quot;package:${context.packageName}&quot;)"
         errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/home/component/HomeBackgroundVpnTipCard.kt"
+            file="src/main/java/app/ys/sift/ui/home/component/HomeBackgroundVpnTipCard.kt"
             line="374"
             column="24"/>
     </issue>
@@ -5282,7 +5282,7 @@
         errorLine1="                data = Uri.parse(&quot;package:${context.packageName}&quot;)"
         errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/home/component/HomeBackgroundVpnTipCard.kt"
+            file="src/main/java/app/ys/sift/ui/home/component/HomeBackgroundVpnTipCard.kt"
             line="374"
             column="24"/>
     </issue>
@@ -5293,7 +5293,7 @@
         errorLine1="                data = Uri.parse(&quot;package:${context.packageName}&quot;)"
         errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/home/component/HomeBackgroundVpnTipCard.kt"
+            file="src/main/java/app/ys/sift/ui/home/component/HomeBackgroundVpnTipCard.kt"
             line="391"
             column="24"/>
     </issue>
@@ -5304,7 +5304,7 @@
         errorLine1="                data = Uri.parse(&quot;package:${context.packageName}&quot;)"
         errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/home/component/HomeBackgroundVpnTipCard.kt"
+            file="src/main/java/app/ys/sift/ui/home/component/HomeBackgroundVpnTipCard.kt"
             line="391"
             column="24"/>
     </issue>
@@ -5315,7 +5315,7 @@
         errorLine1="        prefs?.edit()?.putBoolean(KEY_RECORDING, enabled)?.apply()"
         errorLine2="        ~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/data/logging/HttpDebugLogStore.kt"
+            file="src/main/java/app/ys/sift/data/logging/HttpDebugLogStore.kt"
             line="95"
             column="9"/>
     </issue>
@@ -5326,7 +5326,7 @@
         errorLine1="        val parsed = runCatching { Uri.parse(entry.url).host }.getOrNull()"
         errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/httpsfiltering/component/HttpsDebugLogActions.kt"
+            file="src/main/java/app/ys/sift/ui/httpsfiltering/component/HttpsDebugLogActions.kt"
             line="23"
             column="36"/>
     </issue>
@@ -5337,7 +5337,7 @@
         errorLine1="        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(&quot;https://www.example.com&quot;))"
         errorLine2="                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/httpsfiltering/HttpsFilteringViewModel.kt"
+            file="src/main/java/app/ys/sift/ui/httpsfiltering/HttpsFilteringViewModel.kt"
             line="314"
             column="56"/>
     </issue>
@@ -5348,7 +5348,7 @@
         errorLine1="                        customTabs.launchUrl(context, Uri.parse(effect.url))"
         errorLine2="                                                      ~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/tailscale/TailscaleScreen.kt"
+            file="src/main/java/app/ys/sift/ui/tailscale/TailscaleScreen.kt"
             line="97"
             column="55"/>
     </issue>
@@ -5359,7 +5359,7 @@
         errorLine1="                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(effect.url)).apply {"
         errorLine2="                                                                ~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/tailscale/TailscaleScreen.kt"
+            file="src/main/java/app/ys/sift/ui/tailscale/TailscaleScreen.kt"
             line="99"
             column="65"/>
     </issue>
@@ -5370,7 +5370,7 @@
         errorLine1="                                    .launchUrl(context, Uri.parse(adminUrl))"
         errorLine2="                                                        ~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/tailscale/TailscaleScreen.kt"
+            file="src/main/java/app/ys/sift/ui/tailscale/TailscaleScreen.kt"
             line="161"
             column="57"/>
     </issue>
@@ -5381,7 +5381,7 @@
         errorLine1="                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(adminUrl)))"
         errorLine2="                                                                                     ~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/tailscale/TailscaleScreen.kt"
+            file="src/main/java/app/ys/sift/ui/tailscale/TailscaleScreen.kt"
             line="164"
             column="86"/>
     </issue>
@@ -5392,7 +5392,7 @@
         errorLine1="                                    customTabs.launchUrl(context, Uri.parse(uiState.authUrl))"
         errorLine2="                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/tailscale/TailscaleScreen.kt"
+            file="src/main/java/app/ys/sift/ui/tailscale/TailscaleScreen.kt"
             line="263"
             column="67"/>
     </issue>
@@ -5403,7 +5403,7 @@
         errorLine1="                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(uiState.authUrl))"
         errorLine2="                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/tailscale/TailscaleScreen.kt"
+            file="src/main/java/app/ys/sift/ui/tailscale/TailscaleScreen.kt"
             line="265"
             column="77"/>
     </issue>
@@ -5414,7 +5414,7 @@
         errorLine1="                val primary = Color(android.graphics.Color.parseColor(hex))"
         errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/theme/Theme.kt"
+            file="src/main/java/app/ys/sift/ui/theme/Theme.kt"
             line="107"
             column="37"/>
     </issue>
@@ -5425,7 +5425,7 @@
         errorLine1="                android.graphics.Color.colorToHSV(android.graphics.Color.parseColor(hex), hsv)"
         errorLine2="                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/ui/theme/Theme.kt"
+            file="src/main/java/app/ys/sift/ui/theme/Theme.kt"
             line="110"
             column="51"/>
     </issue>
@@ -5436,7 +5436,7 @@
         errorLine1="            Uri.parse(&quot;https://f-droid.org/packages/$ORBOT_PACKAGE/&quot;)"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/utils/TorConnectHelper.kt"
+            file="src/main/java/app/ys/sift/utils/TorConnectHelper.kt"
             line="124"
             column="13"/>
     </issue>
@@ -5447,7 +5447,7 @@
         errorLine1="        prefs.edit().putStringSet(KEY_DISABLED_PASSTHROUGH, current).apply()"
         errorLine2="        ~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/pwhs/blockads/service/TunnelRuleLoader.kt"
+            file="src/main/java/app/ys/sift/service/TunnelRuleLoader.kt"
             line="333"
             column="9"/>
     </issue>
@@ -5458,7 +5458,7 @@
         errorLine1="        context.getSharedPreferences(HTTPS_RULE_PREFS, Context.MODE_PRIVATE)"
         errorLine2="        ^">
         <location
-            file="src/main/java/app/pwhs/blockads/service/TunnelRuleLoader.kt"
+            file="src/main/java/app/ys/sift/service/TunnelRuleLoader.kt"
             line="431"
             column="9"/>
     </issue>

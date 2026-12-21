@@ -5,15 +5,15 @@
  */
 (function() {
     'use strict';
-    if (window.__blockads_scriptlets_injected) return;
-    window.__blockads_scriptlets_injected = true;
+    if (window.__sift_scriptlets_injected) return;
+    window.__sift_scriptlets_injected = true;
     var __loggedEvents = {};
     function logScriptlet(rule, detail) {
         try {
             var key = rule + '|' + (detail || '').slice(0, 60);
             if (__loggedEvents[key]) return;
             __loggedEvents[key] = 1;
-            if (window.__blockadsLogger && window.__blockadsLogger.log) window.__blockadsLogger.log(rule, location.href, detail || '');
+            if (window.__siftLogger && window.__siftLogger.log) window.__siftLogger.log(rule, location.href, detail || '');
             else if (navigator.sendBeacon) navigator.sendBeacon('/__blockads_log__', JSON.stringify({ rule: rule, url: location.href, detail: detail || '' }));
         } catch(e) {}
     }
@@ -314,7 +314,7 @@
             var candidates = document.querySelectorAll('a, div, span, section');
             for (var k = 0; k < candidates.length; k++) {
                 var c = candidates[k];
-                if (c.id === '__blockads_pip_box' || c.querySelector('[role="dialog"]') || c.getAttribute('role') === 'dialog') continue;
+                if (c.id === '__sift_pip_box' || c.querySelector('[role="dialog"]') || c.getAttribute('role') === 'dialog') continue;
 
                 var style = window.getComputedStyle(c);
                 if (style.position === 'fixed' || style.position === 'absolute') {

@@ -250,7 +250,7 @@
     <string name="automation_dialog_copy">Copy Token</string>
     <string name="automation_dialog_copied">Automation token copied</string>
     <string name="automation_dialog_regenerate">Regenerate</string>
-    <string name="automation_dialog_usage">Example: am broadcast -a app.pwhs.blockads.TASKER_START --es token &lt;token&gt;</string>
+    <string name="automation_dialog_usage">Example: am broadcast -a app.ys.sift.TASKER_START --es token &lt;token&gt;</string>
     <string name="backup_encrypt_dialog_title">Export Settings Backup</string>
     <string name="backup_encrypt_dialog_desc">Enter an optional passphrase to encrypt your backup (AES-256-GCM). Leave blank to export plain JSON.</string>
     <string name="backup_decrypt_dialog_title">Encrypted Backup</string>

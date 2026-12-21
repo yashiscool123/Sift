@@ -8,8 +8,8 @@
  */
 (function() {
     'use strict';
-    if (window.__blockads_yt_sanitizer_injected) return;
-    window.__blockads_yt_sanitizer_injected = true;
+    if (window.__sift_yt_sanitizer_injected) return;
+    window.__sift_yt_sanitizer_injected = true;
 
     // 1. Pretend Google Ad status script loaded successfully to prevent anti-adblock
     window.google_ad_status = 1;
@@ -184,12 +184,12 @@
         var origOpen = XMLHttpRequest.prototype.open;
         var origSend = XMLHttpRequest.prototype.send;
         XMLHttpRequest.prototype.open = function(method, url) {
-            this._blockads_url = url;
+            this._sift_url = url;
             return origOpen.apply(this, arguments);
         };
         XMLHttpRequest.prototype.send = function() {
-            if (this._blockads_url && typeof this._blockads_url === 'string') {
-                if (this._blockads_url.indexOf('/youtubei/v1/player/ad_break') !== -1 || this._blockads_url.indexOf('/get_midroll_info') !== -1) {
+            if (this._sift_url && typeof this._sift_url === 'string') {
+                if (this._sift_url.indexOf('/youtubei/v1/player/ad_break') !== -1 || this._sift_url.indexOf('/get_midroll_info') !== -1) {
                     this.addEventListener('readystatechange', function() {
                         if (this.readyState === 4) {
                             Object.defineProperty(this, 'status', { value: 200 });
@@ -197,7 +197,7 @@
                             Object.defineProperty(this, 'response', { value: '{}' });
                         }
                     });
-                } else if (this._blockads_url.indexOf('/youtubei/v1/player') !== -1) {
+                } else if (this._sift_url.indexOf('/youtubei/v1/player') !== -1) {
                     this.addEventListener('readystatechange', function() {
                         if (this.readyState === 4 && this.responseText) {
                             try {
@@ -217,10 +217,10 @@
 
     // 11. CSS-based instant ad hiding (Zero CPU overhead)
     try {
-        var adCss = document.getElementById('__blockads_yt_ad_css');
+        var adCss = document.getElementById('__sift_yt_ad_css');
         if (!adCss) {
             adCss = document.createElement('style');
-            adCss.id = '__blockads_yt_ad_css';
+            adCss.id = '__sift_yt_ad_css';
             adCss.textContent = 
                 'ytm-promoted-sparkles-web-renderer, ytm-companion-ad-renderer, ' +
                 'ytm-ad-slot-renderer, ytm-statement-banner-renderer, ' +
@@ -250,25 +250,25 @@
 
     // 12. Picture-in-Picture window management
     try {
-        var normalStyle = document.getElementById('__blockads_normal_video_style');
+        var normalStyle = document.getElementById('__sift_normal_video_style');
         if (!normalStyle) {
             normalStyle = document.createElement('style');
-            normalStyle.id = '__blockads_normal_video_style';
-            normalStyle.textContent = 'html:not(.__blockads_pip_active) body #movie_player video, html:not(.__blockads_pip_active) body div.html5-video-player video { top: 0px !important; }';
+            normalStyle.id = '__sift_normal_video_style';
+            normalStyle.textContent = 'html:not(.__sift_pip_active) body #movie_player video, html:not(.__sift_pip_active) body div.html5-video-player video { top: 0px !important; }';
             (document.head || document.documentElement).appendChild(normalStyle);
         }
     } catch (e) {}
 
-    window.__blockads_set_pip = function(enable) {
-        window.__blockads_force_pip = enable;
+    window.__sift_set_pip = function(enable) {
+        window.__sift_force_pip = enable;
         if (enable) {
-            document.documentElement.classList.add('__blockads_pip_active');
+            document.documentElement.classList.add('__sift_pip_active');
             var v = document.querySelector('video');
             if (v && v.paused) {
                 v.play().catch(function(){});
             }
         } else {
-            document.documentElement.classList.remove('__blockads_pip_active');
+            document.documentElement.classList.remove('__sift_pip_active');
             var v = document.querySelector('video');
             if (v) {
                 v.style.top = '0px';

@@ -1,7 +1,7 @@
 # Architecture Rules & Stack Overview
 
 ## Overview
-BlockAds is a privacy-first, open-source Android ad blocker with dual routing modes:
+Sift is a privacy-first, open-source Android ad blocker with dual routing modes:
 1. **VPN Mode (Default)**: Non-root VPNService with local DNS interception and userspace HTTPS filtering.
 2. **Root Mode**: Transparent proxy via `iptables` and `libsu`.
 
@@ -17,7 +17,7 @@ BlockAds is a privacy-first, open-source Android ad blocker with dual routing mo
 ## Project Structure
 - `app/`: Primary Android phone/tablet application.
 - `blockadstv/`: Android TV companion module.
-- `tunnel/`: Go source code compiled to `tunnel.aar` via gomobile, consumed as the published `app.pwhs:tunnel` artifact rather than a committed binary.
+- `tunnel/`: Go source code compiled to `tunnel.aar` via gomobile, consumed as the published `app.ys:tunnel` artifact rather than a committed binary.
 - `scripts/`: Build and automation scripts (e.g., `build_tunnel.sh`).
 - `.agents/`: Agent workflows, skills, and rule sets.
 

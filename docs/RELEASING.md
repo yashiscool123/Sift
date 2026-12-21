@@ -120,7 +120,7 @@ Opt-in crash reports need a DSN this fork owns: `sentry.dsn` in
 build without one ships with crash reporting inert and never uses the upstream
 project's Sentry org. View-hierarchy and screenshot attachment are off.
 
-With `KEYSTORE_BASE64` empty, CI writes an empty `blockads-release.jks`; Gradle
+With `KEYSTORE_BASE64` empty, CI writes an empty `sift-release.jks`; Gradle
 then enables the release signing config and fails on a corrupt keystore. A
 missing secret therefore fails the build rather than silently publishing
 unsigned APKs.

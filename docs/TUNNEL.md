@@ -6,7 +6,7 @@ It used to be committed to `app/libs/tunnel.aar` and `blockadstv/libs/tunnel.aar
 
 ## How the build gets it
 
-By default, `:app` and `:blockadstv` depend on `app.pwhs:tunnel`, resolved from an Ivy repository pointed at this repo's release downloads (declared in `settings.gradle.kts`). The version lives in `gradle/libs.versions.toml`, and the expected SHA-256 in `gradle/tunnel.aar.sha256`. The `:verifyTunnelAar` task checks the download against that pin and fails the build on a mismatch; it runs automatically before `preBuild`.
+By default, `:app` and `:blockadstv` depend on `app.ys:tunnel`, resolved from an Ivy repository pointed at this repo's release downloads (declared in `settings.gradle.kts`). The version lives in `gradle/libs.versions.toml`, and the expected SHA-256 in `gradle/tunnel.aar.sha256`. The `:verifyTunnelAar` task checks the download against that pin and fails the build on a mismatch; it runs automatically before `preBuild`.
 
 Nothing else is needed to build the app — no Go toolchain, no NDK.
 
@@ -42,7 +42,7 @@ There is a third mode, `-Ptunnel.source=prebuilt`, for when you have already pro
 
 | value | source of the aar |
 |---|---|
-| unset | the published `app.pwhs:tunnel` release, checksum-verified |
+| unset | the published `app.ys:tunnel` release, checksum-verified |
 | `local` | built from `tunnel/` by `:buildGoTunnel` |
 | `prebuilt` | `build/tunnel/tunnel.aar`, exactly as the caller left it |
 

@@ -30,19 +30,19 @@ dependencyResolutionManagement {
         mavenCentral()
         maven("https://jitpack.io")
 
-        // Prebuilt Go tunnel (app.pwhs:tunnel), published as a GitHub Release
+        // Prebuilt Go tunnel (app.ys:tunnel), published as a GitHub Release
         // asset by .github/workflows/update_tunnel.yml. Release assets have no
         // Maven/Ivy metadata, so the layout is declared explicitly and only the
         // artifact itself is fetched. The download is checksum-pinned in
         // gradle/tunnel.aar.sha256 and checked by the :verifyTunnelAar task.
         //
         // Building the tunnel from source instead: ./gradlew -Ptunnel.source=local
-        // exclusiveContent: app.pwhs:tunnel is resolvable ONLY here, so the
+        // exclusiveContent: app.ys:tunnel is resolvable ONLY here, so the
         // coordinate cannot be shadowed by a squatter on Maven Central or JitPack.
         exclusiveContent {
             forRepository {
                 ivy {
-                    name = "blockadsTunnelReleases"
+                    name = "siftTunnelReleases"
                     url = uri(tunnelRepo)
                     patternLayout {
                         artifact("tunnel-[revision]/[artifact]-[revision](-[classifier]).[ext]")
@@ -50,7 +50,7 @@ dependencyResolutionManagement {
                     metadataSources { artifact() }
                 }
             }
-            filter { includeModule("app.pwhs", "tunnel") }
+            filter { includeModule("app.ys", "tunnel") }
         }
     }
 }

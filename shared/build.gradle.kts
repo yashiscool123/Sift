@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "app.pwhs.shared"
+    namespace = "app.ys.shared"
     compileSdk {
         version = release(37) {
             minorApiLevel = 1

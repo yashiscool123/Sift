@@ -1,0 +1,48 @@
+package app.ys.sifttv
+
+import android.app.Application
+import app.ys.sifttv.data.repository.FilterListRepository
+import app.ys.sifttv.di.tvAppModule
+import app.ys.sifttv.update.tvUpdateModule
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
+import org.koin.android.ext.koin.androidContext
+import org.koin.android.ext.koin.androidLogger
+import org.koin.core.context.startKoin
+import timber.log.Timber
+
+class SiftTvApplication : Application() {
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun onCreate() {
+        super.onCreate()
+
+        if (BuildConfig.DEBUG) {
+            Timber.plant(Timber.DebugTree())
+        }
+
+        startKoin {
+            androidLogger()
+            androidContext(this@SiftTvApplication)
+            modules(tvAppModule, tvUpdateModule)
+        }
+
+        // Auto-fetch filter lists from GitHub on app launch
+        // so filters are available immediately without starting VPN first
+        val filterRepo: FilterListRepository by inject()
+        appScope.launch {
+            try {
+                Timber.d("Auto-seeding filter lists on app launch...")
+                filterRepo.seedDefaultsIfNeeded()
+                val result = filterRepo.loadAllEnabledFilters()
+                Timber.d("Auto-seed complete: ${result.getOrDefault(0)} rules loaded")
+            } catch (e: Exception) {
+                Timber.e(e, "Auto-seed failed")
+            }
+        }
+    }
+}

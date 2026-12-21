@@ -7,8 +7,8 @@
 (function () {
   'use strict';
 
-  if (window.__blockadsPickerActive__) return;
-  window.__blockadsPickerActive__ = true;
+  if (window.__siftPickerActive__) return;
+  window.__siftPickerActive__ = true;
 
   /* ── State ─────────────────────────────────────────────────────────────── */
   var state = {
@@ -27,7 +27,7 @@
     if (highlight && highlight.contains(el)) return true;
     if (toolbar && toolbar.contains(el)) return true;
     if (typeof el.closest === 'function') {
-      return !!(el.closest('#__blockads_toolbar__') || el.closest('#__blockads_highlight__'));
+      return !!(el.closest('#__sift_toolbar__') || el.closest('#__sift_highlight__'));
     }
     return false;
   }
@@ -47,7 +47,7 @@
     var validClasses = [];
     for (var i = 0; i < el.classList.length; i++) {
       var c = el.classList[i];
-      if (c && /^[a-zA-Z][\w\-]*$/.test(c) && !c.startsWith('__blockads')) {
+      if (c && /^[a-zA-Z][\w\-]*$/.test(c) && !c.startsWith('__sift')) {
         validClasses.push('.' + c);
       }
     }
@@ -75,7 +75,7 @@
   function ensureHighlight() {
     if (highlight) return;
     highlight = document.createElement('div');
-    highlight.id = '__blockads_highlight__';
+    highlight.id = '__sift_highlight__';
     Object.assign(highlight.style, {
       position: 'fixed',
       zIndex: '2147483646',
@@ -111,7 +111,7 @@
   function ensureToolbar() {
     if (toolbar) return;
     toolbar = document.createElement('div');
-    toolbar.id = '__blockads_toolbar__';
+    toolbar.id = '__sift_toolbar__';
     Object.assign(toolbar.style, {
       position: 'fixed',
       zIndex: '2147483647',
@@ -338,8 +338,8 @@
     cleanup();
 
     try {
-      if (window.blockadsPickerProxy && window.blockadsPickerProxy.onPickerCompleted) {
-        window.blockadsPickerProxy.onPickerCompleted(selector, domain);
+      if (window.siftPickerProxy && window.siftPickerProxy.onPickerCompleted) {
+        window.siftPickerProxy.onPickerCompleted(selector, domain);
       }
     } catch (e) {
       console.error('[Sift] onPickerCompleted error', e);
@@ -349,15 +349,15 @@
   function cancel() {
     cleanup();
     try {
-      if (window.blockadsPickerProxy && window.blockadsPickerProxy.onPickerDismissed) {
-        window.blockadsPickerProxy.onPickerDismissed();
+      if (window.siftPickerProxy && window.siftPickerProxy.onPickerDismissed) {
+        window.siftPickerProxy.onPickerDismissed();
       }
     } catch (e) {}
   }
 
   /* ── Cleanup ─────────────────────────────────────────────────────────────── */
   function cleanup() {
-    window.__blockadsPickerActive__ = false;
+    window.__siftPickerActive__ = false;
 
     window.removeEventListener('click', trapAndSelect, eventOptions);
     window.removeEventListener('mousedown', suppressEvent, eventOptions);
@@ -389,5 +389,5 @@
   ensureToolbar();
   updateToolbarState();
 
-  window.__blockadsPickerCancel__ = cancel;
+  window.__siftPickerCancel__ = cancel;
 })();

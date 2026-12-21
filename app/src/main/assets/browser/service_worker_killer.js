@@ -5,8 +5,8 @@
  */
 (function() {
     'use strict';
-    if (window.__blockads_sw_killer_injected) return;
-    window.__blockads_sw_killer_injected = true;
+    if (window.__sift_sw_killer_injected) return;
+    window.__sift_sw_killer_injected = true;
 
     try {
         if ('serviceWorker' in navigator) {
