@@ -46,23 +46,15 @@ tasks.register<Exec>("buildGoTunnel") {
     inputs.dir(tunnelDir).withPropertyName("tunnelSource")
     outputs.file(tunnelAarOutput).withPropertyName("tunnelAar")
 
-    workingDir = tunnelDir.asFile
 
-    // gomobile is usually on PATH only via the user's profile, so go through bash
-    // to pick up GOPATH/bin.
-    // Paths go in as positional arguments rather than interpolated into the
-    // script, so a checkout directory containing spaces still builds.
+    // gomobile is usually on PATH only via the user's profile, so run the shared
+    // build script through bash. The script lives in a file because Windows
+    // mangles quotes embedded in a `bash -c` argument.
+    val buildScript = layout.projectDirectory.file("scripts/build_tunnel.sh").asFile
     commandLine(
-        "bash", "-c",
-        "mkdir -p \"\$1\" && " +
-            "export GOFLAGS=\"-buildvcs=false\" && " +
-            "export PATH=\"\$PATH:\$GOPATH/bin:\$HOME/go/bin:/usr/local/go/bin\" && " +
-            "gomobile bind -target=android -androidapi 22 -trimpath " +
-            "-ldflags=\"-s -w -buildid= -extldflags=-Wl,-z,max-page-size=16384\" " +
-            "-o \"\$2\" github.com/nqmgaming/blockads-tunnel",
-        "buildGoTunnel",
-        aar.parentFile.absolutePath,
-        aar.absolutePath
+        "bash",
+        buildScript.absolutePath.replace('\\', '/'),
+        aar.absolutePath.replace('\\', '/')
     )
 }
 
