@@ -36,6 +36,9 @@ class FirewallViewModel(
     val promptEnabled: StateFlow<Boolean> = appPrefs.firewallPromptEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
+    val defaultDenyEnabled: StateFlow<Boolean> = appPrefs.firewallDefaultDeny
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
     val pendingPromptCount: StateFlow<Int> = promptManager.pendingPrompts
         .map { it.size }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
@@ -63,6 +66,7 @@ class FirewallViewModel(
     private data class DataState(
         val enabled: Boolean = false,
         val promptEnabled: Boolean = false,
+        val defaultDeny: Boolean = false,
         val loading: Boolean = true,
         val apps: List<AppInfoData> = emptyList(),
         val rules: List<FirewallRule> = emptyList(),
@@ -76,7 +80,11 @@ class FirewallViewModel(
         val configApp: AppInfoData? = null
     )
 
-    private val switchesFlow = combine(firewallEnabled, promptEnabled) { enabled, prompt -> enabled to prompt }
+    private val switchesFlow = combine(
+        firewallEnabled,
+        promptEnabled,
+        defaultDenyEnabled
+    ) { enabled, prompt, defaultDeny -> Triple(enabled, prompt, defaultDeny) }
 
     private val dataFlow = combine(
         switchesFlow,
@@ -85,7 +93,7 @@ class FirewallViewModel(
         firewallRules,
         enabledCount
     ) { switches, loading, apps, rules, count ->
-        DataState(switches.first, switches.second, loading, apps, rules, count)
+        DataState(switches.first, switches.second, switches.third, loading, apps, rules, count)
     }
 
     private val controlFlow = combine(
@@ -107,6 +115,7 @@ class FirewallViewModel(
         FirewallUiState(
             isFirewallEnabled = data.enabled,
             isPromptEnabled = data.promptEnabled,
+            isDefaultDenyEnabled = data.defaultDeny,
             isLoading = data.loading,
             searchQuery = ctrl.query,
             filterType = ctrl.filter,
@@ -154,6 +163,7 @@ class FirewallViewModel(
         when (intent) {
             is FirewallUiIntent.SetFirewallEnabled -> setFirewallEnabled(intent.enabled)
             is FirewallUiIntent.SetPromptEnabled -> setPromptEnabled(intent.enabled)
+            is FirewallUiIntent.SetDefaultDenyEnabled -> setDefaultDenyEnabled(intent.enabled)
             is FirewallUiIntent.UpdateSearchQuery -> _searchQuery.value = intent.query
             is FirewallUiIntent.SelectFilterType -> _filterType.value = intent.filterType
             is FirewallUiIntent.SelectTab -> _selectedTab.value = intent.tab
@@ -216,6 +226,13 @@ class FirewallViewModel(
                 promptEnabled.value -> firewallRuleDao.insert(existing.copy(isEnabled = false))
                 else -> firewallRuleDao.deleteByPackageName(packageName)
             }
+            platform.requestRestart()
+        }
+    }
+
+    fun setDefaultDenyEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            appPrefs.setFirewallDefaultDeny(enabled)
             platform.requestRestart()
         }
     }

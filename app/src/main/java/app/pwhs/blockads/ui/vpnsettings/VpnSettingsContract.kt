@@ -8,7 +8,9 @@ data class VpnSettingsUiState(
     val allowAppBypass: Boolean = false,
     val splitDnsZones: String = "",
     val blockWebRtcLeak: Boolean = false,
+    val blockLocalDiscovery: Boolean = false,
     val blockDohBypass: Boolean = true,
+    val wgScopedApps: Set<String> = emptySet(),
 )
 
 sealed interface VpnSettingsUiIntent {
@@ -17,7 +19,9 @@ sealed interface VpnSettingsUiIntent {
     data class SetAllowAppBypass(val enabled: Boolean) : VpnSettingsUiIntent
     data class SetSplitDnsZones(val zones: String) : VpnSettingsUiIntent
     data class SetBlockWebRtcLeak(val enabled: Boolean) : VpnSettingsUiIntent
+    data class SetBlockLocalDiscovery(val enabled: Boolean) : VpnSettingsUiIntent
     data class SetBlockDohBypass(val enabled: Boolean) : VpnSettingsUiIntent
+    data class SetWgScopedApps(val packages: Set<String>) : VpnSettingsUiIntent
 }
 
 sealed interface VpnSettingsUiEffect {

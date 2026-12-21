@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	internaldns "github.com/nqmgaming/blockads-tunnel/internal/dns"
 	"github.com/miekg/dns"
 )
 
@@ -351,6 +352,17 @@ func (e *Engine) handleForward(queryInfo *DNSQueryInfo, appName string, startTim
 		return
 	}
 
+	// CNAME uncloaking: if a first-party name aliases to a blocked tracker
+	// domain, enforce the block on the CNAME target as well.
+	if targets := internaldns.CNAMEChain(resp); len(targets) > 0 {
+		for _, target := range targets {
+			if e.matchesAdblockTrie(strings.ToLower(target)) {
+				e.handleBlockedDomain(queryInfo, "cname_uncloak", appName, startTime)
+				return
+			}
+		}
+	}
+
 	// Detect Ruleset IP blocking (IP-CIDR / GEOIP) on resolved IPs
 	if rMatcher := e.rulesetMatcher.Load(); rMatcher != nil {
 		if blocked, matchedRule := checkDNSResponseRuleset(resp, rMatcher); blocked {
@@ -373,6 +385,34 @@ func (e *Engine) handleForward(queryInfo *DNSQueryInfo, appName string, startTim
 
 	elapsed := time.Since(startTime).Milliseconds()
 	e.notifyLog(queryInfo.Domain, false, queryInfo.QueryType, elapsed, appName, "", "")
+}
+
+// matchesAdblockTrie reports whether a CNAME target matches an enabled
+// ad-block filter list. Filters are snapshotted under the engine lock.
+func (e *Engine) matchesAdblockTrie(domain string) bool {
+	if domain == "" {
+		return false
+	}
+	e.mu.Lock()
+	adBlooms := e.adBlooms
+	adTries := e.adTries
+	e.mu.Unlock()
+	for i, trie := range adTries {
+		if trie == nil {
+			continue
+		}
+		var bloom *BloomFilter
+		if i < len(adBlooms) {
+			bloom = adBlooms[i]
+		}
+		if bloom != nil && !bloom.MightContainDomainOrParent(domain) {
+			continue
+		}
+		if trie.ContainsOrParent(domain) {
+			return true
+		}
+	}
+	return false
 }
 
 // handleSplitDNSForward forwards a DNS query through the WireGuard tunnel

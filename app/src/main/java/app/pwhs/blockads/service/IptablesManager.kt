@@ -3,6 +3,8 @@ package app.pwhs.blockads.service
 import android.content.Context
 import app.pwhs.blockads.utils.LibsuRootShell
 import app.pwhs.blockads.utils.RootShell
+import app.pwhs.blockads.utils.ShizukuRootShell
+import app.pwhs.blockads.utils.ShizukuShell
 import timber.log.Timber
 
 /**
@@ -22,7 +24,10 @@ object IptablesManager {
 
     private const val CHAIN = "BLOCKADS_DNS"
     private const val CHAIN_FILTER = "BLOCKADS_DOT"
+    private const val CHAIN_LAN = "BLOCKADS_LAN"
+    private const val CHAIN_DISCOVERY = "BLOCKADS_DISCOVERY"
     private const val LOCAL_DNS_PORT = 15353
+    private val LOCAL_DISCOVERY_PORTS = listOf(5353, 5355, 137, 1900)
 
     @Volatile
     internal var shell: RootShell = LibsuRootShell
@@ -51,7 +56,13 @@ object IptablesManager {
 
         val fresh = shell.mainShell()
         Timber.d("Recreated libsu main shell, isRoot=${fresh.isRoot}")
-        return fresh.isRoot
+        if (fresh.isRoot) return true
+        if (ShizukuShell.isAvailable()) {
+            shell = ShizukuRootShell
+            Timber.i("Root shell unavailable; using Shizuku shell for privileged commands")
+            return true
+        }
+        return false
     }
 
     /**
@@ -61,7 +72,8 @@ object IptablesManager {
     fun isRootAvailable(): Boolean {
         // Explicitly trigger 'su' so Magisk/KernelSU shows the permission prompt
         val result = shell.exec("su -c id")
-        return result.isSuccess && result.out.any { it.contains("uid=0") }
+        if (result.isSuccess && result.out.any { it.contains("uid=0") }) return true
+        return ShizukuShell.isAvailable()
     }
 
     /**
@@ -77,10 +89,12 @@ object IptablesManager {
     fun setupRules(
         context: Context,
         blockDoT: Boolean = true,
-        whitelistUids: Collection<Int> = emptyList()
+        whitelistUids: Collection<Int> = emptyList(),
+        lanBlockedUids: Collection<Int> = emptyList(),
+        blockLocalDiscovery: Boolean = false
     ): Boolean {
         val uid = context.applicationInfo.uid
-        Timber.d("Setting up iptables rules for UID=$uid, blockDoT=$blockDoT, whitelistUids=$whitelistUids")
+        Timber.d("Setting up iptables rules for UID=$uid, blockDoT=$blockDoT, whitelistUids=$whitelistUids, lanBlockedUids=$lanBlockedUids, blockLocalDiscovery=$blockLocalDiscovery")
 
         // Always teardown first (idempotent)
         teardownRules()
@@ -99,7 +113,7 @@ object IptablesManager {
         // NOTE: We run each iptables command individually so that a single
         // failure (e.g. chain already exists) doesn't abort the entire setup.
         // ══════════════════════════════════════════════════════════════
-        val ipv4Commands = buildIpv4Commands(uid, blockDoT, whitelistUids)
+        val ipv4Commands = buildIpv4Commands(uid, blockDoT, whitelistUids, lanBlockedUids, blockLocalDiscovery)
 
         var ipv4Success = true
         for (cmd in ipv4Commands) {
@@ -120,7 +134,7 @@ object IptablesManager {
         // ══════════════════════════════════════════════════════════════
         // IPv6 — try independently, many Android kernels lack ip6tables nat
         // ══════════════════════════════════════════════════════════════
-        val ipv6Commands = buildIpv6Commands(uid, blockDoT, whitelistUids)
+        val ipv6Commands = buildIpv6Commands(uid, blockDoT, whitelistUids, lanBlockedUids, blockLocalDiscovery)
 
         for (cmd in ipv6Commands) {
             val result = shell.exec(cmd)
@@ -151,7 +165,13 @@ object IptablesManager {
         return true
     }
 
-    internal fun buildIpv4Commands(uid: Int, blockDoT: Boolean, whitelistUids: Collection<Int>): List<String> = buildList {
+    internal fun buildIpv4Commands(
+        uid: Int,
+        blockDoT: Boolean,
+        whitelistUids: Collection<Int>,
+        lanBlockedUids: Collection<Int> = emptyList(),
+        blockLocalDiscovery: Boolean = false
+    ): List<String> = buildList {
         // Create chain (may fail if leftover — that's OK)
         add("iptables -t nat -N $CHAIN 2>/dev/null || true")
         // Skip our own app's traffic (prevents infinite loop)
@@ -177,9 +197,33 @@ object IptablesManager {
             add("iptables -t filter -A $CHAIN_FILTER -p tcp --dport 853 -j REJECT")
             add("iptables -t filter -A OUTPUT -j $CHAIN_FILTER")
         }
+
+        if (lanBlockedUids.isNotEmpty()) {
+            add("iptables -t filter -N $CHAIN_LAN 2>/dev/null || true")
+            for (lUid in lanBlockedUids) {
+                for (dest in listOf("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16")) {
+                    add("iptables -t filter -A $CHAIN_LAN -m owner --uid-owner $lUid -d $dest -j REJECT")
+                }
+            }
+            add("iptables -t filter -A OUTPUT -j $CHAIN_LAN")
+        }
+
+        if (blockLocalDiscovery) {
+            add("iptables -t filter -N $CHAIN_DISCOVERY 2>/dev/null || true")
+            for (port in LOCAL_DISCOVERY_PORTS) {
+                add("iptables -t filter -A $CHAIN_DISCOVERY -p udp --dport $port -j DROP")
+            }
+            add("iptables -t filter -A OUTPUT -j $CHAIN_DISCOVERY")
+        }
     }
 
-    internal fun buildIpv6Commands(uid: Int, blockDoT: Boolean, whitelistUids: Collection<Int>): List<String> = buildList {
+    internal fun buildIpv6Commands(
+        uid: Int,
+        blockDoT: Boolean,
+        whitelistUids: Collection<Int>,
+        lanBlockedUids: Collection<Int> = emptyList(),
+        blockLocalDiscovery: Boolean = false
+    ): List<String> = buildList {
         add("ip6tables -t nat -N $CHAIN 2>/dev/null || true")
         add("ip6tables -t nat -A $CHAIN -m owner --uid-owner $uid -j RETURN")
         for (wUid in whitelistUids) {
@@ -198,6 +242,23 @@ object IptablesManager {
             add("ip6tables -t filter -A $CHAIN_FILTER -p tcp --dport 853 -j REJECT")
             add("ip6tables -t filter -A OUTPUT -j $CHAIN_FILTER")
         }
+
+        if (lanBlockedUids.isNotEmpty()) {
+            add("ip6tables -t filter -N $CHAIN_LAN 2>/dev/null || true")
+            for (lUid in lanBlockedUids) {
+                add("ip6tables -t filter -A $CHAIN_LAN -m owner --uid-owner $lUid -d fc00::/7 -j REJECT")
+                add("ip6tables -t filter -A $CHAIN_LAN -m owner --uid-owner $lUid -d fe80::/10 -j REJECT")
+            }
+            add("ip6tables -t filter -A OUTPUT -j $CHAIN_LAN")
+        }
+
+        if (blockLocalDiscovery) {
+            add("ip6tables -t filter -N $CHAIN_DISCOVERY 2>/dev/null || true")
+            for (port in LOCAL_DISCOVERY_PORTS) {
+                add("ip6tables -t filter -A $CHAIN_DISCOVERY -p udp --dport $port -j DROP")
+            }
+            add("ip6tables -t filter -A OUTPUT -j $CHAIN_DISCOVERY")
+        }
     }
 
     internal fun teardownCommands(): List<String> = listOf(
@@ -209,6 +270,20 @@ object IptablesManager {
         "iptables -t filter -D OUTPUT -j $CHAIN_FILTER 2>/dev/null",
         "iptables -t filter -F $CHAIN_FILTER 2>/dev/null",
         "iptables -t filter -X $CHAIN_FILTER 2>/dev/null",
+        // LAN isolation chain (IPv4 + IPv6)
+        "iptables -t filter -D OUTPUT -j $CHAIN_LAN 2>/dev/null",
+        "iptables -t filter -F $CHAIN_LAN 2>/dev/null",
+        "iptables -t filter -X $CHAIN_LAN 2>/dev/null",
+        "ip6tables -t filter -D OUTPUT -j $CHAIN_LAN 2>/dev/null",
+        "ip6tables -t filter -F $CHAIN_LAN 2>/dev/null",
+        "ip6tables -t filter -X $CHAIN_LAN 2>/dev/null",
+        // Local discovery blocking chain (IPv4 + IPv6)
+        "iptables -t filter -D OUTPUT -j $CHAIN_DISCOVERY 2>/dev/null",
+        "iptables -t filter -F $CHAIN_DISCOVERY 2>/dev/null",
+        "iptables -t filter -X $CHAIN_DISCOVERY 2>/dev/null",
+        "ip6tables -t filter -D OUTPUT -j $CHAIN_DISCOVERY 2>/dev/null",
+        "ip6tables -t filter -F $CHAIN_DISCOVERY 2>/dev/null",
+        "ip6tables -t filter -X $CHAIN_DISCOVERY 2>/dev/null",
         // IPv6 nat chain
         "ip6tables -t nat -D OUTPUT -j $CHAIN 2>/dev/null",
         "ip6tables -t nat -F $CHAIN 2>/dev/null",

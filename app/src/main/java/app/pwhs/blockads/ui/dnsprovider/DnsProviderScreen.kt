@@ -43,6 +43,7 @@ import app.pwhs.blockads.ui.dnsprovider.component.DnsProviderTabs
 import app.pwhs.blockads.ui.dnsprovider.component.DohBypassCard
 import app.pwhs.blockads.ui.dnsprovider.component.FallbackDnsBottomSheet
 import app.pwhs.blockads.ui.dnsprovider.component.FallbackDnsCard
+import app.pwhs.blockads.ui.dnsprovider.component.ResolveViaRelayCard
 import app.pwhs.blockads.ui.dnsprovider.component.WebRtcLeakCard
 import org.koin.androidx.compose.koinViewModel
 
@@ -237,6 +238,12 @@ fun DnsProviderScreen(
                 WebRtcLeakCard(
                     enabled = state.blockWebRtcLeak,
                     onCheckedChange = { viewModel.onIntent(DnsProviderUiIntent.ToggleBlockWebRtcLeak(it)) }
+                )
+            }
+            item {
+                ResolveViaRelayCard(
+                    enabled = state.resolveViaRelay,
+                    onCheckedChange = { viewModel.onIntent(DnsProviderUiIntent.ToggleResolveViaRelay(it)) }
                 )
             }
 

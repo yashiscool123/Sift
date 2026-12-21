@@ -25,6 +25,7 @@ data class SettingsUiState(
     val dailySummaryEnabled: Boolean = false,
     val milestoneNotificationsEnabled: Boolean = false,
     val homeTipsEnabled: Boolean = false,
+    val minimalNotification: Boolean = false,
     val automationEnabled: Boolean = false,
 )
 
@@ -48,6 +49,7 @@ sealed interface SettingsUiIntent {
     data class SetLiteMode(val enabled: Boolean) : SettingsUiIntent
     data class SetYoutubeRestrictedMode(val enabled: Boolean) : SettingsUiIntent
     data class SetDailySummaryEnabled(val enabled: Boolean) : SettingsUiIntent
+    data class SetMinimalNotification(val enabled: Boolean) : SettingsUiIntent
     data class SetMilestoneNotificationsEnabled(val enabled: Boolean) : SettingsUiIntent
     data class SetHomeTipsEnabled(val enabled: Boolean) : SettingsUiIntent
     data object ClearLogs : SettingsUiIntent

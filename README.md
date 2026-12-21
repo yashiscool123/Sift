@@ -100,8 +100,10 @@ The following roadmap reflects end-user feedback, security hardening priorities,
 * [x] **API 22+ & ARMv7 Compatibility**: Maintain full Android 5.1+ (API 22+) and 32-bit `armeabi-v7a` support across services, workers, and network monitors.
 
 ### Phase 2 — End-User Core Experience & Controls (v7.4.x)
-* [ ] **Interactive Query Log Actions & Attribution**: Tap any DNS query log entry to see exactly which filter list(s) blocked it, and one-tap **Allow / Block globally or per-app** directly from the log sheet.
-* [ ] **Per-App Domain Rules & App Exclusion**: Allow/block specific domains per application without disabling protection globally, plus quick per-app adblock bypass (`addDisallowedApplication` / UID exclusion).
+* [x] **Interactive Query Log Actions & Attribution**: Tap any DNS query log entry to see exactly which filter list(s) blocked it, and one-tap **Allow / Block globally or per-app** directly from the log sheet.
+  * Done: domain detail sheet shows all matching filter lists and global/per-app allow/block actions.
+* [x] **Per-App Domain Rules & App Exclusion**: Allow/block specific domains per application without disabling protection globally, plus quick per-app adblock bypass (`addDisallowedApplication` / UID exclusion).
+  * Done: per-app domain rules are enforced in the engine, and whitelisted apps are passed to `addDisallowedApplication` or excluded from root-mode DNS redirection.
 * [x] **Pause Timer Choices & Quick Re-Enable**: Extend the notification/tile pause options beyond 1 hour (15m / 30m / 1h / 4h / until Wi-Fi change) with a live countdown.
   * Done: pause picker on Home quick actions, timed resume worker, Wi-Fi-change receiver, countdown notification, and Resume action.
 * [x] **Whitelist Filter List Subscriptions**: Native support for subscribing to `allowlist` / `@@||` exception lists alongside blocklists so false positives can be managed automatically.
@@ -109,26 +111,39 @@ The following roadmap reflects end-user feedback, security hardening priorities,
 * [x] **Filter Health & Rule Tester**: Filter health summary (enabled, rules, outdated) and a domain rule tester that shows block/allow status and matching filter lists.
 
 ### Phase 3 — Profiles, Automation & Network Intelligence (v7.5.x)
-* [ ] **Context-Aware Auto-Profiles**: Automatically switch DNS provider, WireGuard/proxy profile, and filter aggressiveness based on Trusted Wi-Fi SSID, cellular network, or roaming state.
+* [x] **Context-Aware Auto-Profiles**: Automatically switch DNS provider, WireGuard/proxy profile, and filter aggressiveness based on Trusted Wi-Fi SSID, cellular network, or roaming state.
+  * Done: opt-in rules in Trusted Networks switch routing mode, filter level, active WireGuard profile and built-in DNS provider; the network monitor applies them on connectivity changes.
 * [ ] **Firewall Default-Deny & LAN Isolation**: Optional "Block internet for newly installed apps" prompt, roaming-only block toggle, and per-app LAN (`RFC1918`) access restriction.
-* [ ] **Bandwidth & Battery Insights**: Minimal notification mode (hide live counters to reduce wakeups), per-app blocked request trends, and estimated data/battery saved.
+  * Partial: default-deny toggle blocks undecided apps, and per-app roaming-only and LAN toggles are stored in Room (v24). Per-app LAN isolation is enforced only in Root/Shizuku mode via iptables owner rules; VPN mode does not enforce it.
+* [x] **Bandwidth & Battery Insights**: Minimal notification mode (hide live counters to reduce wakeups), per-app blocked request trends, and estimated data/battery saved.
+  * Done: Minimal notification toggle hides live counters, Statistics shows per-app trends plus estimated data/battery saved for today.
 * [ ] **Shizuku / ADB Mode & Multi-Tunnel WireGuard**: Support non-root ADB/Shizuku setup where applicable and multiple concurrent or app-scoped WireGuard split-tunnels.
+  * Partial: root mode falls back to a Shizuku shell when root is unavailable, but this works only where Shizuku can run `iptables`. WireGuard mode can be scoped to selected apps with `addAllowedApplication` in VPN Settings. Multiple concurrent tunnels are not supported.
 
 ### Phase 4 — Optional Identity & Fingerprint Hardening (proposed)
 
-Blocking an ad removes one request, but the resolver still sees who asked what, and a page can still recognise the device. Everything below is **opt-in** and off by default; the unchecked items are not implemented yet, so the list doubles as the reviewable direction of travel.
+Blocking an ad removes one request, but the resolver still sees who asked what, and a page can still recognise the device. Everything below is **opt-in** and off by default; unchecked items are not implemented or only partly implemented, so the list doubles as the reviewable direction of travel.
 
-* [ ] **Per-query identity masking**: randomize the DNS transaction ID and source port per upstream query, apply 0x20 case randomization to the query name, and pad with EDNS0 to a fixed block size, so a resolver cannot correlate repeated lookups by packet shape, ID sequence or timing.
-* [ ] **EDNS Client Subnet scrubbing**: strip ECS options from forwarded queries so an upstream resolver (and whoever it forwards to) cannot derive the device's subnet or coarse location.
-* [ ] **Rotating encrypted transports**: reuse one long-lived DoH/ODoH session but rotate the relay and resolver on a schedule, so no single upstream accumulates a browsing pattern; expose it as a "Resolve via relay" switch next to the existing ODoH option.
-* [ ] **CNAME uncloaking**: walk the answer chain and block first-party subdomains that CNAME to known tracker hosts — name matching alone cannot see these.
-* [ ] **Local DNS response cache**: serve repeated lookups from memory with a short TTL to cut latency, battery use and the number of queries leaving the device.
+* [x] **Per-query identity masking**: randomize the DNS transaction ID and source port per upstream query, apply 0x20 case randomization to the query name, and pad with EDNS0 to a fixed block size, so a resolver cannot correlate repeated lookups by packet shape, ID sequence or timing.
+  * Done in the Go resolver: random transaction IDs, 0x20 qname randomization, EDNS0 padding to 128-byte blocks, original ID/question restored for the client. Source port remains OS-assigned ephemeral. Requires a rebuilt `tunnel.aar` to ship.
+* [x] **EDNS Client Subnet scrubbing**: strip ECS options from forwarded queries so an upstream resolver (and whoever it forwards to) cannot derive the device's subnet or coarse location.
+  * Done in the Go resolver; requires a rebuilt `tunnel.aar`.
+* [x] **Rotating encrypted transports**: reuse one long-lived DoH/ODoH session but rotate the relay and resolver on a schedule, so no single upstream accumulates a browsing pattern; expose it as a "Resolve via relay" switch next to the existing ODoH option.
+  * Done: "Resolve via relay" switch rotates the configured ODoH relay with a public relay on reconnect; the Go resolver also accepts comma-separated relays and rotates per query.
+* [x] **CNAME uncloaking**: walk the answer chain and block first-party subdomains that CNAME to known tracker hosts — name matching alone cannot see these.
+  * Done in the Go DNS path: CNAME targets are checked against enabled ad-block tries and blocked with reason `cname_uncloak`.
+* [x] **Local DNS response cache**: serve repeated lookups from memory with a short TTL to cut latency, battery use and the number of queries leaving the device.
+  * Done in the Go resolver: 512-entry in-memory cache honoring answer TTL (15s–1h clamp), bypassed for errors.
 * [x] **Fail-closed by default**: the tunnel is built with `setBlocking(true)`, so nothing leaks while the engine starts or after it dies; IPv6 is routed whenever the device has IPv6 connectivity, and `allowBypass()` — the wireless Android Auto escape hatch — is reachable only through the "Allow Apps to Bypass VPN" toggle.
 * [x] **Block QUIC and DoH3 by default**: HTTP/3 filtering is on out of the box and now applies to every app, not just browsers under HTTPS filtering; DoH bypass blocking is on by default too, and both share a per-app exception list (`filter_exempt_apps`, edited at Settings → HTTPS Filtering → Exception apps) resolved to UIDs and handed to the engine.
-* [ ] **Browser header fingerprint masking**: randomize User-Agent, Client Hints and `Accept-Language` per site in the in-app browser, trim Referer, and strip `utm_*` / `fbclid` parameters before the request leaves the device.
+* [x] **Browser header fingerprint masking**: randomize User-Agent, Client Hints and `Accept-Language` per site in the in-app browser, trim Referer, and strip `utm_*` / `fbclid` parameters before the request leaves the device.
+  * Done: per-site UA/Accept-Language/`sec-ch-ua*` headers and tracking-parameter stripping in Android and Windows browsers, with Referer removal on Windows.
 * [ ] **Hostname and local-discovery leaks**: randomize the device hostname announced over mDNS/LLMNR and the DHCP client identifier, so the model and the owner's chosen name are not broadcast on every Wi-Fi network joined.
-* [ ] **Canvas / WebGL / audio noise** for the in-app browser, applied per session and per site, so scripted fingerprinting cannot build a stable device ID across visits.
+  * Partial: opt-in "Block local discovery (mDNS/LLMNR)" drops UDP 5353 (mDNS), 5355 (LLMNR), 137 (NetBIOS) and 1900 (SSDP) in VPN mode and adds iptables DROP rules in Root/Shizuku mode. Hostname and DHCP client ID randomization is not implemented: Android has no API for an unprivileged VPN app to change the system hostname (`net.hostname`) or the DHCP client identifier sent by netd. Changing these needs root or Shizuku: root can set `net.hostname` with `setprop`, and the DHCP client identifier is controlled by the system DHCP client (netd), not by apps, so it may still need a custom netd or DHCP configuration even with root.
+* [x] **Canvas / WebGL / audio noise** for the in-app browser, applied per session and per site, so scripted fingerprinting cannot build a stable device ID across visits.
+  * Done: per-host seeded canvas, WebGL and audio noise script in Android and Windows browsers.
 * [ ] **Traffic shaping for HTTPS Filtering**: pad MITM'd TLS records and add jitter so record sizes and burst timing do not fingerprint the page being loaded.
+  * Partial in the Go MITM relay: upstream writes are split into 512–1200 byte chunks with random microsecond jitter. TLS record padding is not added (Go `crypto/tls` does not expose record padding). Requires a rebuilt `tunnel.aar`.
 * [x] **Retention-first defaults**: one policy (`DnsLogRetention`) decides when DNS logs are pruned, and the periodic cleanup worker, the daily maintenance pass and both log screens all use its cutoff — the previous 14-day fallback in the daily pass is gone; the default window is 7 days instead of "keep everything", and an explicit "never" choice is now honoured by every prune path.
 
 ---  

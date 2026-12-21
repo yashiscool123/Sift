@@ -167,6 +167,11 @@ func (e *Engine) StartFull(fd int, protector SocketProtector) {
 	}
 	stack.SetTcpHandler(func(conn adapter.TCPConn) {
 		flow := tcpFlowID(conn)
+		if e.blockLocalDiscovery.Load() && isLocalDiscoveryPort(flow.serverPort) {
+			e.reportBlockedFlow(flow, ProtocolTCP, "local_discovery")
+			_ = conn.Close()
+			return
+		}
 		if flow.serverPort == 53 {
 			handleDNSOverTCP(conn, e)
 			return
@@ -232,6 +237,11 @@ func newFullTunnelUdpHandler(engine *Engine, _ *MitmFilter, uidr UIDResolver, pr
 	relay := newProtectedUdpHandler(uidr, protectFn)
 	return func(conn adapter.UDPConn) {
 		flow := udpFlowID(conn)
+		if engine.blockLocalDiscovery.Load() && isLocalDiscoveryPort(flow.serverPort) {
+			engine.reportBlockedFlow(flow, ProtocolUDP, "local_discovery")
+			_ = conn.Close()
+			return
+		}
 		// DNS → answer locally (adblock + resolve).
 		if flow.serverPort == 53 {
 			handleDNSOverUDP(conn, engine)

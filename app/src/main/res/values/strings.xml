@@ -262,4 +262,34 @@
     <string name="backup_decrypt_confirm">Decrypt &amp; Import</string>
     <string name="status_enabled">Enabled</string>
     <string name="status_disabled">Disabled</string>
+    <string name="firewall_default_deny_title" tools:ignore="MissingTranslation">Block new apps by default</string>
+    <string name="firewall_default_deny_desc" tools:ignore="MissingTranslation">Block internet access for newly installed apps until you allow them</string>
+    <string name="firewall_block_roaming" tools:ignore="MissingTranslation">Block while roaming only</string>
+    <string name="firewall_block_lan" tools:ignore="MissingTranslation">Restrict local network (LAN) access</string>
+    <string name="settings_minimal_notification" tools:ignore="MissingTranslation">Minimal notification</string>
+    <string name="settings_minimal_notification_desc" tools:ignore="MissingTranslation">Hide live block counters from the ongoing notification to save battery</string>
+    <string name="stats_insights" tools:ignore="MissingTranslation">INSIGHTS</string>
+    <string name="stats_estimated_data_saved" tools:ignore="MissingTranslation">Data saved today</string>
+    <string name="stats_data_saved_value" tools:ignore="MissingTranslation">~%1$d MB</string>
+    <string name="stats_estimated_battery_saved" tools:ignore="MissingTranslation">Battery saved today</string>
+    <string name="stats_battery_saved_value" tools:ignore="MissingTranslation">~%1$s mAh</string>
+    <string name="stats_estimate_disclaimer" tools:ignore="MissingTranslation">Estimates based on blocked requests (~75 KB and 0.05 mAh each).</string>
+    <string name="auto_profiles_title" tools:ignore="MissingTranslation">Auto profiles</string>
+    <string name="auto_profiles_desc" tools:ignore="MissingTranslation">Switch routing mode, filter level, WireGuard profile and DNS provider by network</string>
+    <string name="auto_profiles_add" tools:ignore="MissingTranslation">Add rule for current Wi-Fi</string>
+    <string name="auto_profiles_delete" tools:ignore="MissingTranslation">Delete rule</string>
+    <string name="auto_profiles_dialog_title" tools:ignore="MissingTranslation">New auto profile</string>
+    <string name="auto_profiles_ssid_label" tools:ignore="MissingTranslation">Wi-Fi network name (SSID)</string>
+    <string name="auto_profiles_routing_label" tools:ignore="MissingTranslation">Routing mode</string>
+    <string name="auto_profiles_protection_label" tools:ignore="MissingTranslation">Filter level</string>
+    <string name="auto_profiles_dns_label" tools:ignore="MissingTranslation">DNS provider</string>
+    <string name="auto_profiles_dns_keep" tools:ignore="MissingTranslation">Keep current</string>
+    <string name="auto_profiles_save" tools:ignore="MissingTranslation">Save</string>
+    <string name="auto_profiles_cancel" tools:ignore="MissingTranslation">Cancel</string>
+    <string name="dns_resolve_via_relay_title" tools:ignore="MissingTranslation">Resolve via relay</string>
+    <string name="dns_resolve_via_relay_desc" tools:ignore="MissingTranslation">Rotate ODoH relay on reconnect so no single relay sees every query</string>
+    <string name="wg_scoped_apps_title" tools:ignore="MissingTranslation">App-scoped WireGuard tunnel</string>
+    <string name="wg_scoped_apps_all" tools:ignore="MissingTranslation">All apps (off)</string>
+    <string name="wg_scoped_apps_count" tools:ignore="MissingTranslation">%1$d apps use WireGuard only</string>
+    <string name="wg_scoped_apps_save" tools:ignore="MissingTranslation">Apply</string>
 </resources>

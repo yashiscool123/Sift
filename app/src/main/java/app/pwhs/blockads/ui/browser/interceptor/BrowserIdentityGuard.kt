@@ -56,7 +56,22 @@ object BrowserIdentityGuard {
 
     fun headersForHost(host: String): Map<String, String> {
         if (!maskIdentityEnabled) return emptyMap()
-        return mapOf("Accept-Language" to locales[seedFor(host) % locales.size])
+        val seed = seedFor(host)
+        val profile = deviceProfiles[seed % deviceProfiles.size]
+        val androidVersion = profile.second
+        val chromeMajor = 120 + (seed % 12)
+        val platform = "Android $androidVersion"
+        val brand = when (profile.first) {
+            "Pixel 8", "Pixel 7" -> "\"Chromium\";v=\"$chromeMajor\", \"Google Chrome\";v=\"$chromeMajor\", \"Not?A_Brand\";v=\"99\""
+            "SM-S918B", "SM-A546E" -> "\"Chromium\";v=\"$chromeMajor\", \"Google Chrome\";v=\"$chromeMajor\", \"Not?A_Brand\";v=\"99\""
+            else -> "\"Chromium\";v=\"$chromeMajor\", \"Not?A_Brand\";v=\"99\""
+        }
+        return mapOf(
+            "Accept-Language" to locales[seed % locales.size],
+            "sec-ch-ua" to brand,
+            "sec-ch-ua-mobile" to "?1",
+            "sec-ch-ua-platform" to "\"$platform\""
+        )
     }
 
     fun noiseScript(host: String): String {

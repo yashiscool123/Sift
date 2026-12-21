@@ -25,10 +25,17 @@ public static class BrowserIdentityGuard
     ];
 
     private static readonly string SessionSalt = RandomNumberGenerator.GetInt32(int.MaxValue).ToString();
-    private static readonly string SessionUserAgent = BuildUserAgent();
+    private static readonly (string Platform, string Chrome) SessionProfile =
+        Profiles[RandomNumberGenerator.GetInt32(Profiles.Length)];
+    private static readonly string SessionUserAgent = BuildUserAgent(SessionProfile);
     private static readonly string SessionLanguage = LanguageHeaders[RandomNumberGenerator.GetInt32(LanguageHeaders.Length)];
+    private static readonly string SessionChromeMajor = SessionProfile.Chrome.Split('.')[0];
 
     public static string AcceptLanguage => SessionLanguage;
+    public static string SecChUa =>
+        $"\"Chromium\";v=\"{SessionChromeMajor}\", \"Google Chrome\";v=\"{SessionChromeMajor}\", \"Not?A_Brand\";v=\"99\"";
+    public static string SecChUaMobile => "?0";
+    public static string SecChUaPlatform => "\"Windows\"";
 
     public static string UserAgent() => SessionUserAgent;
 
@@ -105,9 +112,6 @@ public static class BrowserIdentityGuard
             """;
     }
 
-    private static string BuildUserAgent()
-    {
-        var profile = Profiles[RandomNumberGenerator.GetInt32(Profiles.Length)];
-        return $"Mozilla/5.0 ({profile.Platform}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{profile.Chrome} Safari/537.36";
-    }
+    private static string BuildUserAgent((string Platform, string Chrome) profile) =>
+        $"Mozilla/5.0 ({profile.Platform}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{profile.Chrome} Safari/537.36";
 }

@@ -32,6 +32,9 @@ class VpnNotificationManager(private val context: Context) {
         }
     }
 
+    /** When true, live block counters are hidden to reduce notification wakeups. */
+    var minimalNotificationMode: Boolean = false
+
     private val notificationManager =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
 
@@ -141,7 +144,9 @@ class VpnNotificationManager(private val context: Context) {
                 maxRetries
             )
             isConnecting && connectingPhase.isNotEmpty() -> connectingPhase
-            isRunning -> {
+            isRunning -> if (minimalNotificationMode) {
+                context.getString(R.string.vpn_notification_text)
+            } else {
                 context.getString(R.string.vpn_notification_blocked_today, todayBlockedCount)
             }
             else -> context.getString(R.string.vpn_notification_text)

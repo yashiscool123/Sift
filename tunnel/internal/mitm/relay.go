@@ -125,7 +125,7 @@ func mitmTLSFlow(
 		logf("[YouTube] TLS handshake successful with %s — MITM active", hostname)
 	}
 
-	relayHTTPFlowWithFlow(clientTLS, serverConn, hostname, filter, blocker, flow)
+	relayHTTPFlowWithFlow(clientTLS, newShapingConn(serverConn), hostname, filter, blocker, flow)
 }
 
 // mitmHTTPFlow handles plaintext HTTP (port 80) flows. Same gates
@@ -145,7 +145,7 @@ func mitmHTTPFlow(
 	}
 	defer serverConn.Close()
 
-	relayHTTPFlowWithFlow(&peekReplayConn{Conn: clientConn, r: clientReader}, serverConn, hostname, filter, blocker, flow)
+	relayHTTPFlowWithFlow(&peekReplayConn{Conn: clientConn, r: clientReader}, newShapingConn(serverConn), hostname, filter, blocker, flow)
 }
 
 func buildFlowPipeline(hostname string, filter *MitmFilter, blocker adBlockChecker, flow FlowID) *InterceptorPipeline {

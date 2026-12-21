@@ -21,6 +21,7 @@ data class DnsProviderUiState(
     val isCustomDns: Boolean = false,
     val blockDohBypass: Boolean = true,
     val blockWebRtcLeak: Boolean = false,
+    val resolveViaRelay: Boolean = false,
     val showCustomSheet: Boolean = false,
     val showFallbackSheet: Boolean = false,
     val pingResults: Map<String, NodePingResult> = emptyMap(),
@@ -49,6 +50,7 @@ sealed interface DnsProviderUiIntent {
     data class SaveFallbackDns(val fallbackIp: String) : DnsProviderUiIntent
     data class ToggleBlockDohBypass(val enabled: Boolean) : DnsProviderUiIntent
     data class ToggleBlockWebRtcLeak(val enabled: Boolean) : DnsProviderUiIntent
+    data class ToggleResolveViaRelay(val enabled: Boolean) : DnsProviderUiIntent
 }
 
 sealed interface DnsProviderUiEffect {

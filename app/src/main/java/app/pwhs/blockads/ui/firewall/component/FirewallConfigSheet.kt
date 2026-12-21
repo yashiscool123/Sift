@@ -25,6 +25,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SignalCellularAlt
 import androidx.compose.material.icons.filled.Wifi
@@ -115,6 +117,12 @@ fun FirewallConfigContent(
     var blockMobileData by remember(app.packageName, existingRule) {
         mutableStateOf(existingRule?.blockMobileData ?: true)
     }
+    var blockLan by remember(app.packageName, existingRule) {
+        mutableStateOf(existingRule?.blockLan ?: false)
+    }
+    var blockRoaming by remember(app.packageName, existingRule) {
+        mutableStateOf(existingRule?.blockRoaming ?: false)
+    }
     var scheduleEnabled by remember(app.packageName, existingRule) {
         mutableStateOf(existingRule?.scheduleEnabled ?: false)
     }
@@ -134,6 +142,8 @@ fun FirewallConfigContent(
     fun persistRule(
         wifi: Boolean = blockWifi,
         mobile: Boolean = blockMobileData,
+        lan: Boolean = blockLan,
+        roaming: Boolean = blockRoaming,
         schedule: Boolean = scheduleEnabled,
         sHour: Int = startHour,
         sMinute: Int = startMinute,
@@ -146,6 +156,8 @@ fun FirewallConfigContent(
                 packageName = app.packageName,
                 blockWifi = wifi,
                 blockMobileData = mobile,
+                blockLan = lan,
+                blockRoaming = roaming,
                 scheduleEnabled = schedule,
                 scheduleStartHour = sHour,
                 scheduleStartMinute = sMinute,
@@ -244,6 +256,30 @@ fun FirewallConfigContent(
                 onCheckedChange = {
                     blockMobileData = it
                     persistRule(mobile = it)
+                }
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            ConfigToggleRow(
+                icon = Icons.Default.Public,
+                title = stringResource(R.string.firewall_block_roaming),
+                checked = blockRoaming,
+                onCheckedChange = {
+                    blockRoaming = it
+                    persistRule(roaming = it)
+                }
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            ConfigToggleRow(
+                icon = Icons.Default.Lock,
+                title = stringResource(R.string.firewall_block_lan),
+                checked = blockLan,
+                onCheckedChange = {
+                    blockLan = it
+                    persistRule(lan = it)
                 }
             )
 

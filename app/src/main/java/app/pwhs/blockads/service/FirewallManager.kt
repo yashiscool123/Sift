@@ -23,7 +23,8 @@ class FirewallManager(
     private val context: Context,
     private val firewallRuleDao: FirewallRuleDao,
     private val promptEnabled: Boolean = false,
-    private val promptManager: FirewallPromptManager? = null
+    private val promptManager: FirewallPromptManager? = null,
+    private val defaultDeny: Boolean = false
 ) {
 
     // isEnabled = true -> blocked, isEnabled = false -> explicitly allowed by the user
@@ -40,11 +41,19 @@ class FirewallManager(
         for (rule in firewallRuleDao.getAllSnapshot()) {
             rulesCache[rule.packageName] = rule
         }
-        Timber.d("Loaded ${rulesCache.size} firewall rules (prompt=$promptEnabled)")
+        Timber.d("Loaded ${rulesCache.size} firewall rules (prompt=$promptEnabled, defaultDeny=$defaultDeny)")
     }
 
-    /** True when the engine must consult [shouldBlock]: a blocking rule exists or prompt mode is on. */
-    fun hasActiveRules(): Boolean = promptEnabled || rulesCache.values.any { it.isEnabled }
+    /** True when the engine must consult [shouldBlock]: a blocking rule, prompt mode or default-deny is on. */
+    fun hasActiveRules(): Boolean = defaultDeny || promptEnabled || rulesCache.values.any { it.isEnabled }
+
+    /** True when an app asks to be isolated from local/private networks. */
+    fun shouldBlockLan(packageName: String): Boolean {
+        val rule = rulesCache[packageName] ?: return false
+        return rule.isEnabled && rule.blockLan
+    }
+
+    fun isDefaultDenyEnabled(): Boolean = defaultDeny
 
     fun decisionFor(packageName: String): FirewallDecision {
         val rule = rulesCache[packageName] ?: return FirewallDecision.UNDECIDED
@@ -69,8 +78,9 @@ class FirewallManager(
         return true
     }
 
-    // Undecided apps are held back until the user answers the prompt.
+    // Undecided apps are held back in default-deny mode or until the user answers the prompt.
     private fun shouldBlockUndecided(packageName: String): Boolean {
+        if (defaultDeny) return true
         if (!promptEnabled) return false
         return promptManager?.onUndecidedRequest(packageName) ?: false
     }
@@ -105,7 +115,7 @@ class FirewallManager(
 
             return when {
                 isWifi -> rule.blockWifi
-                isCellular -> rule.blockMobileData
+                isCellular -> if (rule.blockRoaming) isDeviceRoaming() else rule.blockMobileData
                 else -> rule.blockWifi || rule.blockMobileData // Other transports: block if either is set
             }
         }
@@ -117,6 +127,11 @@ class FirewallManager(
             else -> rule.blockWifi || rule.blockMobileData
         }
     }
+
+    private fun isDeviceRoaming(): Boolean = runCatching {
+        val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as? android.telephony.TelephonyManager
+        tm?.isNetworkRoaming == true
+    }.getOrDefault(false)
 
     private fun isWithinSchedule(rule: FirewallRule): Boolean {
         val now = Calendar.getInstance()
@@ -132,7 +147,9 @@ class FirewallManager(
             promptManager: FirewallPromptManager? = defaultPromptManager()
         ): FirewallManager {
             val promptEnabled = runCatching { appPrefs.firewallPromptEnabled.first() }.getOrDefault(false)
-            return FirewallManager(context, firewallRuleDao, promptEnabled, promptManager).also { it.loadRules() }
+            val defaultDeny = runCatching { appPrefs.firewallDefaultDeny.first() }.getOrDefault(false)
+            return FirewallManager(context, firewallRuleDao, promptEnabled, promptManager, defaultDeny)
+                .also { it.loadRules() }
         }
 
         // Null when Koin is not started (e.g. unit tests); prompt mode then degrades to allow.

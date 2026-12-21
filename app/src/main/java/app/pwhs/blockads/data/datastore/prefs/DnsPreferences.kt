@@ -24,6 +24,7 @@ class DnsPreferences(private val dataStore: DataStore<Preferences>) {
         val KEY_BLOCK_DOH_BYPASS = booleanPreferencesKey("block_doh_bypass")
         val KEY_BLOCK_WEBRTC_LEAK = booleanPreferencesKey("block_webrtc_leak")
         val KEY_ODOH_RELAY_URL = stringPreferencesKey("odoh_relay_url")
+        val KEY_RESOLVE_VIA_RELAY = booleanPreferencesKey("resolve_via_relay")
 
         const val DNS_RESPONSE_NXDOMAIN = "nxdomain"
         const val DNS_RESPONSE_REFUSED = "refused"
@@ -46,6 +47,7 @@ class DnsPreferences(private val dataStore: DataStore<Preferences>) {
             prefs.remove(KEY_BLOCK_DOH_BYPASS)
             prefs.remove(KEY_BLOCK_WEBRTC_LEAK)
             prefs.remove(KEY_ODOH_RELAY_URL)
+            prefs.remove(KEY_RESOLVE_VIA_RELAY)
         }
     }
 
@@ -72,6 +74,14 @@ class DnsPreferences(private val dataStore: DataStore<Preferences>) {
 
     val odohRelayUrl: Flow<String> = dataStore.data.map { prefs ->
         prefs[KEY_ODOH_RELAY_URL] ?: DEFAULT_ODOH_RELAY_URL
+    }
+
+    val resolveViaRelay: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[KEY_RESOLVE_VIA_RELAY] ?: false
+    }
+
+    suspend fun setResolveViaRelay(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[KEY_RESOLVE_VIA_RELAY] = enabled }
     }
 
     val dnsProviderId: Flow<String?> = dataStore.data.map { prefs ->

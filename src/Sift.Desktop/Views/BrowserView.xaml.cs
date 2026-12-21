@@ -160,6 +160,9 @@ public partial class BrowserView : UserControl
             try
             {
                 e.Request.Headers.SetHeader("Accept-Language", BrowserIdentityGuard.AcceptLanguage);
+                e.Request.Headers.SetHeader("sec-ch-ua", BrowserIdentityGuard.SecChUa);
+                e.Request.Headers.SetHeader("sec-ch-ua-mobile", BrowserIdentityGuard.SecChUaMobile);
+                e.Request.Headers.SetHeader("sec-ch-ua-platform", BrowserIdentityGuard.SecChUaPlatform);
                 e.Request.Headers.RemoveHeader("Referer");
             }
             catch (Exception)

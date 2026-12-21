@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	odoh "github.com/cloudflare/odoh-go"
@@ -63,7 +64,8 @@ func (r *Resolver) queryODoH(rawQuery []byte, targetURL, relayURL string) ([]byt
 	if targetURL == "" {
 		return nil, fmt.Errorf("ODoH target URL not configured")
 	}
-	if relayURL == "" {
+	relays := splitRelays(relayURL)
+	if len(relays) == 0 {
 		return nil, fmt.Errorf("ODoH relay URL not configured")
 	}
 
@@ -72,17 +74,36 @@ func (r *Resolver) queryODoH(rawQuery []byte, targetURL, relayURL string) ([]byt
 		return nil, fmt.Errorf("ODoH config: %w", err)
 	}
 
-	ans, err := r.executeODoHQuery(rawQuery, targetURL, relayURL, config)
-	if err != nil && strings.Contains(err.Error(), "401") {
-		// Key might have rotated, invalidate cache and retry once
-		r.odohCache.invalidate()
-		freshConfig, fetchErr := r.getOrFetchODoHConfig(targetURL)
-		if fetchErr == nil {
-			return r.executeODoHQuery(rawQuery, targetURL, relayURL, freshConfig)
+	start := int(atomic.AddUint64(&r.odohRelayCursor, 1) % uint64(len(relays)))
+	var lastErr error
+	for i := 0; i < len(relays); i++ {
+		relay := relays[(start+i)%len(relays)]
+		ans, qerr := r.executeODoHQuery(rawQuery, targetURL, relay, config)
+		if qerr != nil && strings.Contains(qerr.Error(), "401") {
+			// Key might have rotated, invalidate cache and retry once
+			r.odohCache.invalidate()
+			if freshConfig, fetchErr := r.getOrFetchODoHConfig(targetURL); fetchErr == nil {
+				ans, qerr = r.executeODoHQuery(rawQuery, targetURL, relay, freshConfig)
+			}
+		}
+		if qerr == nil {
+			return ans, nil
+		}
+		lastErr = qerr
+	}
+	return nil, lastErr
+}
+
+// splitRelays splits a comma-separated relay list and removes empty entries.
+func splitRelays(raw string) []string {
+	parts := strings.Split(raw, ",")
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if trimmed := strings.TrimSpace(p); trimmed != "" {
+			out = append(out, trimmed)
 		}
 	}
-
-	return ans, err
+	return out
 }
 
 func (r *Resolver) getOrFetchODoHConfig(targetURL string) (odoh.ObliviousDoHConfigContents, error) {

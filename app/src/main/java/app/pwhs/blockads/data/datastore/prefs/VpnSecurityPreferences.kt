@@ -33,6 +33,11 @@ class VpnSecurityPreferences(private val dataStore: DataStore<Preferences>) {
         val KEY_LOG_RETENTION_DAYS = intPreferencesKey("log_retention_days")
         val KEY_FIREWALL_ENABLED = booleanPreferencesKey("firewall_enabled")
         val KEY_FIREWALL_PROMPT_ENABLED = booleanPreferencesKey("firewall_prompt_enabled")
+        val KEY_FIREWALL_DEFAULT_DENY = booleanPreferencesKey("firewall_default_deny")
+        val KEY_BLOCK_LOCAL_DISCOVERY = booleanPreferencesKey("block_local_discovery")
+        val KEY_MINIMAL_NOTIFICATION = booleanPreferencesKey("minimal_notification")
+        val KEY_AUTO_PROFILES_ENABLED = booleanPreferencesKey("auto_profiles_enabled")
+        val KEY_AUTO_PROFILE_RULES = stringPreferencesKey("auto_profile_rules")
         val KEY_HTTPS_FILTERING_ENABLED = booleanPreferencesKey("https_filtering_enabled")
         val KEY_FILTER_HTTP3 = booleanPreferencesKey("filter_http3")
         val KEY_FILTER_EXEMPT_APPS = stringSetPreferencesKey("filter_exempt_apps")
@@ -77,6 +82,11 @@ class VpnSecurityPreferences(private val dataStore: DataStore<Preferences>) {
             prefs.remove(KEY_RECORD_DNS_LOGS)
             prefs.remove(KEY_FIREWALL_ENABLED)
             prefs.remove(KEY_FIREWALL_PROMPT_ENABLED)
+            prefs.remove(KEY_FIREWALL_DEFAULT_DENY)
+            prefs.remove(KEY_BLOCK_LOCAL_DISCOVERY)
+            prefs.remove(KEY_MINIMAL_NOTIFICATION)
+            prefs.remove(KEY_AUTO_PROFILES_ENABLED)
+            prefs.remove(KEY_AUTO_PROFILE_RULES)
             prefs.remove(KEY_HTTPS_FILTERING_ENABLED)
             prefs.remove(KEY_FILTER_HTTP3)
             prefs.remove(KEY_FILTER_EXEMPT_APPS)
@@ -177,6 +187,33 @@ class VpnSecurityPreferences(private val dataStore: DataStore<Preferences>) {
 
     val firewallPromptEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
         prefs[KEY_FIREWALL_PROMPT_ENABLED] ?: false
+    }
+
+    val firewallDefaultDeny: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[KEY_FIREWALL_DEFAULT_DENY] ?: false
+    }
+
+    val blockLocalDiscovery: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[KEY_BLOCK_LOCAL_DISCOVERY] ?: false
+    }
+
+    suspend fun setBlockLocalDiscovery(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[KEY_BLOCK_LOCAL_DISCOVERY] = enabled }
+    }
+
+    suspend fun getBlockLocalDiscoverySnapshot(): Boolean =
+        dataStore.data.first()[KEY_BLOCK_LOCAL_DISCOVERY] ?: false
+
+    val minimalNotification: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[KEY_MINIMAL_NOTIFICATION] ?: false
+    }
+
+    val autoProfilesEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[KEY_AUTO_PROFILES_ENABLED] ?: false
+    }
+
+    val autoProfileRules: Flow<String> = dataStore.data.map { prefs ->
+        prefs[KEY_AUTO_PROFILE_RULES] ?: "[]"
     }
 
     val httpsFilteringEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
@@ -315,6 +352,31 @@ class VpnSecurityPreferences(private val dataStore: DataStore<Preferences>) {
     suspend fun setFirewallPromptEnabled(enabled: Boolean) {
         dataStore.edit { prefs -> prefs[KEY_FIREWALL_PROMPT_ENABLED] = enabled }
     }
+
+    suspend fun setFirewallDefaultDeny(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[KEY_FIREWALL_DEFAULT_DENY] = enabled }
+    }
+
+    suspend fun setMinimalNotification(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[KEY_MINIMAL_NOTIFICATION] = enabled }
+    }
+
+    suspend fun setAutoProfilesEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[KEY_AUTO_PROFILES_ENABLED] = enabled }
+    }
+
+    suspend fun getAutoProfilesEnabledSnapshot(): Boolean =
+        dataStore.data.first()[KEY_AUTO_PROFILES_ENABLED] ?: false
+
+    suspend fun setAutoProfileRules(json: String) {
+        dataStore.edit { prefs -> prefs[KEY_AUTO_PROFILE_RULES] = json }
+    }
+
+    suspend fun getAutoProfileRulesSnapshot(): String =
+        dataStore.data.first()[KEY_AUTO_PROFILE_RULES] ?: "[]"
+
+    suspend fun getMinimalNotificationSnapshot(): Boolean =
+        dataStore.data.first()[KEY_MINIMAL_NOTIFICATION] ?: false
 
     suspend fun setHttpsFilteringEnabled(enabled: Boolean) {
         dataStore.edit { prefs -> prefs[KEY_HTTPS_FILTERING_ENABLED] = enabled }

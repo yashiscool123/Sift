@@ -129,6 +129,9 @@ class SettingsViewModel(
     val homeTipsEnabled: StateFlow<Boolean> = appPrefs.homeTipsEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
+    val minimalNotification: StateFlow<Boolean> = appPrefs.minimalNotification
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
     val logRetentionDays: StateFlow<Int> = appPrefs.logRetentionDays
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
@@ -349,6 +352,12 @@ class SettingsViewModel(
         }
     }
 
+    fun setMinimalNotification(enabled: Boolean) {
+        viewModelScope.launch {
+            appPrefs.setMinimalNotification(enabled)
+        }
+    }
+
     fun setMilestoneNotificationsEnabled(enabled: Boolean) {
         viewModelScope.launch {
             appPrefs.setMilestoneNotificationsEnabled(enabled)
@@ -481,6 +490,7 @@ class SettingsViewModel(
             is SettingsUiIntent.SetLiteMode -> setLiteMode(intent.enabled)
             is SettingsUiIntent.SetYoutubeRestrictedMode -> setYoutubeRestrictedMode(intent.enabled)
             is SettingsUiIntent.SetDailySummaryEnabled -> setDailySummaryEnabled(intent.enabled)
+            is SettingsUiIntent.SetMinimalNotification -> setMinimalNotification(intent.enabled)
             is SettingsUiIntent.SetMilestoneNotificationsEnabled -> setMilestoneNotificationsEnabled(intent.enabled)
             is SettingsUiIntent.SetHomeTipsEnabled -> setHomeTipsEnabled(intent.enabled)
             SettingsUiIntent.ClearLogs -> clearLogs()

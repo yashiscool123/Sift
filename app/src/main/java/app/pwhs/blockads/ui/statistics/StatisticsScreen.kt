@@ -222,6 +222,61 @@ fun StatisticsScreen(
                 }
             }
 
+            // Bandwidth & battery estimate (heuristic, based on blocked requests today)
+            val dataSavedMb = todayBlocked * 75L / 1024L
+            val batterySavedMah = todayBlocked * 0.05
+            Spacer(modifier = Modifier.height(12.dp))
+            Card(
+                modifier = (Modifier.fillMaxWidth()).milkyGlass(RoundedCornerShape(16.dp)),
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    Text(
+                        text = stringResource(R.string.stats_insights),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = TextSecondary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.stats_estimated_data_saved),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
+                            Text(
+                                text = stringResource(R.string.stats_data_saved_value, dataSavedMb),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.stats_estimated_battery_saved),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.stats_battery_saved_value,
+                                    String.format(Locale.US, "%.1f", batterySavedMah)
+                                ),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(R.string.stats_estimate_disclaimer),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
+                    )
+                }
+            }
+
             // Charts section
             Spacer(modifier = Modifier.height(20.dp))
 

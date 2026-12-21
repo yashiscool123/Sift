@@ -39,6 +39,7 @@ import app.pwhs.blockads.R
 import app.pwhs.blockads.ui.component.rememberIsExpandedLayout
 import app.pwhs.blockads.ui.proxyvpn.component.PreferredIpTypeCard
 import app.pwhs.blockads.ui.proxyvpn.component.SplitDnsCard
+import app.pwhs.blockads.ui.vpnsettings.component.WgScopedAppsCard
 import app.pwhs.blockads.ui.settings.component.SectionHeader
 import app.pwhs.blockads.ui.wireguard.component.SettingToggleCard
 import org.koin.androidx.compose.koinViewModel
@@ -115,6 +116,10 @@ fun VpnSettingsContent(
                 value = uiState.splitDnsZones,
                 onValueChange = { onIntent(VpnSettingsUiIntent.SetSplitDnsZones(it)) }
             )
+            WgScopedAppsCard(
+                selectedPackages = uiState.wgScopedApps,
+                onPackagesChange = { onIntent(VpnSettingsUiIntent.SetWgScopedApps(it)) }
+            )
         }
 
         val securitySection: @Composable () -> Unit = {
@@ -125,6 +130,13 @@ fun VpnSettingsContent(
                 description = stringResource(R.string.dns_block_webrtc_leak_desc),
                 checked = uiState.blockWebRtcLeak,
                 onCheckedChange = { onIntent(VpnSettingsUiIntent.SetBlockWebRtcLeak(it)) }
+            )
+            SettingToggleCard(
+                icon = Icons.Filled.Lan,
+                title = stringResource(R.string.vpn_block_local_discovery_title),
+                description = stringResource(R.string.vpn_block_local_discovery_desc),
+                checked = uiState.blockLocalDiscovery,
+                onCheckedChange = { onIntent(VpnSettingsUiIntent.SetBlockLocalDiscovery(it)) }
             )
             SettingToggleCard(
                 icon = Icons.Filled.Lock,

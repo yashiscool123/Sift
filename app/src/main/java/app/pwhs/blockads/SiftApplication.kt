@@ -28,6 +28,7 @@ class SiftApplication : Application() {
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private var trustedNetworkManager: app.pwhs.blockads.service.TrustedNetworkManager? = null
+    private var autoProfileManager: app.pwhs.blockads.service.AutoProfileManager? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -94,6 +95,15 @@ class SiftApplication : Application() {
         trustedNetworkManager = app.pwhs.blockads.service.TrustedNetworkManager(this, appPreferences).also {
             it.start()
         }
+
+        // Context-aware auto-profiles: network changes apply routing/filter profiles.
+        autoProfileManager = app.pwhs.blockads.service.AutoProfileManager(this, appPreferences) {
+            runCatching {
+                org.koin.core.context.GlobalContext.getOrNull()
+                    ?.getOrNull<app.pwhs.blockads.data.repository.PlatformRepository>()
+                    ?.requestRestart()
+            }
+        }.also { it.start() }
     }
 
     @Suppress("DEPRECATION")
@@ -115,6 +125,7 @@ class SiftApplication : Application() {
 
     override fun onTerminate() {
         trustedNetworkManager?.stop()
+        autoProfileManager?.stop()
         super.onTerminate()
     }
 }

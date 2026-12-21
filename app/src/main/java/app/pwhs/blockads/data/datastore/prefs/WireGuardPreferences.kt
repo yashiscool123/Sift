@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import app.pwhs.blockads.data.entities.WireGuardConfig
 import app.pwhs.blockads.data.entities.WireGuardProfile
 import app.pwhs.blockads.data.entities.WireGuardProfileList
@@ -23,6 +24,7 @@ class WireGuardPreferences(private val dataStore: DataStore<Preferences>) {
         val KEY_WG_ACTIVE_PROFILE_ID = stringPreferencesKey("wg_active_profile_id")
         val KEY_EXCLUDE_LAN = booleanPreferencesKey("exclude_lan")
         val KEY_ALLOW_APP_BYPASS = booleanPreferencesKey("allow_app_bypass")
+        val KEY_WG_SCOPED_APPS = stringSetPreferencesKey("wg_scoped_apps")
 
         const val ROUTING_MODE_DIRECT = "direct"
         const val ROUTING_MODE_WIREGUARD = "wireguard"
@@ -34,6 +36,7 @@ class WireGuardPreferences(private val dataStore: DataStore<Preferences>) {
             prefs.remove(KEY_ROUTING_MODE)
             prefs.remove(KEY_EXCLUDE_LAN)
             prefs.remove(KEY_ALLOW_APP_BYPASS)
+            prefs.remove(KEY_WG_SCOPED_APPS)
         }
     }
 
@@ -55,6 +58,16 @@ class WireGuardPreferences(private val dataStore: DataStore<Preferences>) {
 
     val allowAppBypass: Flow<Boolean> = dataStore.data.map { prefs ->
         prefs[KEY_ALLOW_APP_BYPASS] ?: false
+    }
+
+    val wgScopedApps: Flow<Set<String>> = dataStore.data.map { prefs ->
+        prefs[KEY_WG_SCOPED_APPS] ?: emptySet()
+    }
+
+    suspend fun getWgScopedAppsSnapshot(): Set<String> = wgScopedApps.first()
+
+    suspend fun setWgScopedApps(packages: Set<String>) {
+        dataStore.edit { prefs -> prefs[KEY_WG_SCOPED_APPS] = packages }
     }
 
     private fun readProfilesFromPrefs(prefs: Preferences): List<WireGuardProfile> {

@@ -75,6 +75,10 @@ type Resolver struct {
 	quicMu     sync.Mutex
 	quicConn   *quic.Conn
 	quicServer string
+
+	// Local response cache and ODoH relay rotation
+	cache           dnsResponseCache
+	odohRelayCursor uint64
 }
 
 const (
@@ -188,6 +192,11 @@ func (r *Resolver) SetODoHRelay(relayURL string) {
 	r.odohRelayURL = relayURL
 }
 
+// ClearCache drops all locally cached DNS responses.
+func (r *Resolver) ClearCache() {
+	r.cache.clear()
+}
+
 // SetProxyDialer sets an optional callback used to route upstream DNS TCP
 // connections through an active outbound proxy.
 func (r *Resolver) SetProxyDialer(fn ProxyDialFunc) {
@@ -286,7 +295,14 @@ func (r *Resolver) queryPlainUnprotected(rawQuery []byte, server string) ([]byte
 }
 
 // Resolve sends a raw DNS query to the configured upstream server.
+// Query identity masking, response restoration and local caching are applied
+// here so every transport benefits from them.
 func (r *Resolver) Resolve(rawQuery []byte) ([]byte, error) {
+	key := cacheKey(rawQuery)
+	if cached, ok := r.cache.get(key); ok {
+		return cached, nil
+	}
+	masked, mask, _ := prepareQuery(rawQuery)
 	r.mu.RLock()
 	protocol := r.protocol
 	primary := r.primaryServer
@@ -309,16 +325,16 @@ func (r *Resolver) Resolve(rawQuery []byte) ([]byte, error) {
 		}
 	}
 
-	resp, err := r.query(rawQuery, protocol, primary, dohURL)
-	if err == nil {
-		return resp, nil
+	resp, err := r.query(masked, protocol, primary, dohURL)
+	if err != nil && fallback != "" && fallback != "none" && fallback != primary {
+		resp, err = r.query(masked, ProtocolPlain, fallback, "")
 	}
-
-	if fallback != "" && fallback != "none" && fallback != primary {
-		return r.query(rawQuery, ProtocolPlain, fallback, "")
+	if err != nil {
+		return nil, err
 	}
-
-	return nil, err
+	resp = restoreResponse(resp, mask)
+	r.cache.put(key, resp, responseTTL(resp))
+	return resp, nil
 }
 
 // query executes a DNS query using the specified protocol.

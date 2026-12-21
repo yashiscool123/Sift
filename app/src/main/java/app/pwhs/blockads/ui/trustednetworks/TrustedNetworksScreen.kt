@@ -56,6 +56,7 @@ import app.pwhs.blockads.R
 import app.pwhs.blockads.ui.settings.component.SectionHeader
 import app.pwhs.blockads.ui.settings.component.SettingIconBadge
 import app.pwhs.blockads.ui.settings.component.SettingsCard
+import app.pwhs.blockads.ui.trustednetworks.component.AutoProfileSection
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,6 +72,8 @@ fun TrustedNetworksScreen(
     val useSystemDns by viewModel.useSystemDnsOnTrustedEnabled.collectAsStateWithLifecycle()
     val currentSsid by viewModel.currentSsid.collectAsStateWithLifecycle()
     val currentBssid by viewModel.currentBssid.collectAsStateWithLifecycle()
+    val autoProfilesEnabled by viewModel.autoProfilesEnabled.collectAsStateWithLifecycle()
+    val autoProfiles by viewModel.autoProfiles.collectAsStateWithLifecycle()
     var showManualDialog by remember { mutableStateOf(false) }
     var manualSsidInput by remember { mutableStateOf("") }
 
@@ -184,6 +187,18 @@ fun TrustedNetworksScreen(
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            AutoProfileSection(
+                enabled = autoProfilesEnabled,
+                rules = autoProfiles,
+                providers = app.pwhs.blockads.data.entities.DnsProviders.ALL_PROVIDERS,
+                currentSsid = currentSsid,
+                onToggle = { viewModel.setAutoProfilesEnabled(it) },
+                onAddRule = { viewModel.addAutoProfile(it) },
+                onDeleteRule = { viewModel.removeAutoProfile(it) }
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 

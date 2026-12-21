@@ -40,6 +40,7 @@ import app.pwhs.blockads.ui.firewall.component.FirewallAppItem
 import app.pwhs.blockads.ui.firewall.component.FirewallConfigContent
 import app.pwhs.blockads.ui.firewall.component.FirewallConfigSheet
 import app.pwhs.blockads.ui.firewall.component.FirewallControlBar
+import app.pwhs.blockads.ui.firewall.component.FirewallDefaultDenyToggle
 import app.pwhs.blockads.ui.firewall.component.FirewallPromptToggle
 import app.pwhs.blockads.ui.firewall.component.FirewallSearchBar
 import app.pwhs.blockads.ui.firewall.component.FirewallTopBar
@@ -102,6 +103,11 @@ fun FirewallScreen(
                 FirewallPromptToggle(
                     enabled = uiState.isPromptEnabled,
                     onToggle = { viewModel.processIntent(FirewallUiIntent.SetPromptEnabled(it)) }
+                )
+
+                FirewallDefaultDenyToggle(
+                    enabled = uiState.isDefaultDenyEnabled,
+                    onToggle = { viewModel.processIntent(FirewallUiIntent.SetDefaultDenyEnabled(it)) }
                 )
 
                 AnimatedVisibility(visible = pendingPromptCount > 0) {

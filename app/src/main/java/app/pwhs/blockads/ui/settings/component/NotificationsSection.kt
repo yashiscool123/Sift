@@ -19,9 +19,11 @@ fun NotificationsSection(
     dailySummaryEnabled: Boolean,
     milestoneNotificationsEnabled: Boolean,
     homeTipsEnabled: Boolean,
+    minimalNotificationEnabled: Boolean,
     onSetDailySummaryEnabled: (Boolean) -> Unit,
     onSetMilestoneNotificationsEnabled: (Boolean) -> Unit,
     onSetHomeTipsEnabled: (Boolean) -> Unit,
+    onSetMinimalNotificationEnabled: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val dividerColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.08f)
@@ -65,6 +67,18 @@ fun NotificationsSection(
                     subtitle = stringResource(R.string.settings_home_tips_desc),
                     isChecked = homeTipsEnabled,
                     onCheckedChange = onSetHomeTipsEnabled
+                )
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    color = dividerColor
+                )
+                SettingsToggleItem(
+                    iconPainter = painterResource(R.drawable.ic_settings_notification_bell),
+                    iconTint = Color(0xFF8B5CF6),
+                    title = stringResource(R.string.settings_minimal_notification),
+                    subtitle = stringResource(R.string.settings_minimal_notification_desc),
+                    isChecked = minimalNotificationEnabled,
+                    onCheckedChange = onSetMinimalNotificationEnabled
                 )
             }
         }

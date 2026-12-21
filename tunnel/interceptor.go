@@ -103,6 +103,11 @@ func (i *DnsInterceptor) Run(tunFile *os.File) {
 				}
 			}
 		} else {
+			// Local network discovery (mDNS/LLMNR/NetBIOS/SSDP) is dropped when
+			// enabled so the device name is not broadcast on the local link.
+			if i.engine != nil && i.engine.blockLocalDiscovery.Load() && isLocalDiscoveryPacket(buf, n) {
+				continue
+			}
 			// Non-DNS path: inspect for rejected targets (0.0.0.0, DoT, DoH)
 			// before routing to outbound adapter (e.g. WireGuard).
 			blockDoH := false

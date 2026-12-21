@@ -285,6 +285,8 @@
     <string name="dns_block_webrtc_leak_title">Block WebRTC IP Leak</string>
     <string name="dns_block_webrtc_leak_desc">Prevent websites and browsers from discovering your real IP and local network addresses via WebRTC STUN</string>
     <string name="dns_block_webrtc_leak_notice">Note: Blocking WebRTC STUN prevents IP leaks on leak-test and tracking sites, but may affect browser-based real-time video/voice calls (e.g. web Discord, Google Meet).</string>
+    <string name="vpn_block_local_discovery_title" tools:ignore="MissingTranslation">Block local discovery (mDNS/LLMNR)</string>
+    <string name="vpn_block_local_discovery_desc" tools:ignore="MissingTranslation">Drop mDNS, LLMNR, NetBIOS and SSDP discovery traffic so your device name is not broadcast on the local network. This breaks Chromecast and local device discovery.</string>
 
     <!-- DNS Screen Refactor & ODoH Preparation -->
     <string name="dns_tab_builtin">Built-in</string>

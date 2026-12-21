@@ -78,6 +78,7 @@ type Engine struct
 	method Engine.GetStats() string
 	method Engine.GetTailscaleState() string
 	method Engine.GetTailscaleStatus() string
+	method Engine.IsBlockLocalDiscovery() bool
 	method Engine.IsBlockWebRTC() bool
 	method Engine.IsConnLogEnabled() bool
 	method Engine.IsDoHBlockingEnabled() bool
@@ -99,6 +100,7 @@ type Engine struct
 	method Engine.SetAppDomainChecker(checker AppDomainChecker)
 	method Engine.SetAppResolver(resolver AppResolver)
 	method Engine.SetAppUidResolver(resolver AppUidResolver)
+	method Engine.SetBlockLocalDiscovery(enabled bool)
 	method Engine.SetBlockResponseType(responseType string)
 	method Engine.SetBlockWebRTC(enabled bool)
 	method Engine.SetConnLogEnabled(enabled bool)

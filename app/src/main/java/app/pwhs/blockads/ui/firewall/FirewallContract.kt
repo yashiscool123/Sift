@@ -17,6 +17,7 @@ enum class FirewallTab {
 data class FirewallUiState(
     val isFirewallEnabled: Boolean = false,
     val isPromptEnabled: Boolean = false,
+    val isDefaultDenyEnabled: Boolean = false,
     val isLoading: Boolean = true,
     val searchQuery: String = "",
     val filterType: FirewallFilterType = FirewallFilterType.ALL,
@@ -53,6 +54,7 @@ data class FirewallUiState(
 sealed interface FirewallUiIntent {
     data class SetFirewallEnabled(val enabled: Boolean) : FirewallUiIntent
     data class SetPromptEnabled(val enabled: Boolean) : FirewallUiIntent
+    data class SetDefaultDenyEnabled(val enabled: Boolean) : FirewallUiIntent
     data class UpdateSearchQuery(val query: String) : FirewallUiIntent
     data class SelectFilterType(val filterType: FirewallFilterType) : FirewallUiIntent
     data class SelectTab(val tab: FirewallTab) : FirewallUiIntent

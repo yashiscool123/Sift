@@ -58,7 +58,8 @@ class DnsProviderViewModel(
         _selectedCategory,
         _showCustomSheet,
         _showFallbackSheet,
-        _benchmarkState
+        _benchmarkState,
+        appPrefs.resolveViaRelay
     ) { args: Array<Any?> ->
         val providerId = args[0] as String?
         val upstream = args[1] as String
@@ -73,6 +74,7 @@ class DnsProviderViewModel(
         val showCustom = args[10] as Boolean
         val showFallback = args[11] as Boolean
         val bench = args[12] as BenchmarkUiState
+        val relayRotation = args[13] as Boolean
 
         val isCustom = providerId == AppPreferences.CUSTOM_DNS_PROVIDER_ID ||
                 (providerId == null && DnsProviders.getByIp(upstream) == null)
@@ -111,6 +113,7 @@ class DnsProviderViewModel(
             isCustomDns = isCustom,
             blockDohBypass = dohBypass,
             blockWebRtcLeak = webRtcLeak,
+            resolveViaRelay = relayRotation,
             showCustomSheet = showCustom,
             showFallbackSheet = showFallback,
             pingResults = bench.pingResults,
@@ -145,6 +148,7 @@ class DnsProviderViewModel(
             is DnsProviderUiIntent.SaveFallbackDns -> saveFallbackDns(intent.fallbackIp)
             is DnsProviderUiIntent.ToggleBlockDohBypass -> toggleBlockDohBypass(intent.enabled)
             is DnsProviderUiIntent.ToggleBlockWebRtcLeak -> toggleBlockWebRtcLeak(intent.enabled)
+            is DnsProviderUiIntent.ToggleResolveViaRelay -> toggleResolveViaRelay(intent.enabled)
         }
     }
 
@@ -404,6 +408,12 @@ class DnsProviderViewModel(
     private fun toggleBlockWebRtcLeak(enabled: Boolean) {
         viewModelScope.launch {
             appPrefs.setBlockWebRtcLeak(enabled)
+        }
+    }
+
+    private fun toggleResolveViaRelay(enabled: Boolean) {
+        viewModelScope.launch {
+            appPrefs.setResolveViaRelay(enabled)
         }
     }
 

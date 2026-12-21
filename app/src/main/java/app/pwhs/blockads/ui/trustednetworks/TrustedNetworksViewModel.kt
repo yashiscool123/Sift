@@ -3,6 +3,8 @@ package app.pwhs.blockads.ui.trustednetworks
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.pwhs.blockads.data.repository.PlatformRepository
+import app.pwhs.blockads.service.AutoProfileRule
+import app.pwhs.blockads.service.AutoProfileStore
 import app.pwhs.blockads.service.TrustedNetworkManager
 import app.pwhs.blockads.data.datastore.AppPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -10,6 +12,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -26,6 +29,13 @@ class TrustedNetworksViewModel(
 
     val useSystemDnsOnTrustedEnabled: StateFlow<Boolean> = appPrefs.useSystemDnsOnTrustedEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    val autoProfilesEnabled: StateFlow<Boolean> = appPrefs.autoProfilesEnabled
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    val autoProfiles: StateFlow<List<AutoProfileRule>> = appPrefs.autoProfileRules
+        .map { AutoProfileStore.parse(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     /** Current connected SSID and optional BSSID, or null if not on Wi-Fi / no location permission. */
     private val _currentSsid = MutableStateFlow<String?>(null)
@@ -84,6 +94,24 @@ class TrustedNetworksViewModel(
             if (enabled) {
                 appPrefs.setPauseOnTrustedEnabled(false)
             }
+        }
+    }
+
+    fun setAutoProfilesEnabled(enabled: Boolean) {
+        viewModelScope.launch { appPrefs.setAutoProfilesEnabled(enabled) }
+    }
+
+    fun addAutoProfile(rule: AutoProfileRule) {
+        viewModelScope.launch {
+            val current = AutoProfileStore.parse(appPrefs.getAutoProfileRulesSnapshot())
+            appPrefs.setAutoProfileRules(AutoProfileStore.serialize(current + rule))
+        }
+    }
+
+    fun removeAutoProfile(id: String) {
+        viewModelScope.launch {
+            val current = AutoProfileStore.parse(appPrefs.getAutoProfileRulesSnapshot())
+            appPrefs.setAutoProfileRules(AutoProfileStore.serialize(current.filterNot { it.id == id }))
         }
     }
 

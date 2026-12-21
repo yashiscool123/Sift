@@ -157,6 +157,18 @@ class AppPreferences internal constructor(
     val logRetentionDays: Flow<Int> get() = vpnSecurity.logRetentionDays
     val firewallEnabled: Flow<Boolean> get() = vpnSecurity.firewallEnabled
     val firewallPromptEnabled: Flow<Boolean> get() = vpnSecurity.firewallPromptEnabled
+    val firewallDefaultDeny: Flow<Boolean> get() = vpnSecurity.firewallDefaultDeny
+    val minimalNotification: Flow<Boolean> get() = vpnSecurity.minimalNotification
+    val autoProfilesEnabled: Flow<Boolean> get() = vpnSecurity.autoProfilesEnabled
+    val autoProfileRules: Flow<String> get() = vpnSecurity.autoProfileRules
+
+    suspend fun setFirewallDefaultDeny(enabled: Boolean) = vpnSecurity.setFirewallDefaultDeny(enabled)
+    suspend fun setMinimalNotification(enabled: Boolean) = vpnSecurity.setMinimalNotification(enabled)
+    suspend fun getMinimalNotificationSnapshot(): Boolean = vpnSecurity.getMinimalNotificationSnapshot()
+    suspend fun setAutoProfilesEnabled(enabled: Boolean) = vpnSecurity.setAutoProfilesEnabled(enabled)
+    suspend fun getAutoProfilesEnabledSnapshot(): Boolean = vpnSecurity.getAutoProfilesEnabledSnapshot()
+    suspend fun setAutoProfileRules(json: String) = vpnSecurity.setAutoProfileRules(json)
+    suspend fun getAutoProfileRulesSnapshot(): String = vpnSecurity.getAutoProfileRulesSnapshot()
     val crashReportingEnabled: Flow<Boolean> get() = vpnSecurity.crashReportingEnabled
     val diagnosticLoggingEnabled: Flow<Boolean> get() = vpnSecurity.diagnosticLoggingEnabled
     val hideFromRecents: Flow<Boolean> get() = vpnSecurity.hideFromRecents
@@ -210,6 +222,8 @@ class AppPreferences internal constructor(
     val splitDnsZones: Flow<String> get() = dns.splitDnsZones
     val blockDohBypass: Flow<Boolean> get() = dns.blockDohBypass
     val blockWebRtcLeak: Flow<Boolean> get() = dns.blockWebRtcLeak
+    val blockLocalDiscovery: Flow<Boolean> get() = vpnSecurity.blockLocalDiscovery
+    val resolveViaRelay: Flow<Boolean> get() = dns.resolveViaRelay
 
     // ── Appearance Flows ─────────────────────────────────────────────────
     val themeMode: Flow<String> get() = appearance.themeMode
@@ -252,6 +266,7 @@ class AppPreferences internal constructor(
     val wgActiveProfileId: Flow<String?> get() = wireguard.wgActiveProfileId
     val excludeLan: Flow<Boolean> get() = wireguard.excludeLan
     val allowAppBypass: Flow<Boolean> get() = wireguard.allowAppBypass
+    val wgScopedApps: Flow<Set<String>> get() = wireguard.wgScopedApps
 
     // ── Mutator & Snapshot Delegates ─────────────────────────────────────
     suspend fun setVpnEnabled(enabled: Boolean) {
@@ -324,6 +339,9 @@ class AppPreferences internal constructor(
     suspend fun setBlockDohBypass(enabled: Boolean) = dns.setBlockDohBypass(enabled)
     suspend fun getBlockDohBypassSnapshot(): Boolean = dns.getBlockDohBypassSnapshot()
     suspend fun setBlockWebRtcLeak(enabled: Boolean) = dns.setBlockWebRtcLeak(enabled)
+    suspend fun setBlockLocalDiscovery(enabled: Boolean) = vpnSecurity.setBlockLocalDiscovery(enabled)
+    suspend fun getBlockLocalDiscoverySnapshot(): Boolean = vpnSecurity.getBlockLocalDiscoverySnapshot()
+    suspend fun setResolveViaRelay(enabled: Boolean) = dns.setResolveViaRelay(enabled)
     suspend fun getBlockWebRtcLeakSnapshot(): Boolean = dns.getBlockWebRtcLeakSnapshot()
 
     suspend fun setThemeMode(mode: String) = appearance.setThemeMode(mode)
@@ -363,6 +381,8 @@ class AppPreferences internal constructor(
     suspend fun migrateLegacyWgConfigIfNeeded() = wireguard.migrateLegacyWgConfigIfNeeded()
     suspend fun setExcludeLan(enabled: Boolean) = wireguard.setExcludeLan(enabled)
     suspend fun setAllowAppBypass(enabled: Boolean) = wireguard.setAllowAppBypass(enabled)
+    suspend fun setWgScopedApps(packages: Set<String>) = wireguard.setWgScopedApps(packages)
+    suspend fun getWgScopedAppsSnapshot(): Set<String> = wireguard.getWgScopedAppsSnapshot()
 
     val lastSubscriptionUrl: Flow<String?> get() = shadowsocks.lastSubscriptionUrl
     val lastSubscriptionUpdated: Flow<Long?> get() = shadowsocks.lastSubscriptionUpdated

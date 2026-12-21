@@ -31,17 +31,25 @@ class VpnSettingsViewModel(
             combine(appPrefs.preferredIPType, appPrefs.excludeLan, appPrefs.allowAppBypass) { ipType, excludeLan, allowAppBypass ->
                 Triple(ipType, excludeLan, allowAppBypass)
             },
-            combine(appPrefs.splitDnsZones, appPrefs.blockWebRtcLeak, appPrefs.blockDohBypass) { splitDns, webRtc, dohBypass ->
-                Triple(splitDns, webRtc, dohBypass)
+            combine(
+                appPrefs.splitDnsZones,
+                appPrefs.blockWebRtcLeak,
+                appPrefs.blockLocalDiscovery,
+                appPrefs.blockDohBypass,
+                appPrefs.wgScopedApps
+            ) { splitDns, webRtc, localDiscovery, dohBypass, scopedApps ->
+                ScopedDnsState(splitDns, webRtc, localDiscovery, dohBypass, scopedApps)
             }
-        ) { (ipType, excludeLan, allowAppBypass), (splitDns, webRtc, dohBypass) ->
+        ) { (ipType, excludeLan, allowAppBypass), scoped ->
             VpnSettingsUiState(
                 preferredIPType = ipType,
                 excludeLan = excludeLan,
                 allowAppBypass = allowAppBypass,
-                splitDnsZones = splitDns,
-                blockWebRtcLeak = webRtc,
-                blockDohBypass = dohBypass
+                splitDnsZones = scoped.splitDns,
+                blockWebRtcLeak = scoped.webRtc,
+                blockLocalDiscovery = scoped.localDiscovery,
+                blockDohBypass = scoped.dohBypass,
+                wgScopedApps = scoped.scopedApps
             )
         }.onEach { state ->
             _uiState.value = state
@@ -68,12 +76,28 @@ class VpnSettingsViewModel(
                 is VpnSettingsUiIntent.SetBlockWebRtcLeak -> {
                     appPrefs.setBlockWebRtcLeak(intent.enabled)
                 }
+                is VpnSettingsUiIntent.SetBlockLocalDiscovery -> {
+                    appPrefs.setBlockLocalDiscovery(intent.enabled)
+                    requestVpnRestart()
+                }
                 is VpnSettingsUiIntent.SetBlockDohBypass -> {
                     appPrefs.setBlockDohBypass(intent.enabled)
+                }
+                is VpnSettingsUiIntent.SetWgScopedApps -> {
+                    appPrefs.setWgScopedApps(intent.packages)
+                    requestVpnRestart()
                 }
             }
         }
     }
+
+    private data class ScopedDnsState(
+        val splitDns: String,
+        val webRtc: Boolean,
+        val localDiscovery: Boolean,
+        val dohBypass: Boolean,
+        val scopedApps: Set<String>
+    )
 
     private fun requestVpnRestart() {
         platform.requestRestart()

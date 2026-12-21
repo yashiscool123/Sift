@@ -240,6 +240,11 @@ class AdBlockVpnService : VpnService() {
         connectionSupervisor.initializeNetworkMonitor()
 
         serviceScope.launch {
+            appPrefs.minimalNotification.collect { enabled ->
+                vpnNotificationManager.minimalNotificationMode = enabled
+            }
+        }
+        serviceScope.launch {
             appPrefs.recordDnsLogs.collect { enabled ->
                 isRecordDnsLogsEnabled = enabled
                 if (::goTunnelAdapter.isInitialized) goTunnelAdapter.setConnLogEnabled(enabled)
@@ -253,6 +258,11 @@ class AdBlockVpnService : VpnService() {
         serviceScope.launch {
             appPrefs.blockWebRtcLeak.collect { enabled ->
                 if (::goTunnelAdapter.isInitialized) goTunnelAdapter.setBlockWebRtc(enabled)
+            }
+        }
+        serviceScope.launch {
+            appPrefs.blockLocalDiscovery.collect { enabled ->
+                if (::goTunnelAdapter.isInitialized) goTunnelAdapter.setBlockLocalDiscovery(enabled)
             }
         }
         serviceScope.launch {

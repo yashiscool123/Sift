@@ -43,7 +43,37 @@ class IptablesCommandsTest {
         for (bin in listOf("iptables", "ip6tables")) {
             assertTrue(cmds.contains("$bin -t nat -X BLOCKADS_DNS 2>/dev/null"))
             assertTrue(cmds.contains("$bin -t filter -X BLOCKADS_DOT 2>/dev/null"))
+            assertTrue(cmds.contains("$bin -t filter -X BLOCKADS_DISCOVERY 2>/dev/null"))
         }
+    }
+
+    @Test
+    fun `local discovery blocking drops mDNS LLMNR NetBIOS and SSDP`() {
+        val v4 = IptablesManager.buildIpv4Commands(
+            uid = 10123,
+            blockDoT = false,
+            whitelistUids = emptyList(),
+            blockLocalDiscovery = true
+        )
+        for (port in listOf(5353, 5355, 137, 1900)) {
+            assertTrue(v4.contains("iptables -t filter -A BLOCKADS_DISCOVERY -p udp --dport $port -j DROP"))
+        }
+        assertTrue(v4.contains("iptables -t filter -A OUTPUT -j BLOCKADS_DISCOVERY"))
+
+        val v6 = IptablesManager.buildIpv6Commands(
+            uid = 10123,
+            blockDoT = false,
+            whitelistUids = emptyList(),
+            blockLocalDiscovery = true
+        )
+        assertTrue(v6.contains("ip6tables -t filter -A BLOCKADS_DISCOVERY -p udp --dport 5353 -j DROP"))
+        assertTrue(v6.contains("ip6tables -t filter -A OUTPUT -j BLOCKADS_DISCOVERY"))
+    }
+
+    @Test
+    fun `local discovery blocking is omitted when disabled`() {
+        val v4 = IptablesManager.buildIpv4Commands(10123, blockDoT = false, whitelistUids = emptyList())
+        assertTrue(v4.none { "BLOCKADS_DISCOVERY" in it })
     }
 
     @Ignore("which Private DNS mode to restore (saved value vs system default) needs a decision")

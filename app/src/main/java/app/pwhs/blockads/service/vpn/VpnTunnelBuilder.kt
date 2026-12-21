@@ -265,6 +265,19 @@ class VpnTunnelBuilder(
                 }
             }
 
+            // App-scoped WireGuard split tunnel: only the selected apps enter the tunnel.
+            val scopedApps = runBlocking { appPrefs.getWgScopedAppsSnapshot() } - allExcludedApps.toSet()
+            if (isWg && scopedApps.isNotEmpty()) {
+                for (appPackage in scopedApps) {
+                    try {
+                        builder.addAllowedApplication(appPackage)
+                        Timber.d("Allowed into WireGuard split tunnel: $appPackage")
+                    } catch (e: Exception) {
+                        Timber.w(e, "Could not scope $appPackage to WireGuard tunnel")
+                    }
+                }
+            }
+
             // A non-bypassable tunnel refuses an app's explicit bind to an underlying
             // network, which is what breaks wireless Android Auto. That is a filtering
             // hole, so it stays off until the user turns it on themselves.

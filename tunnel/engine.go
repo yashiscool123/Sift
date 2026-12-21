@@ -162,6 +162,11 @@ type Engine struct {
 	// TCP STUN/TURN flows are dropped to prevent WebRTC IP leak on websites.
 	blockWebRTC atomic.Bool
 
+	// blockLocalDiscovery: when true, local network discovery traffic (mDNS
+	// 5353/UDP, LLMNR 5355/UDP, NetBIOS 137/UDP and SSDP 1900/UDP) is dropped
+	// so the device name and identifiers are not broadcast on the local link.
+	blockLocalDiscovery atomic.Bool
+
 	// Stack-mode MITM state (Phase D). When both are non-nil, the stack
 	// uses the MITM TCP handler; otherwise the Phase C direct-dial
 	// passthrough handler is used.
@@ -436,6 +441,18 @@ func (e *Engine) SetBlockWebRTC(enabled bool) {
 
 // IsBlockWebRTC reports whether WebRTC leak protection is enabled.
 func (e *Engine) IsBlockWebRTC() bool { return e.blockWebRTC.Load() }
+
+// SetBlockLocalDiscovery toggles blocking of local network discovery traffic
+// (mDNS 5353/UDP, LLMNR 5355/UDP, NetBIOS 137/UDP and SSDP 1900/UDP). When
+// true, these flows are dropped so the device hostname and identifiers are not
+// announced on the local network by apps using those protocols.
+func (e *Engine) SetBlockLocalDiscovery(enabled bool) {
+	e.blockLocalDiscovery.Store(enabled)
+	logf("SetBlockLocalDiscovery: local discovery blocking = %t", enabled)
+}
+
+// IsBlockLocalDiscovery reports whether local-discovery blocking is enabled.
+func (e *Engine) IsBlockLocalDiscovery() bool { return e.blockLocalDiscovery.Load() }
 
 // SetDoHBlocklist parses newline-separated domains of known DoH endpoints
 // (e.g. from assets/blocklist_doh.txt). When client apps or browsers

@@ -118,6 +118,7 @@ class VpnEngineCoordinator(
                 null
             }
 
+            val configuredRelay = d11.await()
             StartupConfig(
                 upstreamDns = d1.await(),
                 fallbackDns = d2.await(),
@@ -130,9 +131,27 @@ class VpnEngineCoordinator(
                 firewallEnabled = firewallEnabled,
                 dnsProviderId = d10.await(),
                 firewallManager = fwManager,
-                odohRelayUrl = d11.await()
+                odohRelayUrl = selectRelay(configuredRelay)
             )
         }
+    }
+
+    private var relayRotationIndex = 0
+
+    /**
+     * When "Resolve via relay" is on, rotate the configured ODoH relay with a
+     * second public relay on each (re)connect so one upstream cannot build a
+     * long-term query history.
+     */
+    private suspend fun selectRelay(configured: String): String {
+        if (!appPrefs.resolveViaRelay.first()) return configured
+        val relays = (configured.split(",") + "https://odoh-relay.edgecompute.app/")
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+            .distinct()
+        if (relays.size <= 1) return configured
+        relayRotationIndex = (relayRotationIndex + 1) % relays.size
+        return relays[relayRotationIndex]
     }
 
     suspend fun configureEngine(goTunnelAdapter: GoTunnelAdapter, config: StartupConfig) {
@@ -182,7 +201,7 @@ class VpnEngineCoordinator(
         val onTrustedWithSystemDns = isTrustedNetworkWithSystemDns()
         val configuredFallback = appPrefs.fallbackDns.first()
         val dohUrl = appPrefs.dohUrl.first()
-        val odohRelayUrl = appPrefs.odohRelayUrl.first()
+        val odohRelayUrl = selectRelay(appPrefs.odohRelayUrl.first())
 
         if (providerId == "system" || onTrustedWithSystemDns) {
             val systemDnsList = getSystemDnsServers(context)
@@ -253,6 +272,7 @@ class VpnEngineCoordinator(
         val filterExemptApps = appPrefs.getFilterExemptAppsSnapshot()
         val blockDohBypass = appPrefs.getBlockDohBypassSnapshot()
         val blockWebRtc = appPrefs.getBlockWebRtcLeakSnapshot()
+        val blockLocalDiscovery = appPrefs.getBlockLocalDiscoverySnapshot()
         val sniProxyRules = app.pwhs.blockads.data.model.SniProxyRuleCodec.fromJsonList(
             appPrefs.getSniProxyRulesJsonSnapshot()
         )
@@ -301,6 +321,7 @@ class VpnEngineCoordinator(
             filterExemptApps = filterExemptApps,
             blockDohBypass = blockDohBypass,
             blockWebRtc = blockWebRtc,
+            blockLocalDiscovery = blockLocalDiscovery,
             socketProtector = socketProtector
         )
 

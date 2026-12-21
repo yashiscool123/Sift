@@ -169,6 +169,10 @@ class GoTunnelAdapter(
         engine.setBlockWebRTC(enabled)
     }
 
+    fun setBlockLocalDiscovery(enabled: Boolean) {
+        engine.setBlockLocalDiscovery(enabled)
+    }
+
     /**
      * Set the DNS log callback.
      */
@@ -248,6 +252,7 @@ class GoTunnelAdapter(
         filterHttp3: Boolean = true,
         blockDohBypass: Boolean = true,
         blockWebRtc: Boolean = false,
+        blockLocalDiscovery: Boolean = false,
         socketProtector: ((Int) -> Boolean)? = null,
         ssConfigJson: String = "",
         proxyProtocol: String = "",
@@ -318,6 +323,7 @@ class GoTunnelAdapter(
 
         setBlockDohBypass(blockDohBypass)
         setBlockWebRtc(blockWebRtc)
+        setBlockLocalDiscovery(blockLocalDiscovery)
 
         updateTries()
         updateCosmeticRules()

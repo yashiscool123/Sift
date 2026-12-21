@@ -143,6 +143,12 @@ class RootProxyService : Service() {
     private var whitelistedUids: List<Int> = emptyList()
 
     @Volatile
+    private var lanBlockedUids: List<Int> = emptyList()
+
+    @Volatile
+    private var blockLocalDiscovery: Boolean = false
+
+    @Volatile
     private var isRecordDnsLogsEnabled = true
 
     override fun onCreate() {
@@ -271,11 +277,31 @@ class RootProxyService : Service() {
 
                 // 3. Retry loop for Standalone mode and IPTables setup
                 // This is crucial on boot where Magisk `su` might take a few seconds to become available
+                lanBlockedUids = if (firewallManager != null && firewallManager?.isDefaultDenyEnabled() != true) {
+                    runCatching {
+                        firewallRuleDao.getAllSnapshot()
+                            .filter { it.isEnabled && it.blockLan }
+                            .mapNotNull { rule ->
+                                runCatching { packageManager.getApplicationInfo(rule.packageName, 0).uid }.getOrNull()
+                            }
+                            .distinct()
+                    }.getOrDefault(emptyList())
+                } else emptyList()
+
+                blockLocalDiscovery = appPrefs.getBlockLocalDiscoverySnapshot()
+
                 val proxyStarted = RootProxyStartup.establish(
                     retryManager = { retryManager },
                     ensureRootShell = IptablesManager::ensureRootShell,
                     startEngine = { goTunnelAdapter.startStandalone(port = 15353) },
-                    setupRules = { IptablesManager.setupRules(this@RootProxyService, whitelistUids = whitelistedUids) },
+                    setupRules = {
+                        IptablesManager.setupRules(
+                            this@RootProxyService,
+                            whitelistUids = whitelistedUids,
+                            lanBlockedUids = lanBlockedUids,
+                            blockLocalDiscovery = blockLocalDiscovery
+                        )
+                    },
                     stopEngine = { goTunnelAdapter.stop() },
                 )
 
@@ -451,7 +477,12 @@ class RootProxyService : Service() {
                     }
                     WatchdogAction.REAPPLY_IPTABLES -> {
                         Timber.w("iptables rules disappeared — re-applying")
-                        IptablesManager.setupRules(this@RootProxyService, whitelistUids = whitelistedUids)
+                        IptablesManager.setupRules(
+                            this@RootProxyService,
+                            whitelistUids = whitelistedUids,
+                            lanBlockedUids = lanBlockedUids,
+                            blockLocalDiscovery = blockLocalDiscovery
+                        )
                     }
                     WatchdogAction.OK -> Unit
                 }
