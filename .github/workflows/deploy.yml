@@ -85,8 +85,14 @@ jobs:
       - name: Lint
         run: ./gradlew :app:lintStoreRelease :app:lintGithubRelease
 
+      # Lint pre-generates KSP output. A second incremental KSP run can omit
+      # AppDatabase_Impl, so clean the app modules and skip the Gradle build cache
+      # for the release builds.
+      - name: Clean release module outputs
+        run: ./gradlew :app:clean :blockadstv:clean
+
       - name: Build APK
-        run: bundle exec fastlane build_release
+        run: ./gradlew --no-build-cache :app:assembleGithubRelease :blockadstv:assembleGithubRelease
 
       # Installs up to 7.7.0 pick update assets by the old `app-*` / `blockadstv-*`
       # names, so also publish the universal build under those names. Without
