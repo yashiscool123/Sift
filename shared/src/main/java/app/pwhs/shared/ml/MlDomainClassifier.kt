@@ -1,5 +1,6 @@
 package app.pwhs.shared.ml
 
+import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
@@ -39,7 +40,8 @@ class MlDomainClassifier(
     var dismissedChangedListener: ((Set<String>) -> Unit)? = null
 
     private val dynamicRules = ConcurrentHashMap<String, MlDynamicRule>()
-    private val dismissedDomains = ConcurrentHashMap.newKeySet<String>()
+    private val dismissedDomains: MutableSet<String> =
+        Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
 
     private val evaluated = AtomicLong(0L)
     private val blocked = AtomicLong(0L)

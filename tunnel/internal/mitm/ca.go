@@ -100,6 +100,10 @@ func (cm *CertManager) GetDynamicTLSConfigForHost(defaultHost string) *tls.Confi
 		// which only speaks HTTP/1.1. Without this, Chrome negotiates HTTP/2
 		// via ALPN but the proxy sends HTTP/1.1 framing, causing page hangs.
 		NextProtos: []string{"http/1.1"},
+		// Keep the TLS 1.3 write sequence at 0 until our record padder is
+		// enabled after the handshake; post-handshake session tickets would
+		// otherwise consume app-data sequence numbers before padding starts.
+		SessionTicketsDisabled: true,
 	}
 }
 
@@ -122,12 +126,12 @@ func (cm *CertManager) getCertificateWithDedup(host string) (*tls.Certificate, e
 	wg := &sync.WaitGroup{}
 	wg.Add(1)
 	actual, loaded := cm.flightCache.LoadOrStore(host, wg)
-	
+
 	if loaded {
 		// Another goroutine won the race to generate the cert.
 		// Wait for it to finish.
 		actual.(*sync.WaitGroup).Wait()
-		
+
 		// The cert should now be in the main certCache.
 		if cached, ok := cm.certCache.Load(host); ok {
 			return cached.(*cachedCert).cert, nil
@@ -281,7 +285,7 @@ func (cm *CertManager) generateCA() error {
 			Organization: []string{"Sift"},
 			CommonName:   "Sift Root CA",
 		},
-		NotBefore:             time.Now().Add(-24 * time.Hour), // 1 day grace
+		NotBefore:             time.Now().Add(-24 * time.Hour),           // 1 day grace
 		NotAfter:              time.Now().Add(10 * 365 * 24 * time.Hour), // 10 years
 		KeyUsage:              x509.KeyUsageCertSign | x509.KeyUsageCRLSign,
 		BasicConstraintsValid: true,

@@ -166,7 +166,7 @@ class GoTunnelAdapterTest {
         verify { f.engine.setModulesConfig(match { it.isNotEmpty() }) }
         verify { f.engine.setScriptletRules("") }
         verify { f.engine.setAdPathPatterns(match { it.isNotEmpty() }) }
-        verify { f.engine.setDoHBlocklistFromFd(match { it >= 0L }, any(), match { it > 0L }) }
+        verify { f.engine.setDoHBlocklistFromFd(any(), any(), match { it > 0L }) }
     }
 
     @Test

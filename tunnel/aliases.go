@@ -2,8 +2,8 @@ package tunnel
 
 import (
 	"github.com/nqmgaming/blockads-tunnel/internal/bloom"
-	internaldns "github.com/nqmgaming/blockads-tunnel/internal/dns"
 	"github.com/nqmgaming/blockads-tunnel/internal/config"
+	internaldns "github.com/nqmgaming/blockads-tunnel/internal/dns"
 	"github.com/nqmgaming/blockads-tunnel/internal/geoip"
 	"github.com/nqmgaming/blockads-tunnel/internal/mitm"
 	"github.com/nqmgaming/blockads-tunnel/internal/packet"
@@ -42,6 +42,7 @@ type MitmFilter = mitm.MitmFilter
 type WgConfig = wireguard.WgConfig
 type WgInterface = wireguard.WgInterface
 type WgPeer = wireguard.WgPeer
+type WgTunnelEntry = wireguard.WgTunnelEntry
 type WgOutbound = wireguard.WgOutbound
 type channelTUN = wireguard.ChannelTUN
 
@@ -91,7 +92,6 @@ func CompileFilterList(inputPath, triePath, bloomPath string) (int, error) {
 }
 
 var (
-
 	NewCertManager       = mitm.NewCertManager
 	NewMitmFilter        = mitm.NewMitmFilter
 	newMitmTcpHandler    = mitm.NewMitmTcpHandler
@@ -102,10 +102,12 @@ var (
 	SetScriptletsRuntime = mitm.SetScriptletsRuntime
 	ServeLocalAsset      = mitm.ServeLocalAsset
 
-	ParseWgConfigJSON = wireguard.ParseWgConfigJSON
-	BuildIpcConfig    = wireguard.BuildIpcConfig
-	newChannelTUN     = wireguard.NewChannelTUN
-	NewWgOutbound     = wireguard.NewWgOutbound
+	ParseWgConfigJSON   = wireguard.ParseWgConfigJSON
+	ParseWgTunnelsJSON  = wireguard.ParseWgTunnelsJSON
+	BuildIpcConfig      = wireguard.BuildIpcConfig
+	newChannelTUN       = wireguard.NewChannelTUN
+	newChannelTUNWriter = wireguard.NewChannelTUNWithWriter
+	NewWgOutbound       = wireguard.NewWgOutbound
 
 	ParseProtocol = internaldns.ParseProtocol
 	NewResolver   = internaldns.NewResolver
@@ -120,10 +122,10 @@ var (
 	BuildForwardedResponse = packet.BuildForwardedResponse
 	buildIPv4UDPPacket     = packet.BuildIPv4UDPPacket
 	buildIPv6UDPPacket     = packet.BuildIPv6UDPPacket
-	newPacketPipe      = packet.NewPacketPipe
-	buildTCPReset      = packet.BuildTCPReset
-	isNullOrLoopbackIP = packet.IsNullOrLoopbackIP
-	isKnownPublicDoHIP = mitm.IsKnownPublicDoHIP
+	newPacketPipe          = packet.NewPacketPipe
+	buildTCPReset          = packet.BuildTCPReset
+	isNullOrLoopbackIP     = packet.IsNullOrLoopbackIP
+	isKnownPublicDoHIP     = mitm.IsKnownPublicDoHIP
 )
 
 type ShadowsocksClient = shadowsocks.Client

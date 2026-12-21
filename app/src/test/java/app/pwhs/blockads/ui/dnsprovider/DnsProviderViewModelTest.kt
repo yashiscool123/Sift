@@ -46,6 +46,7 @@ class DnsProviderViewModelTest {
     private val odohRelay = MutableStateFlow("")
     private val blockDoh = MutableStateFlow(false)
     private val blockWebRtc = MutableStateFlow(false)
+    private val relayRotation = MutableStateFlow(false)
 
     private val appPrefs: AppPreferences = mockk(relaxed = true) {
         every { dnsProviderId } returns providerId
@@ -56,6 +57,7 @@ class DnsProviderViewModelTest {
         every { odohRelayUrl } returns odohRelay
         every { blockDohBypass } returns blockDoh
         every { blockWebRtcLeak } returns blockWebRtc
+        every { resolveViaRelay } returns relayRotation
         coEvery { setDnsProviderId(any()) } coAnswers { providerId.value = firstArg() }
         coEvery { setUpstreamDns(any()) } coAnswers { upstream.value = firstArg() }
         coEvery { setFallbackDns(any()) } coAnswers { fallback.value = firstArg() }
@@ -64,6 +66,7 @@ class DnsProviderViewModelTest {
         coEvery { setOdohRelayUrl(any()) } coAnswers { odohRelay.value = firstArg() }
         coEvery { setBlockDohBypass(any()) } coAnswers { blockDoh.value = firstArg() }
         coEvery { setBlockWebRtcLeak(any()) } coAnswers { blockWebRtc.value = firstArg() }
+        coEvery { setResolveViaRelay(any()) } coAnswers { relayRotation.value = firstArg() }
     }
     private val vm by lazy { DnsProviderViewModel(appPrefs, PlatformRepository(mockk<Application>(relaxed = true))) }
 
@@ -104,6 +107,15 @@ class DnsProviderViewModelTest {
         assertEquals("cloudflare", vm.state.value.selectedProviderId)
         assertFalse(vm.state.value.isCustomDns)
         verify { ServiceController.requestRestart(any()) }
+    }
+
+    @Test
+    fun `toggling relay rotation stores the preference`() = runTest {
+        hot()
+        assertFalse(vm.state.value.resolveViaRelay)
+        vm.onIntent(DnsProviderUiIntent.ToggleResolveViaRelay(true))
+        assertTrue(relayRotation.value)
+        assertTrue(vm.state.value.resolveViaRelay)
     }
 
     @Test

@@ -63,7 +63,7 @@ jobs:
             Write-Host "Using the certificate from SIFT_SIGN_CERT_BASE64."
           } else {
             Write-Warning "Secret SIFT_SIGN_CERT_BASE64 is not set. Using a self-signed certificate; SmartScreen will warn."
-            ./build/new-codesign-cert.ps1
+            ./scripts/new-codesign-cert.ps1
           }
 
       - name: Build signed installer, zip and update feed

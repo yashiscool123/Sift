@@ -7,6 +7,8 @@ import android.os.ParcelFileDescriptor
 import app.pwhs.blockads.R
 import app.pwhs.blockads.data.datastore.AppPreferences
 import app.pwhs.blockads.data.entities.WireGuardConfig
+import app.pwhs.blockads.data.entities.WireGuardProfile
+import app.pwhs.blockads.data.entities.WireGuardTunnelEntry
 import app.pwhs.blockads.utils.NetworkInfoHelper
 import app.pwhs.blockads.utils.SubnetDecomposer
 import app.pwhs.blockads.utils.WgConfigIssue
@@ -32,6 +34,7 @@ sealed interface TunnelResult {
 class VpnTunnelBuilder(
     private val vpnService: VpnService,
     private val appPrefs: AppPreferences,
+    private val hasLanIsolationRules: () -> Boolean = { false },
     private val hasIpv6Provider: () -> Boolean = { NetworkInfoHelper.hasRoutableIpv6(vpnService) }
 ) {
 
@@ -79,66 +82,101 @@ class VpnTunnelBuilder(
                 else -> false
             }
 
-            val wgConfig: WireGuardConfig? =
+            val wgProfiles: List<WireGuardProfile> =
                 if (isWg) {
-                    val json = runBlocking { appPrefs.getWgConfigJsonSnapshot() }
-                    json?.let {
+                    runBlocking {
                         try {
-                            val parsed = WireGuardConfig.fromJson(it)
-                            resolveWireGuardEndpoints(parsed)
+                            appPrefs.getWgSelectedProfilesSnapshot()
+                        } catch (_: Exception) {
+                            emptyList()
+                        }
+                    }.mapNotNull { profile ->
+                        try {
+                            profile.copy(config = resolveWireGuardEndpoints(profile.config))
                         } catch (e: Exception) {
                             Timber.e(e, "Failed to parse WireGuard config, falling back to direct")
                             null
                         }
                     }
-                } else null
+                } else emptyList()
 
-            val builder = if (wgConfig != null) {
-                Timber.d("Establishing VPN in WireGuard mode")
+            val lanIsolation = hasLanIsolationRules()
+            val builder = if (wgProfiles.isNotEmpty()) {
+                val tunnelCount = wgProfiles.size
+                Timber.d("Establishing VPN in WireGuard mode (tunnels=$tunnelCount, lanIsolation=$lanIsolation)")
                 val appName = vpnService.getString(R.string.app_name)
                 val b = vpnService.Builder()
-                    .setSession("$appName WireGuard")
+                    .setSession(if (tunnelCount > 1) "$appName WireGuard ($tunnelCount)" else "$appName WireGuard")
                     // Fail closed: a non-blocking tunnel lets apps reach the network
                     // unfiltered until this interface is up.
                     .setBlocking(true)
                     .setMtu(1280)
 
-                for (addr in wgConfig.interfaceConfig.address) {
-                    val parts = addr.split("/")
-                    val ip = parts[0]
-                    val prefix = parts.getOrNull(1)?.toIntOrNull()
-                    if (ip.contains(":")) {
-                        b.addAddress(ip, prefix ?: 128)
-                    } else {
-                        b.addAddress(ip, prefix ?: 32)
+                val seenAddresses = mutableSetOf<String>()
+                for (profile in wgProfiles) {
+                    for (addr in profile.config.interfaceConfig.address) {
+                        if (!seenAddresses.add(addr)) continue
+                        val parts = addr.split("/")
+                        val ip = parts[0]
+                        val prefix = parts.getOrNull(1)?.toIntOrNull()
+                        if (ip.contains(":")) {
+                            b.addAddress(ip, prefix ?: 128)
+                        } else {
+                            b.addAddress(ip, prefix ?: 32)
+                        }
                     }
                 }
 
-                // Fail closed: connecting with routes missing would send traffic the user expects tunneled out directly.
-                val routing = wgRoutingFromPeers(wgConfig.peers)
-                routing.issue?.let {
-                    Timber.e("WireGuard: refusing to connect, $it")
-                    return TunnelResult.InvalidWireGuardConfig(it)
-                }
-                // wireguard-go must get the same normalized entries the TUN routes; one bad entry fails the whole device.
-                resolvedWgConfigJson = wgConfig.copy(peers = routing.peers).toJson()
-                val excludeLan = runBlocking { appPrefs.excludeLan.first() }
-                for (route in routing.tunRoutes) {
-                    // The decomposed routes stand in for 0.0.0.0/0 and also work below API 33.
-                    if (excludeLan && !route.isIpv6 && route.prefixLength == 0) {
-                        addIpv4Routes(b, excludeLan = true)
-                    } else if (excludeLan && route.isIpv6 && route.prefixLength == 0) {
-                        addIpv6Routes(b, excludeLan = true)
-                    } else {
-                        b.addRoute(route.address, route.prefixLength)
+                val resolvedEntries = mutableListOf<Pair<WireGuardProfile, WireGuardConfig>>()
+                val seenRoutes = mutableSetOf<String>()
+                var anyFullTunnel = false
+                var addedV4Bypass = false
+                var addedV6Bypass = false
+                val excludeLan = runBlocking { appPrefs.excludeLan.first() } && !lanIsolation
+                for (profile in wgProfiles) {
+                    // Fail closed: connecting with routes missing would send traffic the user expects tunneled out directly.
+                    val routing = wgRoutingFromPeers(profile.config.peers)
+                    routing.issue?.let {
+                        Timber.e("WireGuard: refusing to connect, $it")
+                        return TunnelResult.InvalidWireGuardConfig(it)
+                    }
+                    // wireguard-go must get the same normalized entries the TUN routes; one bad entry fails the whole device.
+                    resolvedEntries += profile to profile.config.copy(peers = routing.peers)
+                    anyFullTunnel = anyFullTunnel || routing.isFullTunnel
+                    for (route in routing.tunRoutes) {
+                        // The decomposed routes stand in for 0.0.0.0/0 and also work below API 33.
+                        if (excludeLan && !route.isIpv6 && route.prefixLength == 0) {
+                            if (!addedV4Bypass) {
+                                addIpv4Routes(b, excludeLan = true)
+                                addedV4Bypass = true
+                            }
+                        } else if (excludeLan && route.isIpv6 && route.prefixLength == 0) {
+                            if (!addedV6Bypass) {
+                                addIpv6Routes(b, excludeLan = true)
+                                addedV6Bypass = true
+                            }
+                        } else if (seenRoutes.add("${route.address}/${route.prefixLength}")) {
+                            b.addRoute(route.address, route.prefixLength)
+                        }
                     }
                 }
-                Timber.d("WireGuard routes=${routing.tunRoutes.size} fullTunnel=${routing.isFullTunnel}")
+                resolvedWgConfigJson = if (resolvedEntries.size == 1) {
+                    resolvedEntries[0].second.toJson()
+                } else {
+                    WireGuardTunnelEntry.listToJson(
+                        resolvedEntries.map { (profile, config) ->
+                            WireGuardTunnelEntry(profile.id, profile.name, config)
+                        }
+                    )
+                }
+                Timber.d("WireGuard tunnels=$tunnelCount routes=${seenRoutes.size} fullTunnel=$anyFullTunnel")
 
                 // Full tunnel only: excludeRoute overrides a matching addRoute, so in split mode it would untunnel a listed LAN range.
-                if (routing.isFullTunnel && excludeLan && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                if (anyFullTunnel && excludeLan && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     try {
-                        val wgAddrs = wgConfig.interfaceConfig.address.map { it.split("/")[0] }
+                        val wgAddrs = wgProfiles.flatMap { profile ->
+                            profile.config.interfaceConfig.address.map { it.split("/")[0] }
+                        }
                         if (wgAddrs.none { it.startsWith("10.") }) {
                             b.excludeRoute(IpPrefix(InetAddress.getByName("10.0.0.0"), 8))
                         }
@@ -172,7 +210,7 @@ class VpnTunnelBuilder(
                 // When Tailscale is enabled, RFC1918 LAN packets must enter the Go tunnel so
                 // Subnet Router CIDRs can be matched; non-Tailscale LAN IPs are dialed directly
                 // via protected sockets inside Go's FullTunnel handler.
-                val excludeLan = excludeLanPref && !tailscaleEnabled
+                val excludeLan = excludeLanPref && !tailscaleEnabled && !lanIsolation
                 val preferredIp = runBlocking { appPrefs.preferredIPType.first() }
                 // The preference only decides which records the engine hands out; it must
                 // not take a family out of the tunnel. Leaving IPv6 unrouted sends it past

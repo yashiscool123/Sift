@@ -4,6 +4,8 @@ import app.pwhs.blockads.data.repository.PlatformRepository
 
 import android.app.Application
 import app.pwhs.blockads.data.datastore.AppPreferences
+import app.pwhs.blockads.service.AutoProfileRule
+import app.pwhs.blockads.service.AutoProfileStore
 import app.pwhs.blockads.service.TrustedNetworkManager
 import app.pwhs.blockads.ui.MainDispatcherRule
 import app.pwhs.blockads.ui.keepHot
@@ -22,8 +24,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** Add-current-network semantics live in TrustedNetworksViewModelTest; this covers the rest of the VM. */
+@RunWith(RobolectricTestRunner::class)
 class TrustedNetworksStateTest {
 
     @get:Rule
@@ -32,12 +37,19 @@ class TrustedNetworksStateTest {
     private val ssids = MutableStateFlow(setOf("Home", "Office"))
     private val pause = MutableStateFlow(false)
     private val useSystemDns = MutableStateFlow(false)
+    private val autoEnabledFlow = MutableStateFlow(false)
+    private val autoRulesFlow = MutableStateFlow("[]")
     private val appPrefs: AppPreferences = mockk(relaxed = true) {
         every { trustedSsids } returns ssids
         every { pauseOnTrustedEnabled } returns pause
         every { useSystemDnsOnTrustedEnabled } returns useSystemDns
+        every { autoProfilesEnabled } returns autoEnabledFlow
+        every { autoProfileRules } returns autoRulesFlow
         coEvery { getTrustedSsidsSnapshot() } answers { ssids.value }
         coEvery { setTrustedSsids(any()) } coAnswers { ssids.value = firstArg() }
+        coEvery { setAutoProfilesEnabled(any()) } coAnswers { autoEnabledFlow.value = firstArg() }
+        coEvery { getAutoProfileRulesSnapshot() } answers { autoRulesFlow.value }
+        coEvery { setAutoProfileRules(any()) } coAnswers { autoRulesFlow.value = firstArg() }
     }
     private val vm by lazy { TrustedNetworksViewModel(appPrefs, PlatformRepository(mockk<Application>(relaxed = true))) }
 
@@ -90,5 +102,27 @@ class TrustedNetworksStateTest {
     fun `the pause toggle persists`() {
         vm.setPauseOnTrustedEnabled(true)
         coVerify { appPrefs.setPauseOnTrustedEnabled(true) }
+    }
+
+    @Test
+    fun `auto profile toggle persists`() {
+        vm.setAutoProfilesEnabled(true)
+        coVerify { appPrefs.setAutoProfilesEnabled(true) }
+    }
+
+    @Test
+    fun `auto profile rules add and remove persist`() {
+        vm.addAutoProfile(AutoProfileRule(id = "one", ssid = "Home", routingMode = "wireguard"))
+        vm.addAutoProfile(AutoProfileRule(id = "two", ssid = "Office"))
+        assertEquals(
+            listOf("one", "two"),
+            AutoProfileStore.parse(autoRulesFlow.value).map { it.id }
+        )
+
+        vm.removeAutoProfile("one")
+        assertEquals(
+            listOf("two"),
+            AutoProfileStore.parse(autoRulesFlow.value).map { it.id }
+        )
     }
 }

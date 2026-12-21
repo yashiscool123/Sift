@@ -8,6 +8,7 @@ import app.pwhs.blockads.data.datastore.AppPreferences
 import app.pwhs.blockads.data.entities.WireGuardConfig
 import app.pwhs.blockads.data.entities.WireGuardInterface
 import app.pwhs.blockads.data.entities.WireGuardPeer
+import app.pwhs.blockads.data.entities.WireGuardProfile
 import app.pwhs.blockads.service.vpn.TunnelResult
 import app.pwhs.blockads.service.vpn.VpnTunnelBuilder
 import io.mockk.coEvery
@@ -36,11 +37,19 @@ class VpnTunnelBuilderTest {
     private var excludeLan = false
     private var allowAppBypass = false
     private var tailscaleEnabled = false
+    private var selectedWgProfiles: List<WireGuardProfile>? = null
+    private var scopedWgApps = emptySet<String>()
     private val prefs: AppPreferences = mockk {
         coEvery { getRoutingModeSnapshot() } answers { this@VpnTunnelBuilderTest.routingMode }
         coEvery { getWgConfigJsonSnapshot() } answers { wgJson }
+        coEvery { getWgSelectedProfilesSnapshot() } answers {
+            selectedWgProfiles ?: wgJson?.let {
+                listOf(WireGuardProfile("default", "Default", WireGuardConfig.fromJson(it)))
+            } ?: emptyList()
+        }
         coEvery { getActiveProxyTypeSnapshot() } returns AppPreferences.PROXY_TYPE_WIREGUARD
         coEvery { getActiveProxyProfileSnapshot() } returns null
+        coEvery { getWgScopedAppsSnapshot() } answers { scopedWgApps }
         every { excludeLan } answers { flowOf(this@VpnTunnelBuilderTest.excludeLan) }
         every { allowAppBypass } answers { flowOf(this@VpnTunnelBuilderTest.allowAppBypass) }
         every { preferredIPType } returns flowOf(AppPreferences.PREFERRED_IP_AUTO)
@@ -101,8 +110,8 @@ class VpnTunnelBuilderTest {
     @After
     fun tearDown() = unmockkAll()
 
-    private fun establish(vararg whitelist: String, hasIpv6: Boolean = true) =
-        VpnTunnelBuilder(service, prefs) { hasIpv6 }.establish(whitelist.toSet())
+    private fun establish(vararg whitelist: String, hasIpv6: Boolean = true, lanIsolation: Boolean = false) =
+        VpnTunnelBuilder(service, prefs, hasLanIsolationRules = { lanIsolation }) { hasIpv6 }.establish(whitelist.toSet())
 
     @Test
     fun `revoked permission is reported before building anything`() {
@@ -163,6 +172,14 @@ class VpnTunnelBuilderTest {
     }
 
     @Test
+    fun `lan isolation keeps LAN inside the tunnel even when excludeLan is on`() {
+        excludeLan = true
+        establish(lanIsolation = true)
+        assertTrue("0.0.0.0/0" in routes)
+        assertEquals(0, routes.count { it.startsWith("-") })
+    }
+
+    @Test
     fun `excludeLan keeps full 0_0_0_0 route when Tailscale is enabled so subnet routers work`() {
         excludeLan = true
         tailscaleEnabled = true
@@ -182,6 +199,42 @@ class VpnTunnelBuilderTest {
         assertTrue(routes.containsAll(listOf("0.0.0.0/0", "::/0")))
         assertEquals(false, bypass)
         assertEquals("203.0.113.5:51820", WireGuardConfig.fromJson(result.resolvedWgConfigJson).peers.single().endpoint)
+    }
+
+    @Test
+    fun `wireguard multi tunnel writes all profiles into one ipc config`() {
+        routingMode = AppPreferences.ROUTING_MODE_WIREGUARD
+        val second = wgConfig.copy(
+            interfaceConfig = wgConfig.interfaceConfig.copy(address = listOf("10.9.0.2/24")),
+            peers = listOf(WireGuardPeer(publicKey = "p2", endpoint = "203.0.113.6:51820", allowedIPs = listOf("0.0.0.0/0"))),
+        )
+        selectedWgProfiles = listOf(
+            WireGuardProfile("a", "Alpha", wgConfig),
+            WireGuardProfile("b", "Beta", second),
+        )
+
+        val result = establish() as TunnelResult.Success
+
+        assertEquals(listOf("Sift WireGuard (2)"), sessions)
+        assertTrue(addresses.containsAll(listOf("10.8.0.2/24", "10.9.0.2/24")))
+        assertTrue(result.resolvedWgConfigJson.startsWith("["))
+        assertTrue(result.resolvedWgConfigJson.contains("203.0.113.5:51820"))
+        assertTrue(result.resolvedWgConfigJson.contains("203.0.113.6:51820"))
+    }
+
+    @Test
+    fun `app scoped wireguard allows only the selected apps into the tunnel`() {
+        routingMode = AppPreferences.ROUTING_MODE_WIREGUARD
+        wgJson = wgConfig.toJson()
+        scopedWgApps = setOf("com.example.app")
+        var allowed: List<String> = emptyList()
+        every { anyConstructed<VpnService.Builder>().addAllowedApplication(any()) } answers {
+            allowed += firstArg<String>(); self as VpnService.Builder
+        }
+
+        establish()
+
+        assertEquals(listOf("com.example.app"), allowed)
     }
 
     @Test

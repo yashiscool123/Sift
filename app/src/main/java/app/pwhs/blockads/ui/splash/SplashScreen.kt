@@ -24,12 +24,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.rememberAppLogoPainter
 import org.koin.compose.koinInject
 
 @Composable
@@ -86,7 +86,7 @@ fun SplashScreen(
         ) {
             // App Logo
             Image(
-                painter = painterResource(R.mipmap.ic_launcher_round),
+                painter = rememberAppLogoPainter(),
                 contentDescription = "App Logo",
                 modifier = Modifier.size(120.dp)
             )

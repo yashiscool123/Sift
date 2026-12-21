@@ -48,21 +48,6 @@ tasks.named("preBuild") {
     dependsOn(syncBrowserRules)
 }
 
-// Copy fdroid release APKs to build/outputs/apk/release/ with legacy un-flavored
-// filenames (app-*-release*.apk) so F-Droid AutoUpdateMode and GitHub Release
-// deploy.yml continue to work without requiring changes in fdroiddata.
-val copyFdroidReleaseApks = tasks.register<Copy>("copyFdroidReleaseApks") {
-    from(layout.buildDirectory.dir("outputs/apk/fdroid/release")) {
-        include("*.apk")
-        rename { it.replace("app-fdroid-", "app-") }
-    }
-    into(layout.buildDirectory.dir("outputs/apk/release"))
-}
-
-tasks.matching { it.name == "assembleFdroidRelease" || it.name == "packageFdroidRelease" }.configureEach {
-    finalizedBy(copyFdroidReleaseApks)
-}
-
 when (tunnelSource) {
     "local" -> tasks.named("preBuild") { dependsOn(":buildGoTunnel") }
     // "prebuilt" means the caller already produced the aar, so there is nothing
@@ -86,8 +71,8 @@ android {
         applicationId = "app.pwhs.blockads"
         minSdk = 22
         targetSdk = 36
-        versionCode = 90
-        versionName = "8.8.0"
+        versionCode = 91
+        versionName = "8.9.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -99,12 +84,6 @@ android {
 
     flavorDimensions += "distribution"
     productFlavors {
-        create("fdroid") {
-            dimension = "distribution"
-            buildConfigField("Boolean", "IS_STORE", "false")
-            buildConfigField("String", "UPDATE_MODE", "\"none\"")
-            buildConfigField("Long", "BUILD_TIME_MS", "0L")
-        }
         create("store") {
             dimension = "distribution"
             buildConfigField("Boolean", "IS_STORE", "true")
@@ -239,7 +218,7 @@ android {
         abi {
             isEnable = !isBuildingBundle
             reset()
-            include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+            include("arm64-v8a", "armeabi-v7a")
             isUniversalApk = true
         }
     }
@@ -283,8 +262,6 @@ androidComponents {
                 null -> "all"
                 "arm64-v8a" -> "A8"
                 "armeabi-v7a" -> "A7"
-                "x86" -> "X86"
-                "x86_64" -> "X64"
                 else -> abi
             }
             val version = output.versionName.orNull ?: "0"
@@ -417,7 +394,6 @@ dependencies {
 kover {
     currentProject {
         createVariant("unit") {
-            add("fdroidDebug")
             add("storeDebug")
             add("githubDebug")
         }

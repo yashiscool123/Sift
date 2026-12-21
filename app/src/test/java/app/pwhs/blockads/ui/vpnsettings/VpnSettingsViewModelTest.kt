@@ -3,6 +3,7 @@ package app.pwhs.blockads.ui.vpnsettings
 import app.pwhs.blockads.data.repository.PlatformRepository
 
 import android.app.Application
+import androidx.lifecycle.viewModelScope
 import app.cash.turbine.test
 import app.pwhs.blockads.data.datastore.AppPreferences
 import app.pwhs.blockads.service.ServiceController
@@ -15,6 +16,7 @@ import io.mockk.just
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkAll
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -33,22 +35,36 @@ class VpnSettingsViewModelTest {
     private val allowAppBypassFlow = MutableStateFlow(false)
     private val splitDnsZonesFlow = MutableStateFlow("")
     private val blockWebRtcLeakFlow = MutableStateFlow(false)
+    private val blockLocalDiscoveryFlow = MutableStateFlow(false)
+    private val randomizeHostnameFlow = MutableStateFlow(false)
     private val blockDohBypassFlow = MutableStateFlow(false)
+    private val wgScopedAppsFlow = MutableStateFlow(emptySet<String>())
+    private val wgMultiTunnelIdsFlow = MutableStateFlow(emptySet<String>())
+    private val wgProfilesFlow = MutableStateFlow(emptyList<app.pwhs.blockads.data.entities.WireGuardProfile>())
 
     private val appPrefs: AppPreferences = mockk {
         every { preferredIPType } returns preferredIPTypeFlow
         every { excludeLan } returns excludeLanFlow
         every { allowAppBypass } returns allowAppBypassFlow
+        every { randomizeHostname } returns randomizeHostnameFlow
         every { splitDnsZones } returns splitDnsZonesFlow
         every { blockWebRtcLeak } returns blockWebRtcLeakFlow
+        every { blockLocalDiscovery } returns blockLocalDiscoveryFlow
         every { blockDohBypass } returns blockDohBypassFlow
+        every { wgScopedApps } returns wgScopedAppsFlow
+        every { wgMultiTunnelIds } returns wgMultiTunnelIdsFlow
+        every { wgProfiles } returns wgProfilesFlow
 
         coEvery { setPreferredIPType(any()) } coAnswers { preferredIPTypeFlow.value = firstArg() }
         coEvery { setExcludeLan(any()) } coAnswers { excludeLanFlow.value = firstArg() }
         coEvery { setAllowAppBypass(any()) } coAnswers { allowAppBypassFlow.value = firstArg() }
+        coEvery { setRandomizeHostname(any()) } coAnswers { randomizeHostnameFlow.value = firstArg() }
         coEvery { setSplitDnsZones(any()) } coAnswers { splitDnsZonesFlow.value = firstArg() }
         coEvery { setBlockWebRtcLeak(any()) } coAnswers { blockWebRtcLeakFlow.value = firstArg() }
+        coEvery { setBlockLocalDiscovery(any()) } coAnswers { blockLocalDiscoveryFlow.value = firstArg() }
         coEvery { setBlockDohBypass(any()) } coAnswers { blockDohBypassFlow.value = firstArg() }
+        coEvery { setWgScopedApps(any()) } coAnswers { wgScopedAppsFlow.value = firstArg() }
+        coEvery { setWgMultiTunnelIds(any()) } coAnswers { wgMultiTunnelIdsFlow.value = firstArg() }
     }
 
     private val application: Application = mockk(relaxed = true)
@@ -63,6 +79,7 @@ class VpnSettingsViewModelTest {
 
     @After
     fun tearDown() {
+        viewModel.viewModelScope.cancel()
         unmockkAll()
     }
 
@@ -76,6 +93,11 @@ class VpnSettingsViewModelTest {
             assertEquals("", state.splitDnsZones)
             assertEquals(false, state.blockWebRtcLeak)
             assertEquals(false, state.blockDohBypass)
+            assertEquals(false, state.randomizeHostname)
+            assertEquals(false, state.blockLocalDiscovery)
+            assertEquals(emptySet<String>(), state.wgScopedApps)
+            assertEquals(emptySet<String>(), state.wgMultiTunnelIds)
+            assertEquals(emptyList<Any>(), state.wgProfiles)
         }
     }
 
@@ -113,5 +135,29 @@ class VpnSettingsViewModelTest {
     fun `setBlockDohBypass updates preferences`() = runTest {
         viewModel.sendIntent(VpnSettingsUiIntent.SetBlockDohBypass(true))
         coVerify { appPrefs.setBlockDohBypass(true) }
+    }
+
+    @Test
+    fun `setRandomizeHostname updates preferences and requests restart`() = runTest {
+        viewModel.sendIntent(VpnSettingsUiIntent.SetRandomizeHostname(true))
+        coVerify { appPrefs.setRandomizeHostname(true) }
+    }
+
+    @Test
+    fun `setBlockLocalDiscovery updates preferences and requests restart`() = runTest {
+        viewModel.sendIntent(VpnSettingsUiIntent.SetBlockLocalDiscovery(true))
+        coVerify { appPrefs.setBlockLocalDiscovery(true) }
+    }
+
+    @Test
+    fun `setWgScopedApps updates preferences and requests restart`() = runTest {
+        viewModel.sendIntent(VpnSettingsUiIntent.SetWgScopedApps(setOf("com.example.app")))
+        coVerify { appPrefs.setWgScopedApps(setOf("com.example.app")) }
+    }
+
+    @Test
+    fun `setWgMultiTunnelIds updates preferences and requests restart`() = runTest {
+        viewModel.sendIntent(VpnSettingsUiIntent.SetWgMultiTunnelIds(setOf("wg-a", "wg-b")))
+        coVerify { appPrefs.setWgMultiTunnelIds(setOf("wg-a", "wg-b")) }
     }
 }

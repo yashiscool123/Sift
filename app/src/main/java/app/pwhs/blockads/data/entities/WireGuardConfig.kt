@@ -49,6 +49,20 @@ data class WireGuardConfig(
     }
 }
 
+/** One tunnel in the JSON array passed to the Go engine for multi-tunnel WireGuard. */
+@Serializable
+data class WireGuardTunnelEntry(
+    val id: String,
+    val name: String = "",
+    val config: WireGuardConfig
+) {
+    companion object {
+        private val json = Json { ignoreUnknownKeys = true }
+
+        fun listToJson(entries: List<WireGuardTunnelEntry>): String = json.encodeToString(entries)
+    }
+}
+
 /**
  * Represents the [Interface] section of a WireGuard / AmneziaWG .conf file.
  */

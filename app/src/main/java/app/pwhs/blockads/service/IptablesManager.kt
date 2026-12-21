@@ -201,7 +201,7 @@ object IptablesManager {
         if (lanBlockedUids.isNotEmpty()) {
             add("iptables -t filter -N $CHAIN_LAN 2>/dev/null || true")
             for (lUid in lanBlockedUids) {
-                for (dest in listOf("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16")) {
+                for (dest in listOf("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16", "127.0.0.0/8")) {
                     add("iptables -t filter -A $CHAIN_LAN -m owner --uid-owner $lUid -d $dest -j REJECT")
                 }
             }
@@ -248,6 +248,7 @@ object IptablesManager {
             for (lUid in lanBlockedUids) {
                 add("ip6tables -t filter -A $CHAIN_LAN -m owner --uid-owner $lUid -d fc00::/7 -j REJECT")
                 add("ip6tables -t filter -A $CHAIN_LAN -m owner --uid-owner $lUid -d fe80::/10 -j REJECT")
+                add("ip6tables -t filter -A $CHAIN_LAN -m owner --uid-owner $lUid -d ::1/128 -j REJECT")
             }
             add("ip6tables -t filter -A OUTPUT -j $CHAIN_LAN")
         }

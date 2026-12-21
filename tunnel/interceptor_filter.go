@@ -152,7 +152,7 @@ func (e *Engine) isPacketFilterExempt(packet []byte, length int) bool {
 // classifyPacketFirewall checks whether a raw IPv4/IPv6 TCP or UDP packet belongs
 // to a firewalled app in packet-routed modes (e.g. WireGuard).
 func (e *Engine) classifyPacketFirewall(packet []byte, length int) packetAction {
-	if !e.firewallEnabled.Load() || e.firewallChecker == nil || length < ipv4HeaderSize {
+	if length < ipv4HeaderSize {
 		return packetActionForward
 	}
 
@@ -164,7 +164,7 @@ func (e *Engine) classifyPacketFirewall(packet []byte, length int) packetAction 
 	switch version {
 	case 4:
 		ihl := int(packet[0]&0x0F) * 4
-		if length < ihl+4 {
+		if ihl < ipv4HeaderSize || length < ihl+4 {
 			return packetActionForward
 		}
 		proto = packet[9]
@@ -198,6 +198,12 @@ func (e *Engine) classifyPacketFirewall(packet []byte, length int) packetAction 
 		serverPort: int(dstPort),
 	}
 	if e.isFlowFirewalled(flow, int(proto)) {
+		if proto == ProtocolTCP {
+			return packetActionReset
+		}
+		return packetActionDrop
+	}
+	if e.isFlowLanBlocked(flow, int(proto)) {
 		if proto == ProtocolTCP {
 			return packetActionReset
 		}

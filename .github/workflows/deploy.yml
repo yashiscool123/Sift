@@ -79,12 +79,11 @@ jobs:
 
       - name: Unit tests
         run: |
-          ./gradlew :app:testFdroidDebugUnitTest
           ./gradlew :app:testStoreDebugUnitTest
           ./gradlew :app:testGithubDebugUnitTest
 
       - name: Lint
-        run: ./gradlew :app:lintFdroidRelease :app:lintStoreRelease :app:lintGithubRelease
+        run: ./gradlew :app:lintStoreRelease :app:lintGithubRelease
 
       - name: Build APK
         run: bundle exec fastlane build_release
@@ -146,9 +145,7 @@ jobs:
         with:
           name: release-build
           path: |
-            app/build/outputs/apk/release/*.apk
             app/build/outputs/apk/github/release/*.apk
-            blockadstv/build/outputs/apk/release/*.apk
             blockadstv/build/outputs/apk/github/release/*.apk
             app/build/outputs/bundle/storeRelease/*.aab
             blockadstv/build/outputs/bundle/storeRelease/*.aab
@@ -165,9 +162,7 @@ jobs:
           draft: false
           prerelease: ${{ !startsWith(github.ref_name, 'v') }}
           files: |
-            app/build/outputs/apk/release/*.apk
             app/build/outputs/apk/github/release/*.apk
-            blockadstv/build/outputs/apk/release/*.apk
             blockadstv/build/outputs/apk/github/release/*.apk
             app/build/outputs/bundle/storeRelease/*.aab
             blockadstv/build/outputs/bundle/storeRelease/*.aab

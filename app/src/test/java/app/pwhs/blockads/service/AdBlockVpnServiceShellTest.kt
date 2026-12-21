@@ -31,6 +31,7 @@ import io.mockk.mockkConstructor
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import io.mockk.verify
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
@@ -63,6 +64,11 @@ class AdBlockVpnServiceShellTest {
     private val prefs: AppPreferences = mockk(relaxed = true) {
         every { recordDnsLogs } returns emptyFlow()
         every { blockDohBypass } returns emptyFlow()
+        every { blockWebRtcLeak } returns flowOf(false)
+        every { blockLocalDiscovery } returns flowOf(false)
+        every { minimalNotification } returns flowOf(false)
+        every { randomizeHostname } returns flowOf(false)
+        every { resolveViaRelay } returns flowOf(false)
         every { upstreamDns } returns flowOf("1.1.1.1")
         every { fallbackDns } returns flowOf("9.9.9.9")
         every { dnsResponseType } returns flowOf("NXDOMAIN")
@@ -81,9 +87,28 @@ class AdBlockVpnServiceShellTest {
         every { appLanguage } returns flowOf(AppPreferences.LANGUAGE_EN)
         every { lastMilestoneBlocked } returns flowOf(0L)
         every { getSelectedBrowsersSnapshot() } returns emptySet()
+        coEvery { getSelectedBrowsersOrNullSnapshot() } returns emptySet()
         coEvery { getWhitelistedAppsSnapshot() } returns emptySet()
         coEvery { getRoutingModeSnapshot() } returns AppPreferences.ROUTING_MODE_DIRECT
         coEvery { getHttpsFilteringEnabledSnapshot() } returns false
+        coEvery { getFilterHttp3Snapshot() } returns false
+        coEvery { getFilterExemptAppsSnapshot() } returns emptySet()
+        coEvery { getBlockDohBypassSnapshot() } returns false
+        coEvery { getBlockWebRtcLeakSnapshot() } returns false
+        coEvery { getBlockLocalDiscoverySnapshot() } returns false
+        coEvery { getRandomizeHostnameSnapshot() } returns false
+        coEvery { getHostnameOriginalsSnapshot() } returns Triple(false, "", "")
+        coEvery { getUseSystemDnsOnTrustedEnabledSnapshot() } returns false
+        coEvery { getTrustedSsidsSnapshot() } returns emptySet()
+        coEvery { getWgConfigJsonSnapshot() } returns null
+        coEvery { getWgProfilesSnapshot() } returns emptyList()
+        coEvery { getWgSelectedProfilesSnapshot() } returns emptyList()
+        coEvery { getWgScopedAppsSnapshot() } returns emptySet()
+        coEvery { getWgMultiTunnelIdsSnapshot() } returns emptySet()
+        coEvery { getActiveProxyTypeSnapshot() } returns ""
+        coEvery { getActiveProxyProfileSnapshot() } returns null
+        coEvery { getSsProfileSnapshot() } returns null
+        coEvery { getSniProxyRulesJsonSnapshot() } returns ""
         coEvery { setVpnEnabled(any()) } answers { vpnEnabledWrites += firstArg<Boolean>() }
     }
     private val filterRepo: FilterListRepository = mockk(relaxed = true) {
@@ -103,7 +128,9 @@ class AdBlockVpnServiceShellTest {
                 single<FirewallRuleDao> { mockk(relaxed = true) }
                 single<ConfigDao> { mockk(relaxed = true) }
                 single<app.pwhs.shared.data.dao.CustomDnsRuleDao> { mockk(relaxed = true) }
-                single<app.pwhs.blockads.data.geoip.GeoIpManager> { mockk(relaxed = true) }
+                single<app.pwhs.blockads.data.geoip.GeoIpManager> { mockk(relaxed = true) {
+                    every { updateEvents } returns MutableSharedFlow(extraBufferCapacity = 1)
+                } }
                 single<app.pwhs.shared.data.dao.PortRuleDao> { mockk(relaxed = true) }
                 single<app.pwhs.blockads.service.portrules.PortFirewallManager> { mockk(relaxed = true) }
             })

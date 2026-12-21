@@ -89,38 +89,57 @@ func (e *Engine) Start(fd int, protector SocketProtector, wgConfigJSON string) {
 	logf("Engine stopped")
 }
 
-// startWireGuard parses the config and brings up the WireGuard adapter on
-// tunFile.
+// startWireGuard parses the config (single object or multi-tunnel array) and
+// brings up one or more WireGuard/AmneziaWG adapters on tunFile.
 func (e *Engine) startWireGuard(tunFile *os.File, wgConfigJSON string) error {
-	wgCfg, err := ParseWgConfigJSON(wgConfigJSON)
+	entries, err := ParseWgTunnelsJSON(wgConfigJSON)
 	if err != nil {
 		return fmt.Errorf("config parse: %w", err)
 	}
-	ipcConfig, err := BuildIpcConfig(wgCfg)
-	if err != nil {
-		return fmt.Errorf("IPC config build: %w", err)
-	}
-	wgAdapter, err := NewWgOutbound(newChannelTUN(tunFile), ipcConfig, e.protectFn)
-	if err != nil {
-		return fmt.Errorf("adapter create: %w", err)
-	}
-	if err := wgAdapter.Start(); err != nil {
-		wgAdapter.Stop()
-		return fmt.Errorf("adapter start: %w", err)
-	}
-	e.router.SetAdapter(wgAdapter)
-	logf("WireGuard adapter fully initialized and active")
 
-	if len(wgCfg.Interface.DNS) > 0 {
+	var adapter OutboundAdapter
+	var dnsCfg *WgConfig
+	if len(entries) == 1 {
+		wgCfg := entries[0].Config
+		ipcConfig, err := BuildIpcConfig(&wgCfg)
+		if err != nil {
+			return fmt.Errorf("IPC config build: %w", err)
+		}
+		wgAdapter, err := NewWgOutbound(newChannelTUN(tunFile), ipcConfig, e.protectFn)
+		if err != nil {
+			return fmt.Errorf("adapter create: %w", err)
+		}
+		if err := wgAdapter.Start(); err != nil {
+			wgAdapter.Stop()
+			return fmt.Errorf("adapter start: %w", err)
+		}
+		adapter = wgAdapter
+		dnsCfg = &wgCfg
+	} else {
+		multi, err := newMultiWgOutbound(entries, e.writeToTUN, e.protectFn)
+		if err != nil {
+			return fmt.Errorf("multi adapter create: %w", err)
+		}
+		if err := multi.Start(); err != nil {
+			multi.Stop()
+			return fmt.Errorf("multi adapter start: %w", err)
+		}
+		adapter = multi
+		dnsCfg = &entries[0].Config
+	}
+	e.router.SetAdapter(adapter)
+	logf("WireGuard adapter fully initialized and active (tunnels=%d)", len(entries))
+
+	if dnsCfg != nil && len(dnsCfg.Interface.DNS) > 0 {
 		if e.splitZones != "" {
-			e.applySplitDNS(wgCfg.Interface.DNS[0])
+			e.applySplitDNS(dnsCfg.Interface.DNS[0])
 		}
 		e.mu.Lock()
 		if e.resolver != nil {
-			primary := wgCfg.Interface.DNS[0]
+			primary := dnsCfg.Interface.DNS[0]
 			fallback := ""
-			if len(wgCfg.Interface.DNS) > 1 {
-				fallback = wgCfg.Interface.DNS[1]
+			if len(dnsCfg.Interface.DNS) > 1 {
+				fallback = dnsCfg.Interface.DNS[1]
 			}
 			e.resolver.Configure(ParseProtocol(e.protocol), primary, fallback, e.dohURL)
 			logf("WireGuard upstream DNS configured: primary=%s, fallback=%s", primary, fallback)
@@ -179,6 +198,7 @@ func (e *Engine) Stop() {
 	e.safeSearch.ClearCache()
 	mitmQuerySeen.Clear()
 	flowFirewallCache.Clear()
+	flowLanCache.Clear()
 
 	for _, t := range e.adTries {
 		if t != nil {

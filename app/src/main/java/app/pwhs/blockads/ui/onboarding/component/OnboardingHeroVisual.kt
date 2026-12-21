@@ -41,11 +41,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.rememberAppLogoPainter
 import app.pwhs.blockads.ui.theme.AccentBlue
 
 /**
@@ -130,7 +129,7 @@ fun OnboardingHeroPane(
             ) { page ->
                 when (page) {
                     0 -> OnboardingGlowIcon(
-                        painter = painterResource(R.mipmap.ic_launcher_round),
+                        painter = rememberAppLogoPainter(),
                         outerSize = 180.dp,
                         innerSize = 128.dp,
                         iconSize = 72.dp

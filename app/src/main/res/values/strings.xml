@@ -292,4 +292,7 @@
     <string name="wg_scoped_apps_all" tools:ignore="MissingTranslation">All apps (off)</string>
     <string name="wg_scoped_apps_count" tools:ignore="MissingTranslation">%1$d apps use WireGuard only</string>
     <string name="wg_scoped_apps_save" tools:ignore="MissingTranslation">Apply</string>
+    <string name="wg_multi_tunnel_title" tools:ignore="MissingTranslation">Concurrent WireGuard tunnels</string>
+    <string name="wg_multi_tunnel_off" tools:ignore="MissingTranslation">Off (uses active profile only)</string>
+    <string name="wg_multi_tunnel_count" tools:ignore="MissingTranslation">%1$d profiles routed by AllowedIPs</string>
 </resources>

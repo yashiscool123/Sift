@@ -96,6 +96,7 @@ func (e *Engine) StartFull(fd int, protector SocketProtector) {
 	uidPackageCache.Range(func(k, _ any) bool { uidPackageCache.Delete(k); return true })
 	mitmQuerySeen.Clear()
 	flowFirewallCache.Clear()
+	flowLanCache.Clear()
 
 	var protectFn func(fd int) bool
 	if protector != nil {
@@ -180,6 +181,10 @@ func (e *Engine) StartFull(fd int, protector SocketProtector) {
 			_ = conn.Close()
 			return
 		}
+		if e.isFlowLanBlocked(flow, ProtocolTCP) {
+			_ = conn.Close()
+			return
+		}
 		if e.isIPBlocked(flow.serverIP) {
 			e.reportBlockedFlow(flow, ProtocolTCP, "ip_blocklist")
 			_ = conn.Close()
@@ -248,6 +253,10 @@ func newFullTunnelUdpHandler(engine *Engine, _ *MitmFilter, uidr UIDResolver, pr
 			return
 		}
 		if engine.isFlowFirewalled(flow, ProtocolUDP) {
+			_ = conn.Close()
+			return
+		}
+		if engine.isFlowLanBlocked(flow, ProtocolUDP) {
 			_ = conn.Close()
 			return
 		}
@@ -463,7 +472,7 @@ func (w *udpDNSResponseWriter) WriteMsg(m *dns.Msg) error {
 func (w *udpDNSResponseWriter) Write(b []byte) (int, error) { return w.conn.Write(b) }
 
 func (w *udpDNSResponseWriter) Close() error        { return nil }
-func (w *udpDNSResponseWriter) TsigStatus() error    { return nil }
+func (w *udpDNSResponseWriter) TsigStatus() error   { return nil }
 func (w *udpDNSResponseWriter) TsigTimersOnly(bool) {}
 func (w *udpDNSResponseWriter) Hijack()             {}
 
@@ -535,7 +544,6 @@ func (w *tcpDNSResponseWriter) Write(b []byte) (int, error) {
 }
 
 func (w *tcpDNSResponseWriter) Close() error        { return nil }
-func (w *tcpDNSResponseWriter) TsigStatus() error    { return nil }
+func (w *tcpDNSResponseWriter) TsigStatus() error   { return nil }
 func (w *tcpDNSResponseWriter) TsigTimersOnly(bool) {}
 func (w *tcpDNSResponseWriter) Hijack()             {}
-

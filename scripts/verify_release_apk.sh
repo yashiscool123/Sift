@@ -47,12 +47,8 @@ check_artifact() {
     fi
 }
 
-check_artifact "phone fdroid APK" app/build/outputs/apk/fdroid/release \
-    "Sift_*_fdroid-arm64-v8a-A8-release.apk" "app/pwhs/blockads/data/AppDatabase_Impl"
 check_artifact "phone github APK" app/build/outputs/apk/github/release \
     "Sift_*_github-arm64-v8a-A8-release.apk" "app/pwhs/blockads/data/AppDatabase_Impl"
-check_artifact "TV fdroid APK" blockadstv/build/outputs/apk/fdroid/release \
-    "SiftTV_*_fdroid-arm64-v8a-A8-release.apk" "app/pwhs/blockadstv/data/TvDatabase_Impl"
 check_artifact "TV github APK" blockadstv/build/outputs/apk/github/release \
     "SiftTV_*_github-arm64-v8a-A8-release.apk" "app/pwhs/blockadstv/data/TvDatabase_Impl"
 check_artifact "phone store AAB" app/build/outputs/bundle/storeRelease \

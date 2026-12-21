@@ -21,12 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.rememberAppLogoPainter
 import app.pwhs.blockads.ui.onboarding.data.OnboardingPage
 
 @Composable
@@ -48,7 +47,7 @@ fun OnboardingPageContent(
     ) {
         if (!isTwoPane) {
             OnboardingGlowIcon(
-                painter = painterResource(R.mipmap.ic_launcher_round)
+                painter = rememberAppLogoPainter()
             )
             Spacer(modifier = Modifier.height(48.dp))
         }

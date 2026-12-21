@@ -22,17 +22,17 @@ type WgInterface struct {
 	ListenPort *int     `json:"listenPort,omitempty"`
 	DNS        []string `json:"dns"`
 	// AmneziaWG obfuscation parameters
-	Jc                  *int    `json:"jc,omitempty"`
-	Jmin                *int    `json:"jmin,omitempty"`
-	Jmax                *int    `json:"jmax,omitempty"`
-	S1                  *int    `json:"s1,omitempty"`
-	S2                  *int    `json:"s2,omitempty"`
-	S3                  *int    `json:"s3,omitempty"`
-	S4                  *int    `json:"s4,omitempty"`
-	H1                  *int64  `json:"h1,omitempty"`
-	H2                  *int64  `json:"h2,omitempty"`
-	H3                  *int64  `json:"h3,omitempty"`
-	H4                  *int64  `json:"h4,omitempty"`
+	Jc                     *int    `json:"jc,omitempty"`
+	Jmin                   *int    `json:"jmin,omitempty"`
+	Jmax                   *int    `json:"jmax,omitempty"`
+	S1                     *int    `json:"s1,omitempty"`
+	S2                     *int    `json:"s2,omitempty"`
+	S3                     *int    `json:"s3,omitempty"`
+	S4                     *int    `json:"s4,omitempty"`
+	H1                     *int64  `json:"h1,omitempty"`
+	H2                     *int64  `json:"h2,omitempty"`
+	H3                     *int64  `json:"h3,omitempty"`
+	H4                     *int64  `json:"h4,omitempty"`
 	HeaderProtectionKey    *string `json:"headerProtectionKey,omitempty"`
 	RandomTrailers         *bool   `json:"randomTrailers,omitempty"`
 	DisableCookies         *bool   `json:"disableCookies,omitempty"`
@@ -43,10 +43,46 @@ type WgInterface struct {
 	KeepaliveTimeout       *string `json:"keepaliveTimeout,omitempty"`
 	MaxHandshakeAttempts   *string `json:"maxHandshakeAttempts,omitempty"`
 	I1                     *string `json:"i1,omitempty"`
-	I2                  *string `json:"i2,omitempty"`
-	I3                  *string `json:"i3,omitempty"`
-	I4                  *string `json:"i4,omitempty"`
-	I5                  *string `json:"i5,omitempty"`
+	I2                     *string `json:"i2,omitempty"`
+	I3                     *string `json:"i3,omitempty"`
+	I4                     *string `json:"i4,omitempty"`
+	I5                     *string `json:"i5,omitempty"`
+}
+
+// WgTunnelEntry is one named tunnel in the multi-tunnel JSON array format.
+type WgTunnelEntry struct {
+	ID     string   `json:"id"`
+	Name   string   `json:"name,omitempty"`
+	Config WgConfig `json:"config"`
+}
+
+// ParseWgTunnelsJSON accepts either a legacy single WgConfig object or a JSON
+// array of WgTunnelEntry for concurrent multi-tunnel WireGuard sessions.
+func ParseWgTunnelsJSON(jsonStr string) ([]WgTunnelEntry, error) {
+	trimmed := strings.TrimSpace(jsonStr)
+	if trimmed == "" {
+		return nil, fmt.Errorf("empty wireguard config")
+	}
+	if strings.HasPrefix(trimmed, "[") {
+		var entries []WgTunnelEntry
+		if err := json.Unmarshal([]byte(trimmed), &entries); err != nil {
+			return nil, fmt.Errorf("invalid wireguard tunnel list: %w", err)
+		}
+		if len(entries) == 0 {
+			return nil, fmt.Errorf("wireguard tunnel list is empty")
+		}
+		for i := range entries {
+			if entries[i].ID == "" {
+				entries[i].ID = fmt.Sprintf("tunnel-%d", i)
+			}
+		}
+		return entries, nil
+	}
+	cfg, err := ParseWgConfigJSON(trimmed)
+	if err != nil {
+		return nil, err
+	}
+	return []WgTunnelEntry{{ID: "default", Name: "Default", Config: *cfg}}, nil
 }
 
 // WgPeer is a [Peer] section.

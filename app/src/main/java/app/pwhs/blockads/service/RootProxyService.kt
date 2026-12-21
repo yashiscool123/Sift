@@ -277,7 +277,7 @@ class RootProxyService : Service() {
 
                 // 3. Retry loop for Standalone mode and IPTables setup
                 // This is crucial on boot where Magisk `su` might take a few seconds to become available
-                lanBlockedUids = if (firewallManager != null && firewallManager?.isDefaultDenyEnabled() != true) {
+                lanBlockedUids = if (firewallManager != null) {
                     runCatching {
                         firewallRuleDao.getAllSnapshot()
                             .filter { it.isEnabled && it.blockLan }
@@ -313,6 +313,7 @@ class RootProxyService : Service() {
                 }
 
                 retryManager.reset()
+                DeviceHostnameManager.applyIfEnabled(applicationContext, appPrefs)
 
                 val internetProbe = try {
                     InternetAccessProbe.probe(timeoutMs = 6000)
@@ -368,6 +369,7 @@ class RootProxyService : Service() {
 
         // Teardown iptables rules (critical — prevents internet loss)
         IptablesManager.teardownRules()
+        DeviceHostnameManager.restore(applicationContext, appPrefs)
 
         // Stop Go engine
         goTunnelAdapter.stop()
@@ -498,6 +500,7 @@ class RootProxyService : Service() {
         stopNotificationUpdates()
         if (::appNameResolver.isInitialized) appNameResolver.stopSnapshotter()
         IptablesManager.teardownRules()
+        if (::appPrefs.isInitialized) DeviceHostnameManager.restore(applicationContext, appPrefs)
         serviceScope.cancel()
         super.onDestroy()
     }

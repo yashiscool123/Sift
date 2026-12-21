@@ -25,6 +25,7 @@ class WireGuardPreferences(private val dataStore: DataStore<Preferences>) {
         val KEY_EXCLUDE_LAN = booleanPreferencesKey("exclude_lan")
         val KEY_ALLOW_APP_BYPASS = booleanPreferencesKey("allow_app_bypass")
         val KEY_WG_SCOPED_APPS = stringSetPreferencesKey("wg_scoped_apps")
+        val KEY_WG_MULTI_TUNNEL_IDS = stringSetPreferencesKey("wg_multi_tunnel_ids")
 
         const val ROUTING_MODE_DIRECT = "direct"
         const val ROUTING_MODE_WIREGUARD = "wireguard"
@@ -37,6 +38,7 @@ class WireGuardPreferences(private val dataStore: DataStore<Preferences>) {
             prefs.remove(KEY_EXCLUDE_LAN)
             prefs.remove(KEY_ALLOW_APP_BYPASS)
             prefs.remove(KEY_WG_SCOPED_APPS)
+            prefs.remove(KEY_WG_MULTI_TUNNEL_IDS)
         }
     }
 
@@ -68,6 +70,26 @@ class WireGuardPreferences(private val dataStore: DataStore<Preferences>) {
 
     suspend fun setWgScopedApps(packages: Set<String>) {
         dataStore.edit { prefs -> prefs[KEY_WG_SCOPED_APPS] = packages }
+    }
+
+    val wgMultiTunnelIds: Flow<Set<String>> = dataStore.data.map { prefs ->
+        prefs[KEY_WG_MULTI_TUNNEL_IDS] ?: emptySet()
+    }
+
+    suspend fun getWgMultiTunnelIdsSnapshot(): Set<String> = wgMultiTunnelIds.first()
+
+    suspend fun setWgMultiTunnelIds(ids: Set<String>) {
+        dataStore.edit { prefs -> prefs[KEY_WG_MULTI_TUNNEL_IDS] = ids }
+    }
+
+    /** Profiles selected for concurrent routing, or the active profile when fewer than two are selected. */
+    suspend fun getWgSelectedProfilesSnapshot(): List<WireGuardProfile> {
+        val profiles = getWgProfilesSnapshot()
+        val ids = wgMultiTunnelIds.first()
+        val selected = profiles.filter { it.id in ids && it.configIssue == null }
+        if (selected.size >= 2) return selected
+        val active = getActiveWgProfileSnapshot()
+        return if (active != null && active.configIssue == null) listOf(active) else emptyList()
     }
 
     private fun readProfilesFromPrefs(prefs: Preferences): List<WireGuardProfile> {
@@ -168,6 +190,8 @@ class WireGuardPreferences(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { prefs ->
             val current = readProfilesFromPrefs(prefs).filterNot { it.id == id }
             prefs[KEY_WG_PROFILES_JSON] = WireGuardProfileList(current).toJson()
+            val multi = (prefs[KEY_WG_MULTI_TUNNEL_IDS] ?: emptySet()) - id
+            if (multi.isNotEmpty()) prefs[KEY_WG_MULTI_TUNNEL_IDS] = multi
             if (prefs[KEY_WG_ACTIVE_PROFILE_ID] == id) {
                 val newActive = current.firstOrNull { it.configIssue == null }?.id
                 if (newActive != null) {

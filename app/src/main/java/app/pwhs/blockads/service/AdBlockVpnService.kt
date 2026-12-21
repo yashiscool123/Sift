@@ -37,7 +37,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
 
@@ -152,7 +154,14 @@ class AdBlockVpnService : VpnService() {
         batteryMonitor = BatteryMonitor(this)
         notificationHelper = NotificationHelper(this, appPrefs)
         vpnNotificationManager = VpnNotificationManager(applicationContext)
-        tunnelBuilder = VpnTunnelBuilder(this, appPrefs)
+        tunnelBuilder = VpnTunnelBuilder(this, appPrefs, hasLanIsolationRules = {
+            runCatching {
+                runBlocking {
+                    appPrefs.firewallEnabled.first() &&
+                        firewallRuleDao.getAllSnapshot().any { it.isEnabled && it.blockLan }
+                }
+            }.getOrDefault(false)
+        })
         engineCoordinator = VpnEngineCoordinator(this, appPrefs, filterRepo, firewallRuleDao)
 
         goTunnelAdapter = GoTunnelAdapter(
@@ -263,6 +272,15 @@ class AdBlockVpnService : VpnService() {
         serviceScope.launch {
             appPrefs.blockLocalDiscovery.collect { enabled ->
                 if (::goTunnelAdapter.isInitialized) goTunnelAdapter.setBlockLocalDiscovery(enabled)
+            }
+        }
+        serviceScope.launch {
+            appPrefs.randomizeHostname.collect { enabled ->
+                if (enabled) {
+                    DeviceHostnameManager.applyIfEnabled(applicationContext, appPrefs)
+                } else {
+                    DeviceHostnameManager.restore(applicationContext, appPrefs)
+                }
             }
         }
         serviceScope.launch {
@@ -424,6 +442,9 @@ class AdBlockVpnService : VpnService() {
         activeTunnelAdapter = null
         socketProtector = null
         tunnelSocketProtector = null
+        if (::appPrefs.isInitialized) {
+            DeviceHostnameManager.restore(applicationContext, appPrefs)
+        }
         session.onDestroy()
         super.onDestroy()
     }
@@ -494,7 +515,10 @@ class AdBlockVpnService : VpnService() {
         override fun scheduleStopFinalization(onFinalized: () -> Unit) =
             VpnUtils.scheduleStopFinalization(applicationContext, onFinalized)
 
-        override fun onFullyStopped() = AdBlockWidgetProvider.sendUpdateBroadcast(applicationContext)
+        override fun onFullyStopped() {
+            DeviceHostnameManager.restore(applicationContext, appPrefs)
+            AdBlockWidgetProvider.sendUpdateBroadcast(applicationContext)
+        }
     }
 
     private val sessionEngine = object : VpnSessionEngine {
@@ -510,21 +534,24 @@ class AdBlockVpnService : VpnService() {
             vpnInterface: ParcelFileDescriptor,
             resolvedWgConfigJson: String,
             httpsFilteringEnabled: Boolean,
-        ) = engineCoordinator.startTunnel(
-            goTunnelAdapter = goTunnelAdapter,
-            vpnInterface = vpnInterface,
-            resolvedWgConfigJson = resolvedWgConfigJson,
-            httpsFilteringEnabled = httpsFilteringEnabled,
-            certDir = filesDir.absolutePath,
-            socketProtector = { fd ->
-                try {
-                    protect(fd)
-                } catch (e: Exception) {
-                    Timber.e(e, "Failed to protect socket $fd")
-                    false
+        ) {
+            DeviceHostnameManager.applyIfEnabled(applicationContext, appPrefs)
+            engineCoordinator.startTunnel(
+                goTunnelAdapter = goTunnelAdapter,
+                vpnInterface = vpnInterface,
+                resolvedWgConfigJson = resolvedWgConfigJson,
+                httpsFilteringEnabled = httpsFilteringEnabled,
+                certDir = filesDir.absolutePath,
+                socketProtector = { fd ->
+                    try {
+                        protect(fd)
+                    } catch (e: Exception) {
+                        Timber.e(e, "Failed to protect socket $fd")
+                        false
+                    }
                 }
-            }
-        )
+            )
+        }
 
         override fun stop() = goTunnelAdapter.stop()
     }

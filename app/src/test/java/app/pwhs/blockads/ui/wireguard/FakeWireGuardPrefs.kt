@@ -5,6 +5,7 @@ import app.pwhs.blockads.data.entities.WireGuardConfig
 import app.pwhs.blockads.data.entities.WireGuardInterface
 import app.pwhs.blockads.data.entities.WireGuardPeer
 import app.pwhs.blockads.data.entities.WireGuardProfile
+import app.pwhs.blockads.utils.configIssue
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -28,12 +29,16 @@ class FakeWireGuardPrefs(profiles: List<WireGuardProfile> = emptyList(), activeI
     val activeId = MutableStateFlow(activeId)
     val routingMode = MutableStateFlow(AppPreferences.ROUTING_MODE_DIRECT)
     val httpsFiltering = MutableStateFlow(false)
+    val scopedApps = MutableStateFlow(emptySet<String>())
+    val multiTunnelIds = MutableStateFlow(emptySet<String>())
 
     private fun active() = profiles.value.let { list -> list.firstOrNull { it.id == activeId.value } ?: list.firstOrNull() }
 
     val prefs: AppPreferences = mockk(relaxed = true) {
         every { wgProfiles } returns this@FakeWireGuardPrefs.profiles
         every { wgActiveProfileId } returns this@FakeWireGuardPrefs.activeId
+        every { wgScopedApps } returns this@FakeWireGuardPrefs.scopedApps
+        every { wgMultiTunnelIds } returns this@FakeWireGuardPrefs.multiTunnelIds
         every { splitDnsZones } returns MutableStateFlow("corp.example")
         every { excludeLan } returns MutableStateFlow(true)
         every { allowAppBypass } returns MutableStateFlow(false)
@@ -43,6 +48,16 @@ class FakeWireGuardPrefs(profiles: List<WireGuardProfile> = emptyList(), activeI
         coEvery { setHttpsFilteringEnabled(any()) } coAnswers { this@FakeWireGuardPrefs.httpsFiltering.value = firstArg() }
         coEvery { getWgProfilesSnapshot() } answers { this@FakeWireGuardPrefs.profiles.value }
         coEvery { getActiveWgProfileSnapshot() } answers { active() }
+        coEvery { getWgScopedAppsSnapshot() } answers { this@FakeWireGuardPrefs.scopedApps.value }
+        coEvery { setWgScopedApps(any()) } coAnswers { this@FakeWireGuardPrefs.scopedApps.value = firstArg() }
+        coEvery { getWgMultiTunnelIdsSnapshot() } answers { this@FakeWireGuardPrefs.multiTunnelIds.value }
+        coEvery { setWgMultiTunnelIds(any()) } coAnswers { this@FakeWireGuardPrefs.multiTunnelIds.value = firstArg() }
+        coEvery { getWgSelectedProfilesSnapshot() } answers {
+            val selected = this@FakeWireGuardPrefs.profiles.value.filter {
+                it.id in this@FakeWireGuardPrefs.multiTunnelIds.value && it.configIssue == null
+            }
+            if (selected.size >= 2) selected else listOfNotNull(active()?.takeIf { it.configIssue == null })
+        }
         coEvery { addOrUpdateWgProfile(any(), any()) } coAnswers {
             val profile = firstArg<WireGuardProfile>()
             val list = this@FakeWireGuardPrefs.profiles.value

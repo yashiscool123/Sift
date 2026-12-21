@@ -13,6 +13,7 @@ const defaultMTU = 1280
 // directly to the real TUN for outbound (decrypted packets from WireGuard).
 type ChannelTUN struct {
 	realTUN   *os.File
+	writeFn   func([]byte) error
 	inbound   chan []byte
 	events    chan tun.Event
 	closeOnce sync.Once
@@ -21,8 +22,20 @@ type ChannelTUN struct {
 
 // NewChannelTUN creates a virtual TUN device backed by channels.
 func NewChannelTUN(realTUN *os.File) *ChannelTUN {
+	return newChannelTUN(realTUN, nil)
+}
+
+// NewChannelTUNWithWriter creates a ChannelTUN whose decrypted packets are
+// delivered to writeFn instead of a real file. Multi-tunnel WireGuard uses
+// this hook to reverse per-tunnel source NAT before writing to the TUN.
+func NewChannelTUNWithWriter(writeFn func([]byte) error) *ChannelTUN {
+	return newChannelTUN(nil, writeFn)
+}
+
+func newChannelTUN(realTUN *os.File, writeFn func([]byte) error) *ChannelTUN {
 	t := &ChannelTUN{
 		realTUN: realTUN,
+		writeFn: writeFn,
 		inbound: make(chan []byte, 256),
 		events:  make(chan tun.Event, 1),
 		closed:  make(chan struct{}),
@@ -54,12 +67,18 @@ func (t *ChannelTUN) Read(bufs [][]byte, sizes []int, offset int) (int, error) {
 
 // Write is called by wireguard-go to inject decrypted packets back into the real TUN.
 func (t *ChannelTUN) Write(bufs [][]byte, offset int) (int, error) {
-	if t.realTUN == nil {
+	if t.realTUN == nil && t.writeFn == nil {
 		return len(bufs), nil
 	}
 	for i, buf := range bufs {
 		packet := buf[offset:]
 		if len(packet) == 0 {
+			continue
+		}
+		if t.writeFn != nil {
+			if err := t.writeFn(packet); err != nil {
+				return i, err
+			}
 			continue
 		}
 		if _, err := t.realTUN.Write(packet); err != nil {

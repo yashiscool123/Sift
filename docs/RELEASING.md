@@ -22,9 +22,9 @@ Tag prefixes select the channel:
 
 `deploy.yml` then:
 
-1. runs the unit tests and lint for the `fdroid`, `store` and `github` flavors;
+1. runs the unit tests and lint for the `store` and `github` flavors;
 2. builds release APKs with `bundle exec fastlane build_release`
-   (`:app` and `:blockadstv`, `fdroid` + `github` flavors, per-ABI splits);
+   (`:app` and `:blockadstv`, `github` flavor, arm64-v8a-A8, armeabi-v7a-A7 and universal);
 3. copies each universal `github` APK to its legacy name
    (`app-universal-release.apk`, `blockadstv-universal-release.apk`) — installs
    up to 7.7.0 look for those names and go permanently update-less without them;
@@ -34,11 +34,10 @@ Tag prefixes select the channel:
 6. creates or updates the GitHub Release and attaches the APKs, AABs and workflow
    `release-build` artifacts.
 
-The APK set per module is `BlockAds_<version>_github-<abi>-release.apk` for
-`arm64-v8a-A8`, `armeabi-v7a-A7`, `x86-X86`, `x86_64-X64` and
-`universal-all`, plus `BlockAds_<version>_{fdroid,store}-universal-all-release.apk`;
-`blockadstv` mirrors it with `BlockAdsTV_`. The AABs are
-`app-store-release.aab` and `blockadstv-store-release.aab`.
+The APK set per module is `Sift_<version>_github-<abi>-release.apk` for
+`arm64-v8a-A8`, `armeabi-v7a-A7` and `universal-all`; `blockadstv` mirrors it
+with `SiftTV_`. The Google Store packages are `app-store-release.aab` and
+`blockadstv-store-release.aab`.
 
 ## Published builds folder
 
@@ -47,8 +46,8 @@ The project root is `Sift/`. All local release outputs go under `publish/`, spli
 ```text
 publish/
 ├─ android/
-│  ├─ phone/    phone release APKs (github, fdroid, store) and app-store-release.aab
-│  ├─ tv/       Android TV release APKs and blockadstv-store-release.aab
+│  ├─ phone/    phone release APKs (github) and app-store-release.aab
+│  ├─ tv/       Android TV release APKs (github) and blockadstv-store-release.aab
 │  └─ tunnel/   tunnel.aar
 └─ windows/
    └─ x64/      SiftSetup-0.2.0.exe, Sift-Windows-0.2.0.zip,
@@ -62,7 +61,7 @@ Only `publish/README.md` is committed; the binaries are ignored by Git. `scripts
 Every APK and installer file must be signed.
 
 - **Android release builds**: need `key.properties` and the keystore it names (default `release.jks`). Both stay local and are not committed. `:app` and `:blockadstv` stop the build when a release task runs without them. Debug builds use the local Android debug key.
-- **Windows installer and app files**: `scripts/build-installer.ps1` calls `scripts/sign.ps1` for the installer and every `.exe`/`.dll` in the app folder, and stops when no certificate is found. Set `SIFT_SIGN_CERT` and `SIFT_CERT_PASSWORD` to a trusted code-signing certificate for public releases. For local builds it uses the self-signed `signing\sift-codesign.pfx` made by `build\new-codesign-cert.ps1` (not committed). Windows does not trust this certificate, so SmartScreen warns on first run.
+- **Windows installer and app files**: `scripts/build-installer.ps1` calls `scripts/sign.ps1` for the installer and every `.exe`/`.dll` in the app folder, and stops when no certificate is found. Set `SIFT_SIGN_CERT` and `SIFT_CERT_PASSWORD` to a trusted code-signing certificate for public releases. For local builds it uses the self-signed `signing\sift-codesign.pfx` made by `scripts\new-codesign-cert.ps1` (not committed). Windows does not trust this certificate, so SmartScreen warns on first run.
 
 ## Windows desktop release
 
@@ -180,8 +179,7 @@ produced 8.1.1.
 ```sh
 # 1. APKs. Task names containing "bundle" flip isBuildingBundle at
 #    configuration time and disable the per-ABI splits, so this runs alone.
-./gradlew :app:assembleFdroidRelease :blockadstv:assembleFdroidRelease \
-          :app:assembleGithubRelease :blockadstv:assembleGithubRelease
+./gradlew :app:assembleGithubRelease :blockadstv:assembleGithubRelease
 
 # 2. Store bundles, in a separate invocation for the same reason.
 ./gradlew :app:bundleStoreRelease :blockadstv:bundleStoreRelease
@@ -194,9 +192,9 @@ no unsigned APK is built. Debug builds use the Android debug key.
 Then add the legacy-named universal APKs, exactly as `deploy.yml` does:
 
 ```sh
-cp app/build/outputs/apk/github/release/BlockAds_*_github-universal-all-release.apk \
+cp app/build/outputs/apk/github/release/Sift_*_github-universal-all-release.apk \
    app/build/outputs/apk/github/release/app-universal-release.apk
-cp blockadstv/build/outputs/apk/github/release/BlockAdsTV_*_github-universal-all-release.apk \
+cp blockadstv/build/outputs/apk/github/release/SiftTV_*_github-universal-all-release.apk \
    blockadstv/build/outputs/apk/github/release/blockadstv-universal-release.apk
 ```
 
@@ -206,9 +204,7 @@ Create the release and upload everything:
 gh release create v8.1.1 --repo <owner>/<repo> --title 8.1.1 \
   --notes-file release-notes.md
 gh release upload v8.1.1 --repo <owner>/<repo> --clobber \
-  app/build/outputs/apk/fdroid/release/*.apk \
   app/build/outputs/apk/github/release/*.apk \
-  blockadstv/build/outputs/apk/fdroid/release/*.apk \
   blockadstv/build/outputs/apk/github/release/*.apk \
   app/build/outputs/bundle/storeRelease/*.aab \
   blockadstv/build/outputs/bundle/storeRelease/*.aab
@@ -221,7 +217,7 @@ Verify before announcing:
 
 ```sh
 unzip -p app/build/outputs/apk/github/release/*universal*.apk META-INF/com/android/build/gradle/app-metadata.properties
-unzip -l app/build/outputs/apk/github/release/BlockAds_*_github-arm64-v8a-A8-release.apk | grep libgojni
+unzip -l app/build/outputs/apk/github/release/Sift_*_github-arm64-v8a-A8-release.apk | grep libgojni
 ```
 
 The first prints `versionCode`/`versionName`; the second confirms the packaged

@@ -28,14 +28,12 @@ rm -rf "$phone" "$tv" "$lib"
 mkdir -p "$phone" "$tv" "$lib"
 
 shopt -s nullglob
-for flavor in github fdroid; do
-    files=(app/build/outputs/apk/$flavor/release/Sift_*release.apk)
-    [ "${#files[@]}" -gt 0 ] || { echo "Missing phone $flavor release APKs" >&2; exit 1; }
-    cp "${files[@]}" "$phone/"
-    files=(blockadstv/build/outputs/apk/$flavor/release/SiftTV_*release.apk)
-    [ "${#files[@]}" -gt 0 ] || { echo "Missing TV $flavor release APKs" >&2; exit 1; }
-    cp "${files[@]}" "$tv/"
-done
+files=(app/build/outputs/apk/github/release/Sift_*release.apk)
+[ "${#files[@]}" -gt 0 ] || { echo "Missing phone github release APKs" >&2; exit 1; }
+cp "${files[@]}" "$phone/"
+files=(blockadstv/build/outputs/apk/github/release/SiftTV_*release.apk)
+[ "${#files[@]}" -gt 0 ] || { echo "Missing TV github release APKs" >&2; exit 1; }
+cp "${files[@]}" "$tv/"
 cp app/build/outputs/bundle/storeRelease/*.aab "$phone/"
 cp blockadstv/build/outputs/bundle/storeRelease/*.aab "$tv/"
 if [ -f build/tunnel/tunnel.aar ]; then

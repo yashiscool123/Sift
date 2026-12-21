@@ -66,6 +66,12 @@ type FirewallChecker interface {
 	ShouldBlock(appName string) bool
 }
 
+// LanBlockChecker checks whether an app is isolated from local/private networks.
+// The implementation lives in Kotlin and reads the per-app firewall rule's blockLan flag.
+type LanBlockChecker interface {
+	ShouldBlockLan(appName string) bool
+}
+
 // AppResolver interface to allow Kotlin to return the AppName for a connection
 type AppResolver interface {
 	ResolveApp(sourcePort int, sourceIP []byte, destIP []byte, destPort int) string
@@ -91,20 +97,21 @@ type SocketProtector interface {
 // Engine is the main DNS tunnel engine.
 // All exported methods use gomobile-compatible types.
 type Engine struct {
-	protocol        string
-	primaryDNS      string
-	fallbackDNS     string
-	dohURL          string
-	odohRelayURL    string
-	responseType    ResponseType
-	logCallback     LogCallback
-	resolver        *Resolver
+	protocol         string
+	primaryDNS       string
+	fallbackDNS      string
+	dohURL           string
+	odohRelayURL     string
+	responseType     ResponseType
+	logCallback      LogCallback
+	resolver         *Resolver
 	safeSearch       *SafeSearch
 	domainChecker    DomainChecker
 	appDomainChecker AppDomainChecker
 	firewallChecker  FirewallChecker
-	appResolver     AppResolver
-	appUidResolver  AppUidResolver
+	lanBlockChecker  LanBlockChecker
+	appResolver      AppResolver
+	appUidResolver   AppUidResolver
 
 	adTries    []*MmapTrie
 	adTrieIDs  []string
@@ -381,6 +388,15 @@ func (e *Engine) SetTries(adTriePathsCsv, secTriePathsCsv, adBloomPathsCsv, secB
 // This is called before Start() to enable per-app DNS and flow blocking.
 func (e *Engine) SetFirewallChecker(checker FirewallChecker) {
 	e.firewallChecker = checker
+}
+
+// SetLanBlockChecker sets the Kotlin-side per-app LAN isolation checker.
+// When non-nil, flows to RFC1918/ULA/link-local/loopback addresses from apps
+// whose firewall rule has blockLan are dropped in VPN full-tunnel and packet modes.
+func (e *Engine) SetLanBlockChecker(checker LanBlockChecker) {
+	e.lanBlockChecker = checker
+	flowLanCache.Clear()
+	logf("SetLanBlockChecker: lan checker set = %t", checker != nil)
 }
 
 // SetFirewallEnabled toggles per-flow L4 firewall checks in full-tunnel and WireGuard modes.

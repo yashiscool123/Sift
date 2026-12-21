@@ -50,6 +50,7 @@ class VpnEngineCoordinatorTest {
         every { firewallPromptEnabled } returns flowOf(false)
         every { dnsProviderId } answers { flowOf(providerId) }
         every { odohRelayUrl } returns flowOf("")
+        every { resolveViaRelay } returns flowOf(false)
         every { splitDnsZones } returns flowOf("lan")
         every { preferredIPType } returns flowOf("auto")
         every { appLanguage } returns flowOf(AppPreferences.LANGUAGE_EN)
@@ -62,6 +63,7 @@ class VpnEngineCoordinatorTest {
         coEvery { getFilterExemptAppsSnapshot() } returns emptySet()
         coEvery { getBlockDohBypassSnapshot() } returns true
         coEvery { getBlockWebRtcLeakSnapshot() } returns false
+        coEvery { getBlockLocalDiscoverySnapshot() } returns false
         coEvery { getUseSystemDnsOnTrustedEnabledSnapshot() } returns false
         coEvery { getTrustedSsidsSnapshot() } returns emptySet()
         coEvery { getActiveProxyTypeSnapshot() } returns AppPreferences.PROXY_TYPE_WIREGUARD
@@ -159,10 +161,10 @@ class VpnEngineCoordinatorTest {
         routingMode = AppPreferences.ROUTING_MODE_WIREGUARD
         savedWgJson = "{\"saved\":1}"
         coordinator.startTunnel(adapter, tun, "{\"resolved\":1}", httpsFilteringEnabled = false, certDir = "/c") { true }
-        verify { adapter.start(tun, "{\"resolved\":1}", false, setOf("com.android.chrome"), "/c", false, true, any(), any()) }
+        verify { adapter.start(tun, "{\"resolved\":1}", false, setOf("com.android.chrome"), "/c", false, true, any(), any(), any()) }
 
         coordinator.startTunnel(adapter, tun, "", httpsFilteringEnabled = false, certDir = "/c") { true }
-        verify { adapter.start(tun, "{\"saved\":1}", false, any(), any(), any(), any(), any(), any()) }
+        verify { adapter.start(tun, "{\"saved\":1}", false, any(), any(), any(), any(), any(), any(), any()) }
     }
 
     @Test
@@ -170,7 +172,7 @@ class VpnEngineCoordinatorTest {
         savedWgJson = "{\"saved\":1}"
         filterHttp3 = true
         coordinator.startTunnel(adapter, tun, "{\"resolved\":1}", httpsFilteringEnabled = true, certDir = "/c") { true }
-        verify { adapter.start(tun, "", true, any(), "/c", true, true, any(), any()) }
+        verify { adapter.start(tun, "", true, any(), "/c", true, true, any(), any(), any()) }
     }
 
     @Ignore("WireGuard mode with no usable config starts the direct full-tunnel engine instead of failing closed")

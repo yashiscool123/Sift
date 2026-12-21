@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import app.pwhs.blockads.BuildConfig
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.component.rememberAppLogoPainter
 import app.pwhs.blockads.ui.settings.component.SettingIconBadge
 import app.pwhs.blockads.ui.settings.component.SettingsCard
 import app.pwhs.blockads.ui.theme.TextSecondary
@@ -115,7 +116,7 @@ fun AboutScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Image(
-                    painter = painterResource(R.mipmap.ic_launcher_round),
+                    painter = rememberAppLogoPainter(),
                     contentDescription = null,
                     modifier = Modifier.size(72.dp)
                 )

@@ -28,8 +28,13 @@ class VpnSettingsViewModel(
 
     init {
         combine(
-            combine(appPrefs.preferredIPType, appPrefs.excludeLan, appPrefs.allowAppBypass) { ipType, excludeLan, allowAppBypass ->
-                Triple(ipType, excludeLan, allowAppBypass)
+            combine(
+                appPrefs.preferredIPType,
+                appPrefs.excludeLan,
+                appPrefs.allowAppBypass,
+                appPrefs.randomizeHostname
+            ) { ipType, excludeLan, allowAppBypass, randomizeHostname ->
+                GeneralPrefsState(ipType, excludeLan, allowAppBypass, randomizeHostname)
             },
             combine(
                 appPrefs.splitDnsZones,
@@ -39,17 +44,23 @@ class VpnSettingsViewModel(
                 appPrefs.wgScopedApps
             ) { splitDns, webRtc, localDiscovery, dohBypass, scopedApps ->
                 ScopedDnsState(splitDns, webRtc, localDiscovery, dohBypass, scopedApps)
+            },
+            combine(appPrefs.wgMultiTunnelIds, appPrefs.wgProfiles) { ids, profiles ->
+                MultiTunnelState(ids, profiles)
             }
-        ) { (ipType, excludeLan, allowAppBypass), scoped ->
+        ) { general, scoped, multi ->
             VpnSettingsUiState(
-                preferredIPType = ipType,
-                excludeLan = excludeLan,
-                allowAppBypass = allowAppBypass,
+                preferredIPType = general.ipType,
+                excludeLan = general.excludeLan,
+                allowAppBypass = general.allowAppBypass,
+                randomizeHostname = general.randomizeHostname,
                 splitDnsZones = scoped.splitDns,
                 blockWebRtcLeak = scoped.webRtc,
                 blockLocalDiscovery = scoped.localDiscovery,
                 blockDohBypass = scoped.dohBypass,
-                wgScopedApps = scoped.scopedApps
+                wgScopedApps = scoped.scopedApps,
+                wgMultiTunnelIds = multi.ids,
+                wgProfiles = multi.profiles
             )
         }.onEach { state ->
             _uiState.value = state
@@ -80,6 +91,10 @@ class VpnSettingsViewModel(
                     appPrefs.setBlockLocalDiscovery(intent.enabled)
                     requestVpnRestart()
                 }
+                is VpnSettingsUiIntent.SetRandomizeHostname -> {
+                    appPrefs.setRandomizeHostname(intent.enabled)
+                    requestVpnRestart()
+                }
                 is VpnSettingsUiIntent.SetBlockDohBypass -> {
                     appPrefs.setBlockDohBypass(intent.enabled)
                 }
@@ -87,9 +102,20 @@ class VpnSettingsViewModel(
                     appPrefs.setWgScopedApps(intent.packages)
                     requestVpnRestart()
                 }
+                is VpnSettingsUiIntent.SetWgMultiTunnelIds -> {
+                    appPrefs.setWgMultiTunnelIds(intent.ids)
+                    requestVpnRestart()
+                }
             }
         }
     }
+
+    private data class GeneralPrefsState(
+        val ipType: String,
+        val excludeLan: Boolean,
+        val allowAppBypass: Boolean,
+        val randomizeHostname: Boolean
+    )
 
     private data class ScopedDnsState(
         val splitDns: String,
@@ -97,6 +123,11 @@ class VpnSettingsViewModel(
         val localDiscovery: Boolean,
         val dohBypass: Boolean,
         val scopedApps: Set<String>
+    )
+
+    private data class MultiTunnelState(
+        val ids: Set<String>,
+        val profiles: List<app.pwhs.blockads.data.entities.WireGuardProfile>
     )
 
     private fun requestVpnRestart() {

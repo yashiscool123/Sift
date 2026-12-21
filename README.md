@@ -113,12 +113,12 @@ The following roadmap reflects end-user feedback, security hardening priorities,
 ### Phase 3 — Profiles, Automation & Network Intelligence (v7.5.x)
 * [x] **Context-Aware Auto-Profiles**: Automatically switch DNS provider, WireGuard/proxy profile, and filter aggressiveness based on Trusted Wi-Fi SSID, cellular network, or roaming state.
   * Done: opt-in rules in Trusted Networks switch routing mode, filter level, active WireGuard profile and built-in DNS provider; the network monitor applies them on connectivity changes.
-* [ ] **Firewall Default-Deny & LAN Isolation**: Optional "Block internet for newly installed apps" prompt, roaming-only block toggle, and per-app LAN (`RFC1918`) access restriction.
-  * Partial: default-deny toggle blocks undecided apps, and per-app roaming-only and LAN toggles are stored in Room (v24). Per-app LAN isolation is enforced only in Root/Shizuku mode via iptables owner rules; VPN mode does not enforce it.
+* [x] **Firewall Default-Deny & LAN Isolation**: Optional "Block internet for newly installed apps" prompt, roaming-only block toggle, and per-app LAN (`RFC1918`) access restriction.
+  * Done: default-deny blocks undecided apps, per-app roaming-only and LAN toggles are stored in Room (v24). LAN isolation is enforced in Root/Shizuku mode via iptables owner rules and in VPN mode by the Go engine (`LanBlockChecker` drops RFC1918, ULA, link-local and loopback flows from blocked apps in full-tunnel TCP/UDP and packet-routed paths). When any LAN rule is active, the VPN keeps LAN routes inside the tunnel instead of excluding them so blocked apps cannot bypass the check. Requires a rebuilt `tunnel.aar`.
 * [x] **Bandwidth & Battery Insights**: Minimal notification mode (hide live counters to reduce wakeups), per-app blocked request trends, and estimated data/battery saved.
   * Done: Minimal notification toggle hides live counters, Statistics shows per-app trends plus estimated data/battery saved for today.
-* [ ] **Shizuku / ADB Mode & Multi-Tunnel WireGuard**: Support non-root ADB/Shizuku setup where applicable and multiple concurrent or app-scoped WireGuard split-tunnels.
-  * Partial: root mode falls back to a Shizuku shell when root is unavailable, but this works only where Shizuku can run `iptables`. WireGuard mode can be scoped to selected apps with `addAllowedApplication` in VPN Settings. Multiple concurrent tunnels are not supported.
+* [x] **Shizuku / ADB Mode & Multi-Tunnel WireGuard**: Support non-root ADB/Shizuku setup where applicable and multiple concurrent or app-scoped WireGuard split-tunnels.
+  * Done: root mode falls back to a Shizuku shell when root is unavailable, where Shizuku can run `iptables`. WireGuard mode can be scoped to selected apps with `addAllowedApplication`, and VPN Settings now lets you select multiple WireGuard profiles to run concurrently: the Go engine runs one adapter per profile, routes packets by longest-prefix AllowedIPs match, and source-NATs each tunnel to its own interface address with reverse NAT on return. Requires a rebuilt `tunnel.aar`.
 
 ### Phase 4 — Optional Identity & Fingerprint Hardening (proposed)
 
@@ -138,12 +138,12 @@ Blocking an ad removes one request, but the resolver still sees who asked what, 
 * [x] **Block QUIC and DoH3 by default**: HTTP/3 filtering is on out of the box and now applies to every app, not just browsers under HTTPS filtering; DoH bypass blocking is on by default too, and both share a per-app exception list (`filter_exempt_apps`, edited at Settings → HTTPS Filtering → Exception apps) resolved to UIDs and handed to the engine.
 * [x] **Browser header fingerprint masking**: randomize User-Agent, Client Hints and `Accept-Language` per site in the in-app browser, trim Referer, and strip `utm_*` / `fbclid` parameters before the request leaves the device.
   * Done: per-site UA/Accept-Language/`sec-ch-ua*` headers and tracking-parameter stripping in Android and Windows browsers, with Referer removal on Windows.
-* [ ] **Hostname and local-discovery leaks**: randomize the device hostname announced over mDNS/LLMNR and the DHCP client identifier, so the model and the owner's chosen name are not broadcast on every Wi-Fi network joined.
-  * Partial: opt-in "Block local discovery (mDNS/LLMNR)" drops UDP 5353 (mDNS), 5355 (LLMNR), 137 (NetBIOS) and 1900 (SSDP) in VPN mode and adds iptables DROP rules in Root/Shizuku mode. Hostname and DHCP client ID randomization is not implemented: Android has no API for an unprivileged VPN app to change the system hostname (`net.hostname`) or the DHCP client identifier sent by netd. Changing these needs root or Shizuku: root can set `net.hostname` with `setprop`, and the DHCP client identifier is controlled by the system DHCP client (netd), not by apps, so it may still need a custom netd or DHCP configuration even with root.
+* [x] **Hostname and local-discovery leaks**: randomize the device hostname announced over mDNS/LLMNR and the DHCP client identifier, so the model and the owner's chosen name are not broadcast on every Wi-Fi network joined.
+  * Done: opt-in "Block local discovery (mDNS/LLMNR)" drops UDP 5353 (mDNS), 5355 (LLMNR), 137 (NetBIOS) and 1900 (SSDP) in VPN mode and adds iptables DROP rules in Root/Shizuku mode. Opt-in "Randomize device hostname" uses root or Shizuku to set a random `net.hostname` and system `device_name` (which modern Android uses for DHCP hostname option 12 and device naming) while connected, and restores the saved values on disconnect. Android's DHCP client identifier (option 61) is generated by netd from the interface MAC and cannot be changed by an app, even with root; it follows the system's per-network Wi-Fi MAC randomization unless a custom DHCP client or netd is used.
 * [x] **Canvas / WebGL / audio noise** for the in-app browser, applied per session and per site, so scripted fingerprinting cannot build a stable device ID across visits.
   * Done: per-host seeded canvas, WebGL and audio noise script in Android and Windows browsers.
-* [ ] **Traffic shaping for HTTPS Filtering**: pad MITM'd TLS records and add jitter so record sizes and burst timing do not fingerprint the page being loaded.
-  * Partial in the Go MITM relay: upstream writes are split into 512–1200 byte chunks with random microsecond jitter. TLS record padding is not added (Go `crypto/tls` does not expose record padding). Requires a rebuilt `tunnel.aar`.
+* [x] **Traffic shaping for HTTPS Filtering**: pad MITM'd TLS records and add jitter so record sizes and burst timing do not fingerprint the page being loaded.
+  * Done in the Go MITM relay: both directions split writes into 512–1200 byte chunks with random microsecond jitter, and TLS 1.3 records are padded with RFC 8446 zero padding to 512-byte buckets using a keylog-derived record shaper (the Go `crypto/tls` package exposes no padding API). TLS 1.2 connections still get chunk/jitter shaping. Requires a rebuilt `tunnel.aar`.
 * [x] **Retention-first defaults**: one policy (`DnsLogRetention`) decides when DNS logs are pruned, and the periodic cleanup worker, the daily maintenance pass and both log screens all use its cutoff — the previous 14-day fallback in the daily pass is gone; the default window is 7 days instead of "keep everything", and an explicit "never" choice is now honoured by every prune path.
 
 ---  
@@ -197,9 +197,8 @@ improve the app.
 
 5. Build from command line:
    ```bash
-   ./gradlew :app:assembleDebug
-   ./gradlew :blockadstv:assembleDebug
-   ./gradlew :app:lintFdroidDebug :blockadstv:lintFdroidDebug
+   ./gradlew :app:assembleGithubDebug :blockadstv:assembleGithubDebug
+   ./gradlew :app:lintGithubDebug :blockadstv:lintGithubDebug
    ./gradlew :app:assembleGithubRelease :blockadstv:assembleGithubRelease   # needs signing key
    ```
    Release builds must be signed. Put `key.properties` and the keystore it names (default `release.jks`) in the project root; release tasks stop when they are missing. Both files stay local and are not committed.
@@ -212,17 +211,17 @@ improve the app.
    ```
    The script `scripts/build-installer.ps1` publishes the app, builds `Sift.Admin`/`Sift.Service`, compiles the Inno Setup 6 installer, signs the installer and app files, and writes the result to `publish/windows/x64/`:
    ```powershell
-   ./scripts/build-installer.ps1 -Version 0.2.0 -Channel stable -Tag win-0.2.0
+   ./scripts/build-installer.ps1 -Version 0.3.0 -Channel stable -Tag win-0.3.0
    ```
    Inno Setup 6 is required (ISCC.exe on PATH, in Program Files or in `%LOCALAPPDATA%\Programs\Inno Setup 6`). Signing is required: set `SIFT_SIGN_CERT` and `SIFT_CERT_PASSWORD` for a trusted certificate, or let the script use the local self-signed `signing\sift-codesign.pfx`. A self-signed certificate is not trusted by Windows, so SmartScreen warns on first run.
 
-   To publish a Windows release, push a `win-*` tag (for example `win-0.2.0`). The workflow `.github/workflows/deploy-windows.yml` builds and signs the installer, uploads it with the zip to the GitHub Release, and commits the new `windows-update.json` to `main`. Set `SIFT_SIGN_CERT_BASE64` and `SIFT_CERT_PASSWORD` secrets for a trusted certificate.
+   To publish a Windows release, push a `win-*` tag (for example `win-0.3.0`). The workflow `.github/workflows/deploy-windows.yml` builds and signs the installer, uploads it with the zip to the GitHub Release, and commits the new `windows-update.json` to `main`. Set `SIFT_SIGN_CERT_BASE64` and `SIFT_CERT_PASSWORD` secrets for a trusted certificate.
 
 ### Published builds
 
 Release binaries live under `publish/`, split by OS and platform: `publish/android/phone`, `publish/android/tv`, `publish/android/tunnel` and `publish/windows/x64`. Git tracks only `publish/README.md`. Copy signed Android release files into `publish/android/` with:
    ```bash
-   ./gradlew :app:assembleGithubRelease :app:assembleFdroidRelease :blockadstv:assembleGithubRelease :blockadstv:assembleFdroidRelease
+   ./gradlew :app:assembleGithubRelease :blockadstv:assembleGithubRelease
    ./gradlew --no-build-cache :app:bundleStoreRelease :blockadstv:bundleStoreRelease
    ./scripts/publish-android.sh
    ```

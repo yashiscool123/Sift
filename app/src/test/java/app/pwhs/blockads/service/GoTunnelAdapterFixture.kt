@@ -23,6 +23,7 @@ import tunnel.AppUidResolver
 import tunnel.DomainChecker
 import tunnel.Engine
 import tunnel.FirewallChecker
+import tunnel.LanBlockChecker
 import tunnel.LogCallback
 import tunnel.SocketProtector
 import tunnel.Tunnel
@@ -44,6 +45,7 @@ class GoTunnelAdapterFixture {
 
     val domainChecker = slot<DomainChecker>()
     val firewallChecker = slot<FirewallChecker>()
+    val lanBlockChecker = slot<LanBlockChecker>()
     val appResolver = slot<AppResolver>()
     val appUidResolver = slot<AppUidResolver>()
     val uidResolver = slot<UIDResolver>()
@@ -55,6 +57,7 @@ class GoTunnelAdapterFixture {
         every { Tunnel.newEngine() } returns engine
         every { engine.setDomainChecker(capture(domainChecker)) } returns Unit
         every { engine.setFirewallChecker(capture(firewallChecker)) } returns Unit
+        every { engine.setLanBlockChecker(capture(lanBlockChecker)) } returns Unit
         every { engine.setAppResolver(capture(appResolver)) } returns Unit
         every { engine.setAppUidResolver(capture(appUidResolver)) } returns Unit
         every { engine.setUIDResolver(capture(uidResolver)) } returns Unit

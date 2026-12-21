@@ -19,14 +19,14 @@ platform :android do
   desc "Build debug APK"
   lane :build_debug do
     gradle(
-      task: "assembleDebug"
+      task: ":app:assembleGithubDebug :blockadstv:assembleGithubDebug"
     )
   end
 
-  desc "Build release APK (fdroid + github flavors)"
+  desc "Build release APK (github flavor)"
   lane :build_release do
     gradle(
-      task: ":app:assembleFdroidRelease :blockadstv:assembleFdroidRelease :app:assembleGithubRelease :blockadstv:assembleGithubRelease"
+      task: ":app:assembleGithubRelease :blockadstv:assembleGithubRelease"
     )
   end
 

@@ -47,6 +47,9 @@ class FirewallManager(
     /** True when the engine must consult [shouldBlock]: a blocking rule, prompt mode or default-deny is on. */
     fun hasActiveRules(): Boolean = defaultDeny || promptEnabled || rulesCache.values.any { it.isEnabled }
 
+    /** True when at least one enabled rule asks for local/private network isolation. */
+    fun hasActiveLanRules(): Boolean = rulesCache.values.any { it.isEnabled && it.blockLan }
+
     /** True when an app asks to be isolated from local/private networks. */
     fun shouldBlockLan(packageName: String): Boolean {
         val rule = rulesCache[packageName] ?: return false

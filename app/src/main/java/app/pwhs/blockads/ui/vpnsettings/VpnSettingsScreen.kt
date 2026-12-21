@@ -39,6 +39,7 @@ import app.pwhs.blockads.R
 import app.pwhs.blockads.ui.component.rememberIsExpandedLayout
 import app.pwhs.blockads.ui.proxyvpn.component.PreferredIpTypeCard
 import app.pwhs.blockads.ui.proxyvpn.component.SplitDnsCard
+import app.pwhs.blockads.ui.vpnsettings.component.WgMultiTunnelCard
 import app.pwhs.blockads.ui.vpnsettings.component.WgScopedAppsCard
 import app.pwhs.blockads.ui.settings.component.SectionHeader
 import app.pwhs.blockads.ui.wireguard.component.SettingToggleCard
@@ -120,6 +121,11 @@ fun VpnSettingsContent(
                 selectedPackages = uiState.wgScopedApps,
                 onPackagesChange = { onIntent(VpnSettingsUiIntent.SetWgScopedApps(it)) }
             )
+            WgMultiTunnelCard(
+                profiles = uiState.wgProfiles,
+                selectedIds = uiState.wgMultiTunnelIds,
+                onSelectionChange = { onIntent(VpnSettingsUiIntent.SetWgMultiTunnelIds(it)) }
+            )
         }
 
         val securitySection: @Composable () -> Unit = {
@@ -137,6 +143,13 @@ fun VpnSettingsContent(
                 description = stringResource(R.string.vpn_block_local_discovery_desc),
                 checked = uiState.blockLocalDiscovery,
                 onCheckedChange = { onIntent(VpnSettingsUiIntent.SetBlockLocalDiscovery(it)) }
+            )
+            SettingToggleCard(
+                icon = Icons.Filled.Lock,
+                title = stringResource(R.string.vpn_randomize_hostname_title),
+                description = stringResource(R.string.vpn_randomize_hostname_desc),
+                checked = uiState.randomizeHostname,
+                onCheckedChange = { onIntent(VpnSettingsUiIntent.SetRandomizeHostname(it)) }
             )
             SettingToggleCard(
                 icon = Icons.Filled.Lock,

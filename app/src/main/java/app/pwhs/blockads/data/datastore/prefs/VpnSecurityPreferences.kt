@@ -35,6 +35,11 @@ class VpnSecurityPreferences(private val dataStore: DataStore<Preferences>) {
         val KEY_FIREWALL_PROMPT_ENABLED = booleanPreferencesKey("firewall_prompt_enabled")
         val KEY_FIREWALL_DEFAULT_DENY = booleanPreferencesKey("firewall_default_deny")
         val KEY_BLOCK_LOCAL_DISCOVERY = booleanPreferencesKey("block_local_discovery")
+        val KEY_RANDOMIZE_HOSTNAME = booleanPreferencesKey("randomize_hostname")
+        val KEY_HOSTNAME_ORIGINAL_NET = stringPreferencesKey("hostname_original_net")
+        val KEY_HOSTNAME_ORIGINAL_DEVICE = stringPreferencesKey("hostname_original_device")
+        val KEY_HOSTNAME_APPLIED = stringPreferencesKey("hostname_applied")
+        val KEY_HOSTNAME_APPLIED_BOOT = stringPreferencesKey("hostname_applied_boot")
         val KEY_MINIMAL_NOTIFICATION = booleanPreferencesKey("minimal_notification")
         val KEY_AUTO_PROFILES_ENABLED = booleanPreferencesKey("auto_profiles_enabled")
         val KEY_AUTO_PROFILE_RULES = stringPreferencesKey("auto_profile_rules")
@@ -84,6 +89,11 @@ class VpnSecurityPreferences(private val dataStore: DataStore<Preferences>) {
             prefs.remove(KEY_FIREWALL_PROMPT_ENABLED)
             prefs.remove(KEY_FIREWALL_DEFAULT_DENY)
             prefs.remove(KEY_BLOCK_LOCAL_DISCOVERY)
+            prefs.remove(KEY_RANDOMIZE_HOSTNAME)
+            prefs.remove(KEY_HOSTNAME_ORIGINAL_NET)
+            prefs.remove(KEY_HOSTNAME_ORIGINAL_DEVICE)
+            prefs.remove(KEY_HOSTNAME_APPLIED)
+            prefs.remove(KEY_HOSTNAME_APPLIED_BOOT)
             prefs.remove(KEY_MINIMAL_NOTIFICATION)
             prefs.remove(KEY_AUTO_PROFILES_ENABLED)
             prefs.remove(KEY_AUTO_PROFILE_RULES)
@@ -203,6 +213,64 @@ class VpnSecurityPreferences(private val dataStore: DataStore<Preferences>) {
 
     suspend fun getBlockLocalDiscoverySnapshot(): Boolean =
         dataStore.data.first()[KEY_BLOCK_LOCAL_DISCOVERY] ?: false
+
+    val randomizeHostname: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[KEY_RANDOMIZE_HOSTNAME] ?: false
+    }
+
+    suspend fun setRandomizeHostname(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[KEY_RANDOMIZE_HOSTNAME] = enabled }
+    }
+
+    suspend fun getRandomizeHostnameSnapshot(): Boolean =
+        dataStore.data.first()[KEY_RANDOMIZE_HOSTNAME] ?: false
+
+    suspend fun getHostnameOriginalsSnapshot(): Triple<Boolean, String, String> {
+        val prefs = dataStore.data.first()
+        return Triple(
+            !prefs[KEY_HOSTNAME_APPLIED].isNullOrEmpty(),
+            prefs[KEY_HOSTNAME_ORIGINAL_NET] ?: "",
+            prefs[KEY_HOSTNAME_ORIGINAL_DEVICE] ?: ""
+        )
+    }
+
+    suspend fun hasHostnameOriginalsSnapshot(): Boolean {
+        val prefs = dataStore.data.first()
+        return prefs.contains(KEY_HOSTNAME_ORIGINAL_NET) || prefs.contains(KEY_HOSTNAME_ORIGINAL_DEVICE)
+    }
+
+    suspend fun setHostnameApplied(originalNet: String, originalDevice: String, applied: String) {
+        dataStore.edit { prefs ->
+            if (!prefs.contains(KEY_HOSTNAME_ORIGINAL_NET) && !prefs.contains(KEY_HOSTNAME_ORIGINAL_DEVICE)) {
+                prefs[KEY_HOSTNAME_ORIGINAL_NET] = originalNet
+                prefs[KEY_HOSTNAME_ORIGINAL_DEVICE] = originalDevice
+            }
+            prefs[KEY_HOSTNAME_APPLIED] = applied
+        }
+    }
+
+    suspend fun getHostnameAppliedBootSnapshot(): String =
+        dataStore.data.first()[KEY_HOSTNAME_APPLIED_BOOT] ?: ""
+
+    suspend fun setHostnameAppliedBoot(bootMarker: String) {
+        dataStore.edit { prefs ->
+            if (bootMarker.isEmpty()) prefs.remove(KEY_HOSTNAME_APPLIED_BOOT) else prefs[KEY_HOSTNAME_APPLIED_BOOT] = bootMarker
+        }
+    }
+
+    suspend fun clearHostnameApplied() {
+        dataStore.edit { prefs ->
+            prefs.remove(KEY_HOSTNAME_APPLIED)
+            prefs.remove(KEY_HOSTNAME_APPLIED_BOOT)
+        }
+    }
+
+    suspend fun clearHostnameOriginals() {
+        dataStore.edit { prefs ->
+            prefs.remove(KEY_HOSTNAME_ORIGINAL_NET)
+            prefs.remove(KEY_HOSTNAME_ORIGINAL_DEVICE)
+        }
+    }
 
     val minimalNotification: Flow<Boolean> = dataStore.data.map { prefs ->
         prefs[KEY_MINIMAL_NOTIFICATION] ?: false

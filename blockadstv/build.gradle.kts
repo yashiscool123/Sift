@@ -9,21 +9,6 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// Copy fdroid release APKs to build/outputs/apk/release/ with legacy un-flavored
-// filenames (blockadstv-*-release*.apk) so F-Droid AutoUpdateMode and GitHub Release
-// deploy.yml continue to work without requiring changes in fdroiddata.
-val copyFdroidReleaseApks = tasks.register<Copy>("copyFdroidReleaseApks") {
-    from(layout.buildDirectory.dir("outputs/apk/fdroid/release")) {
-        include("*.apk")
-        rename { it.replace("blockadstv-fdroid-", "blockadstv-") }
-    }
-    into(layout.buildDirectory.dir("outputs/apk/release"))
-}
-
-tasks.matching { it.name == "assembleFdroidRelease" || it.name == "packageFdroidRelease" }.configureEach {
-    finalizedBy(copyFdroidReleaseApks)
-}
-
 android {
     namespace = "app.pwhs.blockadstv"
     compileSdk {
@@ -36,18 +21,12 @@ android {
         applicationId = "app.pwhs.blockads"
         minSdk = 22
         targetSdk = 36
-        versionCode = 2028
-        versionName = "8.8.0"
+        versionCode = 2029
+        versionName = "8.9.0"
     }
 
     flavorDimensions += "distribution"
     productFlavors {
-        create("fdroid") {
-            dimension = "distribution"
-            buildConfigField("Boolean", "IS_STORE", "false")
-            buildConfigField("String", "UPDATE_MODE", "\"none\"")
-            buildConfigField("Long", "BUILD_TIME_MS", "0L")
-        }
         create("store") {
             dimension = "distribution"
             buildConfigField("Boolean", "IS_STORE", "true")
@@ -145,7 +124,6 @@ android {
 
     sourceSets {
         getByName("main").assets.directories += "${rootProject.projectDir}/shared-data"
-        getByName("fdroid").assets.directories += "${rootProject.projectDir}/app/src/fdroid/assets"
         getByName("github").assets.directories += "${rootProject.projectDir}/app/src/fdroid/assets"
     }
 
@@ -155,7 +133,7 @@ android {
         abi {
             isEnable = !isBuildingBundle
             reset()
-            include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+            include("arm64-v8a", "armeabi-v7a")
             isUniversalApk = true
         }
     }
@@ -166,7 +144,7 @@ android {
 //   SiftTV_<version>_<flavor>-<abi>-<arm generation>-<build type>.apk
 // e.g. SiftTV_7.7.0_github-arm64-v8a-A8-release.apk. The TV marker keeps TV
 // assets apart from the phone ones in the shared GitHub release, and the flavor
-// token keeps fdroid and github builds of one version from colliding.
+// token keeps store and github builds of one version from colliding.
 androidComponents {
     onVariants { variant ->
         variant.outputs.forEach { output ->
@@ -178,8 +156,6 @@ androidComponents {
                 null -> "all"
                 "arm64-v8a" -> "A8"
                 "armeabi-v7a" -> "A7"
-                "x86" -> "X86"
-                "x86_64" -> "X64"
                 else -> abi
             }
             val version = output.versionName.orNull ?: "0"

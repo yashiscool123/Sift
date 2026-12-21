@@ -1,0 +1,7 @@
+- Block LAN access for isolated apps in VPN and root/Shizuku mode
+- Run multiple WireGuard profiles at once with route-based split tunneling
+- Optional random device hostname (root/Shizuku) restores on disconnect and after reboot
+- Pad TLS 1.3 records and add jitter in HTTPS filtering
+- Fixed startup crash and restored the adaptive app logo
+- Simplified downloads: arm64, armv7 and universal only
+- Windows: browser identity protection and shared filter lists

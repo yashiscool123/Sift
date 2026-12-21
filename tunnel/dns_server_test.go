@@ -342,6 +342,7 @@ func TestLookupIP(t *testing.T) {
 		t.Errorf("AAAA-only err = %v", err)
 	}
 
+	e.resolver.ClearCache()
 	raw := startRawUpstream(t, []byte{0xde, 0xad})
 	e.resolver.Configure(ProtocolPlain, raw, raw, "")
 	if _, err := e.lookupIP("clean.example"); err == nil || !strings.Contains(err.Error(), "unpack") {

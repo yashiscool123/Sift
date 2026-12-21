@@ -81,7 +81,11 @@ func mitmTLSFlow(
 	}
 
 	clientCertRequested := false
-	serverConn := tls.Client(rawServer, upstreamTLSConfig(hostname, &clientCertRequested))
+	upKeyLog := &keyLogCapture{}
+	upCfg := upstreamTLSConfig(hostname, &clientCertRequested)
+	upCfg.KeyLogWriter = upKeyLog
+	upPad := newTLSPadConn(rawServer)
+	serverConn := tls.Client(upPad, upCfg)
 	if err := serverConn.Handshake(); err != nil {
 		rawServer.Close()
 		logMitmQuery(blocker, flow, hostname, false, "", 65)
@@ -90,7 +94,15 @@ func mitmTLSFlow(
 	}
 	defer serverConn.Close()
 
-	if state := serverConn.ConnectionState(); len(state.PeerCertificates) > 0 {
+	state := serverConn.ConnectionState()
+	if trafficShapingEnabled.Load() && state.Version == tls.VersionTLS13 {
+		if secret := upKeyLog.Secret("CLIENT_TRAFFIC_SECRET_0"); len(secret) > 0 {
+			if err := upPad.Enable(secret, state.CipherSuite); err != nil {
+				logf("MITM: upstream TLS record padding unavailable: %v", err)
+			}
+		}
+	}
+	if len(state.PeerCertificates) > 0 {
 		leaf := state.PeerCertificates[0]
 		if clientCertRequested || isExtendedValidation(leaf) {
 			reason := "EV certificate"
@@ -107,7 +119,10 @@ func mitmTLSFlow(
 	}
 
 	tlsCfg := certMgr.GetDynamicTLSConfigForHost(hostname)
-	clientTLS := tls.Server(&peekReplayConn{Conn: clientConn, r: clientReader}, tlsCfg)
+	clientKeyLog := &keyLogCapture{}
+	tlsCfg.KeyLogWriter = clientKeyLog
+	clientPad := newTLSPadConn(&peekReplayConn{Conn: clientConn, r: clientReader})
+	clientTLS := tls.Server(clientPad, tlsCfg)
 	if err := clientTLS.Handshake(); err != nil {
 		errStr := err.Error()
 		if strings.Contains(errStr, "unknown certificate") ||
@@ -120,12 +135,20 @@ func mitmTLSFlow(
 		return
 	}
 	defer clientTLS.Close()
+	clientState := clientTLS.ConnectionState()
+	if trafficShapingEnabled.Load() && clientState.Version == tls.VersionTLS13 {
+		if secret := clientKeyLog.Secret("SERVER_TRAFFIC_SECRET_0"); len(secret) > 0 {
+			if err := clientPad.Enable(secret, clientState.CipherSuite); err != nil {
+				logf("MITM: downstream TLS record padding unavailable: %v", err)
+			}
+		}
+	}
 
 	if IsYouTubeHost(hostname) {
 		logf("[YouTube] TLS handshake successful with %s — MITM active", hostname)
 	}
 
-	relayHTTPFlowWithFlow(clientTLS, newShapingConn(serverConn), hostname, filter, blocker, flow)
+	relayHTTPFlowWithFlow(newShapingConn(clientTLS), newShapingConn(serverConn), hostname, filter, blocker, flow)
 }
 
 // mitmHTTPFlow handles plaintext HTTP (port 80) flows. Same gates

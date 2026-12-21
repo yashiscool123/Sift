@@ -18,6 +18,7 @@ import timber.log.Timber
 import tunnel.AppDomainChecker
 import tunnel.DomainChecker
 import tunnel.FirewallChecker
+import tunnel.LanBlockChecker
 import tunnel.SocketProtector
 
 /**
@@ -119,6 +120,16 @@ class GoTunnelAdapter(
                 fwManager.shouldBlock(appName)
             } catch (e: Exception) {
                 Timber.e(e, "Firewall check failed")
+                false
+            }
+        })
+        engine.setLanBlockChecker(LanBlockChecker { appName ->
+            val fwManager = firewallManagerProvider() ?: return@LanBlockChecker false
+            try {
+                if (appName.isEmpty()) return@LanBlockChecker false
+                fwManager.shouldBlockLan(appName)
+            } catch (e: Exception) {
+                Timber.e(e, "LAN isolation check failed")
                 false
             }
         })

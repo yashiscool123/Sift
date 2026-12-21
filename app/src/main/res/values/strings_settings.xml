@@ -287,6 +287,8 @@
     <string name="dns_block_webrtc_leak_notice">Note: Blocking WebRTC STUN prevents IP leaks on leak-test and tracking sites, but may affect browser-based real-time video/voice calls (e.g. web Discord, Google Meet).</string>
     <string name="vpn_block_local_discovery_title" tools:ignore="MissingTranslation">Block local discovery (mDNS/LLMNR)</string>
     <string name="vpn_block_local_discovery_desc" tools:ignore="MissingTranslation">Drop mDNS, LLMNR, NetBIOS and SSDP discovery traffic so your device name is not broadcast on the local network. This breaks Chromecast and local device discovery.</string>
+    <string name="vpn_randomize_hostname_title" tools:ignore="MissingTranslation">Randomize device hostname</string>
+    <string name="vpn_randomize_hostname_desc" tools:ignore="MissingTranslation">Uses root or Shizuku to set a random network hostname (net.hostname and device_name) while connected, then restores the original name on disconnect. DHCP option 61 still follows Android\'s randomized Wi-Fi MAC.</string>
 
     <!-- DNS Screen Refactor & ODoH Preparation -->
     <string name="dns_tab_builtin">Built-in</string>

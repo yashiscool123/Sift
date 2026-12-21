@@ -156,7 +156,7 @@ jobs:
           if [ "${{ needs.changes.outputs.tunnel }}" = "true" ]; then
             TUNNEL_ARG="-Ptunnel.source=prebuilt"
           fi
-          ./gradlew $TUNNEL_ARG :app:testFdroidDebugUnitTest :app:testStoreDebugUnitTest :app:koverXmlReportUnit :app:koverLogUnit --max-workers=2 \
+          ./gradlew $TUNNEL_ARG :app:testGithubDebugUnitTest :app:testStoreDebugUnitTest :app:koverXmlReportUnit :app:koverLogUnit --max-workers=2 \
             -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
             -Dkotlin.daemon.jvmargs="-Xmx3584m"
 
@@ -210,7 +210,7 @@ jobs:
           if [ "${{ needs.changes.outputs.tunnel }}" = "true" ]; then
             TUNNEL_ARG="-Ptunnel.source=prebuilt"
           fi
-          ./gradlew $TUNNEL_ARG :app:lintFdroidDebug :blockadstv:lintFdroidDebug
+          ./gradlew $TUNNEL_ARG :app:lintGithubDebug :blockadstv:lintGithubDebug
 
   build-apk:
     name: Build debug APK
@@ -249,62 +249,48 @@ jobs:
           if [ "${{ needs.changes.outputs.tunnel }}" = "true" ]; then
             TUNNEL_ARG="-Ptunnel.source=prebuilt"
           fi
-          ./gradlew $TUNNEL_ARG assembleDebug --max-workers=2 \
+          ./gradlew $TUNNEL_ARG :app:assembleGithubDebug :blockadstv:assembleGithubDebug --max-workers=2 \
             -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
             -Dkotlin.daemon.jvmargs="-Xmx2048m"
 
-      - name: Upload arm64-v8a APK
+      - name: Upload arm64-v8a-A8 APK
         uses: actions/upload-artifact@v4
         with:
-          name: BlockAds-arm64-v8a-debug
-          path: app/build/outputs/apk/**/debug/*arm64-v8a*.apk
+          name: BlockAds-arm64-v8a-A8-debug
+          path: app/build/outputs/apk/github/debug/*arm64-v8a-A8*.apk
           retention-days: 7
 
-      - name: Upload armeabi-v7a APK
+      - name: Upload armeabi-v7a-A7 APK
         uses: actions/upload-artifact@v4
         with:
-          name: BlockAds-armeabi-v7a-debug
-          path: app/build/outputs/apk/**/debug/*armeabi-v7a*.apk
-          retention-days: 7
-
-      - name: Upload x86_64 APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: BlockAds-x86_64-debug
-          path: app/build/outputs/apk/**/debug/*x86_64*.apk
+          name: BlockAds-armeabi-v7a-A7-debug
+          path: app/build/outputs/apk/github/debug/*armeabi-v7a-A7*.apk
           retention-days: 7
 
       - name: Upload Universal APK
         uses: actions/upload-artifact@v4
         with:
-          name: BlockAds-universal-debug
-          path: app/build/outputs/apk/**/debug/*universal*.apk
+          name: BlockAds-universal-all-debug
+          path: app/build/outputs/apk/github/debug/*universal-all*.apk
           retention-days: 7
 
-      - name: Upload TV arm64-v8a APK
+      - name: Upload TV arm64-v8a-A8 APK
         uses: actions/upload-artifact@v4
         with:
-          name: BlockAdsTV-arm64-v8a-debug
-          path: blockadstv/build/outputs/apk/**/debug/*arm64-v8a*.apk
+          name: BlockAdsTV-arm64-v8a-A8-debug
+          path: blockadstv/build/outputs/apk/github/debug/*arm64-v8a-A8*.apk
           retention-days: 7
 
-      - name: Upload TV armeabi-v7a APK
+      - name: Upload TV armeabi-v7a-A7 APK
         uses: actions/upload-artifact@v4
         with:
-          name: BlockAdsTV-armeabi-v7a-debug
-          path: blockadstv/build/outputs/apk/**/debug/*armeabi-v7a*.apk
-          retention-days: 7
-
-      - name: Upload TV x86_64 APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: BlockAdsTV-x86_64-debug
-          path: blockadstv/build/outputs/apk/**/debug/*x86_64*.apk
+          name: BlockAdsTV-armeabi-v7a-A7-debug
+          path: blockadstv/build/outputs/apk/github/debug/*armeabi-v7a-A7*.apk
           retention-days: 7
 
       - name: Upload TV Universal APK
         uses: actions/upload-artifact@v4
         with:
-          name: BlockAdsTV-universal-debug
-          path: blockadstv/build/outputs/apk/**/debug/*universal*.apk
+          name: BlockAdsTV-universal-all-debug
+          path: blockadstv/build/outputs/apk/github/debug/*universal-all*.apk
           retention-days: 7

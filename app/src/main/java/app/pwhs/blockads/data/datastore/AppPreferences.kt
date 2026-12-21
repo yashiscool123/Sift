@@ -223,6 +223,7 @@ class AppPreferences internal constructor(
     val blockDohBypass: Flow<Boolean> get() = dns.blockDohBypass
     val blockWebRtcLeak: Flow<Boolean> get() = dns.blockWebRtcLeak
     val blockLocalDiscovery: Flow<Boolean> get() = vpnSecurity.blockLocalDiscovery
+    val randomizeHostname: Flow<Boolean> get() = vpnSecurity.randomizeHostname
     val resolveViaRelay: Flow<Boolean> get() = dns.resolveViaRelay
 
     // ── Appearance Flows ─────────────────────────────────────────────────
@@ -267,6 +268,7 @@ class AppPreferences internal constructor(
     val excludeLan: Flow<Boolean> get() = wireguard.excludeLan
     val allowAppBypass: Flow<Boolean> get() = wireguard.allowAppBypass
     val wgScopedApps: Flow<Set<String>> get() = wireguard.wgScopedApps
+    val wgMultiTunnelIds: Flow<Set<String>> get() = wireguard.wgMultiTunnelIds
 
     // ── Mutator & Snapshot Delegates ─────────────────────────────────────
     suspend fun setVpnEnabled(enabled: Boolean) {
@@ -341,6 +343,16 @@ class AppPreferences internal constructor(
     suspend fun setBlockWebRtcLeak(enabled: Boolean) = dns.setBlockWebRtcLeak(enabled)
     suspend fun setBlockLocalDiscovery(enabled: Boolean) = vpnSecurity.setBlockLocalDiscovery(enabled)
     suspend fun getBlockLocalDiscoverySnapshot(): Boolean = vpnSecurity.getBlockLocalDiscoverySnapshot()
+    suspend fun setRandomizeHostname(enabled: Boolean) = vpnSecurity.setRandomizeHostname(enabled)
+    suspend fun getRandomizeHostnameSnapshot(): Boolean = vpnSecurity.getRandomizeHostnameSnapshot()
+    suspend fun getHostnameOriginalsSnapshot(): Triple<Boolean, String, String> = vpnSecurity.getHostnameOriginalsSnapshot()
+    suspend fun hasHostnameOriginalsSnapshot(): Boolean = vpnSecurity.hasHostnameOriginalsSnapshot()
+    suspend fun setHostnameApplied(originalNet: String, originalDevice: String, applied: String) =
+        vpnSecurity.setHostnameApplied(originalNet, originalDevice, applied)
+    suspend fun getHostnameAppliedBootSnapshot(): String = vpnSecurity.getHostnameAppliedBootSnapshot()
+    suspend fun setHostnameAppliedBoot(bootMarker: String) = vpnSecurity.setHostnameAppliedBoot(bootMarker)
+    suspend fun clearHostnameApplied() = vpnSecurity.clearHostnameApplied()
+    suspend fun clearHostnameOriginals() = vpnSecurity.clearHostnameOriginals()
     suspend fun setResolveViaRelay(enabled: Boolean) = dns.setResolveViaRelay(enabled)
     suspend fun getBlockWebRtcLeakSnapshot(): Boolean = dns.getBlockWebRtcLeakSnapshot()
 
@@ -383,6 +395,9 @@ class AppPreferences internal constructor(
     suspend fun setAllowAppBypass(enabled: Boolean) = wireguard.setAllowAppBypass(enabled)
     suspend fun setWgScopedApps(packages: Set<String>) = wireguard.setWgScopedApps(packages)
     suspend fun getWgScopedAppsSnapshot(): Set<String> = wireguard.getWgScopedAppsSnapshot()
+    suspend fun getWgMultiTunnelIdsSnapshot(): Set<String> = wireguard.getWgMultiTunnelIdsSnapshot()
+    suspend fun setWgMultiTunnelIds(ids: Set<String>) = wireguard.setWgMultiTunnelIds(ids)
+    suspend fun getWgSelectedProfilesSnapshot(): List<WireGuardProfile> = wireguard.getWgSelectedProfilesSnapshot()
 
     val lastSubscriptionUrl: Flow<String?> get() = shadowsocks.lastSubscriptionUrl
     val lastSubscriptionUpdated: Flow<Long?> get() = shadowsocks.lastSubscriptionUpdated
