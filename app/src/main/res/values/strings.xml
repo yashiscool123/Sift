@@ -220,16 +220,16 @@
     <string name="rule_preset_block_social_trackers">Block Social Trackers</string>
     <string name="rule_preset_block_oem_telemetry">Block Device / OEM Telemetry</string>
     <string name="rule_preset_block_crypto_miners">Block Crypto Miners</string>
-    <string name="rule_preset_block_video_ads">Block Video Streaming Ads</string>
-    <string name="rule_preset_block_ad_networks">Block Extra Ad Networks</string>
-    <string name="rule_preset_block_app_ads">Block Mobile App Ads</string>
+    <string name="rule_preset_block_video_ads" tools:ignore="MissingTranslation">Block Video Streaming Ads</string>
+    <string name="rule_preset_block_ad_networks" tools:ignore="MissingTranslation">Block Extra Ad Networks</string>
+    <string name="rule_preset_block_app_ads" tools:ignore="MissingTranslation">Block Mobile App Ads</string>
     <string name="rule_preset_allow_lan">Allow LAN &amp; Local Network</string>
     <string name="rule_preset_allow_system_push">Allow System &amp; Push Services</string>
     <string name="rule_preset_allow_bittorrent">Allow BitTorrent Direct</string>
-    <string name="rule_preset_allow_streaming">Allow Streaming Services</string>
-    <string name="rule_preset_allow_banking">Allow Banking &amp; Payments</string>
-    <string name="rule_preset_allow_meetings">Allow Work &amp; Video Meetings</string>
-    <string name="rule_preset_allow_updates">Allow OS &amp; App Updates</string>
+    <string name="rule_preset_allow_streaming" tools:ignore="MissingTranslation">Allow Streaming Services</string>
+    <string name="rule_preset_allow_banking" tools:ignore="MissingTranslation">Allow Banking &amp; Payments</string>
+    <string name="rule_preset_allow_meetings" tools:ignore="MissingTranslation">Allow Work &amp; Video Meetings</string>
+    <string name="rule_preset_allow_updates" tools:ignore="MissingTranslation">Allow OS &amp; App Updates</string>
     <string name="rule_param_hint_host_wildcard">e.g. *.ads.*.example.com</string>
     <string name="rule_param_hint_host_regex">e.g. ^ad[0-9]+\\..+\\.com$</string>
     <string name="rule_type_desc_host_suffix">Matches the domain and all of its subdomains.</string>
