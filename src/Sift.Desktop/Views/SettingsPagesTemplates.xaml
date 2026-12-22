@@ -74,22 +74,40 @@
                                 HorizontalAlignment="Left" Padding="12,8" MinHeight="38" Margin="0,4,0,0" />
                     </StackPanel>
                     <TextBlock Text="BUILT-IN PROVIDERS" Style="{StaticResource TextLabel}" Margin="8,8,8,4" />
-                    <ListBox Style="{StaticResource PlainListBox}" MaxHeight="330" ItemsSource="{Binding Providers}"
-                             SelectedItem="{Binding SelectedProvider, Mode=TwoWay}" ItemContainerStyle="{StaticResource ListRowItem}"
+                    <ListBox Style="{StaticResource PlainListBox}" MaxHeight="330" ItemsSource="{Binding ProviderRows}"
+                             SelectedItem="{Binding SelectedRow, Mode=TwoWay}" ItemContainerStyle="{StaticResource ListRowItem}"
                              AutomationProperties.Name="DNS providers">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel>
-                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                                    <TextBlock Style="{StaticResource TextCaption}" Margin="0,2,0,0">
-                                        <Run Text="{Binding Address, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Category, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Protocol, Mode=OneWay}" />
-                                    </TextBlock>
-                                    <TextBlock Text="{Binding Description}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,3,0,0" />
-                                </StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                        <TextBlock Style="{StaticResource TextCaption}" Margin="0,2,0,0">
+                                            <Run Text="{Binding Address, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Category, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Protocol, Mode=OneWay}" />
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding Description}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                    <Border Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0"
+                                            CornerRadius="8" Padding="8,3" Background="{Binding PingBackground}"
+                                            Visibility="{Binding HasPing, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="{Binding PingText}" Foreground="{Binding PingForeground}"
+                                                   FontSize="12" FontWeight="SemiBold" />
+                                    </Border>
+                                </Grid>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                    <TextBlock Text="{Binding ProviderCountLabel}" Style="{StaticResource TextCaption}" Margin="8,4,8,4" />
+                    <Grid Margin="8,4,8,4">
+                        <TextBlock Text="{Binding ProviderCountLabel}" Style="{StaticResource TextCaption}" VerticalAlignment="Center" />
+                        <Button HorizontalAlignment="Right" Style="{StaticResource TextButton}"
+                                Command="{Binding ToggleSortByPingCommand}" Content="{Binding SortButtonLabel}"
+                                Foreground="{DynamicResource PrimaryBrush}" Padding="8,4" MinHeight="32"
+                                AutomationProperties.Name="Sort DNS providers by ping time" />
+                    </Grid>
                 </StackPanel>
             </Border>
             <TextBlock Text="{Binding SortLabel}" Style="{StaticResource TextCaption}" Margin="2,0,0,8" />

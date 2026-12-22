@@ -160,7 +160,7 @@ public static class DnsPinger
 
     public static async Task<IReadOnlyList<DnsPingResult>> PingAllAsync(
         IEnumerable<DnsProvider> providers, int timeoutMs = 1500, CancellationToken ct = default,
-        IProgress<int>? progress = null)
+        IProgress<int>? progress = null, Action<DnsPingResult>? onResult = null)
     {
         var targets = providers.Where(p => p.Id != "system" && p.Id != "custom" && p.Address.Length > 0).ToList();
         var results = new DnsPingResult[targets.Count];
@@ -171,7 +171,9 @@ public static class DnsPinger
             await gate.WaitAsync(ct).ConfigureAwait(false);
             try
             {
-                results[index] = new DnsPingResult(p, await MeasureProviderAsync(p, timeoutMs, ct).ConfigureAwait(false));
+                var result = new DnsPingResult(p, await MeasureProviderAsync(p, timeoutMs, ct).ConfigureAwait(false));
+                results[index] = result;
+                onResult?.Invoke(result);
             }
             finally
             {
