@@ -2,14 +2,14 @@
 
 Vercel application for the Sift homepage, update feeds and download redirects.
 
-Site URL: `https://sift.vercel.app`
+Site URL: `https://sift-updates.vercel.app`
 
 ## Deploy to Vercel
 
 1. Import the Sift repository in the Vercel dashboard.
 2. Set **Root Directory** to `website`.
 3. Use **Framework Preset: Other**. No build command and no dependencies are needed.
-4. Deploy. A project named `sift` gets the URL above.
+4. Deploy. A project named `sift-updates` gets the URL above.
 
 Optional environment variables:
 

@@ -19,7 +19,7 @@ public sealed record UpdateCheckResult(bool UpdateAvailable, string Message, Upd
 /// <summary>Checks the Sift website update feed first, then falls back to public GitHub releases.</summary>
 public static class UpdateCheckService
 {
-    public const string DefaultFeedUrl = "https://sift.vercel.app/api/updates/windows";
+    public const string DefaultFeedUrl = "https://sift-updates.vercel.app/api/updates/windows";
     public const string ReleasesUrl = "https://api.github.com/repos/yashiscool123/Sift/releases?per_page=30";
     private static readonly HttpClient Client = CreateClient();
 

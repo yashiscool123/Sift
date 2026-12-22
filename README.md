@@ -5,7 +5,7 @@
 <p>It blocks ads, trackers, and malware system-wide using local VPN-based DNS filtering — no root required, no data collection.</p>
 <p>Built with Jetpack Compose and Material 3 on Android and Android TV, and WPF on Windows, with a milky glass look and glossy labels.</p>
 <p>Current release: <strong>v9.0.0</strong> (<code>app.ys.sift</code>). Sift for Windows is <strong>v0.4.0</strong>.</p>
-<p>Website and update feeds: <a href="https://sift.vercel.app">sift.vercel.app</a></p>
+<p>Website and update feeds: <a href="https://sift-updates.vercel.app">sift-updates.vercel.app</a></p>
 <p><em>A fork of <a href="https://github.com/pass-with-high-score/blockads-android">pass-with-high-score/blockads-android</a>, baselined at v7.2.2 and further developed by <a href="https://github.com/yashiscool123">yashiscool123</a>.</em></p>
   <br><br>
   <a href="https://github.com/yashiscool123/Sift/releases">

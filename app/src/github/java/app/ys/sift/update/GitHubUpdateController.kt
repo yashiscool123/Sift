@@ -425,7 +425,7 @@ class GitHubUpdateController(
     companion object {
         private val SAFE_TAG_REGEX = Regex("[^a-zA-Z0-9._-]")
         private const val RELEASES_API_URL =
-            "https://sift.vercel.app/api/updates/android"
+            "https://sift-updates.vercel.app/api/updates/android"
         private const val AUTO_CHECK_COOLDOWN_MS = 6L * 60 * 60 * 1000L
     }
 }
