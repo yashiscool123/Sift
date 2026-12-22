@@ -87,7 +87,11 @@ git tag win-0.3.0
 git push origin win-0.3.0
 ```
 
-To run the same steps by hand, run the script, upload the installer and zip with `gh release upload <tag> ... --clobber`, and commit `windows-update.json` to `main`. The Windows update checker reads `https://raw.githubusercontent.com/yashiscool123/Sift/main/windows-update.json` first, channel by channel (`stable`, `beta`, `nightly`), and falls back to the GitHub releases API when the feed is unavailable or has no entry for that channel. Set `SIFT_UPDATE_FEED_URL` to test another feed URL. Check that the release asset name and tag in the feed match the uploaded asset; use the script output instead of editing the hash by hand.
+To run the same steps by hand, run the script, upload the installer and zip with `gh release upload <tag> ... --clobber`, and commit `windows-update.json` to `main`. The Windows update checker reads `https://sift-updates.vercel.app/api/updates/windows` first, channel by channel (`stable`, `beta`, `nightly`), and falls back to the GitHub releases API when the feed is unavailable or has no entry for that channel. The Vercel site (`website/`) serves that endpoint from `windows-update.json` and the `win-*` GitHub Releases, and serves Android and Play Store update checks from `/api/updates/android` and `/api/updates/store`. Set `SIFT_UPDATE_FEED_URL` to test another feed URL. Check that the release asset name and tag in the feed match the uploaded asset; use the script output instead of editing the hash by hand.
+
+## Sift website and update feeds
+
+The `website/` folder is a Vercel application. It hosts the Sift homepage and the update endpoints. Import the repository in Vercel with root directory `website`; see [`website/README.md`](../website/README.md) for endpoint details and optional environment variables.
 
 ## Repository configuration
 

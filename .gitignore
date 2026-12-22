@@ -65,3 +65,6 @@ native/**/bin/
 # Local code-signing certificate
 /signing/
 *.pfx
+
+# Vercel local project link
+.vercel

@@ -11,8 +11,8 @@ publish/
 │  ├─ tv/         Android TV APKs (github) and blockadstv-store-release.aab
 │  └─ tunnel/     tunnel.aar, the Go tunnel library used by both Android apps
 └─ windows/
-   └─ x64/        SiftSetup-0.3.0.exe, Sift-Windows-0.3.0.zip,
-                  Sift-Windows-0.3.0/ (app files with their dependencies) and windows-update.json
+   └─ x64/        SiftSetup-0.4.0.exe, Sift-Windows-0.4.0.zip,
+                  Sift-Windows-0.4.0/ (app files with their dependencies) and windows-update.json
 ```
 
 ## Signing
@@ -37,5 +37,5 @@ All APK and installer files in this folder are signed. The build stops when sign
 ./scripts/publish-android.sh
 
 # Windows app files, installer, zip and update feed entry
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Version 0.3.0 -Channel stable -Tag win-0.3.0
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Version 0.4.0 -Channel stable -Tag win-0.4.0
 ```

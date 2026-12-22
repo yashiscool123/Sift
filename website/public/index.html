@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sift — Free ad blocker for Android, Android TV and Windows</title>
+  <meta name="description" content="Sift blocks ads, trackers and malware with local DNS filtering on Android, Android TV and Windows. Free, open source, no root, no telemetry.">
+  <meta name="theme-color" content="#0b1220">
+  <link rel="icon" href="/assets/icon.png" type="image/png">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/pages.css">
+</head>
+<body>
+  <div class="aura" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Sift home">
+      <img src="/assets/icon.png" width="34" height="34" alt="">
+      <span>Sift</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#downloads">Download</a>
+      <a href="#updates">Updates</a>
+      <a href="https://github.com/yashiscool123/Sift" rel="noopener noreferrer">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Free · Open source · No tracking</p>
+        <h1>Block ads on every screen you use.</h1>
+        <p class="lead">Sift is a local DNS ad blocker for Android, Android TV and Windows. It stops ads, trackers and malware before they load. No root. No account. No data collection.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#downloads">Download Sift</a>
+          <a class="button" href="/api/updates" id="feed-link">Update feeds</a>
+        </div>
+        <dl class="stats">
+          <div><dt>3</dt><dd>platforms</dd></div>
+          <div><dt>100%</dt><dd>on-device filtering</dd></div>
+          <div><dt>0</dt><dd>telemetry by default</dd></div>
+        </dl>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="phone">
+          <img src="/assets/sift-phone.png" alt="">
+        </div>
+        <div class="float-card float-top">
+          <span class="dot"></span>
+          <div><strong>Protection on</strong><small>DNS filter is local</small></div>
+        </div>
+        <div class="float-card float-bottom">
+          <strong>Ads blocked</strong>
+          <small>Filter lists stay on your device</small>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="section-head">
+        <p class="eyebrow">What it does</p>
+        <h2>Private filtering that works in the background.</h2>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="icon">A</div>
+          <h3>Ads and trackers</h3>
+          <p>Blocks ad, tracker, telemetry and malware domains with curated filter lists and custom rules.</p>
+        </article>
+        <article class="feature-card">
+          <div class="icon">L</div>
+          <h3>Local by design</h3>
+          <p>DNS queries are checked on your device. Sift has no account and does not send browsing data to a server.</p>
+        </article>
+        <article class="feature-card">
+          <div class="icon">D</div>
+          <h3>Encrypted DNS</h3>
+          <p>Choose a DNS provider with DoH, DoT, DoQ, DoH3 or ODoH. Test latency and pick the fastest one.</p>
+        </article>
+        <article class="feature-card">
+          <div class="icon">H</div>
+          <h3>HTTPS filtering</h3>
+          <p>Optional local proxy filters URLs and cosmetic elements, with a built-in browser, popup blocking and clear data controls.</p>
+        </article>
+        <article class="feature-card">
+          <div class="icon">M</div>
+          <h3>Smart classifier</h3>
+          <p>On-device ML scoring flags ads, trackers, phishing and generated domains. You can pause it or add exceptions.</p>
+        </article>
+        <article class="feature-card">
+          <div class="icon">W</div>
+          <h3>Windows and TV ready</h3>
+          <p>Sift for Windows adds a Windows service, firewall rules, Tailscale tools and VPN profiles. Sift TV works with a remote.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="downloads" class="section">
+      <div class="section-head">
+        <p class="eyebrow">Download</p>
+        <h2>Pick your platform.</h2>
+        <p class="section-note">Latest versions load from this site's update feeds. Each download redirects to the matching GitHub release file.</p>
+      </div>
+      <div class="download-grid">
+        <article class="download-card">
+          <div class="platform">Android</div>
+          <h3>Sift for Android</h3>
+          <p class="version">Version <span id="android-version">loading…</span></p>
+          <a class="button primary" id="android-download" href="https://github.com/yashiscool123/Sift/releases">Download APK</a>
+          <a class="text-link" id="android-release" href="https://github.com/yashiscool123/Sift/releases">Release notes</a>
+          <p class="small">Also on <a href="https://f-droid.org/packages/app.pwhs.blockads" rel="noopener noreferrer">F-Droid</a> and <a href="https://apt.izzysoft.de/packages/app.pwhs.blockads" rel="noopener noreferrer">IzzyOnDroid</a>.</p>
+        </article>
+        <article class="download-card featured">
+          <div class="platform">Windows</div>
+          <h3>Sift for Windows</h3>
+          <p class="version">Version <span id="windows-version">loading…</span></p>
+          <a class="button primary" id="windows-download" href="https://github.com/yashiscool123/Sift/releases">Download installer</a>
+          <a class="text-link" id="windows-release" href="https://github.com/yashiscool123/Sift/releases">Release notes</a>
+          <p class="small">Installer for 64-bit Windows 10 and 11. A portable zip is on the release page.</p>
+        </article>
+        <article class="download-card">
+          <div class="platform">Android TV</div>
+          <h3>Sift TV</h3>
+          <p class="version">Version <span id="tv-version">loading…</span></p>
+          <a class="button primary" id="tv-download" href="https://github.com/yashiscool123/Sift/releases">Download APK</a>
+          <a class="text-link" id="tv-release" href="https://github.com/yashiscool123/Sift/releases">Release notes</a>
+          <p class="small">Each update shares one release with the phone app. The latest TV APK is picked from that release.</p>
+        </article>
+      </div>
+      <p class="load-note" id="download-note" role="status">Loading latest versions…</p>
+    </section>
+
+    <section id="updates" class="section">
+      <div class="section-head">
+        <p class="eyebrow">Updates</p>
+        <h2>One update source for every Sift app.</h2>
+        <p class="section-note">Sift apps ask this site for new versions. The update feeds are public and can be checked by anyone.</p>
+      </div>
+      <div class="updates-layout">
+        <div class="endpoint-list">
+          <h3>Update endpoints</h3>
+          <div class="endpoint">
+            <code>GET /api/updates/windows</code>
+            <p>Windows feed with <code>stable</code>, <code>beta</code> and <code>nightly</code> channels. Includes installer name, download link and SHA-256 when available.</p>
+          </div>
+          <div class="endpoint">
+            <code>GET /api/updates/android</code>
+            <p>Android and Android TV releases in the GitHub release format. APK download links point back to this site.</p>
+          </div>
+          <div class="endpoint">
+            <code>GET /api/updates/store</code>
+            <p>Remote settings for Play Store builds: update switch, minimum version code and immediate update flag.</p>
+          </div>
+          <p class="small">Download links use <code>/api/download/android</code> and <code>/api/download/windows</code> to redirect to the release file. Update files live on GitHub Releases.</p>
+        </div>
+        <div class="releases-panel">
+          <h3>Recent releases</h3>
+          <ul id="recent-releases" class="release-list">
+            <li class="muted">Loading releases…</li>
+          </ul>
+          <a class="text-link" href="https://github.com/yashiscool123/Sift/releases" rel="noopener noreferrer">All releases on GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <a class="brand small-brand" href="#top"><img src="/assets/icon.png" width="26" height="26" alt=""><span>Sift</span></a>
+      <p>Free and open-source ad blocking for Android, Android TV and Windows. Licensed under GPL-3.0.</p>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/yashiscool123/Sift" rel="noopener noreferrer">Source code</a>
+      <a href="https://github.com/yashiscool123/Sift/blob/main/PrivacyPolicy.md" rel="noopener noreferrer">Privacy policy</a>
+      <a href="https://t.me/blockads_android" rel="noopener noreferrer">Telegram channel</a>
+      <a href="https://t.me/blockads_android_chat" rel="noopener noreferrer">Telegram chat</a>
+    </div>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
