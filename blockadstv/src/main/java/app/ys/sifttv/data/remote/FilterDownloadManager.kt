@@ -41,7 +41,7 @@ class FilterDownloadManager(
             }
 
             if (zipUrl.isNotEmpty()) {
-                val tempZip = File(filterDir, "temp_${System.currentTimeMillis()}.zip")
+                val tempZip = File(filterDir, "temp_${System.currentTimeMillis()}_${java.util.UUID.randomUUID().toString().take(8)}.zip")
                 try {
                     val response = client.get(zipUrl)
                     if (response.status.value in 200..299) {

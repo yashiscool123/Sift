@@ -553,6 +553,8 @@ class AdBlockVpnService : VpnService() {
             )
         }
 
+        override fun isEngineRunning(): Boolean = goTunnelAdapter.isEngineRunning()
+
         override fun stop() = goTunnelAdapter.stop()
     }
 

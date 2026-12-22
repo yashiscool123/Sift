@@ -1,0 +1,8 @@
+- New Sift TV app identity and package; install this version fresh
+- Fixed VPN startup crash on Android 5 and Fire TV devices
+- VPN status now changes to Protected when filtering starts
+- Filter lists that return HTTP 403 or 404 are disabled automatically
+- Added video ad, ad network and app ad rule presets
+- Added presets to allow streaming, banking and video meetings
+- Improved filter update controls and cleanup
+- Improved on-device ML learning from filter lists

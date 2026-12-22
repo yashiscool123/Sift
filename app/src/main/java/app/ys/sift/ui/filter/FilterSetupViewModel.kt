@@ -184,8 +184,10 @@ class FilterSetupViewModel(
 
     fun toggleFilterList(filter: FilterList) {
         viewModelScope.launch {
-            filterListDao.setEnabled(filter.id, !filter.isEnabled)
-            // Recalculate the active domain count immediately even if VPN is stopped
+            val enable = !filter.isEnabled
+            filterListDao.setEnabled(filter.id, enable)
+            if (!enable) filterRepo.deleteFilterCache(filter.id)
+            // Downloads enabled lists in parallel and recalculates the active domain count
             filterRepo.loadAllEnabledFilters()
             platform.requestRestart()
         }

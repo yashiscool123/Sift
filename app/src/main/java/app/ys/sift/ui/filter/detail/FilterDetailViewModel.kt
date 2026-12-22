@@ -122,7 +122,10 @@ class FilterDetailViewModel(
     fun toggleFilter() {
         viewModelScope.launch {
             val f = filter.value ?: return@launch
-            filterListDao.setEnabled(f.id, !f.isEnabled)
+            val enable = !f.isEnabled
+            filterListDao.setEnabled(f.id, enable)
+            if (!enable) filterRepo.deleteFilterCache(f.id)
+            if (enable) filterRepo.loadAllEnabledFilters()
             platform.requestRestart()
         }
     }

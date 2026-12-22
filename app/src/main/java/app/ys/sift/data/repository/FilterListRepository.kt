@@ -16,8 +16,13 @@ import io.ktor.client.statement.bodyAsChannel
 import io.ktor.client.statement.bodyAsText
 import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
@@ -273,7 +278,7 @@ class FilterListRepository(
                 val ipsSb = StringBuilder()
                 var totalCount = 0
                 val learningDomains = ArrayList<String>()
-                val maxLearningDomains = 12_000
+                val maxLearningDomains = 24_000
 
                 val allowlist = mutableSetOf<String>()
                 for (filter in enabledLists) {
@@ -283,27 +288,37 @@ class FilterListRepository(
                 }
                 updateAllowlistDomains(allowlist)
 
-                for (filter in enabledLists) {
-                    if (filter.category == FilterList.CATEGORY_ALLOWLIST) continue
-                    val effectiveFilter = if ((filter.bloomUrl.isEmpty() || filter.trieUrl.isEmpty()) && filter.originalUrl.isNotBlank()) {
-                        Timber.d("Compiling built-in filter locally: ${filter.name}")
-                        CustomFilterLocalCompiler(context, client, filterListDao)
-                            .recompileOrUpdateLocally(filter)
-                            .getOrNull() ?: filter
-                    } else {
-                        filter
-                    }
-                    if (effectiveFilter.bloomUrl.isEmpty() || effectiveFilter.trieUrl.isEmpty()) {
-                        Timber.d("Skipping ${effectiveFilter.name}: no pre-compiled URLs")
-                        continue
-                    }
-                    val result = downloadManager.downloadFilterList(effectiveFilter, forceUpdate = false)
+                val downloadable = enabledLists.filter { it.category != FilterList.CATEGORY_ALLOWLIST }
+                val downloadResults = coroutineScope {
+                    val gate = Semaphore(4)
+                    downloadable.map { filter ->
+                        async(Dispatchers.IO) {
+                            gate.withPermit {
+                                val effectiveFilter = if ((filter.bloomUrl.isEmpty() || filter.trieUrl.isEmpty()) && filter.originalUrl.isNotBlank()) {
+                                    Timber.d("Compiling built-in filter locally: ${filter.name}")
+                                    CustomFilterLocalCompiler(context, client, filterListDao)
+                                        .recompileOrUpdateLocally(filter)
+                                        .getOrNull() ?: filter
+                                } else {
+                                    filter
+                                }
+                                if (effectiveFilter.bloomUrl.isEmpty() || effectiveFilter.trieUrl.isEmpty()) {
+                                    Timber.d("Skipping ${effectiveFilter.name}: no pre-compiled URLs")
+                                    null
+                                } else {
+                                    effectiveFilter to downloadManager.downloadFilterList(effectiveFilter, forceUpdate = false)
+                                }
+                            }
+                        }
+                    }.awaitAll().filterNotNull()
+                }
+                for ((effectiveFilter, result) in downloadResults) {
                     if (result.isSuccess) {
                         val paths = result.getOrNull() ?: continue
                         if (learningDomains.size < maxLearningDomains) {
                             paths.triePath?.let { path ->
                                 learningDomains.addAll(
-                                    MlFilterDomainReader.readDomains(File(path), 1_000)
+                                    MlFilterDomainReader.readDomains(File(path), 2_500)
                                         .take(maxLearningDomains - learningDomains.size)
                                 )
                             }
@@ -316,7 +331,6 @@ class FilterListRepository(
                             paths.bloomPath?.let { adBloomSb.append(it).append(",") }
                         }
                         paths.ipsPath?.let { ipsSb.append(it).append("\n") }
-                        // Update per-filter domainCount so UI shows the correct value
                         if (effectiveFilter.domainCount != effectiveFilter.ruleCount) {
                             filterListDao.updateStats(
                                 id = effectiveFilter.id,
@@ -358,7 +372,7 @@ class FilterListRepository(
                 _domainCountFlow.value = totalCount
                 if (learningDomains.isNotEmpty()) {
                     val learned = runCatching {
-                        mlClassifier.learnFromFilterDomains(learningDomains, 256)
+                        mlClassifier.learnFromFilterDomains(learningDomains, 512)
                     }.onFailure { Timber.w(it, "ML learning from filters failed") }.getOrDefault(0)
                     Timber.d("ML learned $learned rules from ${learningDomains.size} filter domains")
                 }
@@ -370,6 +384,39 @@ class FilterListRepository(
                 Result.failure(e)
             }
         }
+    }
+
+    /** Deletes every cached file that belongs to one filter list. */
+    fun deleteFilterCache(filterId: Long) {
+        val dir = File(context.filesDir, "remote_filters")
+        dir.listFiles()?.forEach { file ->
+            if (file.name.startsWith("$filterId.")) {
+                if (file.delete()) Timber.d("Removed disabled filter cache: ${file.name}")
+            }
+        }
+    }
+
+    /** Re-reads downloaded filter tries and refreshes ML rules continuously. */
+    suspend fun learnFromEnabledFilters(): Int = withContext(Dispatchers.IO) {
+        val enabled = filterListDao.getEnabled()
+            .filter { it.category != FilterList.CATEGORY_ALLOWLIST }
+        if (enabled.isEmpty()) return@withContext 0
+        val domains = ArrayList<String>()
+        val maxDomains = 24_000
+        for (filter in enabled) {
+            val trieFile = File(context.filesDir, "remote_filters/${filter.id}.trie")
+            if (trieFile.exists() && trieFile.length() > 0L) {
+                runCatching { MlFilterDomainReader.readDomains(trieFile, 2_500) }
+                    .getOrNull()?.let { domains.addAll(it.take(maxDomains - domains.size)) }
+            }
+            if (domains.size >= maxDomains) break
+        }
+        if (domains.isEmpty()) return@withContext 0
+        val learned = runCatching { mlClassifier.learnFromFilterDomains(domains, 512) }
+            .onFailure { Timber.w(it, "ML learning from enabled filters failed") }
+            .getOrDefault(0)
+        Timber.d("ML learned $learned rules from ${domains.size} enabled filter domains")
+        learned
     }
 
     private fun updateAllowlistDomains(domains: Set<String>) {
@@ -698,35 +745,41 @@ class FilterListRepository(
             // Fetch the enabled built-in filters (now with updated ruleCounts and URLs)
             val enabledBuiltIn = filterListDao.getEnabled().filter { it.isBuiltIn }
             val total = enabledBuiltIn.size
-            var completed = 0
+            val completed = java.util.concurrent.atomic.AtomicInteger(0)
 
-            var totalCount = 0
-
-            for (filter in enabledBuiltIn) {
-                val isSuccess = if (filter.bloomUrl.isEmpty() || filter.trieUrl.isEmpty() || filter.trieUrl.startsWith("local://")) {
-                    if (filter.originalUrl.isNotBlank()) {
-                        CustomFilterLocalCompiler(context, client, filterListDao)
-                            .recompileOrUpdateLocally(filter)
-                            .isSuccess
-                    } else {
-                        downloadManager.downloadFilterList(filter, forceUpdate = true).isSuccess
+            val totalCount = coroutineScope {
+                val gate = Semaphore(4)
+                enabledBuiltIn.map { filter ->
+                    async(Dispatchers.IO) {
+                        gate.withPermit {
+                            val isSuccess = if (filter.bloomUrl.isEmpty() || filter.trieUrl.isEmpty() || filter.trieUrl.startsWith("local://")) {
+                                if (filter.originalUrl.isNotBlank()) {
+                                    CustomFilterLocalCompiler(context, client, filterListDao)
+                                        .recompileOrUpdateLocally(filter)
+                                        .isSuccess
+                                } else {
+                                    downloadManager.downloadFilterList(filter, forceUpdate = true).isSuccess
+                                }
+                            } else {
+                                downloadManager.downloadFilterList(filter, forceUpdate = true).isSuccess
+                            }
+                            val count = if (isSuccess) {
+                                val refreshed = filterListDao.getById(filter.id) ?: filter
+                                filterListDao.updateStats(
+                                    id = refreshed.id,
+                                    count = refreshed.ruleCount,
+                                    timestamp = System.currentTimeMillis()
+                                )
+                                refreshed.ruleCount
+                            } else {
+                                Timber.e("Failed to force update built-in filter: ${filter.name}")
+                                0
+                            }
+                            onProgress?.invoke(completed.incrementAndGet(), total)
+                            count
+                        }
                     }
-                } else {
-                    downloadManager.downloadFilterList(filter, forceUpdate = true).isSuccess
-                }
-                if (isSuccess) {
-                    val refreshed = filterListDao.getById(filter.id) ?: filter
-                    filterListDao.updateStats(
-                        id = refreshed.id,
-                        count = refreshed.ruleCount,
-                        timestamp = System.currentTimeMillis()
-                    )
-                    totalCount += refreshed.ruleCount
-                } else {
-                    Timber.e("Failed to force update built-in filter: ${filter.name}")
-                }
-                completed++
-                onProgress?.invoke(completed, total)
+                }.awaitAll().sum()
             }
 
             // Reload into the Go engine

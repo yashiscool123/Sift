@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.yield
 import timber.log.Timber
 import java.util.concurrent.atomic.AtomicLong
 
@@ -49,6 +50,7 @@ class VpnSessionController(
         private const val RESTART_CLEANUP_DELAY_MS = 1000L
         private const val GO_STOP_TIMEOUT_MS = 300L
         private const val VERIFY_TIMEOUT_MS = 8000L
+        private const val ENGINE_START_TIMEOUT_MS = 15000L
     }
 
     val retryManager = VpnRetryManager(maxRetries = 5, maxDelayMs = 60000L)
@@ -187,8 +189,33 @@ class VpnSessionController(
 
                 engine.configure(config)
                 engine.startFilterUpdateWatcher(this)
-                vpnInterface?.let { pfd ->
-                    engine.startTunnel(pfd, resolvedWgConfigJson, httpsFilteringEnabled)
+                val pfd = vpnInterface
+                if (pfd != null) {
+                    // The Go engine blocks on the tunnel for the whole session, so run it
+                    // on its own coroutine and wait for it to report that it is running.
+                    val engineJob = launch(ioDispatcher) {
+                        try {
+                            engine.startTunnel(pfd, resolvedWgConfigJson, httpsFilteringEnabled)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Timber.e(e, "Go tunnel engine failed")
+                        }
+                    }
+                    yield()
+                    val engineReady = withTimeoutOrNull(ENGINE_START_TIMEOUT_MS) {
+                        while (!engine.isEngineRunning()) {
+                            if (!engineJob.isActive) return@withTimeoutOrNull false
+                            delay(25L)
+                        }
+                        true
+                    } ?: false
+                    if (!engineReady) {
+                        Timber.e("Go tunnel engine did not start within ${ENGINE_START_TIMEOUT_MS}ms")
+                        engineJob.cancel()
+                        stop()
+                        return@launch
+                    }
                 }
 
                 setPhase(host.getString(R.string.vpn_phase_verifying))

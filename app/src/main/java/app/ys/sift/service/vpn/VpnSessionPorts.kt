@@ -40,6 +40,7 @@ interface VpnSessionEngine {
     suspend fun configure(config: StartupConfig)
     fun startFilterUpdateWatcher(scope: CoroutineScope)
     suspend fun startTunnel(vpnInterface: ParcelFileDescriptor, resolvedWgConfigJson: String, httpsFilteringEnabled: Boolean)
+    fun isEngineRunning(): Boolean = true
     fun stop()
 }
 

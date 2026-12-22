@@ -126,7 +126,7 @@ class FilterDownloadManager(
         ipsFile: File,
         infoFile: File
     ): Boolean = withContext(Dispatchers.IO) {
-        val tempZip = File(filterDir, "temp_${System.currentTimeMillis()}.zip")
+        val tempZip = File(filterDir, "temp_${System.currentTimeMillis()}_${java.util.UUID.randomUUID().toString().take(8)}.zip")
         try {
             Timber.d("Downloading filter zip from $url")
             val response = client.get(url)

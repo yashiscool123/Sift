@@ -15,11 +15,16 @@ import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import timber.log.Timber
@@ -38,6 +43,11 @@ class FilterListRepository(
         private const val FILTER_LIST_JSON_URL =
             "https://complier.pwhs.app/api/filters/default"
         private const val BUNDLED_ASSET_PATH = "preset/default_filters.json"
+        private val DEFAULT_ENABLED_FILTERS = setOf(
+            "AdGuard Mobile Ads filter",
+            "AdGuard Mobile App Banners filter",
+            "AdGuard Mobile Ads",
+        )
     }
 
     private val jsonParser = Json {
@@ -163,7 +173,7 @@ class FilterListRepository(
                         name = remote.name,
                         url = remote.originalUrl ?: "",
                         description = remote.description ?: "",
-                        isEnabled = remote.isEnabled,
+                        isEnabled = remote.isEnabled || remote.name in DEFAULT_ENABLED_FILTERS,
                         isBuiltIn = remote.isBuiltIn,
                         category = category,
                         ruleCount = remote.ruleCount,
@@ -218,6 +228,39 @@ class FilterListRepository(
         loadAllEnabledFilters(forceDownload = true)
     }
 
+    /** Deletes every cached file that belongs to one filter list. */
+    fun deleteFilterCache(filterId: Long) {
+        val dir = File(context.filesDir, "remote_filters")
+        dir.listFiles()?.forEach { file ->
+            if (file.name.startsWith("$filterId.")) {
+                if (file.delete()) Timber.d("Removed disabled filter cache: ${file.name}")
+            }
+        }
+    }
+
+    /** Re-reads downloaded filter tries and refreshes ML rules continuously. */
+    suspend fun learnFromEnabledFilters(): Int = withContext(Dispatchers.IO) {
+        val enabled = filterListDao.getEnabled()
+        if (enabled.isEmpty()) return@withContext 0
+        val domains = ArrayList<String>()
+        val maxDomains = 24_000
+        for (filter in enabled) {
+            val trieFile = File(context.filesDir, "remote_filters/${filter.id}.trie")
+            if (trieFile.exists() && trieFile.length() > 0L) {
+                runCatching { MlFilterDomainReader.readDomains(trieFile, 2_500) }
+                    .getOrNull()?.let { domains.addAll(it.take(maxDomains - domains.size)) }
+            }
+            if (domains.size >= maxDomains) break
+        }
+        if (domains.isEmpty()) return@withContext 0
+        loadMlConfig()
+        val learned = runCatching { mlClassifier.learnFromFilterDomains(domains, 512) }
+            .onFailure { Timber.w(it, "ML learning from enabled filters failed") }
+            .getOrDefault(0)
+        Timber.d("ML learned $learned rules from ${domains.size} enabled filter domains")
+        learned
+    }
+
     suspend fun loadAllEnabledFilters(forceDownload: Boolean = false): Result<Int> = withContext(Dispatchers.IO) {
         loadMutex.withLock {
             loadMlConfig()
@@ -240,22 +283,32 @@ class FilterListRepository(
                 val secBloomSb = StringBuilder()
                 var totalCount = 0
                 val learningDomains = ArrayList<String>()
-                val maxLearningDomains = 12_000
+                val maxLearningDomains = 24_000
 
-                for (filter in enabledLists) {
-                    if (filter.bloomUrl.isEmpty() || filter.trieUrl.isEmpty()) {
-                        Timber.d("Skipping ${filter.name}: empty bloomUrl or trieUrl")
-                        continue
-                    }
-                    Timber.d("Downloading filter: ${filter.name} (force=$forceDownload)")
-                    val result = downloadManager.downloadFilterList(filter, forceUpdate = forceDownload)
+                val downloadResults = coroutineScope {
+                    val gate = Semaphore(4)
+                    enabledLists.map { filter ->
+                        async(Dispatchers.IO) {
+                            gate.withPermit {
+                                if (filter.bloomUrl.isEmpty() || filter.trieUrl.isEmpty()) {
+                                    Timber.d("Skipping ${filter.name}: empty bloomUrl or trieUrl")
+                                    null
+                                } else {
+                                    Timber.d("Downloading filter: ${filter.name} (force=$forceDownload)")
+                                    filter to downloadManager.downloadFilterList(filter, forceUpdate = forceDownload)
+                                }
+                            }
+                        }
+                    }.awaitAll().filterNotNull()
+                }
+                for ((filter, result) in downloadResults) {
                     if (result.isSuccess) {
                         val paths = result.getOrNull() ?: continue
                         Timber.d("  OK: ${filter.name} bloom=${paths.bloomPath}, trie=${paths.triePath}")
                         if (learningDomains.size < maxLearningDomains) {
                             paths.triePath?.let { path ->
                                 learningDomains.addAll(
-                                    MlFilterDomainReader.readDomains(File(path), 1_000)
+                                    MlFilterDomainReader.readDomains(File(path), 2_500)
                                         .take(maxLearningDomains - learningDomains.size)
                                 )
                             }
@@ -288,7 +341,7 @@ class FilterListRepository(
                 _domainCountFlow.value = totalCount
                 if (learningDomains.isNotEmpty()) {
                     val learned = runCatching {
-                        mlClassifier.learnFromFilterDomains(learningDomains, 256)
+                        mlClassifier.learnFromFilterDomains(learningDomains, 512)
                     }.onFailure { Timber.w(it, "ML learning from filters failed") }.getOrDefault(0)
                     Timber.d("ML learned $learned rules from ${learningDomains.size} filter domains")
                 }

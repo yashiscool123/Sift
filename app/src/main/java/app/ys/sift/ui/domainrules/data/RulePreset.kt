@@ -123,6 +123,50 @@ enum class RulePreset(
             PresetRuleSpec("HOST-SUFFIX", "webminepool.com", "REJECT")
         )
     ),
+    BLOCK_VIDEO_STREAMING_ADS(
+        labelRes = R.string.rule_preset_block_video_ads,
+        icon = Icons.Default.VisibilityOff,
+        isAllowPreset = false,
+        rules = listOf(
+            PresetRuleSpec("HOST-SUFFIX", "ads.youtube.com", "REJECT"),
+            PresetRuleSpec("HOST-SUFFIX", "googleads.g.doubleclick.net", "REJECT"),
+            PresetRuleSpec("HOST-SUFFIX", "pubads.g.doubleclick.net", "REJECT"),
+            PresetRuleSpec("HOST-SUFFIX", "static.doubleclick.net", "REJECT"),
+            PresetRuleSpec("HOST-SUFFIX", "ads.twitch.tv", "REJECT"),
+            PresetRuleSpec("HOST-SUFFIX", "video-ads.twitch.tv", "REJECT"),
+            PresetRuleSpec("HOST-SUFFIX", "ads.spotify.com", "REJECT"),
+            PresetRuleSpec("HOST-SUFFIX", "adeventtracker.spotify.com", "REJECT")
+        )
+    ),
+    BLOCK_EXTRA_AD_NETWORKS(
+        labelRes = R.string.rule_preset_block_ad_networks,
+        icon = Icons.Default.Block,
+        isAllowPreset = false,
+        rules = listOf(
+            PresetRuleSpec("HOST-SUFFIX", "adnxs.com", "REJECT"),
+            PresetRuleSpec("HOST-SUFFIX", "taboola.com", "REJECT"),
+            PresetRuleSpec("HOST-SUFFIX", "outbrain.com", "REJECT"),
+            PresetRuleSpec("HOST-SUFFIX", "criteo.com", "REJECT"),
+            PresetRuleSpec("HOST-SUFFIX", "popads.net", "REJECT"),
+            PresetRuleSpec("HOST-SUFFIX", "propellerads.com", "REJECT"),
+            PresetRuleSpec("HOST-SUFFIX", "mgid.com", "REJECT"),
+            PresetRuleSpec("HOST-SUFFIX", "revcontent.com", "REJECT")
+        )
+    ),
+    BLOCK_MOBILE_APP_ADS(
+        labelRes = R.string.rule_preset_block_app_ads,
+        icon = Icons.Default.Devices,
+        isAllowPreset = false,
+        rules = listOf(
+            PresetRuleSpec("HOST-SUFFIX", "applovin.com", "REJECT"),
+            PresetRuleSpec("HOST-SUFFIX", "unityads.unity3d.com", "REJECT"),
+            PresetRuleSpec("HOST-SUFFIX", "adcolony.com", "REJECT"),
+            PresetRuleSpec("HOST-SUFFIX", "vungle.com", "REJECT"),
+            PresetRuleSpec("HOST-SUFFIX", "inmobi.com", "REJECT"),
+            PresetRuleSpec("HOST-SUFFIX", "startapp.com", "REJECT"),
+            PresetRuleSpec("HOST-SUFFIX", "chartboost.com", "REJECT")
+        )
+    ),
     ALLOW_LAN(
         labelRes = R.string.rule_preset_allow_lan,
         icon = Icons.Default.Wifi,
@@ -154,6 +198,63 @@ enum class RulePreset(
                 "(?i)^(qbittorrent|transmission.*|deluge.*|aria2c|motrix|utorrent|bitcomet)(\\.exe)?$",
                 "DIRECT"
             )
+        )
+    ),
+    ALLOW_STREAMING_SERVICES(
+        labelRes = R.string.rule_preset_allow_streaming,
+        icon = Icons.Default.CloudDownload,
+        isAllowPreset = true,
+        rules = listOf(
+            PresetRuleSpec("HOST-SUFFIX", "youtube.com", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "googlevideo.com", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "netflix.com", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "nflxvideo.net", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "spotify.com", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "scdn.co", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "twitch.tv", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "ttvnw.net", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "primevideo.com", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "disneyplus.com", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "hulu.com", "DIRECT")
+        )
+    ),
+    ALLOW_BANKING_PAYMENTS(
+        labelRes = R.string.rule_preset_allow_banking,
+        icon = Icons.Default.Wifi,
+        isAllowPreset = true,
+        rules = listOf(
+            PresetRuleSpec("HOST-SUFFIX", "paypal.com", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "stripe.com", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "visa.com", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "mastercard.com", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "americanexpress.com", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "bankofamerica.com", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "chase.com", "DIRECT")
+        )
+    ),
+    ALLOW_WORK_VIDEO_MEETINGS(
+        labelRes = R.string.rule_preset_allow_meetings,
+        icon = Icons.Default.NotificationsActive,
+        isAllowPreset = true,
+        rules = listOf(
+            PresetRuleSpec("HOST-SUFFIX", "zoom.us", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "teams.microsoft.com", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "meet.google.com", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "webex.com", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "slack.com", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "dropbox.com", "DIRECT")
+        )
+    ),
+    ALLOW_OS_APP_UPDATES(
+        labelRes = R.string.rule_preset_allow_updates,
+        icon = Icons.Default.SyncDisabled,
+        isAllowPreset = true,
+        rules = listOf(
+            PresetRuleSpec("HOST-SUFFIX", "windowsupdate.com", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "update.microsoft.com", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "play.googleapis.com", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "swcdn.apple.com", "DIRECT"),
+            PresetRuleSpec("HOST-SUFFIX", "updates.cdn-apple.com", "DIRECT")
         )
     )
 }

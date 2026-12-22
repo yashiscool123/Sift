@@ -203,7 +203,9 @@ fun FiltersScreen(
                                 selectedFilterForAction = filter
                             } else {
                                 scope.launch {
-                                    filterListDao.setEnabled(filter.id, !filter.isEnabled)
+                                    val enable = !filter.isEnabled
+                                    filterListDao.setEnabled(filter.id, enable)
+                                    if (!enable) filterRepo.deleteFilterCache(filter.id)
                                     filterRepo.loadAllEnabledFilters()
                                 }
                             }
@@ -220,7 +222,9 @@ fun FiltersScreen(
             onDismiss = { selectedFilterForAction = null },
             onToggle = {
                 scope.launch {
-                    filterListDao.setEnabled(filter.id, !filter.isEnabled)
+                    val enable = !filter.isEnabled
+                    filterListDao.setEnabled(filter.id, enable)
+                    if (!enable) filterRepo.deleteFilterCache(filter.id)
                     filterRepo.loadAllEnabledFilters()
                     selectedFilterForAction = null
                 }

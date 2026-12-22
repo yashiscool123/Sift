@@ -425,7 +425,7 @@ class GitHubUpdateController(
     companion object {
         private val SAFE_TAG_REGEX = Regex("[^a-zA-Z0-9._-]")
         private const val RELEASES_API_URL =
-            "https://api.github.com/repos/pass-with-high-score/blockads-android/releases?per_page=20"
+            "https://sift-updates.vercel.app/api/updates/android"
         private const val AUTO_CHECK_COOLDOWN_MS = 6L * 60 * 60 * 1000L
     }
 }

@@ -105,16 +105,14 @@ class MlDomainClassifier(
      * and is persisted through [rulesChangedListener].
      */
     @Synchronized
-    fun learnFromFilterDomains(domains: Iterable<String>, maxNewRules: Int = 256): Int {
+    fun learnFromFilterDomains(domains: Iterable<String>, maxNewRules: Int = 512): Int {
+        if (maxNewRules <= 0) return 0
         val current = config
-        if (!current.enabled || current.pausedUntilMs > System.currentTimeMillis()) return 0
-        if (maxNewRules <= 0 || dynamicRules.size >= MAX_DYNAMIC_RULES) return 0
         val now = System.currentTimeMillis()
-        val added = ArrayList<MlDynamicRule>()
         val seen = HashSet<String>()
-        val room = minOf(maxNewRules, MAX_DYNAMIC_RULES - dynamicRules.size)
+        val candidates = ArrayList<MlDynamicRule>()
         for (raw in domains) {
-            if (added.size >= room) break
+            if (candidates.size >= maxNewRules) break
             val host = normalizeHost(raw)
             if (host.isEmpty() || !host.contains('.')) continue
             if (!seen.add(host) || dynamicRules.containsKey(host) || dismissedDomains.contains(host)) continue
@@ -123,17 +121,42 @@ class MlDomainClassifier(
             if (packed == 0L) continue
             val category = MlCategory.fromCode((packed and 0xFFL).toInt()) ?: continue
             val score = (packed ushr 8).toInt()
-            val rule = MlDynamicRule(
-                host,
-                category,
-                score,
-                now + added.size,
-                MlDynamicRule.SOURCE_FILTERS
+            candidates.add(
+                MlDynamicRule(
+                    host,
+                    category,
+                    score,
+                    now + candidates.size,
+                    MlDynamicRule.SOURCE_FILTERS
+                )
             )
-            if (dynamicRules.putIfAbsent(host, rule) == null) added.add(rule)
+        }
+        if (candidates.isEmpty()) return 0
+        var room = MAX_DYNAMIC_RULES - dynamicRules.size
+        if (room < candidates.size) {
+            evictOldestFilterRules(candidates.size - room)
+            room = MAX_DYNAMIC_RULES - dynamicRules.size
+        }
+        val added = ArrayList<MlDynamicRule>()
+        for (rule in candidates) {
+            if (added.size >= room) break
+            if (dynamicRules.putIfAbsent(rule.domain, rule) == null) added.add(rule)
         }
         if (added.isNotEmpty()) notifyRulesChanged()
         return added.size
+    }
+
+    @Synchronized
+    private fun evictOldestFilterRules(limit: Int) {
+        if (limit <= 0) return
+        val oldest = dynamicRules.values
+            .filter { it.source == MlDynamicRule.SOURCE_FILTERS }
+            .sortedBy { it.createdAtMs }
+        var remaining = limit
+        for (rule in oldest) {
+            if (remaining <= 0) break
+            if (dynamicRules.remove(rule.domain, rule)) remaining--
+        }
     }
 
     fun allDynamicRulesSnapshot(): List<MlDynamicRule> = dynamicRules.values.toList()
