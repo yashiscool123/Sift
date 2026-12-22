@@ -200,7 +200,7 @@ class StoreTvUpdateController(
 
     companion object {
         private const val REMOTE_CONFIG_URL =
-            "https://sift-updates.vercel.app/api/updates/store"
+            "https://sift.vercel.app/api/updates/store"
         private const val REMOTE_CONFIG_TIMEOUT_MS = 5_000L
         private const val AUTO_CHECK_COOLDOWN_MS = 6L * 60 * 60 * 1000L
         private const val IMMEDIATE_PRIORITY_THRESHOLD = 4

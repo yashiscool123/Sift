@@ -202,7 +202,7 @@ fun AboutScreen(
                                 tint = Color(0xFF059669),
                                 title = stringResource(R.string.about_website),
                                 onClick = {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, "https://sift-updates.vercel.app".toUri()))
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, "https://sift.vercel.app".toUri()))
                                 }
                             )
                         )

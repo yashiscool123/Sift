@@ -66,7 +66,7 @@ Sift includes a catalog of public VPN Gate servers, can import public OpenVPN `.
 
 ## Updates
 
-Sift for Windows and GitHub builds of Sift for Android ask the Sift website at `https://sift-updates.vercel.app` for release information. The request includes the app version and does not include personal data. The website reads Sift release data from GitHub. Play Store builds also ask the same website for remote update settings. You can turn off automatic update checks in Settings and check for updates manually.
+Sift for Windows and GitHub builds of Sift for Android ask the Sift website at `https://sift.vercel.app` for release information. The request includes the app version and does not include personal data. The website reads Sift release data from GitHub. Play Store builds also ask the same website for remote update settings. You can turn off automatic update checks in Settings and check for updates manually.
 
 ## Children
 
@@ -82,4 +82,4 @@ Questions about privacy: [yashiscool@gmail.com](mailto:yashiscool@gmail.com)
 
 Source code: https://github.com/yashiscool123/Sift
 
-Website: https://sift-updates.vercel.app
+Website: https://sift.vercel.app

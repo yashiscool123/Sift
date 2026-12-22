@@ -1,5 +1,5 @@
 const REPO = (process.env.GITHUB_REPO || 'yashiscool123/Sift').replace(/^\/+|\/+$/g, '');
-const DEFAULT_SITE_URL = (process.env.SITE_URL || 'https://sift-updates.vercel.app').replace(/\/+$/, '');
+const DEFAULT_SITE_URL = (process.env.SITE_URL || 'https://sift.vercel.app').replace(/\/+$/, '');
 const GITHUB_API = 'https://api.github.com';
 const CACHE_MS = 2 * 60 * 1000;
 const WINDOWS_CHANNELS = ['stable', 'beta', 'nightly'];
