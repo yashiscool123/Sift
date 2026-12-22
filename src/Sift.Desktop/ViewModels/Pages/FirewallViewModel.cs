@@ -29,6 +29,7 @@ public sealed partial class FirewallViewModel : PageViewModel
     private List<InstalledApp> _apps = [];
     private List<FirewallRule> _rules = [];
     private readonly List<InstalledApp> _extraApps = [];
+    private bool _masterReady;
 
     [ObservableProperty]
     private string _searchText = "";
@@ -45,13 +46,94 @@ public sealed partial class FirewallViewModel : PageViewModel
     [ObservableProperty]
     private bool _isBusy;
 
+    [ObservableProperty]
+    private bool _isEnabled;
+
     public FirewallViewModel(IShell host, ShellState state) : base(host, state)
     {
         _selectedAppTab = "User Apps";
         _selectedFilter = "All";
         _rules = state.App.FirewallRules.Load();
-        _apps = InstalledAppCatalog.Load();
+        _apps = [];
+        IsEnabled = state.App.Settings.FirewallEnabled;
+        _masterReady = true;
         Rebuild();
+        _ = LoadAppsAsync();
+    }
+
+    private async Task LoadAppsAsync(bool refreshRules = false)
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        StatusMessage = "Scanning installed programs on this PC…";
+        Progress.Start("Loading installed apps", StatusMessage);
+        State.App.Activities.Begin("firewall-apps", "Firewall app scan", StatusMessage, isBackground: true);
+        try
+        {
+            var apps = await Task.Run(InstalledAppCatalog.Load);
+            if (refreshRules) _rules = State.App.FirewallRules.Load();
+            _apps = apps;
+            StatusMessage = $"Loaded {apps.Count} installed app(s).";
+            Rebuild();
+            Progress.Stop();
+            State.App.Activities.Complete("firewall-apps", StatusMessage);
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = "Could not load installed apps: " + ex.Message;
+            Progress.Fail(StatusMessage, "App scan failed");
+            State.App.Activities.Fail("firewall-apps", StatusMessage);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    partial void OnIsEnabledChanged(bool value)
+    {
+        if (!_masterReady) return;
+        _ = ApplyMasterAsync(value);
+    }
+
+    private async Task ApplyMasterAsync(bool value)
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        StatusMessage = value
+            ? "Waiting for administrator approval to apply saved firewall rules…"
+            : "Waiting for administrator approval to remove Sift firewall rules…";
+        Progress.Start(value ? "Enabling firewall protection" : "Disabling firewall protection", StatusMessage);
+        State.App.Activities.Begin("firewall", "Windows Firewall", StatusMessage);
+        try
+        {
+            var result = await FirewallSyncService.ApplyMasterAsync(State.App, value);
+            StatusMessage = result.Message;
+            if (result.Success)
+            {
+                Progress.Stop();
+                State.App.Activities.Complete("firewall", result.Message);
+            }
+            else
+            {
+                Progress.Fail(result.Message, "Firewall update failed");
+                State.App.Activities.Fail("firewall", result.Message);
+            }
+            Host.ShowSnackbar(result.Message);
+            if (!result.Success)
+            {
+                _masterReady = false;
+                IsEnabled = State.App.Settings.FirewallEnabled;
+                _masterReady = true;
+            }
+        }
+        finally
+        {
+            IsBusy = false;
+            OnPropertyChanged(nameof(MasterTitle));
+            OnPropertyChanged(nameof(MasterText));
+            OnPropertyChanged(nameof(StatusText));
+        }
     }
 
     public ObservableCollection<FirewallAppRow> Apps { get; } = [];
@@ -59,7 +141,11 @@ public sealed partial class FirewallViewModel : PageViewModel
     public IReadOnlyList<string> Filters { get; } = ["All", "Blocked", "Allowed"];
     public bool HasApps => Apps.Count > 0;
     public bool ShowEmpty => !HasApps;
-    public string StatusText => $"{_rules.Count(r => r.Kind == FirewallActions.App && r.Enabled)} app rule(s), {_rules.Count(r => r.Kind == FirewallActions.Port && r.Enabled)} port rule(s)";
+    public string StatusText => $"Protection {(IsEnabled ? "on" : "off")} · {_rules.Count(r => r.Kind == FirewallActions.App && r.Enabled)} app rule(s), {_rules.Count(r => r.Kind == FirewallActions.Port && r.Enabled)} port rule(s)";
+    public string MasterTitle => IsEnabled ? "Firewall protection is on" : "Firewall protection is off";
+    public string MasterText => IsEnabled
+        ? "Saved rules are applied to Windows Firewall. Turn off to remove Sift rules from Windows Firewall and keep your saved rules."
+        : "Saved rules are not applied. Turn on to apply saved app and port rules to Windows Firewall.";
     public string EmptyTitle => SearchText.Trim().Length > 0 ? "No matching apps" : "No apps found";
     public string EmptyText => "Windows Firewall rules created by Sift need administrator approval. Choose another filter or search.";
     public string MobileDataNote => "Windows PCs usually have no mobile data, and firewall rules apply to all Windows network profiles (Domain, Private, Public).";
@@ -86,6 +172,8 @@ public sealed partial class FirewallViewModel : PageViewModel
         OnPropertyChanged(nameof(EmptyTitle));
         OnPropertyChanged(nameof(EmptyText));
         OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(MasterTitle));
+        OnPropertyChanged(nameof(MasterText));
     }
 
     private bool IsBlocked(string path) => _rules.Any(r =>
@@ -99,6 +187,8 @@ public sealed partial class FirewallViewModel : PageViewModel
         if (row is null || IsBusy) return;
         IsBusy = true;
         StatusMessage = "Waiting for administrator approval to update Windows Firewall…";
+        Progress.Start("Updating Windows Firewall", StatusMessage);
+        State.App.Activities.Begin("firewall", "Windows Firewall", StatusMessage);
         try
         {
             var previous = _rules.ToList();
@@ -124,6 +214,16 @@ public sealed partial class FirewallViewModel : PageViewModel
             var result = await FirewallSyncService.ApplyAsync(State.App, next, previous);
             if (result.Success) _rules = next;
             StatusMessage = result.Message;
+            if (result.Success)
+            {
+                Progress.Stop();
+                State.App.Activities.Complete("firewall", result.Message);
+            }
+            else
+            {
+                Progress.Fail(result.Message, "Firewall update failed");
+                State.App.Activities.Fail("firewall", result.Message);
+            }
             Host.ShowSnackbar(result.Message);
             Rebuild();
         }
@@ -144,12 +244,10 @@ public sealed partial class FirewallViewModel : PageViewModel
     }
 
     [RelayCommand]
-    private void RefreshApps()
+    private async Task RefreshAppsAsync()
     {
-        _apps = InstalledAppCatalog.Load();
-        _rules = State.App.FirewallRules.Load();
-        Rebuild();
-        Host.ShowSnackbar("App list and firewall rules refreshed.");
+        await LoadAppsAsync(refreshRules: true);
+        Host.ShowSnackbar(StatusMessage);
     }
 
     [RelayCommand]
@@ -223,6 +321,8 @@ public sealed partial class PortRulesViewModel : PageViewModel
         }
         IsBusy = true;
         StatusMessage = "Waiting for administrator approval to update Windows Firewall…";
+        Progress.Start("Adding port rule", StatusMessage);
+        State.App.Activities.Begin("firewall", "Windows Firewall", StatusMessage);
         try
         {
             var previous = _rules.ToList();
@@ -243,6 +343,13 @@ public sealed partial class PortRulesViewModel : PageViewModel
             {
                 _rules = next;
                 NewPort = "";
+                Progress.Stop();
+                State.App.Activities.Complete("firewall", result.Message);
+            }
+            else
+            {
+                Progress.Fail(result.Message, "Port rule failed");
+                State.App.Activities.Fail("firewall", result.Message);
             }
             StatusMessage = result.Message;
             Host.ShowSnackbar(result.Message);
@@ -260,12 +367,24 @@ public sealed partial class PortRulesViewModel : PageViewModel
         if (row is null || IsBusy) return;
         IsBusy = true;
         StatusMessage = "Waiting for administrator approval to update Windows Firewall…";
+        Progress.Start("Deleting port rule", StatusMessage);
+        State.App.Activities.Begin("firewall", "Windows Firewall", StatusMessage);
         try
         {
             var previous = _rules.ToList();
             var next = _rules.Where(r => !string.Equals(r.Id, row.Rule.Id, StringComparison.OrdinalIgnoreCase)).ToList();
             var result = await FirewallSyncService.ApplyAsync(State.App, next, previous);
-            if (result.Success) _rules = next;
+            if (result.Success)
+            {
+                _rules = next;
+                Progress.Stop();
+                State.App.Activities.Complete("firewall", result.Message);
+            }
+            else
+            {
+                Progress.Fail(result.Message, "Port rule failed");
+                State.App.Activities.Fail("firewall", result.Message);
+            }
             StatusMessage = result.Message;
             Host.ShowSnackbar(result.Message);
             Rebuild();

@@ -75,6 +75,8 @@ public sealed class VpnTests
         app.WaitButton("Disconnect");
         Assert.True(app.Find(FlaUI.Core.Definitions.ControlType.Button, "Connect")!.IsEnabled);
         Assert.False(app.Find(FlaUI.Core.Definitions.ControlType.Button, "No protocol")!.IsEnabled);
+        Assert.True(app.Find(FlaUI.Core.Definitions.ControlType.Button, "Resolve & connect all")!.IsEnabled);
+        Assert.False(app.HasButton("Stop trying"));
     }
 
     [Fact]

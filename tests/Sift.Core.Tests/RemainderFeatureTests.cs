@@ -7,6 +7,7 @@ using Sift.Core.Rules;
 using Sift.Core.SystemIntegration;
 using Sift.Core.TrustedNetworks;
 using Sift.Core.Updates;
+using Sift.Core.Vpn;
 
 namespace Sift.Core.Tests;
 
@@ -111,13 +112,15 @@ public class RemainderFeatureTests
     public void RulePresets_UseOnlyExecutableRuleTypes()
     {
         Assert.NotEmpty(RulePresets.All);
+        Assert.Contains(RulePresets.All, p => p.List == RuleListKind.Blocklist);
+        Assert.Contains(RulePresets.All, p => p.List == RuleListKind.Whitelist);
         foreach (var preset in RulePresets.All)
         {
-            Assert.Equal(RuleListKind.Blocklist, preset.List);
+            var expectedPolicy = preset.List == RuleListKind.Blocklist ? "REJECT" : "DIRECT";
             foreach (var rule in preset.Rules)
             {
                 Assert.Contains(rule.Type, new[] { "HOST", "HOST-SUFFIX" });
-                Assert.Equal("REJECT", rule.Policy);
+                Assert.Equal(expectedPolicy, rule.Policy);
                 var validation = DomainRuleValidator.Validate(rule.Type, rule.Param, rule.Policy);
                 Assert.True(validation.IsValid, $"{rule.Type},{rule.Param}: {validation.Error}");
             }
@@ -148,15 +151,50 @@ public class RemainderFeatureTests
         var stale = new FilterListInfo { Id = "a", LastUpdatedUtc = now.AddHours(-25) };
         var fresh = new FilterListInfo { Id = "b", LastUpdatedUtc = now.AddHours(-2) };
         var never = new FilterListInfo { Id = "c" };
+        var disabled = new FilterListInfo { Id = "d", Enabled = false };
 
         Assert.False(FilterAutoUpdate.IsDue(stale, "Manual", now));
         Assert.True(FilterAutoUpdate.IsDue(stale, "24 hours", now));
         Assert.False(FilterAutoUpdate.IsDue(fresh, "24 hours", now));
         Assert.True(FilterAutoUpdate.IsDue(stale, "12 hours", now));
         Assert.True(FilterAutoUpdate.IsDue(never, "48 hours", now));
-        Assert.Equal(["a", "c"], FilterAutoUpdate.DueLists([stale, fresh, never], "24 hours", now).Select(l => l.Id));
+        Assert.Equal(["a", "c"], FilterAutoUpdate.DueLists([stale, fresh, never, disabled], "24 hours", now).Select(l => l.Id));
+        Assert.Equal(["a", "b", "c"], FilterAutoUpdate.EnabledLists([stale, fresh, never, disabled]).Select(l => l.Id));
         Assert.Equal(TimeSpan.FromHours(24), FilterAutoUpdate.Interval("Daily"));
         Assert.Null(FilterAutoUpdate.Interval("Manual"));
+    }
+
+    [Fact]
+    public void FilterAutoUpdate_ScheduleAndFailureSummary_UseRealState()
+    {
+        var now = new DateTimeOffset(2026, 12, 20, 12, 0, 0, TimeSpan.Zero);
+        Assert.True(FilterAutoUpdate.IsRunDue(true, "6 hours", null, now));
+        Assert.False(FilterAutoUpdate.IsRunDue(true, "6 hours", now.AddHours(-5), now));
+        Assert.True(FilterAutoUpdate.IsRunDue(true, "6 hours", now.AddHours(-6), now));
+        Assert.False(FilterAutoUpdate.IsRunDue(false, "6 hours", null, now));
+        Assert.False(FilterAutoUpdate.IsRunDue(true, "Manual", null, now));
+
+        var failed = new FilterListInfo { Name = "Ads list", Error = "Filter update failed: HTTP 500" };
+        var ok = new FilterListInfo { Name = "Good list" };
+        var summary = FilterAutoUpdate.DescribeFailures([ok, failed]);
+        Assert.Contains("Ads list", summary);
+        Assert.Contains("HTTP 500", summary);
+        Assert.Equal("", FilterAutoUpdate.DescribeFailures([ok]));
+    }
+
+    [Fact]
+    public void VpnAutoUpdate_Schedule_RespectsEnabledManualAndInterval()
+    {
+        var now = new DateTimeOffset(2026, 12, 20, 12, 0, 0, TimeSpan.Zero);
+        Assert.True(VpnAutoUpdate.ShouldRun(true, "24 hours"));
+        Assert.False(VpnAutoUpdate.ShouldRun(false, "24 hours"));
+        Assert.False(VpnAutoUpdate.ShouldRun(true, "Manual"));
+        Assert.True(VpnAutoUpdate.IsRunDue(true, "24 hours", null, now));
+        Assert.False(VpnAutoUpdate.IsRunDue(true, "24 hours", now.AddHours(-23), now));
+        Assert.True(VpnAutoUpdate.IsRunDue(true, "12 hours", now.AddHours(-12), now));
+        Assert.False(VpnAutoUpdate.IsRunDue(false, "24 hours", null, now));
+        Assert.Null(VpnAutoUpdate.Interval("Manual"));
+        Assert.Equal(TimeSpan.FromHours(48), VpnAutoUpdate.Interval("48 hours"));
     }
 
     [Fact]

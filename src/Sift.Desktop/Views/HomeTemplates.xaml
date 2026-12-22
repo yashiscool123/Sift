@@ -79,6 +79,34 @@
                         Margin="0,0,8,8" Padding="14,8" MinHeight="38" />
             </WrapPanel>
 
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="QUICK ACTIONS" Style="{StaticResource TextLabel}" Margin="0,0,0,8" />
+                    <WrapPanel>
+                        <Button Content="Test ad blocking" Style="{StaticResource TonalButton}" Command="{Binding OpenTestPageCommand}"
+                                Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+                        <Button Content="{Binding LeakButtonLabel}" Style="{StaticResource TonalButton}" Command="{Binding CheckDnsLeakCommand}"
+                                IsEnabled="{Binding IsDnsLeakRunning, Converter={StaticResource InverseBool}}"
+                                Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+                        <Button Content="Domain Rules" Style="{StaticResource TonalButton}" Command="{Binding OpenDomainRulesCommand}"
+                                Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+                        <Button Content="{Binding PauseLabel}" Style="{StaticResource TonalButton}" Command="{Binding TogglePauseCommand}"
+                                IsEnabled="{Binding CanPause}" Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+                        <Button Content="System protection" Style="{StaticResource TonalButton}" Command="{Binding OpenSystemProtectionCommand}"
+                                Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+                        <Button Content="VPN servers" Style="{StaticResource TonalButton}" Command="{Binding OpenVpnCommand}"
+                                Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+                        <Button Content="Browser" Style="{StaticResource TonalButton}" Command="{Binding OpenBrowserCommand}"
+                                Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+                        <Button Content="Statistics" Style="{StaticResource TonalButton}" Command="{Binding OpenStatisticsCommand}"
+                                Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+                        <Button Content="Logs" Style="{StaticResource TonalButton}" Command="{Binding OpenLogsCommand}"
+                                Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+                    </WrapPanel>
+                    <views:ProgressStrip DataContext="{Binding Progress}" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+
             <Border Style="{StaticResource Card}" Margin="0,4,0,12"
                     Visibility="{Binding ShowTip, Converter={StaticResource BoolToVis}}">
                 <StackPanel>
@@ -92,7 +120,7 @@
                     </StackPanel>
                     <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,10,0,0"
                                Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                               Text="Start local test runs the DNS engine on 127.0.0.1 only and does not change system DNS. For system-wide protection, install the Windows service in Settings > System protection." />
+                               Text="Start filtering runs the DNS engine on 127.0.0.1 only and does not change system DNS. For system-wide protection, install the Windows service in Settings > System protection." />
                     <Button Content="Dismiss" HorizontalAlignment="Right" Style="{StaticResource TextButton}"
                             Command="{Binding DismissTipCommand}" Margin="0,4,0,0" />
                 </StackPanel>
@@ -159,7 +187,7 @@
                                         Visibility="{Binding HasTraffic, Converter={StaticResource BoolToVisInverted}}">
                                 <TextBlock Text="No traffic yet" Style="{StaticResource TextCardTitle}" HorizontalAlignment="Center" />
                                 <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"
-                                           Text="Start local test on Home and send DNS queries to 127.0.0.1:53053. This panel shows real session data only." />
+                                           Text="Start filtering on Home and send DNS queries to 127.0.0.1:53053. This panel shows saved query history only." />
                             </StackPanel>
                             <ItemsControl ItemsSource="{Binding TrafficLines}"
                                           Visibility="{Binding HasTraffic, Converter={StaticResource BoolToVis}}">
@@ -186,7 +214,7 @@
                     <StackPanel>
                         <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,8,0,0"
                                    Visibility="{Binding HasTopBlocked, Converter={StaticResource BoolToVisInverted}}"
-                                   Text="No blocked domains yet. Start local test to see blocked domains here." />
+                                   Text="No blocked domains yet. Start filtering to see blocked domains here." />
                         <ItemsControl ItemsSource="{Binding TopBlockedLines}" Margin="0,6,0,0"
                                       Visibility="{Binding HasTopBlocked, Converter={StaticResource BoolToVis}}">
                             <ItemsControl.ItemTemplate>
@@ -212,7 +240,7 @@
                        Visibility="{Binding HasWidgets, Converter={StaticResource BoolToVisInverted}}"
                        Text="All widgets are removed. Use Edit to add widgets again." />
                                 <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="2,0,0,12"
-                       Text="Counts show real session data only. No sample data is used." />
+                       Text="Counts come from saved query history. No sample data is used." />
         </StackPanel>
     </DataTemplate>
 

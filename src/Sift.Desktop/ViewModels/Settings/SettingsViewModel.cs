@@ -15,8 +15,10 @@ public sealed partial class SettingsViewModel : PageViewModel
     private SettingsActionItem? _dnsResponseRow;
     private SettingsNavItem? _mlRow;
     private SettingsActionItem? _frequencyRow;
+    private SettingsActionItem? _vpnFrequencyRow;
     private SettingsActionItem? _retentionRow;
     private SettingsActionItem? _updateChannelRow;
+    private SettingsNavItem? _automationRow;
 
     [ObservableProperty]
     private PageViewModel? _detail;
@@ -57,12 +59,20 @@ public sealed partial class SettingsViewModel : PageViewModel
         if (_dnsResponseRow is not null) _dnsResponseRow.TrailingText = DnsResponseLabel();
         if (_mlRow is not null) _mlRow.Subtitle = MlSubtitle();
         if (_frequencyRow is not null) _frequencyRow.TrailingText = Settings.FilterUpdateFrequency;
+        if (_vpnFrequencyRow is not null) _vpnFrequencyRow.TrailingText = Settings.VpnUpdateFrequency;
         if (_retentionRow is not null)
         {
             _retentionRow.TrailingText = RetentionLabel();
             _retentionRow.Subtitle = $"Keep logs for {RetentionLabel()}";
         }
         if (_updateChannelRow is not null) _updateChannelRow.TrailingText = Settings.UpdateChannel;
+        if (_automationRow is not null) _automationRow.TrailingText = Settings.AutomationEnabled ? "On" : "Off";
+    }
+
+    private void RefreshEngineIfRunning()
+    {
+        if (State.App.Engine.State == Sift.Core.Engine.EngineState.Running)
+            State.App.RefreshEngineInBackground();
     }
 
     private string DnsSubtitle() => DnsProviderCatalog.Get(Settings.DnsProviderId).Name;
@@ -103,46 +113,76 @@ public sealed partial class SettingsViewModel : PageViewModel
             }));
         _mlRow = Nav(Glyphs.Ml, Palette.Teal, "ML Domain Classifier", MlSubtitle(), () => new MlClassifierViewModel(Host, State));
         Items.Add(_mlRow);
-        Items.Add(Toggle(Glyphs.Refresh, Palette.Green, "Auto-reconnect", "Restart local test after leaving a trusted network.",
+        Items.Add(Toggle(Glyphs.Refresh, Palette.Green, "Auto-reconnect", "Restart local filtering after leaving a trusted network.",
             () => Settings.AutoReconnect, v => Settings.AutoReconnect = v));
-        Items.Add(AndroidOnly(Glyphs.Check, Palette.Green, "SafeSearch",
-            "Windows limit · DNS engine does not rewrite search results",
-            "SafeSearch is applied by the Android VPN route. The Windows DNS engine does not rewrite search engine requests, so this option is not active on Windows."));
-        Items.Add(AndroidOnly(Glyphs.Lock, Palette.Red, "YouTube Restricted Mode",
-            "Windows limit · DNS engine does not filter YouTube",
-            "YouTube Restricted Mode is applied by the Android VPN route. The Windows DNS engine does not filter YouTube traffic, so this option is not active on Windows."));
+        Items.Add(Toggle(Glyphs.Check, Palette.Green, "SafeSearch",
+            "Force safe search on Google, Bing, DuckDuckGo and YouTube through DNS.",
+            () => Settings.SafeSearch, v =>
+            {
+                Settings.SafeSearch = v;
+                RefreshEngineIfRunning();
+            }));
+        Items.Add(Toggle(Glyphs.Lock, Palette.Red, "YouTube Restricted Mode",
+            "Force restricted mode on YouTube through DNS.",
+            () => Settings.YouTubeRestricted, v =>
+            {
+                Settings.YouTubeRestricted = v;
+                RefreshEngineIfRunning();
+            }));
 
         Items.Add(new SettingsHeaderItem("Advanced & Proxy"));
         Items.Add(Nav(Glyphs.Lock, Palette.Purple, "HTTPS Filtering (BETA)", "Local proxy, root certificate, URL blocking", () => new HttpsFilteringViewModel(Host, State)));
         Items.Add(Nav(Glyphs.Globe, Palette.Blue, "Proxy & VPN", "Free public VPN Gate servers",
             () => new VpnViewModel(Host, State)));
         Items.Add(Nav(Glyphs.Globe, Palette.Teal, "Tailscale", "Status, connect, exit nodes via tailscale.exe", () => new TailscaleViewModel(Host, State)));
-        Items.Add(AndroidOnly(Glyphs.Power, Palette.Orange, "Root Proxy Mode",
-            "Android only · rooted devices use iptables",
-            "Root Proxy Mode is Android-only. It redirects DNS with iptables on a rooted Android device. Windows has no root or iptables. Use System protection for system DNS, HTTPS Filtering for a local proxy, or Firewall for per-app Windows Firewall rules."));
-        Items.Add(AndroidOnly(Glyphs.Info, Palette.Purple, "Automation Intent Control",
-            "Android only · uses Android intents",
-            "Automation Intent Control is Android-only. It lets Android automation apps start and stop Sift with intents and a token. Windows has no Android intent bridge, so this control is not available."));
+        Items.Add(Nav(Glyphs.Power, Palette.Orange, "Root Proxy Mode", "Mapped to System protection on Windows",
+            () => new SystemProtectionViewModel(Host, State)));
+        _automationRow = Nav(Glyphs.Info, Palette.Purple, "Automation Intent Control", "Local named pipe with bearer token",
+            () => new AutomationViewModel(Host, State));
+        _automationRow.TrailingText = Settings.AutomationEnabled ? "On" : "Off";
+        Items.Add(_automationRow);
 
         Items.Add(new SettingsHeaderItem("Applications"));
         Items.Add(Nav(Glyphs.Rules, Palette.Blue, "App Management", "Installed apps; no per-app usage data on Windows",
             () => new AppManagementViewModel(Host, State)));
-        Items.Add(Nav(Glyphs.Lock, Palette.Teal, "Trusted networks", "Pause local test on trusted Wi-Fi",
+        Items.Add(Nav(Glyphs.Lock, Palette.Teal, "Trusted networks", "Pause local filtering on trusted Wi-Fi",
             () => new TrustedNetworksViewModel(Host, State)));
-        Items.Add(AndroidOnly(Glyphs.Check, Palette.Green, "Exclude LAN Traffic",
-            "Windows limit · local DNS does not split LAN traffic",
-            "Exclude LAN Traffic applies to the Android VPN. The Windows local DNS engine does not split LAN traffic, so this option is not active on Windows."));
+        Items.Add(Toggle(Glyphs.Check, Palette.Green, "Exclude LAN Traffic",
+            "Send .local, .lan and single-label names to LAN DNS, not to upstream resolvers.",
+            () => Settings.ExcludeLanTraffic, v =>
+            {
+                Settings.ExcludeLanTraffic = v;
+                RefreshEngineIfRunning();
+            }));
 
         Items.Add(new SettingsHeaderItem("Filters"));
         Items.Add(Nav(Glyphs.Filter, Palette.Blue, "Filter Setup", "Manage filter lists",
             null, () => Host.SelectTab(TabKind.Filter)));
-        Items.Add(Toggle(Glyphs.Refresh, Palette.Green, "Enable auto-update", "Update filter lists on a schedule when lists exist.",
-            () => Settings.FilterAutoUpdate, v => Settings.FilterAutoUpdate = v));
+        Items.Add(Toggle(Glyphs.Refresh, Palette.Green, "Enable auto-update", "Update all enabled filter lists at app start and on a schedule.",
+            () => Settings.FilterAutoUpdate, v => Settings.FilterAutoUpdate = v,
+            v => { if (v) State.App.TriggerFilterAutoUpdateInBackground(force: true); }));
         _frequencyRow = new SettingsActionItem(Glyphs.Info, Palette.Orange, "Update frequency",
             "How often saved filter lists update", new CommunityToolkit.Mvvm.Input.RelayCommand(OpenFrequency), Settings.FilterUpdateFrequency);
         Items.Add(_frequencyRow);
+        Items.Add(Toggle(Glyphs.Globe, Palette.Teal, "Auto-update only on Wi-Fi",
+            "Skip scheduled updates when this PC uses a mobile broadband link.",
+            () => Settings.AutoUpdateWifiOnly, v => Settings.AutoUpdateWifiOnly = v));
+        Items.Add(Toggle(Glyphs.Info, Palette.Blue, "Filter update notifications",
+            "Show a Windows notification when filter lists update in the background.",
+            () => Settings.FilterUpdateNotifications, v => Settings.FilterUpdateNotifications = v));
         Items.Add(Nav(Glyphs.Globe, Palette.Purple, "GeoIP Database", "Country lookup for Traffic Destinations",
             () => new GeoIpViewModel(Host, State)));
+
+        Items.Add(new SettingsHeaderItem("VPN Servers"));
+        Items.Add(Toggle(Glyphs.Refresh, Palette.Green, "Enable VPN auto-update", "Refresh the VPN Gate server list at app start and on a schedule.",
+            () => Settings.VpnAutoUpdate, v => Settings.VpnAutoUpdate = v,
+            v => { if (v) State.App.TriggerVpnAutoUpdateInBackground(force: true); }));
+        _vpnFrequencyRow = new SettingsActionItem(Glyphs.Info, Palette.Orange, "VPN update frequency",
+            "How often the VPN server list updates", new CommunityToolkit.Mvvm.Input.RelayCommand(OpenVpnFrequency), Settings.VpnUpdateFrequency);
+        Items.Add(_vpnFrequencyRow);
+        Items.Add(Toggle(Glyphs.Info, Palette.Blue, "VPN update notifications",
+            "Show a Windows notification when the VPN server list updates or fails.",
+            () => Settings.VpnUpdateNotifications, v => Settings.VpnUpdateNotifications = v));
 
         Items.Add(new SettingsHeaderItem("Interface"));
         Items.Add(Nav(Glyphs.Theme, Palette.Purple, "Theme & Colors", "Theme, accent color", () => new ThemeViewModel(Host, State)));
@@ -151,12 +191,12 @@ public sealed partial class SettingsViewModel : PageViewModel
         Items.Add(Nav(Glyphs.Language, Palette.Green, "Language", "English", () => new LanguageViewModel(Host, State)));
 
         Items.Add(new SettingsHeaderItem("Notifications"));
-        Items.Add(AndroidOnly(Glyphs.Info, Palette.Blue, "Daily summary",
-            "Windows limit · no Windows notifications",
-            "Daily summary notifications are Android-only. Sift does not send Windows notifications, so this option is not active on Windows."));
-        Items.Add(AndroidOnly(Glyphs.Check, Palette.Green, "Milestone notifications",
-            "Windows limit · no Windows notifications",
-            "Milestone notifications are Android-only. Sift does not send Windows notifications, so this option is not active on Windows."));
+        Items.Add(Toggle(Glyphs.Info, Palette.Blue, "Daily summary",
+            "Show a Windows notification with today's stats after 20:00 local time.",
+            () => Settings.DailySummary, v => Settings.DailySummary = v));
+        Items.Add(Toggle(Glyphs.Check, Palette.Green, "Milestone notifications",
+            "Show a Windows notification when blocked-query milestones are reached.",
+            () => Settings.MilestoneNotifications, v => Settings.MilestoneNotifications = v));
         Items.Add(Toggle(Glyphs.Info, Palette.Purple, "Home screen tips", "Show the tip card on Home.",
             () => Settings.HomeTips, v => Settings.HomeTips = v));
 
@@ -175,9 +215,11 @@ public sealed partial class SettingsViewModel : PageViewModel
         Items.Add(Toggle(Glyphs.Info, Palette.Purple, "Anonymous Crash Reporting",
             "Save crash reports locally and send them to GitHub Issues when a token is configured. No personal data is included.",
             () => Settings.AnonymousCrashReporting, v => Settings.AnonymousCrashReporting = v));
-        Items.Add(AndroidOnly(Glyphs.Logs, Palette.Orange, "Local Debug Logging",
-            "Windows limit · query logs are kept for the current session",
-            "Local debug log files are Android-only. On Windows, Sift keeps query logs for the current session; use Export Local Logs to save them as CSV."));
+        Items.Add(Toggle(Glyphs.Logs, Palette.Orange, "Local Debug Logging",
+            "Write engine, ML and HTTPS debug lines to sift-debug.log.",
+            () => Settings.LocalDebugLogging, v => Settings.LocalDebugLogging = v));
+        Items.Add(new SettingsActionItem(Glyphs.Logs, Palette.Orange, "View debug log",
+            "Show recent lines from sift-debug.log", new CommunityToolkit.Mvvm.Input.RelayCommand(ViewDebugLog)));
         Items.Add(new SettingsActionItem(Glyphs.Download, Palette.Blue, "Export Local Logs",
             new CommunityToolkit.Mvvm.Input.RelayCommand(ExportLogs)));
 
@@ -203,6 +245,24 @@ public sealed partial class SettingsViewModel : PageViewModel
         Items.Add(Nav(Glyphs.Info, Palette.Purple, "About", $"Version {AppVersion.Display}", () => new AboutViewModel(Host, State)));
         Items.Add(new SettingsActionItem(Glyphs.Info, Palette.Pink, "Support Us", "Buy me a coffee",
             new CommunityToolkit.Mvvm.Input.RelayCommand(OpenSupport)));
+
+        Items.Add(new SettingsHeaderItem("Community"));
+        Items.Add(Nav(Glyphs.Globe, Palette.Blue, "Telegram channel", "Release notes and updates",
+            null, () => OpenUrl("https://t.me/blockads_android")));
+        Items.Add(Nav(Glyphs.Info, Palette.Green, "Telegram chat", "Ask questions and report bugs",
+            null, () => OpenUrl("https://t.me/blockads_android_chat")));
+    }
+
+    private void OpenUrl(string url)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch (Exception)
+        {
+            Info("Open link", $"Could not open {url} in your browser.");
+        }
     }
 
     private const string SupportUrl = "https://buymeacoffee.com/yashiscool123";
@@ -233,11 +293,12 @@ public sealed partial class SettingsViewModel : PageViewModel
             new CommunityToolkit.Mvvm.Input.RelayCommand(() => Info(title, message)), "Android only");
 
     private SettingsToggleItem Toggle(string glyph, Palette palette, string title, string subtitle,
-        Func<bool> get, Action<bool> set) =>
+        Func<bool> get, Action<bool> set, Action<bool>? afterSave = null) =>
         new(glyph, palette, title, subtitle, get, value =>
         {
             set(value);
             State.Save();
+            afterSave?.Invoke(value);
         });
 
     private void Info(string title, string message) => Host.ShowOverlay(new InfoSheetViewModel(title, message));

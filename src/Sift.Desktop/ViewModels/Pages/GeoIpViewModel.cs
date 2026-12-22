@@ -53,10 +53,36 @@ public sealed partial class GeoIpViewModel : PageViewModel
         if (IsBusy) return;
         IsBusy = true;
         StatusMessage = "Downloading GeoIP database from sapics/ip-location-db…";
+        Progress.Start("Downloading GeoIP database", StatusMessage);
+        State.App.Activities.Begin("geoip", "GeoIP database update", StatusMessage);
         try
         {
-            var result = await _geoIp.UpdateAsync();
+            var progress = new Progress<GeoIpUpdateProgress>(p =>
+            {
+                if (p.Percent is { } percent)
+                {
+                    Progress.Report(percent, p.Detail);
+                    State.App.Activities.Report("geoip", percent, p.Detail);
+                }
+                else
+                {
+                    Progress.Update(p.Detail, indeterminate: true);
+                    State.App.Activities.ReportIndeterminate("geoip", p.Detail);
+                }
+                StatusMessage = p.Detail;
+            });
+            var result = await _geoIp.UpdateAsync(progress: progress);
             StatusMessage = result.Message;
+            if (result.Success)
+            {
+                Progress.Stop();
+                State.App.Activities.Complete("geoip", result.Message);
+            }
+            else
+            {
+                Progress.Fail(result.Message, "GeoIP update failed");
+                State.App.Activities.Fail("geoip", result.Message);
+            }
             Refresh();
             Host.ShowSnackbar(result.Message);
         }

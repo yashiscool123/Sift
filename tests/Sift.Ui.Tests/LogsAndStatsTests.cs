@@ -22,13 +22,13 @@ public sealed class LogsAndStatsTests
         """;
 
     [Fact]
-    public void LocalTest_RealQuery_UpdatesHomeLogsAndStatistics()
+    public void LocalFiltering_RealQuery_UpdatesHomeLogsAndStatistics()
     {
         using var app = AppSession.Launch(AppSession.SeededSettings, SeededRules);
         app.WaitText("Not connected");
 
-        app.ClickButton("Start local test");
-        app.WaitText("Local test mode", 15000);
+        app.ClickButton("Start filtering");
+        app.WaitText("Local filtering active", 15000);
 
         SendBlockedQuery("doubleclick.net");
 
@@ -49,14 +49,14 @@ public sealed class LogsAndStatsTests
         app.WaitText("doubleclick.net");
 
         app.ClickButton("Back");
-        app.WaitText("Local test mode");
+        app.WaitText("Local filtering active");
         app.ClickButton("Open statistics");
         app.WaitText("Statistics");
         app.WaitText("Custom rule — 1");
         app.WaitText("Block rate");
 
         app.ClickButton("Back");
-        app.WaitText("Local test mode");
+        app.WaitText("Local filtering active");
         app.ClickButton("Open logs");
         app.WaitText("doubleclick.net");
         app.ClickButton("Clear logs");
@@ -66,8 +66,8 @@ public sealed class LogsAndStatsTests
         app.WaitText("No DNS query logs yet");
 
         app.ClickButton("Back");
-        app.WaitText("Local test mode");
-        app.ClickButton("Stop local test");
+        app.WaitText("Local filtering active");
+        app.ClickButton("Stop filtering");
         app.WaitText("Not connected", 15000);
     }
 

@@ -16,10 +16,10 @@ public sealed record UpdateRelease(
 
 public sealed record UpdateCheckResult(bool UpdateAvailable, string Message, UpdateRelease? Release);
 
-/// <summary>Checks the Windows installer feed first, then falls back to public GitHub releases.</summary>
+/// <summary>Checks the Sift website update feed first, then falls back to public GitHub releases.</summary>
 public static class UpdateCheckService
 {
-    public const string DefaultFeedUrl = "https://raw.githubusercontent.com/yashiscool123/Sift/main/windows-update.json";
+    public const string DefaultFeedUrl = "https://sift-updates.vercel.app/api/updates/windows";
     public const string ReleasesUrl = "https://api.github.com/repos/yashiscool123/Sift/releases?per_page=30";
     private static readonly HttpClient Client = CreateClient();
 

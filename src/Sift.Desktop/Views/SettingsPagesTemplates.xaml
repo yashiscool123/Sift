@@ -27,9 +27,31 @@
                 <Button Content="Fastest DNS" Style="{StaticResource TonalButton}" Command="{Binding FastestDnsCommand}"
                         Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
             </WrapPanel>
+            <views:ProgressStrip DataContext="{Binding Progress}" Margin="2,0,0,8" />
             <TextBlock Text="{Binding PingNote}" Style="{StaticResource TextCaption}" Margin="2,0,0,8" TextWrapping="Wrap" />
             <Border Style="{StaticResource Card}" Padding="8" Margin="0,0,0,12">
                 <StackPanel>
+                    <Grid Margin="8,4,8,8">
+                        <TextBlock Text="Protocol" Style="{StaticResource TextCardTitle}" VerticalAlignment="Center" />
+                        <Button HorizontalAlignment="Right" Style="{StaticResource TextButton}"
+                                Command="{Binding OpenProtocolCommand}" Content="{Binding ActiveProtocol}"
+                                Foreground="{DynamicResource PrimaryBrush}" AutomationProperties.Name="Change DNS protocol" />
+                    </Grid>
+                    <Border Style="{StaticResource Divider}" Margin="8,0,8,6" />
+                    <Grid Margin="8,4,8,8">
+                        <TextBlock Text="Preferred IP type" Style="{StaticResource TextCardTitle}" VerticalAlignment="Center" />
+                        <Button HorizontalAlignment="Right" Style="{StaticResource TextButton}"
+                                Command="{Binding OpenPreferredIpCommand}" Content="{Binding PreferredIpLabel}"
+                                Foreground="{DynamicResource PrimaryBrush}" AutomationProperties.Name="Change preferred IP type" />
+                    </Grid>
+                    <Border Style="{StaticResource Divider}" Margin="8,0,8,6" />
+                    <Grid Margin="8,4,8,8">
+                        <TextBlock Text="Fallback DNS" Style="{StaticResource TextCardTitle}" VerticalAlignment="Center" />
+                        <Button HorizontalAlignment="Right" Style="{StaticResource TextButton}"
+                                Command="{Binding OpenFallbackCommand}" Content="{Binding ActiveFallback}"
+                                Foreground="{DynamicResource PrimaryBrush}" AutomationProperties.Name="Change fallback DNS" />
+                    </Grid>
+                    <Border Style="{StaticResource Divider}" Margin="8,0,8,6" />
                     <Grid Margin="8,4,8,8">
                         <TextBlock Text="DNS response type" Style="{StaticResource TextCardTitle}" VerticalAlignment="Center" />
                         <Button HorizontalAlignment="Right" Style="{StaticResource TextButton}"
@@ -37,6 +59,20 @@
                                 Foreground="{DynamicResource PrimaryBrush}" AutomationProperties.Name="Change DNS response type" />
                     </Grid>
                     <Border Style="{StaticResource Divider}" Margin="8,0,8,6" />
+                    <StackPanel Margin="8,4,8,8" Visibility="{Binding IsCustomProvider, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="CUSTOM DNS" Style="{StaticResource TextLabel}" Margin="0,0,0,6" />
+                        <TextBlock Text="Resolver IP address" Style="{StaticResource TextCaption}" />
+                        <TextBox Style="{StaticResource InputBox}" Text="{Binding CustomAddress, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="Custom DNS address" Margin="0,2,0,6" />
+                        <TextBlock Text="DoH / DoQ / DoH3 endpoint URL" Style="{StaticResource TextCaption}" />
+                        <TextBox Style="{StaticResource InputBox}" Text="{Binding CustomDohUrl, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="Custom DoH URL" Margin="0,2,0,6" />
+                        <TextBlock Text="ODoH relay URL" Style="{StaticResource TextCaption}" />
+                        <TextBox Style="{StaticResource InputBox}" Text="{Binding CustomOdoHRelay, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="Custom ODoH relay URL" Margin="0,2,0,6" />
+                        <Button Content="Save custom DNS" Style="{StaticResource TonalButton}" Command="{Binding SaveCustomDnsCommand}"
+                                HorizontalAlignment="Left" Padding="12,8" MinHeight="38" Margin="0,4,0,0" />
+                    </StackPanel>
                     <TextBlock Text="BUILT-IN PROVIDERS" Style="{StaticResource TextLabel}" Margin="8,8,8,4" />
                     <ListBox Style="{StaticResource PlainListBox}" MaxHeight="330" ItemsSource="{Binding Providers}"
                              SelectedItem="{Binding SelectedProvider, Mode=TwoWay}" ItemContainerStyle="{StaticResource ListRowItem}"
@@ -46,7 +82,7 @@
                                 <StackPanel>
                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
                                     <TextBlock Style="{StaticResource TextCaption}" Margin="0,2,0,0">
-                                        <Run Text="{Binding Address, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Category, Mode=OneWay}" />
+                                        <Run Text="{Binding Address, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Category, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Protocol, Mode=OneWay}" />
                                     </TextBlock>
                                     <TextBlock Text="{Binding Description}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,3,0,0" />
                                 </StackPanel>
@@ -175,7 +211,7 @@
                                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding Domain}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                         <TextBlock Style="{StaticResource TextCaption}">
-                                            <Run Text="{Binding Category, Mode=OneWay}" /><Run Text=" · score " /><Run Text="{Binding Score, Mode=OneWay}" />
+                                            <Run Text="{Binding CategoryLabel, Mode=OneWay}" /><Run Text=" · score " /><Run Text="{Binding Score, Mode=OneWay}" />
                                         </TextBlock>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -362,6 +398,7 @@
                 <Button Content="Refresh status" Style="{StaticResource TonalButton}" Command="{Binding RefreshStatusCommand}"
                         Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
             </WrapPanel>
+            <views:ProgressStrip DataContext="{Binding Progress}" Margin="2,0,0,8" />
             <TextBlock Text="{Binding Message}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="2,0,0,8" />
             <Border Style="{StaticResource Card}">
                 <TextBlock Text="{Binding WhatItDoes}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
@@ -393,7 +430,68 @@
                 <Button Content="Refresh status" Style="{StaticResource TonalButton}" Command="{Binding RefreshStatusCommand}"
                         Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
             </WrapPanel>
+            <views:ProgressStrip DataContext="{Binding Progress}" Margin="2,0,0,8" />
             <TextBlock Text="{Binding Message}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="2,0,0,8" />
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                        <StackPanel Margin="0,0,100,0">
+                            <TextBlock Text="Use built-in rules" FontWeight="SemiBold" />
+                            <TextBlock Text="Apply browser/CDN ad domains and ad path patterns. Domain Rules and filter lists always apply." Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleButton Style="{StaticResource SwitchToggle}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                      IsChecked="{Binding UseBuiltInRules, Mode=TwoWay}" AutomationProperties.Name="Use built-in HTTPS rules" />
+                    </Grid>
+                    <Border Style="{StaticResource Divider}" Margin="0,0,0,10" />
+                    <TextBlock Text="SKIPPED DOMAINS" Style="{StaticResource TextLabel}" Margin="0,0,0,4" />
+                    <TextBlock Text="{Binding SkippedHint}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <WrapPanel Margin="0,0,0,6">
+                        <Button Content="Add skipped domain" Style="{StaticResource TonalButton}" Command="{Binding AddSkippedCommand}"
+                                Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+                        <Button Content="Clear skipped domains" Style="{StaticResource TonalButton}" Command="{Binding ClearSkippedCommand}"
+                                IsEnabled="{Binding HasSkipped}" Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+                    </WrapPanel>
+                    <TextBlock Text="No skipped domains. All HTTPS traffic goes through the filtering proxy." Style="{StaticResource TextCaption}"
+                               TextWrapping="Wrap" Visibility="{Binding ShowSkippedEmpty, Converter={StaticResource BoolToVis}}" />
+                    <ItemsControl ItemsSource="{Binding SkippedDomains}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding}" Style="{StaticResource TextBody}" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Content="Remove" Style="{StaticResource TextButton}" Foreground="{DynamicResource ErrorBrush}"
+                                            Command="{Binding DataContext.RemoveSkippedCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}" MinHeight="32" Padding="8,4" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <Grid Margin="0,0,0,6">
+                        <TextBlock Text="DEBUG EVENT LOG" Style="{StaticResource TextLabel}" VerticalAlignment="Center" />
+                        <Button HorizontalAlignment="Right" Content="Refresh" Style="{StaticResource TextButton}" Command="{Binding ReloadDebugCommand}" />
+                    </Grid>
+                    <TextBlock Text="{Binding DebugHint}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                    <ListBox Style="{StaticResource PlainListBox}" MaxHeight="180" ItemsSource="{Binding DebugLines}"
+                             Visibility="{Binding HasDebug, Converter={StaticResource BoolToVis}}"
+                             AutomationProperties.Name="HTTPS debug log">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Text="No proxy events yet. Enable HTTPS filtering and browse to see blocked and skipped requests."
+                               Style="{StaticResource TextCaption}" TextWrapping="Wrap"
+                               Visibility="{Binding ShowDebugEmpty, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+            </Border>
             <Border Style="{StaticResource Card}">
                 <TextBlock Text="{Binding HowItWorks}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
             </Border>
@@ -432,6 +530,7 @@
                 <Button Content="Refresh" Style="{StaticResource TonalButton}" Command="{Binding RefreshCommand}"
                         Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
             </WrapPanel>
+            <views:ProgressStrip DataContext="{Binding Progress}" Margin="2,0,0,8" />
             <TextBlock Text="{Binding Message}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="2,0,0,8" />
             <TextBlock Text="PEERS &amp; EXIT NODES" Style="{StaticResource TextLabel}" Margin="2,6,0,6" />
             <Border Style="{StaticResource Card}" Padding="18" Margin="0,0,0,12"
@@ -448,10 +547,18 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="{Binding Line}" Style="{StaticResource TextBody}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                <Button Grid.Column="1" Content="Use exit node" Style="{StaticResource TonalButton}"
-                                        Visibility="{Binding ExitNodeOption, Converter={StaticResource BoolToVis}}"
-                                        Command="{Binding DataContext.ToggleExitNodeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                        CommandParameter="{Binding}" Padding="10,6" MinHeight="34" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <Button Content="Ping" Style="{StaticResource TonalButton}"
+                                            Command="{Binding DataContext.PingPeerCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}" Margin="0,0,6,0" Padding="10,6" MinHeight="34" />
+                                    <Button Content="Send file" Style="{StaticResource TonalButton}"
+                                            Command="{Binding DataContext.SendFileCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}" Margin="0,0,6,0" Padding="10,6" MinHeight="34" />
+                                    <Button Content="Use exit node" Style="{StaticResource TonalButton}"
+                                            Visibility="{Binding ExitNodeOption, Converter={StaticResource BoolToVis}}"
+                                            Command="{Binding DataContext.ToggleExitNodeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}" Padding="10,6" MinHeight="34" />
+                                </StackPanel>
                             </Grid>
                         </Border>
                     </DataTemplate>
@@ -479,9 +586,45 @@
                 <Button Content="Update database" Style="{StaticResource PrimaryButton}" Command="{Binding UpdateCommand}"
                         Margin="0,0,8,8" Padding="14,8" MinHeight="38" />
             </WrapPanel>
+            <views:ProgressStrip DataContext="{Binding Progress}" Margin="2,0,0,8" />
             <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="2,0,0,8" />
             <Border Style="{StaticResource Card}">
                 <TextBlock Text="{Binding SourceNote}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- Automation Intent Control -->
+    <DataTemplate DataType="{x:Type pages:AutomationViewModel}">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
+            <TextBlock Text="Automation Intent Control" Style="{StaticResource TextTitle}" />
+            <TextBlock Text="Windows equivalent of Android Tasker intents. Local scripts use a named pipe and a bearer token." Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,12" />
+            <Border Style="{StaticResource Card}" Background="{DynamicResource SecondarySoftBrush}" Margin="0,0,0,12">
+                <Grid>
+                    <StackPanel Margin="0,0,100,0">
+                        <TextBlock Text="{Binding StatusTitle}" Style="{StaticResource TextSection}" />
+                        <TextBlock Text="{Binding StatusText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <ToggleButton Style="{StaticResource SwitchToggle}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                  IsChecked="{Binding IsEnabled, Mode=TwoWay}" AutomationProperties.Name="Automation control" />
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="{Binding TokenLabel}" Style="{StaticResource TextLabel}" />
+                    <TextBox Style="{StaticResource InputBox}" Text="{Binding Token, Mode=OneWay}" IsReadOnly="True"
+                             FontFamily="Consolas" AutomationProperties.Name="Automation token" Margin="0,4,0,8" />
+                    <WrapPanel Margin="0,0,0,6">
+                        <Button Content="Copy token" Style="{StaticResource TonalButton}" Command="{Binding CopyTokenCommand}"
+                                Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+                        <Button Content="Regenerate token" Style="{StaticResource TonalButton}" Command="{Binding RegenerateCommand}"
+                                Margin="0,0,8,8" Padding="12,8" MinHeight="38" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding Message}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}">
+                <TextBlock Text="{Binding UsageText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
             </Border>
         </StackPanel>
     </DataTemplate>

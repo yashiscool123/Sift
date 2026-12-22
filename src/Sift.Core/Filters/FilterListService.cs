@@ -8,6 +8,8 @@ using Sift.Core.Storage;
 
 namespace Sift.Core.Filters;
 
+public sealed record FilterUpdateProgress(string ListName, double? Percent, string Detail);
+
 /// <summary>Downloads raw filter lists and compiles them into engine .trie and .bloom files.</summary>
 public sealed class FilterListService
 {
@@ -151,7 +153,8 @@ public sealed class FilterListService
     };
 
     /// <summary>Downloads the list, compiles it, and swaps in the new artifacts only on success.</summary>
-    public async Task<FilterListInfo> AddOrUpdateAsync(FilterListInfo info, CancellationToken ct = default)
+    public async Task<FilterListInfo> AddOrUpdateAsync(
+        FilterListInfo info, CancellationToken ct = default, IProgress<FilterUpdateProgress>? progress = null)
     {
         if (!Uri.TryCreate(info.Url, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
         {
@@ -166,7 +169,9 @@ public sealed class FilterListService
         var tempBloom = tempBase + ".bloom";
         try
         {
-            await DownloadAsync(uri, tempRaw, ct).ConfigureAwait(false);
+            progress?.Report(new FilterUpdateProgress(info.Name, null, "Starting download…"));
+            await DownloadAsync(uri, tempRaw, info.Name, progress, ct).ConfigureAwait(false);
+            progress?.Report(new FilterUpdateProgress(info.Name, null, "Compiling rules with the local engine…"));
             var compile = await CompileAsync(tempRaw, tempTrie, tempBloom, ct).ConfigureAwait(false);
             if (compile.Error is not null)
             {
@@ -179,11 +184,21 @@ public sealed class FilterListService
             info.RuleCount = compile.RuleCount;
             info.LastUpdatedUtc = DateTimeOffset.UtcNow;
             info.Error = "";
+            progress?.Report(new FilterUpdateProgress(info.Name, 100, $"Compiled {compile.RuleCount:N0} rules."));
             return info;
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException or TaskCanceledException or OperationCanceledException)
         {
-            info.Error = "Filter update failed: " + ex.Message;
+            var message = "Filter update failed: " + ex.Message;
+            if (ex is HttpRequestException { StatusCode: HttpStatusCode.Forbidden or HttpStatusCode.NotFound })
+            {
+                info.Enabled = false;
+                info.RuleCount = 0;
+                info.LastUpdatedUtc = null;
+                Delete(info.Id);
+                message += " The list was disabled.";
+            }
+            info.Error = message;
             return info;
         }
         finally
@@ -196,6 +211,33 @@ public sealed class FilterListService
             TryDelete(tempBase + ".modules.json");
             TryDelete(tempBase + ".ips");
         }
+    }
+
+    /// <summary>Downloads and compiles several lists in parallel while keeping each result isolated.</summary>
+    public async Task<IReadOnlyList<FilterListInfo>> UpdateManyAsync(
+        IEnumerable<FilterListInfo> lists,
+        int maxParallel = 4,
+        CancellationToken ct = default,
+        IProgress<int>? progress = null)
+    {
+        var items = lists.ToList();
+        var completed = 0;
+        using var gate = new SemaphoreSlim(Math.Max(1, maxParallel));
+        var tasks = items.Select(async info =>
+        {
+            await gate.WaitAsync(ct).ConfigureAwait(false);
+            try
+            {
+                var result = await AddOrUpdateAsync(info, ct).ConfigureAwait(false);
+                progress?.Report(Interlocked.Increment(ref completed));
+                return result;
+            }
+            finally
+            {
+                gate.Release();
+            }
+        });
+        return await Task.WhenAll(tasks).ConfigureAwait(false);
     }
 
     /// <summary>Compiles a raw filter file with the Go helper (sift-engine.exe -compile-input).</summary>
@@ -261,25 +303,60 @@ public sealed class FilterListService
         TryDelete(RawPath(id));
     }
 
-    private static async Task DownloadAsync(Uri uri, string destination, CancellationToken ct)
+    private static async Task DownloadAsync(
+        Uri uri, string destination, string name, IProgress<FilterUpdateProgress>? progress, CancellationToken ct)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(60));
         using var response = await Client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
-            throw new HttpRequestException($"The server returned HTTP {(int)response.StatusCode}.");
+            throw new HttpRequestException($"The server returned HTTP {(int)response.StatusCode}.", null, response.StatusCode);
+        var contentLength = response.Content.Headers.ContentLength;
         await using var input = await response.Content.ReadAsStreamAsync(timeout.Token).ConfigureAwait(false);
         await using var output = File.Create(destination);
         var buffer = new byte[81920];
         long total = 0;
+        long lastMegabyte = 0;
+        var lastBucket = -1;
+        if (contentLength is > 0)
+            progress?.Report(new FilterUpdateProgress(name, 0, $"Downloading… 0% (0 of {FormatSize(contentLength.Value)})"));
         int read;
         while ((read = await input.ReadAsync(buffer, timeout.Token).ConfigureAwait(false)) > 0)
         {
             total += read;
             if (total > 64L * 1024 * 1024) throw new IOException("The filter list is larger than 64 MB.");
             await output.WriteAsync(buffer.AsMemory(0, read), timeout.Token).ConfigureAwait(false);
+            if (contentLength is > 0)
+            {
+                var percent = (int)Math.Min(100, total * 100 / contentLength.Value);
+                var bucket = percent / 5;
+                if (bucket != lastBucket)
+                {
+                    lastBucket = bucket;
+                    progress?.Report(new FilterUpdateProgress(name, percent,
+                        $"Downloading… {percent}% ({FormatSize(total)} of {FormatSize(contentLength.Value)})"));
+                }
+            }
+            else if (total - lastMegabyte >= 1024L * 1024)
+            {
+                lastMegabyte = total;
+                progress?.Report(new FilterUpdateProgress(name, null, $"Downloading… {FormatSize(total)} received"));
+            }
         }
         if (total == 0) throw new IOException("The server sent an empty filter list.");
+        if (contentLength is > 0)
+            progress?.Report(new FilterUpdateProgress(name, 100, $"Downloaded {FormatSize(total)}."));
+        else
+            progress?.Report(new FilterUpdateProgress(name, 100, $"Downloaded {FormatSize(total)}."));
+    }
+
+    private static string FormatSize(long bytes)
+    {
+        if (bytes >= 1024L * 1024)
+            return FormattableString.Invariant($"{bytes / (1024.0 * 1024.0):0.0} MB");
+        if (bytes >= 1024)
+            return FormattableString.Invariant($"{bytes / 1024.0:0.0} KB");
+        return bytes + " bytes";
     }
 
     private static HttpClient CreateClient()

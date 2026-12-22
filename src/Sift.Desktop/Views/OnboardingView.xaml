@@ -39,7 +39,7 @@
                         <TextBlock Text="Block ads on this PC" Style="{StaticResource TextTitle}" TextWrapping="Wrap" />
                         <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,10,0,0"
                                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                                   Text="Sift brings the Android ad blocker to Windows with local test mode, a Windows protection service, HTTPS Filtering, and Windows Firewall rules." />
+                                   Text="Sift brings the Android ad blocker to Windows with local filtering, a Windows protection service, HTTPS Filtering, and Windows Firewall rules." />
                         <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,10,0,0"
                                    Text="Settings and rules stay on this PC. No account is needed. Crash reports are opt-in." />
                     </StackPanel>
@@ -49,7 +49,7 @@
                         <TextBlock Text="Choose a DNS server" Style="{StaticResource TextTitle}" TextWrapping="Wrap" Margin="0,12,0,0" />
                         <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,8,0,12"
                                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                                   Text="This choice is saved now. Local test mode uses it, and System protection applies it after you install the Windows service." />
+                                   Text="This choice is saved now. Local filtering uses it, and System protection applies it after you install the Windows service." />
                         <ListBox Style="{StaticResource PlainListBox}" MaxHeight="330"
                                  ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider, Mode=TwoWay}"
                                  ItemContainerStyle="{StaticResource ListRowItem}"
@@ -80,7 +80,7 @@
                                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
                                    Text="Android uses a local VPN. On Windows, protection needs a background service and administrator approval to change system DNS." />
                         <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,10,0,0"
-                                   Text="System protection in Settings installs the SiftProtection service and points system DNS to Sift after administrator approval. Local test mode runs the DNS engine on loopback only." />
+                                   Text="System protection in Settings installs the SiftProtection service and points system DNS to Sift after administrator approval. Local filtering runs the DNS engine on loopback only." />
                     </StackPanel>
 
                     <!-- Step 3: notifications -->
@@ -110,7 +110,7 @@
                                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
                                    Text="Android asks to disable battery optimization here. That setting does not exist on Windows." />
                         <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,10,0,0"
-                                   Text="The SiftProtection service runs at boot after you install it. Auto-reconnect restarts local test after you leave a trusted Wi-Fi network. The Sift app does not add itself to Windows startup." />
+                                   Text="The SiftProtection service runs at boot after you install it. Auto-reconnect restarts local filtering after you leave a trusted Wi-Fi network. The Sift app does not add itself to Windows startup." />
                     </StackPanel>
 
                     <!-- Step 5: crash reports -->
@@ -136,7 +136,7 @@
                         <TextBlock Text="You're all set" Style="{StaticResource TextTitle}" TextWrapping="Wrap" />
                         <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,10,0,0"
                                    Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                                   Text="Onboarding is complete. Local test starts when you press Start local test on Home. System protection starts only after you install it in Settings." />
+                                   Text="Onboarding is complete. Local filtering starts when you press Start filtering on Home. System protection starts only after you install it in Settings." />
                         <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,10,0,0"
                                    Text="Your DNS choice and preferences are saved on this PC." />
                     </StackPanel>
@@ -154,7 +154,7 @@
             </Border>
 
             <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" TextAlignment="Center" Margin="8,14,8,0"
-                       Text="Local test mode makes no system changes. System protection and Windows Firewall rules ask for administrator approval before they change Windows." />
+                                               Text="Local filtering makes no system changes. System protection and Windows Firewall rules ask for administrator approval before they change Windows." />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

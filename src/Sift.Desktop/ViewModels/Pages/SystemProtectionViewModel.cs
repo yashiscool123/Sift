@@ -65,19 +65,32 @@ public sealed partial class SystemProtectionViewModel : PageViewModel
         if (IsBusy) return;
         IsBusy = true;
         Message = "Preparing system protection and waiting for administrator approval…";
+        Progress.Start("Enabling system protection", Message);
+        State.App.Activities.Begin("system-protection", "System protection", Message);
         try
         {
             var engine = EngineProcessHost.FindEngine();
             if (engine is null)
             {
                 Message = "DNS engine file not found. Build native/sift-engine first.";
+                Progress.Fail(Message, "System protection failed");
+                State.App.Activities.Fail("system-protection", Message);
                 return;
             }
-            EngineRuleFile.Write(AppPaths.EngineRulesFile, State.App.RuleStore.Load(),
-                Sift.Core.Ml.MlRuleFile.FormatLines(Settings.MlDynamicRules, Settings.MlExceptions));
-            var artifacts = State.App.Filters.EnabledArtifacts();
-            var options = EngineOptions.FromSettings(Settings, AppPaths.EngineRulesFile, 53,
-                artifacts.Select(a => a.Trie), artifacts.Select(a => a.Bloom));
+            var options = await Task.Run(() =>
+            {
+                var extra = new List<string>(Sift.Core.Ml.MlRuleFile.FormatLines(Settings.MlDynamicRules, Settings.MlExceptions));
+                foreach (var raw in Settings.MlExceptions)
+                {
+                    var domain = Sift.Core.DomainRuleValidator.SanitizeDomain(raw);
+                    if (domain.StartsWith("*.", StringComparison.Ordinal)) domain = domain[2..];
+                    if (domain.Length > 0) extra.Add($"ML-EXCEPTION,{domain},PASS");
+                }
+                EngineRuleFile.Write(AppPaths.EngineRulesFile, State.App.RuleStore.Load(), extra);
+                var artifacts = State.App.Filters.EnabledArtifacts();
+                return EngineOptions.FromSettings(Settings, AppPaths.EngineRulesFile, 53,
+                    artifacts.Select(a => a.Trie), artifacts.Select(a => a.Bloom));
+            });
             var config = new ServiceConfig
             {
                 ProtectionEnabled = true,
@@ -91,6 +104,16 @@ public sealed partial class SystemProtectionViewModel : PageViewModel
                 await File.WriteAllTextAsync(configFile, JsonSerializer.Serialize(config));
                 var result = await AdminLauncher.RunAsync($"system-enable \"{configFile}\"");
                 Message = result.Message;
+                if (result.Success)
+                {
+                    Progress.Stop();
+                    State.App.Activities.Complete("system-protection", "System protection is on.");
+                }
+                else
+                {
+                    Progress.Fail(result.Message, "System protection failed");
+                    State.App.Activities.Fail("system-protection", result.Message);
+                }
                 Host.ShowSnackbar(result.Message);
             }
             finally
@@ -111,10 +134,22 @@ public sealed partial class SystemProtectionViewModel : PageViewModel
         if (IsBusy) return;
         IsBusy = true;
         Message = "Stopping the service and restoring your saved DNS…";
+        Progress.Start("Disabling system protection", Message);
+        State.App.Activities.Begin("system-protection", "System protection", Message);
         try
         {
             var result = await AdminLauncher.RunAsync("system-disable");
             Message = result.Message;
+            if (result.Success)
+            {
+                Progress.Stop();
+                State.App.Activities.Complete("system-protection", "System protection is off.");
+            }
+            else
+            {
+                Progress.Fail(result.Message, "System protection failed");
+                State.App.Activities.Fail("system-protection", result.Message);
+            }
             Host.ShowSnackbar(result.Message);
             Refresh();
         }
@@ -130,10 +165,22 @@ public sealed partial class SystemProtectionViewModel : PageViewModel
         if (IsBusy) return;
         IsBusy = true;
         Message = "Removing the service and restoring DNS…";
+        Progress.Start("Uninstalling system protection", Message);
+        State.App.Activities.Begin("system-protection", "System protection", Message);
         try
         {
             var result = await AdminLauncher.RunAsync("service-uninstall");
             Message = result.Message;
+            if (result.Success)
+            {
+                Progress.Stop();
+                State.App.Activities.Complete("system-protection", "System protection service removed.");
+            }
+            else
+            {
+                Progress.Fail(result.Message, "Service uninstall failed");
+                State.App.Activities.Fail("system-protection", result.Message);
+            }
             Host.ShowSnackbar(result.Message);
             Refresh();
         }

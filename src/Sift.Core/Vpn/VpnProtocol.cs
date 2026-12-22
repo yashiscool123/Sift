@@ -51,4 +51,33 @@ public static partial class VpnProtocolPlanner
         return protocols;
     }
 
+    /// <summary>Returns the first missing VPN client that blocks this server, if any.</summary>
+    public static VpnProtocol? MissingTool(
+        VpnServer server, VpnProtocol? preferred,
+        bool hasOpenVpnTool, bool hasSoftEtherTool, bool hasWireGuardTool = false)
+    {
+        var hasOpenVpnConfig = !string.IsNullOrWhiteSpace(server.OpenVpnConfig);
+        var hasWireGuardConfig = !string.IsNullOrWhiteSpace(server.WireGuardConfig);
+        if (preferred is { } wanted)
+        {
+            return wanted switch
+            {
+                VpnProtocol.OpenVpn when (server.SupportsOpenVpn || server.HasOpenVpnConfig) && hasOpenVpnConfig && !hasOpenVpnTool => VpnProtocol.OpenVpn,
+                VpnProtocol.SoftEther when server.SupportsSoftEther && !hasSoftEtherTool => VpnProtocol.SoftEther,
+                VpnProtocol.WireGuard when server.SupportsWireGuard && hasWireGuardConfig && !hasWireGuardTool => VpnProtocol.WireGuard,
+                _ => null,
+            };
+        }
+        var builtIn = server.SupportsL2tp || (server.SupportsSstp && SstpHost(server).Length > 0);
+        if (builtIn) return null;
+        if ((server.SupportsOpenVpn || server.HasOpenVpnConfig) && hasOpenVpnConfig && !hasOpenVpnTool)
+            return VpnProtocol.OpenVpn;
+        if (server.SupportsSoftEther && !hasSoftEtherTool) return VpnProtocol.SoftEther;
+        if (server.SupportsWireGuard && hasWireGuardConfig && !hasWireGuardTool) return VpnProtocol.WireGuard;
+        return null;
+    }
+
+    public static bool CanAutoInstall(VpnProtocol protocol) =>
+        protocol is VpnProtocol.OpenVpn or VpnProtocol.WireGuard;
+
 }

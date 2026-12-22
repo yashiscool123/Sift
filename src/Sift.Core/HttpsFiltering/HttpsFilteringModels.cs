@@ -9,6 +9,8 @@ public sealed class HttpsFilteringConfig
     public int Port { get; set; } = 8877;
     public string Status { get; set; } = "";
     public DateTimeOffset UpdatedUtc { get; set; }
+    public bool UseBuiltInRules { get; set; } = true;
+    public List<string> SkippedDomains { get; set; } = [];
 }
 
 public sealed class ProxyBackup

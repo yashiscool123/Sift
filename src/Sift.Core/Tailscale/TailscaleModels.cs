@@ -96,6 +96,12 @@ public sealed class TailscaleClient
         RunAsync(string.IsNullOrWhiteSpace(ip) ? "set --exit-node=" : $"set --exit-node={ip}");
     public Task<(bool Success, string Output)> SetAdvertiseExitNodeAsync(bool advertise) =>
         RunAsync("set --advertise-exit-node=" + (advertise ? "true" : "false"));
+    public Task<(bool Success, string Output)> PingAsync(string target) =>
+        RunAsync($"ping -c 3 {Quote(target)}");
+    public Task<(bool Success, string Output)> SendFileAsync(string target, string filePath) =>
+        RunAsync($"file cp {Quote(filePath)} {Quote(target.EndsWith(':') ? target : target + ":")}");
+
+    private static string Quote(string value) => "\"" + value.Replace("\"", "\\\"") + "\"";
 
     public async Task<(bool Success, string Output)> RunAsync(string arguments)
     {

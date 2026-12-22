@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text;
 using Sift.Core.Backup;
 using Sift.Core.Engine;
 using Sift.Core.Filters;
@@ -8,15 +9,22 @@ using Sift.Core.Models;
 using Sift.Core.Storage;
 using Sift.Core.SystemIntegration;
 using Sift.Core.Tailscale;
+using Sift.Core;
 using Sift.Core.Vpn;
 using Sift.Desktop.Services;
 
 namespace Sift.Desktop.Infrastructure;
 
 /// <summary>Holds the loaded settings and rule store. Save() writes to disk and notifies listeners.</summary>
-public sealed class AppState
+public sealed partial class AppState
 {
     private readonly SettingsStore _settingsStore;
+
+    private readonly object _mlGate = new();
+    private readonly object _debugGate = new();
+    private long _mlEvaluated;
+    private long _mlBlocked;
+    private double _mlTotalMicros;
 
     public AppState(SettingsStore? settingsStore = null, RuleStore? ruleStore = null)
     {
@@ -24,6 +32,9 @@ public sealed class AppState
         RuleStore = ruleStore ?? new RuleStore();
         RuleStore.EnsureDefaultsSeeded();
         Settings = _settingsStore.Load();
+        QueryHistory = new QueryHistoryStore();
+        LoadPersistedQueries();
+        ElementRules = new Sift.Core.Browser.BrowserElementRuleStore();
         VpnStore = new VpnServerStore();
         VpnCatalog = new VpnCatalogService();
         Filters = new FilterListService();
@@ -35,7 +46,10 @@ public sealed class AppState
         Engine.EventReceived += OnEngineEvent;
     }
 
-    public QuerySession Queries { get; } = new();
+    public ActivityCenter Activities { get; } = new();
+    public QuerySession Queries { get; } = new(20000);
+    public QueryHistoryStore QueryHistory { get; }
+    public Sift.Core.Browser.BrowserElementRuleStore ElementRules { get; }
     public VpnServerStore VpnStore { get; }
     public VpnCatalogService VpnCatalog { get; }
     public VpnConnectionService Vpn { get; } = new();
@@ -45,17 +59,173 @@ public sealed class AppState
     public TailscaleClient Tailscale { get; }
     public HttpsFilteringRuntime HttpsFiltering { get; }
 
+    private int _queriesSincePrune;
+    private long _lifetimeCounterSaveTick;
+
+    private void TrackLifetime(bool blocked)
+    {
+        Settings.LifetimeQueries++;
+        if (blocked) Settings.LifetimeBlocked++;
+        if (blocked && Settings.MilestoneNotifications)
+        {
+            var milestone = NotificationScheduler.NextMilestone(Settings.LifetimeBlocked, Settings.LastMilestoneNotified);
+            if (milestone > 0)
+            {
+                Settings.LastMilestoneNotified = milestone;
+                try { _settingsStore.Save(Settings); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+                NotificationService.Notify("Sift milestone reached", $"{milestone:N0} blocked queries. Nice work!");
+            }
+        }
+        if (++_lifetimeCounterSaveTick >= 500)
+        {
+            _lifetimeCounterSaveTick = 0;
+            try { _settingsStore.Save(Settings); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
     private void OnEngineEvent(EngineEvent evt)
     {
-        if (evt is not EngineQueryEvent query) return;
-        Queries.Add(query);
-        if (Settings.LogRetentionDays > 0) Queries.PruneOlderThan(Settings.LogRetentionDays);
+        if (evt is EngineQueryEvent query)
+        {
+            TrackLifetime(query.Blocked);
+            var record = new QueryRecord(DateTimeOffset.Now, query.Domain, query.Blocked, query.QType, query.Ms, query.Ip, query.BlockedBy);
+            if (Settings.RecordDnsLogs)
+            {
+                Queries.Add(record);
+                QueryHistory.Append(record);
+                if (++_queriesSincePrune >= 100)
+                {
+                    _queriesSincePrune = 0;
+                    PruneQueriesIfNeeded();
+                }
+            }
+            DebugLog($"QUERY {query.Domain} blocked={query.Blocked} qtype={query.QType} ms={query.Ms} by={query.BlockedBy}");
+            return;
+        }
+        if (evt is EngineMlEvent ml)
+        {
+            OnMlEvent(ml);
+            DebugLog($"ML {ml.Domain} blocked={ml.Blocked} category={ml.Category} score={ml.Score} micros={ml.Micros:0.##}");
+            return;
+        }
+        if (evt is EngineReadyEvent ready) DebugLog($"ENGINE READY {ready.Host}:{ready.Port}");
+        else if (evt is EngineRulesEvent rules) DebugLog($"RULES loaded={rules.Loaded} skipped={rules.Skipped}");
+        else if (evt is EngineStoppedEvent) DebugLog("ENGINE STOPPED");
+    }
+
+    private void LoadPersistedQueries()
+    {
+        var loaded = QueryHistory.Load(20000);
+        Queries.Seed(loaded);
+        PruneQueriesIfNeeded();
+    }
+
+    private void PruneQueriesIfNeeded()
+    {
+        if (Settings.LogRetentionDays <= 0) return;
+        var removed = Queries.PruneOlderThan(Settings.LogRetentionDays);
+        if (removed > 0) QueryHistory.Save(Queries.SnapshotOldestFirst());
+    }
+
+    public void PruneQueryHistory() => PruneQueriesIfNeeded();
+
+    public void ClearQueryHistory()
+    {
+        Queries.Clear();
+        QueryHistory.Clear();
+    }
+
+    private void OnMlEvent(EngineMlEvent evt)
+    {
+        lock (_mlGate)
+        {
+            _mlEvaluated++;
+            if (evt.Blocked) _mlBlocked++;
+            _mlTotalMicros += Math.Max(0, evt.Micros);
+        }
+        if (evt.Blocked && Settings.MlEnabled && !string.IsNullOrWhiteSpace(evt.Domain))
+            AddMlDynamicRule(evt.Domain, evt.Category, evt.Score);
+        MlChanged?.Invoke();
+    }
+
+    public long MlEvaluated { get { lock (_mlGate) return _mlEvaluated; } }
+    public long MlBlocked { get { lock (_mlGate) return _mlBlocked; } }
+    public double MlAverageMicros
+    {
+        get
+        {
+            lock (_mlGate) return _mlEvaluated == 0 ? 0 : _mlTotalMicros / _mlEvaluated;
+        }
+    }
+    public event Action? MlChanged;
+
+    private void AddMlDynamicRule(string rawDomain, string category, int score)
+    {
+        var domain = DomainRuleValidator.SanitizeDomain(rawDomain);
+        if (domain.Length == 0) return;
+        var key = MlDomainScorer.CodeFromCategory(category);
+        if (key.Length == 0) return;
+        if (MlExceptionValidator.MatchesException(domain, Settings.MlExceptions)) return;
+        if (Settings.MlDismissedDomains.Contains(domain, StringComparer.OrdinalIgnoreCase)) return;
+        lock (_mlGate)
+        {
+            if (Settings.MlDynamicRules.Any(r => string.Equals(r.Domain, domain, StringComparison.OrdinalIgnoreCase))) return;
+            if (Settings.MlDynamicRules.Count >= 2048)
+            {
+                var oldest = Settings.MlDynamicRules
+                    .Where(r => r.Source != "classifier" || Settings.MlDynamicRules.Count(r2 => r2.Source == "classifier") > 256)
+                    .OrderBy(r => r.CreatedUtc)
+                    .Take(256)
+                    .ToList();
+                foreach (var old in oldest) Settings.MlDynamicRules.Remove(old);
+            }
+            Settings.MlDynamicRules.Add(new MlDynamicRule
+            {
+                Domain = domain,
+                Category = key,
+                Score = score,
+                CreatedUtc = DateTimeOffset.UtcNow,
+                Source = "classifier",
+            });
+            try { _settingsStore.Save(Settings); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    public void DebugLog(string message)
+    {
+        if (!Settings.LocalDebugLogging || string.IsNullOrWhiteSpace(message)) return;
+        try
+        {
+            lock (_debugGate)
+            {
+                var dir = Path.GetDirectoryName(AppPaths.DebugLogFile);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                File.AppendAllText(AppPaths.DebugLogFile, $"{DateTimeOffset.Now:O} {message}\n", new UTF8Encoding(false));
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Debug logging must not break the app.
+        }
+    }
+
+    public IReadOnlyList<string> DebugLogTail(int maxLines = 200)
+    {
+        try
+        {
+            if (!File.Exists(AppPaths.DebugLogFile)) return [];
+            var lines = File.ReadAllLines(AppPaths.DebugLogFile);
+            return lines.Length <= maxLines ? lines : lines[^maxLines..];
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return [];
+        }
     }
 
     public AppSettings Settings { get; }
     public RuleStore RuleStore { get; }
     public EngineProcessHost Engine { get; } = new();
-    private int _filterAutoUpdateRunning;
     public event Action? SettingsChanged;
 
     public void Save()
@@ -65,7 +235,7 @@ public sealed class AppState
     }
 
     /// <summary>Lightweight Mode keeps the ML classifier enabled, then learns rules from enabled filters.</summary>
-    private void EnsureMlRules()
+    public int LearnMlRulesNow()
     {
         if (Settings.LightweightMode && !Settings.MlEnabled)
         {
@@ -74,46 +244,73 @@ public sealed class AppState
         }
         var learned = MlRuleLearner.Learn(Filters.EnabledDomains(), Settings);
         if (learned > 0) _settingsStore.Save(Settings);
+        return learned;
     }
 
     private int WriteEngineRules()
     {
-        EnsureMlRules();
-        var mlLines = MlRuleFile.FormatLines(Settings.MlDynamicRules, Settings.MlExceptions);
-        return EngineRuleFile.Write(AppPaths.EngineRulesFile, RuleStore.Load(), mlLines);
+        LearnMlRulesNow();
+        var active = Settings.MlEnabled &&
+                     (Settings.MlPausedUntilUtc is null || Settings.MlPausedUntilUtc <= DateTimeOffset.UtcNow);
+        var extra = new List<string>();
+        if (active) extra.AddRange(MlRuleFile.FormatLines(Settings.MlDynamicRules, Settings.MlExceptions));
+        foreach (var raw in Settings.MlExceptions)
+        {
+            var domain = DomainRuleValidator.SanitizeDomain(raw);
+            if (domain.StartsWith("*.", StringComparison.Ordinal)) domain = domain[2..];
+            if (domain.Length > 0) extra.Add($"ML-EXCEPTION,{domain},PASS");
+        }
+        return EngineRuleFile.Write(AppPaths.EngineRulesFile, RuleStore.Load(), extra);
     }
 
-    /// <summary>Writes the current Domain Rules and starts the loopback test engine.</summary>
+    /// <summary>Writes the current Domain Rules and starts the loopback filtering engine.</summary>
     public async Task<bool> StartLocalEngineAsync(int port = EngineOptions.DefaultPort)
     {
+        Activities.Begin("engine-start", "Starting local filtering", "Building rules and starting the local DNS helper…");
+        EngineOptions options;
         try
         {
-            WriteEngineRules();
+            options = await Task.Run(() =>
+            {
+                WriteEngineRules();
+                return BuildEngineOptions(port);
+            }).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            Activities.Fail("engine-start", "Could not write rules: " + ex.Message);
             return false;
         }
-        var options = BuildEngineOptions(port);
         var started = await Engine.StartAsync(options).ConfigureAwait(false);
-        if (started) Queries.Clear();
+        if (started) Activities.Complete("engine-start", "Local filtering is running.");
+        else Activities.Fail("engine-start", Engine.LastError ?? "Local filtering could not start.");
         return started;
     }
 
-    /// <summary>Restarts a running local test engine with the current settings and rules.</summary>
+    /// <summary>Restarts a running local filtering engine with the current settings and rules.</summary>
     public async Task<bool> RefreshEngineIfRunningAsync()
     {
         if (Engine.State != EngineState.Running) return false;
+        var port = Engine.Port;
+        Activities.Begin("engine-refresh", "Reloading filter rules", "Rebuilding rules and restarting the local engine…", isBackground: true);
+        EngineOptions options;
         try
         {
-            WriteEngineRules();
+            options = await Task.Run(() =>
+            {
+                WriteEngineRules();
+                return BuildEngineOptions(port);
+            }).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            Activities.Fail("engine-refresh", "Could not write rules: " + ex.Message);
             return false;
         }
-        var options = BuildEngineOptions(Engine.Port);
-        return await Engine.RestartIfRunningAsync(options).ConfigureAwait(false);
+        var restarted = await Engine.RestartIfRunningAsync(options).ConfigureAwait(false);
+        if (restarted) Activities.Complete("engine-refresh", "Filter rules reloaded.");
+        else Activities.Fail("engine-refresh", Engine.LastError ?? "The local engine could not restart.");
+        return restarted;
     }
 
     private EngineOptions BuildEngineOptions(int port)
@@ -140,7 +337,12 @@ public sealed class AppState
         });
     }
 
-    public Task StopLocalEngineAsync() => Engine.StopAsync();
+    public async Task StopLocalEngineAsync()
+    {
+        Activities.Begin("engine-stop", "Stopping local filtering", "Stopping the local DNS helper…");
+        await Engine.StopAsync().ConfigureAwait(false);
+        Activities.Complete("engine-stop", "Local filtering stopped.");
+    }
 
     public void StopEngineOnExit() => Engine.Dispose();
 
@@ -157,9 +359,9 @@ public sealed class AppState
         Filters.Save(backup.FilterLists);
         ApplyBackupVpnServers(backup.VpnServers);
         Save();
-        if (Settings.LogRetentionDays > 0) Queries.PruneOlderThan(Settings.LogRetentionDays);
+        PruneQueriesIfNeeded();
         RefreshEngineInBackground();
-        TriggerFilterAutoUpdateInBackground();
+        TriggerFilterAutoUpdateInBackground(force: true);
     }
 
     private void ApplyBackupVpnServers(List<VpnServerBackup> backups)
@@ -198,87 +400,15 @@ public sealed class AppState
         VpnStore.Save(existing);
     }
 
-    /// <summary>
-    /// Starts a non-blocking auto-update for due lists. Calls only when enabled and not manual,
-    /// so startup and import do not make unexpected requests.
-    /// </summary>
-    public void TriggerFilterAutoUpdateInBackground()
-    {
-        var enabled = Settings.FilterAutoUpdate;
-        var frequency = Settings.FilterUpdateFrequency;
-        if (!FilterAutoUpdate.ShouldRun(enabled, frequency)) return;
-        if (Interlocked.Exchange(ref _filterAutoUpdateRunning, 1) == 1) return;
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                await RunFilterAutoUpdateCoreAsync(enabled, frequency).ConfigureAwait(false);
-            }
-            catch (Exception)
-            {
-                // Background updates must not crash the app.
-            }
-            finally
-            {
-                Interlocked.Exchange(ref _filterAutoUpdateRunning, 0);
-            }
-        });
-    }
-
-    /// <summary>Updates filter lists that are older than the auto-update interval. Returns updated count.</summary>
-    public async Task<int> RunFilterAutoUpdateAsync()
-    {
-        var enabled = Settings.FilterAutoUpdate;
-        var frequency = Settings.FilterUpdateFrequency;
-        if (!FilterAutoUpdate.ShouldRun(enabled, frequency)) return 0;
-        if (Interlocked.Exchange(ref _filterAutoUpdateRunning, 1) == 1) return 0;
-        try
-        {
-            return await RunFilterAutoUpdateCoreAsync(enabled, frequency).ConfigureAwait(false);
-        }
-        finally
-        {
-            Interlocked.Exchange(ref _filterAutoUpdateRunning, 0);
-        }
-    }
-
-    private async Task<int> RunFilterAutoUpdateCoreAsync(bool enabled, string? frequency)
-    {
-        if (!FilterAutoUpdate.ShouldRun(enabled, frequency)) return 0;
-        var all = Filters.Load();
-        var due = FilterAutoUpdate.DueLists(all, frequency, DateTimeOffset.UtcNow);
-        if (due.Count == 0) return 0;
-        var updated = 0;
-        foreach (var list in due)
-        {
-            try
-            {
-                var result = await Filters.AddOrUpdateAsync(list).ConfigureAwait(false);
-                if (result.Error.Length == 0) updated++;
-            }
-            catch (Exception)
-            {
-                // The list keeps its old artifacts on failure.
-            }
-        }
-        if (updated > 0)
-        {
-            // Reload so lists added while the downloads ran are kept.
-            var latest = Filters.Load();
-            foreach (var info in due.Where(i => i.Error.Length == 0))
-            {
-                var index = latest.FindIndex(l => l.Id == info.Id);
-                if (index >= 0) latest[index] = info;
-            }
-            Filters.Save(latest);
-            RefreshEngineInBackground();
-        }
-        return updated;
-    }
-
     public void ResetSettings()
     {
-        var fresh = new AppSettings { OnboardingCompleted = Settings.OnboardingCompleted };
+        var fresh = new AppSettings
+        {
+            OnboardingCompleted = Settings.OnboardingCompleted,
+            LifetimeQueries = Settings.LifetimeQueries,
+            LifetimeBlocked = Settings.LifetimeBlocked,
+            LastMilestoneNotified = Settings.LastMilestoneNotified,
+        };
         foreach (var property in typeof(AppSettings).GetProperties())
         {
             if (property.CanWrite) property.SetValue(Settings, property.GetValue(fresh));

@@ -14,6 +14,40 @@ public static class RulePresets
 
     public static IReadOnlyList<RulePreset> All { get; } =
     [
+        new("block-video-ads", "Video Streaming Ads", "Block ad hosts used by YouTube, Twitch, Spotify, Hulu and other streaming video services.", RuleListKind.Blocklist,
+        [
+            Host("HOST-SUFFIX", "ads.youtube.com"),
+            Host("HOST-SUFFIX", "googleads.g.doubleclick.net"),
+            Host("HOST-SUFFIX", "pubads.g.doubleclick.net"),
+            Host("HOST-SUFFIX", "static.doubleclick.net"),
+            Host("HOST-SUFFIX", "ads.twitch.tv"),
+            Host("HOST-SUFFIX", "video-ads.twitch.tv"),
+            Host("HOST-SUFFIX", "ads.spotify.com"),
+            Host("HOST-SUFFIX", "adeventtracker.spotify.com"),
+            Host("HOST-SUFFIX", "ads.hulu.com"),
+            Host("HOST-SUFFIX", "amazon-adsystem.com"),
+        ]),
+        new("block-ad-networks", "Extra Ad Networks", "Block large third-party ad exchanges and native ad networks.", RuleListKind.Blocklist,
+        [
+            Host("HOST-SUFFIX", "adnxs.com"),
+            Host("HOST-SUFFIX", "taboola.com"),
+            Host("HOST-SUFFIX", "outbrain.com"),
+            Host("HOST-SUFFIX", "criteo.com"),
+            Host("HOST-SUFFIX", "popads.net"),
+            Host("HOST-SUFFIX", "propellerads.com"),
+            Host("HOST-SUFFIX", "mgid.com"),
+            Host("HOST-SUFFIX", "revcontent.com"),
+        ]),
+        new("block-app-ads", "Mobile App Ads", "Block common in-app advertising SDK hosts.", RuleListKind.Blocklist,
+        [
+            Host("HOST-SUFFIX", "applovin.com"),
+            Host("HOST-SUFFIX", "unityads.unity3d.com"),
+            Host("HOST-SUFFIX", "adcolony.com"),
+            Host("HOST-SUFFIX", "vungle.com"),
+            Host("HOST-SUFFIX", "inmobi.com"),
+            Host("HOST-SUFFIX", "startapp.com"),
+            Host("HOST-SUFFIX", "chartboost.com"),
+        ]),
         new("block-doh", "Block DoH resolvers", "Block known DNS-over-HTTPS host names.", RuleListKind.Blocklist,
         [
             Host("HOST", "dns.google"),
@@ -21,13 +55,20 @@ public static class RulePresets
             Host("HOST", "mozilla.cloudflare-dns.com"),
             Host("HOST", "dns.quad9.net"),
             Host("HOST", "dns.nextdns.io"),
+            Host("HOST", "dns.adguard-dns.com"),
+            Host("HOST", "doh.opendns.com"),
         ]),
-        new("block-telemetry", "Telemetry & Analytics", "Block common ad and telemetry hosts.", RuleListKind.Blocklist,
+        new("block-telemetry", "Telemetry & Analytics", "Block common ad, analytics and telemetry hosts.", RuleListKind.Blocklist,
         [
             Host("HOST-SUFFIX", "doubleclick.net"),
             Host("HOST-SUFFIX", "googlesyndication.com"),
             Host("HOST-SUFFIX", "google-analytics.com"),
+            Host("HOST-SUFFIX", "googletagmanager.com"),
             Host("HOST-SUFFIX", "app-measurement.com"),
+            Host("HOST-SUFFIX", "firebaselogging.googleapis.com"),
+            Host("HOST-SUFFIX", "mixpanel.com"),
+            Host("HOST-SUFFIX", "segment.io"),
+            Host("HOST-SUFFIX", "hotjar.com"),
         ]),
         new("block-social", "Social Trackers", "Block social network tracking pixels.", RuleListKind.Blocklist,
         [
@@ -35,6 +76,7 @@ public static class RulePresets
             Host("HOST-SUFFIX", "an.facebook.com"),
             Host("HOST-SUFFIX", "analytics.tiktok.com"),
             Host("HOST-SUFFIX", "ads-twitter.com"),
+            Host("HOST-SUFFIX", "ads.linkedin.com"),
         ]),
         new("block-oem", "OEM Telemetry", "Block device vendor telemetry hosts.", RuleListKind.Blocklist,
         [
@@ -50,9 +92,52 @@ public static class RulePresets
             Host("HOST-SUFFIX", "minero.cc"),
             Host("HOST-SUFFIX", "webminepool.com"),
         ]),
+        new("allow-streaming", "Allow Streaming Services", "Whitelist YouTube, Netflix, Spotify, Twitch, Prime Video, Disney+ and Hulu.", RuleListKind.Whitelist,
+        [
+            Allow("HOST-SUFFIX", "youtube.com"),
+            Allow("HOST-SUFFIX", "googlevideo.com"),
+            Allow("HOST-SUFFIX", "netflix.com"),
+            Allow("HOST-SUFFIX", "nflxvideo.net"),
+            Allow("HOST-SUFFIX", "spotify.com"),
+            Allow("HOST-SUFFIX", "scdn.co"),
+            Allow("HOST-SUFFIX", "twitch.tv"),
+            Allow("HOST-SUFFIX", "ttvnw.net"),
+            Allow("HOST-SUFFIX", "primevideo.com"),
+            Allow("HOST-SUFFIX", "disneyplus.com"),
+            Allow("HOST-SUFFIX", "hulu.com"),
+        ]),
+        new("allow-banking", "Allow Banking & Payments", "Whitelist common banking, card and payment hosts.", RuleListKind.Whitelist,
+        [
+            Allow("HOST-SUFFIX", "paypal.com"),
+            Allow("HOST-SUFFIX", "stripe.com"),
+            Allow("HOST-SUFFIX", "visa.com"),
+            Allow("HOST-SUFFIX", "mastercard.com"),
+            Allow("HOST-SUFFIX", "americanexpress.com"),
+            Allow("HOST-SUFFIX", "bankofamerica.com"),
+            Allow("HOST-SUFFIX", "chase.com"),
+        ]),
+        new("allow-meetings", "Allow Work & Video Meetings", "Whitelist video meeting and work collaboration hosts.", RuleListKind.Whitelist,
+        [
+            Allow("HOST-SUFFIX", "zoom.us"),
+            Allow("HOST-SUFFIX", "teams.microsoft.com"),
+            Allow("HOST-SUFFIX", "meet.google.com"),
+            Allow("HOST-SUFFIX", "webex.com"),
+            Allow("HOST-SUFFIX", "slack.com"),
+            Allow("HOST-SUFFIX", "dropbox.com"),
+        ]),
+        new("allow-updates", "Allow OS & App Updates", "Whitelist Windows, Android and Apple update hosts.", RuleListKind.Whitelist,
+        [
+            Allow("HOST-SUFFIX", "windowsupdate.com"),
+            Allow("HOST-SUFFIX", "update.microsoft.com"),
+            Allow("HOST-SUFFIX", "play.googleapis.com"),
+            Allow("HOST-SUFFIX", "swcdn.apple.com"),
+            Allow("HOST-SUFFIX", "updates.cdn-apple.com"),
+        ]),
     ];
 
     private static PresetRule Host(string type, string domain) => new(type, domain, "REJECT");
+
+    private static PresetRule Allow(string type, string domain) => new(type, domain, "DIRECT");
 }
 
 public sealed record RuleGuideEntry(string Name, string Category, string Description, string Syntax, string Matches, string Usage);

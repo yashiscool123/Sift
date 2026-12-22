@@ -238,13 +238,13 @@ public sealed partial class DomainRulesViewModel : PageViewModel
         try
         {
             var ok = await State.App.RefreshEngineIfRunningAsync();
-            if (ok) Host.ShowSnackbar("Local test restarted with new rules.");
+            if (ok) Host.ShowSnackbar("Local filtering restarted with new rules.");
             else if (State.App.Engine.State == Sift.Core.Engine.EngineState.Faulted)
-                Host.ShowSnackbar("Local test could not restart: " + (State.App.Engine.LastError ?? "unknown error"));
+                Host.ShowSnackbar("Local filtering could not restart: " + (State.App.Engine.LastError ?? "unknown error"));
         }
         catch (Exception ex)
         {
-            Host.ShowSnackbar("Local test could not restart: " + ex.Message);
+            Host.ShowSnackbar("Local filtering could not restart: " + ex.Message);
         }
     }
 }

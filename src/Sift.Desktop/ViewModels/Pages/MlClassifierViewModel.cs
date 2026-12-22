@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Windows.Threading;
+using Sift.Core.Engine;
 using Sift.Core.Ml;
 using Sift.Core.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -10,6 +11,7 @@ namespace Sift.Desktop.ViewModels.Pages;
 public sealed partial class MlClassifierViewModel : PageViewModel
 {
     private readonly DispatcherTimer _timer;
+    private int _lastRuleSignature;
 
     [ObservableProperty]
     private bool _isEnabled;
@@ -24,32 +26,36 @@ public sealed partial class MlClassifierViewModel : PageViewModel
     public MlClassifierViewModel(IShell host, ShellState state) : base(host, state)
     {
         _isEnabled = Settings.MlEnabled;
-        var learned = MlRuleLearner.Learn(State.App.Filters.EnabledDomains(), Settings);
-        if (learned > 0) State.Save();
+        State.App.LearnMlRulesNow();
         foreach (var item in Settings.MlExceptions) Exceptions.Add(item);
-        foreach (var rule in Settings.MlDynamicRules) DynamicRules.Add(rule);
+        SyncDynamicRules();
 
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
-        _timer.Tick += (_, _) => RaisePauseState();
+        _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _timer.Tick += (_, _) =>
+        {
+            RaiseMetrics();
+            RaisePauseState();
+            SyncDynamicRules();
+        };
         _timer.Start();
     }
 
     public ObservableCollection<string> Exceptions { get; } = [];
     public ObservableCollection<MlDynamicRule> DynamicRules { get; } = [];
 
-    public string EngineNote => "On-device domain classifier · dynamic rules are applied to the local DNS engine";
-    public string EvaluatedText => "0";
-    public string BlockedText => "0";
-    public string LatencyText => "—";
-    public string MetricsNote => "Rules learned from enabled filter lists run in the local DNS engine.";
+    public string EngineNote => "On-device ML domain classifier runs inside the local DNS engine";
+    public string EvaluatedText => State.App.MlEvaluated.ToString("N0");
+    public string BlockedText => State.App.MlBlocked.ToString("N0");
+    public string LatencyText => State.App.MlEvaluated == 0 ? "—" : $"{State.App.MlAverageMicros:0.#} µs";
+    public string MetricsNote => "Live counters from the local DNS engine. Rules learned from filter lists also apply.";
     public bool IsPaused => Settings.MlPausedUntilUtc is { } until && until > DateTimeOffset.UtcNow;
     public bool CanResume => IsPaused;
     public string StatusTitle => !IsEnabled ? "Disabled" : IsPaused ? "Paused" : "Enabled";
     public string StatusDescription => IsPaused
         ? $"Paused until {Settings.MlPausedUntilUtc!.Value.ToLocalTime():g}. Custom rules still apply."
         : IsEnabled
-            ? "Enabled. Rules learned from enabled filter lists are applied by the local DNS engine."
-            : "Turn on to learn and apply ML blocking rules.";
+            ? "Enabled. The DNS engine classifies domains live and blocks matching requests."
+            : "Turn on to run the ML classifier and blocking rules in the DNS engine.";
     public string PauseHint => "Pause options";
     public bool NoExceptions => Exceptions.Count == 0;
     public bool HasExceptions => Exceptions.Count > 0;
@@ -61,13 +67,31 @@ public sealed partial class MlClassifierViewModel : PageViewModel
     {
         Settings.MlEnabled = value;
         if (value && IsPaused) Settings.MlPausedUntilUtc = null;
+        if (value)
+        {
+            State.App.LearnMlRulesNow();
+            SyncDynamicRules(force: true);
+        }
         State.Save();
+        RefreshEngine();
         RaisePauseState();
     }
 
     partial void OnNewExceptionChanged(string value)
     {
         if (ExceptionError.Length > 0) ExceptionError = "";
+    }
+
+    private void RefreshEngine()
+    {
+        if (State.App.Engine.State == EngineState.Running) State.App.RefreshEngineInBackground();
+    }
+
+    private void RaiseMetrics()
+    {
+        OnPropertyChanged(nameof(EvaluatedText));
+        OnPropertyChanged(nameof(BlockedText));
+        OnPropertyChanged(nameof(LatencyText));
     }
 
     private void RaisePauseState()
@@ -86,6 +110,17 @@ public sealed partial class MlClassifierViewModel : PageViewModel
         OnPropertyChanged(nameof(NoDynamicRules));
     }
 
+    private void SyncDynamicRules(bool force = false)
+    {
+        var signature = Settings.MlDynamicRules.Count == 0 ? 0 :
+            HashCode.Combine(Settings.MlDynamicRules.Count, Settings.MlDynamicRules[^1].Domain, Settings.MlDynamicRules[^1].CreatedUtc);
+        if (!force && signature == _lastRuleSignature) return;
+        _lastRuleSignature = signature;
+        DynamicRules.Clear();
+        foreach (var rule in Settings.MlDynamicRules.OrderByDescending(r => r.CreatedUtc)) DynamicRules.Add(rule);
+        RaiseListState();
+    }
+
     [RelayCommand]
     private void Pause15() => PauseFor(15);
 
@@ -99,6 +134,7 @@ public sealed partial class MlClassifierViewModel : PageViewModel
     {
         Settings.MlPausedUntilUtc = DateTimeOffset.UtcNow.AddMinutes(minutes);
         State.Save();
+        RefreshEngine();
         RaisePauseState();
         Host.ShowSnackbar($"Classifier paused for {minutes} minutes.");
     }
@@ -108,6 +144,7 @@ public sealed partial class MlClassifierViewModel : PageViewModel
     {
         Settings.MlPausedUntilUtc = null;
         State.Save();
+        RefreshEngine();
         RaisePauseState();
         Host.ShowSnackbar("Classifier resumed.");
     }
@@ -124,25 +161,28 @@ public sealed partial class MlClassifierViewModel : PageViewModel
 
         Settings.MlExceptions.Add(result.Domain);
         Exceptions.Add(result.Domain);
+        if (!Settings.MlDismissedDomains.Contains(result.Domain, StringComparer.OrdinalIgnoreCase))
+            Settings.MlDismissedDomains.Add(result.Domain);
 
         // An exception also removes matching dynamic rules, as in the Android source.
-        var removed = Settings.MlDynamicRules.RemoveAll(r =>
-            string.Equals(r.Domain, result.Domain, StringComparison.OrdinalIgnoreCase) ||
-            r.Domain.EndsWith("." + result.Domain, StringComparison.OrdinalIgnoreCase));
-        if (removed > 0)
+        var matches = Settings.MlDynamicRules.Where(r => MatchesDomainOrSubdomain(r.Domain, result.Domain)).ToList();
+        foreach (var rule in matches)
         {
-            foreach (var rule in DynamicRules.Where(r =>
-                         string.Equals(r.Domain, result.Domain, StringComparison.OrdinalIgnoreCase) ||
-                         r.Domain.EndsWith("." + result.Domain, StringComparison.OrdinalIgnoreCase)).ToList())
-                DynamicRules.Remove(rule);
+            Settings.MlDynamicRules.Remove(rule);
+            DynamicRules.Remove(rule);
         }
 
         State.Save();
+        RefreshEngine();
         NewException = "";
         ExceptionError = "";
         RaiseListState();
         Host.ShowSnackbar($"Exception added: {result.Domain}");
     }
+
+    private static bool MatchesDomainOrSubdomain(string domain, string exception) =>
+        string.Equals(domain, exception, StringComparison.OrdinalIgnoreCase) ||
+        domain.EndsWith("." + exception, StringComparison.OrdinalIgnoreCase);
 
     [RelayCommand]
     private void RemoveException(string? domain)
@@ -152,6 +192,7 @@ public sealed partial class MlClassifierViewModel : PageViewModel
         {
             Exceptions.Remove(domain);
             State.Save();
+            RefreshEngine();
             RaiseListState();
             Host.ShowSnackbar("Exception removed.");
         }
@@ -166,9 +207,12 @@ public sealed partial class MlClassifierViewModel : PageViewModel
             Settings.MlExceptions.Add(rule.Domain);
             Exceptions.Add(rule.Domain);
         }
+        if (!Settings.MlDismissedDomains.Contains(rule.Domain, StringComparer.OrdinalIgnoreCase))
+            Settings.MlDismissedDomains.Add(rule.Domain);
         Settings.MlDynamicRules.Remove(rule);
         DynamicRules.Remove(rule);
         State.Save();
+        RefreshEngine();
         RaiseListState();
         Host.ShowSnackbar("Domain added to exceptions.");
     }
@@ -179,8 +223,11 @@ public sealed partial class MlClassifierViewModel : PageViewModel
         if (rule is null) return;
         if (Settings.MlDynamicRules.Remove(rule))
         {
+            if (!Settings.MlDismissedDomains.Contains(rule.Domain, StringComparer.OrdinalIgnoreCase))
+                Settings.MlDismissedDomains.Add(rule.Domain);
             DynamicRules.Remove(rule);
             State.Save();
+            RefreshEngine();
             RaiseListState();
             Host.ShowSnackbar("Dynamic rule removed.");
         }
@@ -190,9 +237,13 @@ public sealed partial class MlClassifierViewModel : PageViewModel
     private void ClearRules()
     {
         if (DynamicRules.Count == 0) return;
+        foreach (var rule in Settings.MlDynamicRules)
+            if (!Settings.MlDismissedDomains.Contains(rule.Domain, StringComparer.OrdinalIgnoreCase))
+                Settings.MlDismissedDomains.Add(rule.Domain);
         Settings.MlDynamicRules.Clear();
         DynamicRules.Clear();
         State.Save();
+        RefreshEngine();
         RaiseListState();
         Host.ShowSnackbar("Dynamic rules cleared.");
     }

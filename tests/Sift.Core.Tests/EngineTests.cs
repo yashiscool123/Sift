@@ -113,7 +113,7 @@ public class EngineRuleFileTests
         };
         var lines = EngineRuleFile.FormatLines(rules);
         Assert.Equal(
-            ["HOST-SUFFIX,ads.test,REJECT", "HOST,exact.test,REJECT-DROP", "HOST-SUFFIX,allowed.test,DIRECT"],
+            ["HOST-SUFFIX,ads.test,REJECT", "HOST,exact.test,REJECT-DROP", "DOMAIN-REGEX,.*,REJECT", "HOST-SUFFIX,allowed.test,DIRECT"],
             lines);
     }
 

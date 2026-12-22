@@ -84,6 +84,33 @@ public sealed partial class PassphraseSheetViewModel : OverlayViewModel
     }
 }
 
+/// <summary>One-line text prompt used for small settings values.</summary>
+public sealed partial class TextPromptSheetViewModel : OverlayViewModel
+{
+    private readonly Action<string> _onConfirm;
+
+    [ObservableProperty]
+    private string _value;
+
+    public TextPromptSheetViewModel(string title, string message, string initial, Action<string> onConfirm)
+    {
+        Title = title;
+        Message = message;
+        _value = initial;
+        _onConfirm = onConfirm;
+    }
+
+    public override string Title { get; }
+    public string Message { get; }
+
+    [RelayCommand]
+    private void Confirm()
+    {
+        _onConfirm(Value.Trim());
+        RequestClose();
+    }
+}
+
 public sealed record PresetRow(RulePreset Preset, string Title, string Description, string RuleCount);
 
 /// <summary>Quick rule preset list. Presets add real blocklist rules to Domain Rules.</summary>

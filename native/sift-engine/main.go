@@ -14,6 +14,7 @@ import (
 	"os"
 	"os/signal"
 	"strings"
+	"sync"
 	"sync/atomic"
 
 	tunnel "github.com/nqmgaming/blockads-tunnel"
@@ -29,6 +30,16 @@ type queryEvent struct {
 	BlockedBy string `json:"blockedBy"`
 }
 
+type mlEvent struct {
+	Domain   string  `json:"domain"`
+	Blocked  bool    `json:"blocked"`
+	Category string  `json:"category"`
+	Score    int     `json:"score"`
+	Micros   float64 `json:"micros"`
+}
+
+var stdoutMu sync.Mutex
+
 type logCallback struct {
 	enabled atomic.Bool
 }
@@ -41,7 +52,19 @@ func (l *logCallback) OnDNSQuery(domain string, blocked bool, queryType int, res
 	if err != nil {
 		return
 	}
+	stdoutMu.Lock()
 	fmt.Printf("QUERY %s\n", line)
+	stdoutMu.Unlock()
+}
+
+func printMLEvent(domain, category string, score int, micros float64, blocked bool) {
+	line, err := json.Marshal(mlEvent{domain, blocked, category, score, micros})
+	if err != nil {
+		return
+	}
+	stdoutMu.Lock()
+	fmt.Printf("ML %s\n", line)
+	stdoutMu.Unlock()
 }
 
 func isLoopback(host string) bool {
@@ -58,6 +81,14 @@ func main() {
 	upstream := flag.String("upstream", "1.1.1.1", "upstream DNS server (host or host:port)")
 	fallback := flag.String("fallback", "", "fallback DNS server (optional)")
 	protocol := flag.String("protocol", "PLAIN", "PLAIN, DOH, DOT, DOQ, ODOH or DOH3")
+	dohURL := flag.String("doh-url", "", "DoH/DoQ/DoH3/ODoH endpoint URL")
+	odohRelay := flag.String("odoh-relay", "", "ODoH relay URL")
+	safeSearch := flag.Bool("safe-search", false, "rewrite search engine hosts to enforce SafeSearch")
+	youtubeRestricted := flag.Bool("youtube-restricted", false, "rewrite YouTube hosts for Restricted Mode")
+	preferredIP := flag.String("preferred-ip", "auto", "auto, ipv4 or ipv6")
+	excludeLan := flag.Bool("exclude-lan", false, "allow local and LAN names without custom or ML blocking")
+	mlEnabled := flag.Bool("ml-enabled", false, "run the live ML domain classifier")
+	mlPaused := flag.Bool("ml-paused", false, "pause live ML blocking (metrics and exceptions still load)")
 	response := flag.String("response", "CUSTOM_IP", "blocked answer: CUSTOM_IP, NXDOMAIN or REFUSED")
 	rulesPath := flag.String("rules", "", "Sift domain rules file")
 	triePaths := flag.String("trie", "", "compiled ad filter .trie paths, comma separated")
@@ -97,6 +128,8 @@ func main() {
 	}
 
 	checker := newRuleChecker()
+	checker.setExcludeLan(*excludeLan)
+	checker.setML(*mlEnabled && !*mlPaused, *mlPaused, printMLEvent)
 	if *rulesPath != "" {
 		loaded, skipped, err := checker.loadRules(*rulesPath)
 		if err != nil {
@@ -110,7 +143,13 @@ func main() {
 	}
 
 	engine := tunnel.NewEngine()
-	engine.SetDNS(*protocol, *upstream, *fallback, "")
+	engine.SetDNS(*protocol, *upstream, *fallback, *dohURL)
+	if *odohRelay != "" {
+		engine.SetODoHRelay(*odohRelay)
+	}
+	engine.SetSafeSearch(*safeSearch)
+	engine.SetYouTubeRestricted(*youtubeRestricted)
+	engine.SetPreferredIPType(*preferredIP)
 	engine.SetBlockResponseType(*response)
 	engine.SetDomainChecker(checker)
 	if *triePaths != "" || *bloomPaths != "" {

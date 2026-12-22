@@ -47,12 +47,40 @@
                             <TextBlock Text="{Binding StatusServer}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
                             <TextBlock Text="{Binding InternetStatus}" Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,6,0,0" />
                             <TextBlock Text="{Binding StatusDetail}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <views:ProgressStrip DataContext="{Binding ConnectionProgress}" Margin="0,8,0,0" />
                             <WrapPanel Margin="0,10,0,0">
                                 <Button Content="Disconnect" Style="{StaticResource PrimaryButton}" Command="{Binding DisconnectCommand}"
                                         IsEnabled="{Binding CanDisconnect}" Margin="0,0,8,6" Padding="14,8" MinHeight="38" />
                                 <Button Content="Check internet" Style="{StaticResource TonalButton}" Command="{Binding CheckInternetCommand}"
                                         IsEnabled="{Binding CanCheckInternet}" Margin="0,0,8,6" Padding="12,8" MinHeight="38" />
+                                <Button Content="Resolve &amp; connect all" Style="{StaticResource TonalButton}" Command="{Binding ConnectAllCommand}"
+                                        IsEnabled="{Binding CanConnectAll}" Margin="0,0,8,6" Padding="12,8" MinHeight="38"
+                                        ToolTip="Try the shown VPN servers in order until one connects" AutomationProperties.Name="Resolve &amp; connect all" />
+                                <Button Content="Stop trying" Style="{StaticResource TonalButton}" Command="{Binding CancelConnectAllCommand}"
+                                        Visibility="{Binding IsBulkConnecting, Converter={StaticResource BoolToVis}}"
+                                        Margin="0,0,8,6" Padding="12,8" MinHeight="38" />
                             </WrapPanel>
+                            <TextBlock Text="Resolve &amp; connect all tries the shown servers in order, installs a missing OpenVPN or WireGuard client when needed, and stops at the first working server."
+                                       Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                    <TextBlock Text="PROXY + VPN" Style="{StaticResource TextLabel}" />
+                                    <TextBlock Text="Proxy + VPN mode" Style="{StaticResource TextSection}" Margin="0,4,0,2" />
+                                    <TextBlock Text="{Binding ProxyVpnModeNote}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggle}" VerticalAlignment="Top"
+                                              IsChecked="{Binding IsProxyVpnMode, Mode=TwoWay}" AutomationProperties.Name="Proxy + VPN mode" />
+                            </Grid>
+                            <TextBlock Text="{Binding FilteringStatus}" Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,8,0,0" />
                         </StackPanel>
                     </Border>
 
@@ -72,6 +100,12 @@
                     <ListBox Style="{StaticResource ChipListBox}" ItemsSource="{Binding Filters}"
                              SelectedItem="{Binding SelectedFilter, Mode=TwoWay}" AutomationProperties.Name="VPN server filters" Margin="0,0,0,4" />
                     <TextBlock Text="{Binding ScanNote}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="2,4,0,8" />
+                    <TextBlock Text="{Binding CatalogError}" Foreground="{DynamicResource ErrorBrush}" Style="{StaticResource TextCaption}"
+                               TextWrapping="Wrap" Margin="2,0,0,8"
+                               Visibility="{Binding HasCatalogError, Converter={StaticResource BoolToVis}}" />
+                    <TextBlock Text="{Binding AutoUpdateNote}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="2,0,0,8"
+                               Visibility="{Binding HasAutoUpdateNote, Converter={StaticResource BoolToVis}}" />
+                    <views:ProgressStrip DataContext="{Binding Progress}" Margin="2,0,0,8" />
 
                     <Border Style="{StaticResource Card}" Padding="24" Margin="0,0,0,12"
                             Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">

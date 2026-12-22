@@ -74,13 +74,13 @@ public sealed partial class MainViewModel : ObservableObject, IShell
             {
                 await _app.StopLocalEngineAsync();
                 _pausedByTrusted = true;
-                ShowSnackbar($"Paused local test on trusted network {ssid}.");
+                ShowSnackbar($"Paused local filtering on trusted network {ssid}.");
             }
             else if (!onTrusted && _pausedByTrusted)
             {
                 _pausedByTrusted = false;
                 if (Settings.AutoReconnect && await _app.StartLocalEngineAsync())
-                    ShowSnackbar("Left trusted network. Local test started again.");
+                    ShowSnackbar("Left trusted network. Local filtering started again.");
             }
         }
         catch (Exception)
@@ -122,6 +122,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell
         IsOnboarding = false;
         BuildShell();
         SelectTab(TabKind.Home);
+        _app.TriggerStartupAutoUpdatesInBackground();
     }
 
     private void BuildShell()

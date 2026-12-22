@@ -4,7 +4,7 @@ namespace Sift.Core.Vpn;
 
 public sealed record VpnCatalogFetchResult(IReadOnlyList<VpnServer> Servers, string? Error);
 
-/// <summary>Fetches the live VPN Gate server catalog (API CSV + protocol support HTML).</summary>
+/// <summary>Fetches the live VPN Gate server catalog (API CSV + protocol support HTML) in parallel.</summary>
 public sealed class VpnCatalogService
 {
     public const string ApiUrl = "https://www.vpngate.net/api/iphone/";
@@ -28,32 +28,44 @@ public sealed class VpnCatalogService
     public async Task<VpnCatalogFetchResult> FetchAsync(CancellationToken ct = default)
     {
         var htmlTask = TryGetStringAsync(ListUrl, TimeSpan.FromSeconds(10), ct);
-        string? csv = null;
-        Exception? lastError = null;
-        foreach (var url in ApiUrls)
-        {
-            try
-            {
-                var text = await Client.GetStringAsync(url, ct).ConfigureAwait(false);
-                if (VpnGateParser.Parse(text).Count == 0)
-                {
-                    lastError = new InvalidOperationException("VPN Gate returned no servers.");
-                    continue;
-                }
-                csv = text;
-                break;
-            }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
-            {
-                lastError = ex;
-            }
-        }
+        var apiTasks = ApiUrls.Select(url => TryGetApiAsync(url, ct)).ToArray();
+        await Task.WhenAll(apiTasks).ConfigureAwait(false);
         var html = await htmlTask.ConfigureAwait(false);
+
+        string? csv = null;
+        var errors = new List<string>();
+        foreach (var task in apiTasks)
+        {
+            var attempt = task.Result;
+            if (attempt.Csv is not null && csv is null)
+            {
+                csv = attempt.Csv;
+                continue;
+            }
+            if (attempt.Error is not null) errors.Add(attempt.Error);
+        }
+
         var servers = csv is null ? [] : VpnGateParser.Parse(csv, html).ToList();
         if (servers.Count == 0)
-            return new VpnCatalogFetchResult([],
-                lastError is null ? "VPN Gate returned no servers." : "Could not download the VPN Gate list: " + lastError.Message);
+            return new VpnCatalogFetchResult([], errors.Count == 0
+                ? "VPN Gate returned no servers."
+                : "Could not download the VPN Gate list: " + string.Join("; ", errors.Distinct()));
         return new VpnCatalogFetchResult(servers, null);
+    }
+
+    private static async Task<(string? Csv, string? Error)> TryGetApiAsync(string url, CancellationToken ct)
+    {
+        try
+        {
+            var text = await Client.GetStringAsync(url, ct).ConfigureAwait(false);
+            return VpnGateParser.Parse(text).Count == 0
+                ? (null, $"{url}: VPN Gate returned no servers.")
+                : (text, null);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+        {
+            return (null, $"{url}: {ex.Message}");
+        }
     }
 
     private static async Task<string?> TryGetStringAsync(string url, TimeSpan timeout, CancellationToken ct)

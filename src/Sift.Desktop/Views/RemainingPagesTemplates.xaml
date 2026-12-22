@@ -6,11 +6,12 @@
     <DataTemplate DataType="{x:Type pages:TrustedNetworksViewModel}">
         <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
             <TextBlock Text="Trusted networks" Style="{StaticResource TextTitle}" />
-            <TextBlock Text="Pause the local test engine on Wi-Fi networks you trust." Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,12" />
+            <TextBlock Text="Pause local filtering on Wi-Fi networks you trust." Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,12" />
             <Border Style="{StaticResource Card}" Background="{DynamicResource SecondarySoftBrush}" Margin="0,0,0,12">
                 <StackPanel>
                     <TextBlock Text="CURRENT WI-FI" Style="{StaticResource TextLabel}" />
                     <TextBlock Text="{Binding CurrentStatus}" Style="{StaticResource TextSection}" TextWrapping="Wrap" Margin="0,4,0,8" />
+                    <views:ProgressStrip DataContext="{Binding Progress}" Margin="0,0,0,8" />
                     <Button Content="{Binding CurrentButtonLabel}" Style="{StaticResource TonalButton}" Command="{Binding AddCurrentCommand}"
                             HorizontalAlignment="Left" Padding="12,8" MinHeight="38" />
                 </StackPanel>
@@ -68,6 +69,7 @@
         <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
             <TextBlock Text="App Management" Style="{StaticResource TextTitle}" />
             <TextBlock Text="{Binding Status}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,12" />
+            <views:ProgressStrip DataContext="{Binding Progress}" Margin="0,0,0,10" />
             <Border Style="{StaticResource Card}" Background="{DynamicResource SecondarySoftBrush}" Margin="0,0,0,12">
                 <TextBlock Text="{Binding Note}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
             </Border>

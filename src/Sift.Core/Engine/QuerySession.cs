@@ -18,7 +18,7 @@ public sealed record QueryRecord(
     string Ip,
     string BlockedBy);
 
-/// <summary>In-memory log and counters for the current local test session. Nothing is written to disk.</summary>
+/// <summary>Query log and counters for the local DNS engine. Records persist through QueryHistoryStore.</summary>
 public sealed class QuerySession
 {
     private readonly object _gate = new();
@@ -37,6 +37,21 @@ public sealed class QuerySession
         {
             lock (_gate) return _records.Count(r => r.Blocked);
         }
+    }
+
+    /// <summary>Replaces the session with persisted history ordered oldest first.</summary>
+    public void Seed(IEnumerable<QueryRecord> records)
+    {
+        lock (_gate)
+        {
+            _records.Clear();
+            foreach (var record in records)
+            {
+                _records.Enqueue(record);
+                while (_records.Count > Capacity) _records.Dequeue();
+            }
+        }
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     public void Add(EngineQueryEvent e) =>
@@ -119,10 +134,25 @@ public sealed class QuerySession
     public static string BlockReasonLabel(string blockedBy) => blockedBy switch
     {
         "custom_block" => "Custom rule",
+        "custom_app_rule" => "Per-app rule",
         "ad_filter" or "filter_list" => "Ad filter list",
+        "ml_ads" => "ML classifier · Ads",
+        "ml_telemetry" => "ML classifier · Telemetry",
+        "ml_tracking" => "ML classifier · Tracking",
+        "ml_phishing" => "ML classifier · Phishing",
+        "ml_dga" => "ML classifier · DGA",
+        "ml_classifier" => "ML classifier",
+        "upstream_dns" => "Blocked by upstream DNS",
         "" => "Unknown reason",
+        _ when blockedBy.StartsWith("ruleset:", StringComparison.OrdinalIgnoreCase) => "Ruleset: " + blockedBy[8..],
         _ => blockedBy,
     };
+
+    /// <summary>Returns records oldest first for writing back to disk.</summary>
+    public IReadOnlyList<QueryRecord> SnapshotOldestFirst()
+    {
+        lock (_gate) return _records.ToArray();
+    }
 
     public IReadOnlyList<string> TopBlocked(int limit = 5)
     {

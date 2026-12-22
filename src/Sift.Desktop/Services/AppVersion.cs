@@ -10,12 +10,12 @@ public static class AppVersion
         get
         {
             var raw = typeof(AppVersion).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-                      ?? "0.3.0";
+                      ?? "0.4.0";
             var plus = raw.IndexOf('+');
             return plus > 0 ? raw[..plus] : raw;
         }
     }
 
     public static Version Current =>
-        Version.TryParse(Display.Split('-')[0], out var version) ? version : new Version(0, 3, 0);
+        Version.TryParse(Display.Split('-')[0], out var version) ? version : new Version(0, 4, 0);
 }

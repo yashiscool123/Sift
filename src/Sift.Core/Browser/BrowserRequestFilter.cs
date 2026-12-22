@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Sift.Core.Models;
+using Sift.Core.Rules;
 
 namespace Sift.Core.Browser;
 
@@ -56,16 +58,19 @@ public sealed class BrowserRequestFilter
     private readonly HashSet<string> _coreDomains;
     private readonly HashSet<string> _filterListDomains;
     private readonly string[] _pathPatterns;
+    private readonly DomainRuleMatcher _customRules;
 
     public BrowserRequestFilter(
         BrowserRuleSet rules,
         IEnumerable<string> blockedDomains,
         IEnumerable<string>? compiledFilterDomains = null,
-        int compiledFilterListCount = 0)
+        int compiledFilterListCount = 0,
+        IEnumerable<DomainRule>? domainRules = null)
     {
         _domains = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         _coreDomains = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         _filterListDomains = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        _customRules = new DomainRuleMatcher(domainRules);
 
         var browserDomains = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var domain in rules.AdDomains)
@@ -82,16 +87,16 @@ public sealed class BrowserRequestFilter
             .ToArray();
         BrowserRuleCount = browserDomains.Count + _pathPatterns.Length;
 
-        var domainRules = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var domainRuleDomains = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var domain in blockedDomains)
         {
             var normalized = Normalize(domain);
             if (normalized.Length == 0) continue;
-            domainRules.Add(normalized);
+            domainRuleDomains.Add(normalized);
             _domains.Add(normalized);
             _coreDomains.Add(normalized);
         }
-        DomainRuleCount = domainRules.Count;
+        DomainRuleCount = domainRuleDomains.Count;
 
         foreach (var domain in compiledFilterDomains ?? [])
         {
@@ -103,19 +108,29 @@ public sealed class BrowserRequestFilter
         CompiledFilterListCount = Math.Max(0, compiledFilterListCount);
     }
 
-    public int RuleCount => _domains.Count + _pathPatterns.Length;
+    public int RuleCount => _domains.Count + _pathPatterns.Length + _customRules.Count;
     public int BrowserRuleCount { get; }
     public int DomainRuleCount { get; }
+    public int CustomDomainRuleCount => _customRules.Count;
     public int CompiledFilterListCount { get; }
     public int CompiledFilterDomainCount => _filterListDomains.Count;
     public string EnforcementSummary =>
         $"{BrowserRuleCount} browser rules + {DomainRuleCount} Domain Rules + {CompiledFilterListCount} compiled filter list(s) ({CompiledFilterDomainCount:N0} domains)";
+
+    public bool IsWhitelisted(string host) => _customRules.IsAllowed(Normalize(host));
 
     public bool IsBlocked(Uri uri, out string reason)
     {
         reason = "";
         if (!uri.IsAbsoluteUri || uri.Scheme is not ("http" or "https")) return false;
         var host = Normalize(uri.Host);
+        if (_customRules.IsBlocked(host, out var customReason))
+        {
+            reason = customReason;
+            return true;
+        }
+        // Whitelist applies to browser rules and filter lists too.
+        if (_customRules.IsAllowed(host)) return false;
         foreach (var domain in _domains)
         {
             if (host.Equals(domain, StringComparison.OrdinalIgnoreCase) ||

@@ -6,6 +6,8 @@ namespace Sift.Core.Vpn;
 
 public sealed record PublicVpnConfigFile(string Name, string DownloadUrl);
 
+public sealed record PublicVpnConfigProgress(string Stage, int Done, int Total);
+
 public sealed record PublicVpnConfigFetchResult(
     IReadOnlyList<VpnServer> Servers,
     string? Error,
@@ -171,13 +173,15 @@ public sealed class PublicVpnConfigService
         return client;
     }
 
-    public async Task<PublicVpnConfigFetchResult> FetchAsync(CancellationToken ct = default)
+    public async Task<PublicVpnConfigFetchResult> FetchAsync(
+        CancellationToken ct = default, IProgress<PublicVpnConfigProgress>? progress = null)
     {
         var servers = new List<VpnServer>();
         var errors = new List<string>();
         var ok = 0;
 
-        var openVpn = await FetchAutoOvpnAsync(ct).ConfigureAwait(false);
+        progress?.Report(new PublicVpnConfigProgress("listing", 0, 1));
+        var openVpn = await FetchAutoOvpnAsync(ct, progress).ConfigureAwait(false);
         if (openVpn.Servers.Count > 0)
         {
             servers.AddRange(openVpn.Servers);
@@ -189,6 +193,9 @@ public sealed class PublicVpnConfigService
         var unreachable = 0;
         if (servers.Count > 0)
         {
+            var totalProbe = servers.Count;
+            var probeDone = 0;
+            progress?.Report(new PublicVpnConfigProgress("probe", 0, totalProbe));
             using var gate = new SemaphoreSlim(8);
             var probed = await Task.WhenAll(servers.Select(async server =>
             {
@@ -200,6 +207,7 @@ public sealed class PublicVpnConfigService
                 finally
                 {
                     gate.Release();
+                    progress?.Report(new PublicVpnConfigProgress("probe", Interlocked.Increment(ref probeDone), totalProbe));
                 }
             })).ConfigureAwait(false);
             foreach (var server in probed)
@@ -220,7 +228,8 @@ public sealed class PublicVpnConfigService
         return new PublicVpnConfigFetchResult(reachable, error, ok, failed, unreachable);
     }
 
-    private static async Task<(List<VpnServer> Servers, string? Error)> FetchAutoOvpnAsync(CancellationToken ct)
+    private static async Task<(List<VpnServer> Servers, string? Error)> FetchAutoOvpnAsync(
+        CancellationToken ct, IProgress<PublicVpnConfigProgress>? progress)
     {
         var servers = new List<VpnServer>();
         try
@@ -232,20 +241,30 @@ public sealed class PublicVpnConfigService
                 .Take(MaxOpenVpnFiles)
                 .ToList();
             if (files.Count == 0) return ([], AutoOvpnSource + ": no .ovpn files listed.");
-            foreach (var file in files)
+            var downloaded = new VpnServer?[files.Count];
+            var done = 0;
+            using var gate = new SemaphoreSlim(4);
+            progress?.Report(new PublicVpnConfigProgress("download", 0, files.Count));
+            await Task.WhenAll(files.Select(async (file, index) =>
             {
-                if (ct.IsCancellationRequested) break;
+                await gate.WaitAsync(ct).ConfigureAwait(false);
                 try
                 {
+                    if (ct.IsCancellationRequested) return;
                     var text = await Client.GetStringAsync(file.DownloadUrl, ct).ConfigureAwait(false);
-                    var server = PublicVpnConfigParser.ParseOpenVpn(text, file.Name, AutoOvpnSource, file.Name);
-                    if (server is not null) servers.Add(server);
+                    downloaded[index] = PublicVpnConfigParser.ParseOpenVpn(text, file.Name, AutoOvpnSource, file.Name);
                 }
                 catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
                 {
                     // Skip one bad file and keep importing the rest.
                 }
-            }
+                finally
+                {
+                    gate.Release();
+                    progress?.Report(new PublicVpnConfigProgress("download", Interlocked.Increment(ref done), files.Count));
+                }
+            })).ConfigureAwait(false);
+            servers.AddRange(downloaded.Where(s => s is not null).Select(s => s!));
             return servers.Count > 0
                 ? (servers, null)
                 : ([], AutoOvpnSource + ": downloaded files had no usable .ovpn content.");

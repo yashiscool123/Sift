@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
+using Sift.Core.Engine;
 using Sift.Core.Vpn;
+using Sift.Desktop.Infrastructure;
 using Sift.Desktop.Services;
 using Sift.Desktop.ViewModels.Overlays;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,10 +15,11 @@ namespace Sift.Desktop.ViewModels.Pages;
 public sealed partial class VpnViewModel : PageViewModel
 {
     private readonly VpnServerStore _store;
-    private readonly VpnCatalogService _catalog;
     private readonly VpnConnectionService _vpn;
     private readonly PublicVpnConfigService _publicConfigs = new();
     private List<VpnServer> _all = [];
+    private bool _startedLocalForVpn;
+    private bool _startedHttpsForVpn;
 
     [ObservableProperty]
     private string _searchText = "";
@@ -29,6 +32,12 @@ public sealed partial class VpnViewModel : PageViewModel
 
     [ObservableProperty]
     private string _catalogNote = "Loading VPN Gate servers…";
+
+    [ObservableProperty]
+    private string _catalogError = "";
+
+    [ObservableProperty]
+    private string _autoUpdateNote = "";
 
     [ObservableProperty]
     private string _scanNote = "";
@@ -44,6 +53,14 @@ public sealed partial class VpnViewModel : PageViewModel
 
     [ObservableProperty]
     private string _statusDetail = "";
+
+    public PageProgress ConnectionProgress { get; } = new();
+
+    [ObservableProperty]
+    private bool _isProxyVpnMode;
+
+    [ObservableProperty]
+    private string _filteringStatus = "";
 
     [ObservableProperty]
     private bool _isBusy;
@@ -61,10 +78,12 @@ public sealed partial class VpnViewModel : PageViewModel
     {
         _selectedFilter = "All";
         _store = state.App.VpnStore;
-        _catalog = state.App.VpnCatalog;
         _vpn = state.App.Vpn;
         WeakEventManager<VpnConnectionService, EventArgs>.AddHandler(_vpn, nameof(VpnConnectionService.StatusChanged), OnVpnStatusChanged);
+        WeakEventManager<AppState, EventArgs>.AddHandler(state.App, nameof(AppState.VpnServersChanged), OnVpnServersChanged);
+        _isProxyVpnMode = state.App.Settings.ProxyVpnMode;
         ApplyStatus(_vpn.Status);
+        UpdateFilteringStatus();
         _ = InitializeAsync();
     }
 
@@ -72,8 +91,11 @@ public sealed partial class VpnViewModel : PageViewModel
     public IReadOnlyList<string> Filters { get; } = ["All", "SSTP", "L2TP", "OpenVPN", "WireGuard", "SSL-VPN", "Online"];
     public IReadOnlyList<string> ProtocolChoices { get; } = ["Auto", "MS-SSTP", "L2TP/IPsec", "OpenVPN", "WireGuard", "SoftEther SSL-VPN"];
     public bool IsEmpty => Servers.Count == 0 && !IsBusy;
+    public bool HasCatalogError => CatalogError.Length > 0;
+    public bool HasAutoUpdateNote => AutoUpdateNote.Length > 0;
     public string Disclaimer => "DISCLAIMER: When you connect to a VPN server, all data you send and receive — browsing activity, IP address, DNS queries and other traffic that is not blocked — is shared with that VPN server and its operator. Free public VPN servers are often run by unknown third parties and can read or log your traffic. Use them only for non-sensitive traffic, and never for banking, passwords or private accounts.";
-    public string HowItWorks => "Sift downloads the live list of free public VPN Gate servers (University of Tsukuba), saves them in a local VPN server database, and scans each server for reachability and latency. Import public configs downloads public OpenVPN (.ovpn) files from the third-party GitHub list 9xN/auto-ovpn, checks that each server is reachable, and adds only reachable ones to the same database. Refresh and Scan all offer to purge non-working servers from the database after your confirmation. Import profile adds local WireGuard (.conf) or OpenVPN (.ovpn) files; these stay on this PC and are not removed by refresh or purge. Use a self-contained profile with inline keys or certificates. Connect picks the first protocol the server offers that this PC can use: MS-SSTP or L2TP/IPsec through the built-in Windows VPN client (username vpn, password vpn; L2TP also uses pre-shared key vpn), OpenVPN through openvpn.exe when installed, WireGuard through wireguard.exe when installed, and SoftEther SSL-VPN through vpncmd.exe when installed. When connected, all Windows internet traffic goes through the full-tunnel VPN and is shared with the VPN server. Sift checks internet access through the tunnel and compares the public IP before and after connect.";
+    public string HowItWorks => "Sift downloads the live list of free public VPN Gate servers (University of Tsukuba), saves them in a local VPN server database, and scans each server for reachability and latency. Import public configs downloads public OpenVPN (.ovpn) files from the third-party GitHub list 9xN/auto-ovpn, checks that each server is reachable, and adds only reachable ones to the same database. Refresh and Scan all offer to purge non-working servers from the database after your confirmation. Import profile adds local WireGuard (.conf) or OpenVPN (.ovpn) files; these stay on this PC and are not removed by refresh or purge. Use a self-contained profile with inline keys or certificates. Connect picks the first protocol the server offers that this PC can use: MS-SSTP or L2TP/IPsec through the built-in Windows VPN client (username vpn, password vpn; L2TP also uses pre-shared key vpn), OpenVPN through openvpn.exe, WireGuard through wireguard.exe, and SoftEther SSL-VPN through vpncmd.exe. When a server needs OpenVPN or WireGuard and that client is missing, Resolve & connect installs the official client after Windows approval, then connects. If the client is already installed and the server fails, Sift shows the real error from the client. Resolve & connect all tries the shown servers in order, installs a missing OpenVPN or WireGuard client when needed, and stops at the first working server. When connected, all Windows internet traffic goes through the full-tunnel VPN and is shared with the VPN server. Sift checks internet access through the tunnel and compares the public IP before and after connect. Proxy + VPN mode keeps Sift filtering on together with the VPN: when you connect, Sift starts its local filtering engine, and HTTPS filtering when it is configured and its certificate is trusted, so tunnel traffic is filtered on this PC like the Android Proxy + VPN routing mode.";
+    public string ProxyVpnModeNote => "Keep Sift filtering active while the VPN tunnel is connected. Connect starts the local filtering engine and keeps configured HTTPS filtering running with the VPN.";
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();
 
@@ -81,247 +103,78 @@ public sealed partial class VpnViewModel : PageViewModel
 
     partial void OnSelectedProtocolChoiceChanged(string value) => ApplyFilter();
 
-    partial void OnIsBusyChanged(bool value) => OnPropertyChanged(nameof(IsEmpty));
+    partial void OnIsBusyChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(CanConnectAll));
+    }
+
+    partial void OnIsConnectedChanged(bool value) => OnPropertyChanged(nameof(CanConnectAll));
+
+    partial void OnCatalogErrorChanged(string value) => OnPropertyChanged(nameof(HasCatalogError));
+
+    partial void OnAutoUpdateNoteChanged(string value) => OnPropertyChanged(nameof(HasAutoUpdateNote));
+
+    partial void OnIsProxyVpnModeChanged(bool value)
+    {
+        if (State.App.Settings.ProxyVpnMode == value) return;
+        State.App.Settings.ProxyVpnMode = value;
+        State.Save();
+        UpdateFilteringStatus();
+        Host.ShowSnackbar(value
+            ? "Proxy + VPN mode on. Connect to a VPN server to start Sift filtering with the tunnel."
+            : "Proxy + VPN mode off. Sift filtering is no longer started with the VPN.");
+    }
 
     private async Task InitializeAsync()
     {
-        try
+        var loaded = await LoadStoreAsync();
+        RunOnUi(() =>
         {
-            _all = _store.Load();
-        }
-        catch (Exception)
+            _all = loaded;
+            ApplyFilter();
+            ApplyAutoUpdateMessage();
+        });
+        if (loaded.Count > 0)
         {
-            _all = [];
-        }
-        ApplyFilter();
-        if (_all.Count > 0)
-        {
-            UpdateCatalogNote();
+            RunOnUi(UpdateCatalogNote);
             return;
         }
-        CatalogNote = "Downloading the free VPN Gate server list…";
+        RunOnUi(() => CatalogNote = "Downloading the free VPN Gate server list…");
         await RefreshCatalogAsync();
     }
 
-    private void UpdateCatalogNote()
+    private async Task<List<VpnServer>> LoadStoreAsync()
     {
-        var custom = _all.Count(s => s.IsCustomProfile);
-        var publicConfigs = _all.Count(s => s.IsPublicConfig);
-        var gate = _all.Where(s => !s.IsImportedProfile).ToList();
-        var sstp = gate.Count(s => s.SupportsSstp && VpnProtocolPlanner.SstpHost(s).Length > 0);
-        var l2tp = gate.Count(s => s.SupportsL2tp);
-        var openVpn = gate.Count(s => s.SupportsOpenVpn || s.HasOpenVpnConfig);
-        var softEther = gate.Count(s => s.SupportsSoftEther);
-        var customNote = custom > 0 ? $" · {custom} custom profile(s)" : "";
-        var publicNote = publicConfigs > 0 ? $" · {publicConfigs} public config(s)" : "";
-        CatalogNote = $"{gate.Count} VPN Gate servers · {sstp} SSTP · {l2tp} L2TP · {openVpn} OpenVPN · {softEther} SSL-VPN{customNote}{publicNote}";
+        try { return await Task.Run(() => _store.Load()); }
+        catch (Exception) { return []; }
     }
 
-    [RelayCommand]
-    private async Task ImportPublicConfigsAsync()
+    private void OnVpnServersChanged(object? sender, EventArgs e) => _ = ReloadAfterAutoUpdateAsync();
+
+    private async Task ReloadAfterAutoUpdateAsync()
     {
-        if (IsBusy) return;
-        IsBusy = true;
-        ScanNote = "Downloading public .ovpn and .conf files…";
-        var previous = _all.ToList();
-        try
+        var latest = await LoadStoreAsync();
+        RunOnUi(() =>
         {
-            var result = await _publicConfigs.FetchAsync();
-            if (result.Servers.Count == 0)
-            {
-                Host.ShowSnackbar(result.Error ?? "No public VPN configs were found.");
-                return;
-            }
-            var added = 0;
-            var replaced = 0;
-            var fetchedIds = result.Servers.Select(s => s.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var removedDead = _all.RemoveAll(s => s.IsPublicConfig && !fetchedIds.Contains(s.Id));
-            foreach (var server in result.Servers)
-            {
-                var index = _all.FindIndex(s => s.Id == server.Id);
-                if (index >= 0) { _all[index] = server; replaced++; }
-                else { _all.Add(server); added++; }
-            }
-            if (!SaveCatalog())
-            {
-                _all = previous;
-                Host.ShowSnackbar(ScanNote);
-                return;
-            }
+            _all = latest;
             ApplyFilter();
             UpdateCatalogNote();
-            var deadNote = result.UnreachableCount + removedDead > 0 ? $" · {result.UnreachableCount + removedDead} dead removed" : "";
-            ScanNote = $"Public configs: {added} added, {replaced} updated, reachable only{deadNote} · {DateTime.Now:HH:mm}";
-            var failed = result.SourcesFailed > 0 ? $" {result.SourcesFailed} source(s) failed." : "";
-            Host.ShowSnackbar($"Imported {result.Servers.Count} reachable public VPN config(s).{deadNote}. Traffic is shared with the VPN server when connected.{failed}");
-        }
-        finally
-        {
-            IsBusy = false;
-            OnPropertyChanged(nameof(IsEmpty));
-        }
+            ApplyAutoUpdateMessage();
+        });
     }
 
-    [RelayCommand]
-    private void ImportProfile()
+    private void ApplyAutoUpdateMessage()
     {
-        var dialog = new Microsoft.Win32.OpenFileDialog
-        {
-            Title = "Import VPN profile",
-            Filter = "VPN profiles (*.conf;*.ovpn)|*.conf;*.ovpn|WireGuard profile (*.conf)|*.conf|OpenVPN profile (*.ovpn)|*.ovpn",
-            Multiselect = true,
-        };
-        if (dialog.ShowDialog() != true) return;
-        var previous = _all.ToList();
-        var added = 0;
-        var replaced = 0;
-        string? firstError = null;
-        foreach (var path in dialog.FileNames)
-        {
-            var result = CustomVpnProfileParser.ImportFile(path);
-            if (result.Profile is null)
-            {
-                firstError ??= Path.GetFileName(path) + ": " + result.Error;
-                continue;
-            }
-            var index = _all.FindIndex(s => s.Id == result.Profile.Id);
-            if (index >= 0)
-            {
-                _all[index] = result.Profile;
-                replaced++;
-            }
-            else
-            {
-                _all.Add(result.Profile);
-                added++;
-            }
-        }
-        if (added + replaced > 0 && !SaveCatalog())
-        {
-            _all = previous;
-            ApplyFilter();
-            UpdateCatalogNote();
-            Host.ShowSnackbar(ScanNote);
-            return;
-        }
-        if (added + replaced > 0)
-        {
-            ApplyFilter();
-            UpdateCatalogNote();
-        }
-        if (firstError is not null) Host.ShowSnackbar(firstError);
-        else if (added + replaced > 0) Host.ShowSnackbar($"Imported {added} and replaced {replaced} profile(s).");
+        CatalogError = State.App.LastVpnAutoUpdateError;
+        AutoUpdateNote = State.App.LastVpnAutoUpdateNote;
     }
 
-    [RelayCommand]
-    private async Task RefreshAsync()
+    private static void RunOnUi(Action action)
     {
-        if (IsBusy) return;
-        await RefreshCatalogAsync();
-    }
-
-    private async Task RefreshCatalogAsync()
-    {
-        IsBusy = true;
-        CatalogNote = "Downloading the free VPN Gate server list…";
-        var saved = false;
-        try
-        {
-            var result = await _catalog.FetchAsync();
-            if (result.Error is not null)
-            {
-                if (_all.Count > 0)
-                {
-                    UpdateCatalogNote();
-                    Host.ShowSnackbar(result.Error);
-                }
-                else
-                {
-                    CatalogNote = result.Error;
-                }
-                return;
-            }
-            var previous = _all;
-            _all = VpnServerStore.Merge(_all, result.Servers);
-            saved = SaveCatalog();
-            if (!saved) _all = previous;
-            ApplyFilter();
-            UpdateCatalogNote();
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            CatalogNote = "Could not save the VPN server list: " + ex.Message;
-        }
-        finally
-        {
-            IsBusy = false;
-            OnPropertyChanged(nameof(IsEmpty));
-        }
-        if (saved) OfferPurgeNonWorking();
-    }
-
-    [RelayCommand]
-    private async Task ScanAllAsync()
-    {
-        if (IsBusy || _all.Count == 0) return;
-        IsBusy = true;
-        ScanNote = $"Scanning 0/{_all.Count} servers…";
-        var saved = false;
-        try
-        {
-            var progress = new Progress<int>(done => ScanNote = $"Scanning {done}/{_all.Count} servers…");
-            var scanned = await VpnServerScanner.ScanAsync(_all, progress);
-            var previous = _all;
-            _all = scanned.ToList();
-            saved = SaveCatalog();
-            if (!saved) _all = previous;
-            ApplyFilter();
-            if (!saved) return;
-            var online = _all.Count(s => !s.IsImportedProfile && s.IsOnline == true);
-            var imported = _all.Count(s => s.IsImportedProfile);
-            var gateCount = _all.Count - imported;
-            ScanNote = $"Scan done: {online} online, {gateCount - online} offline" + (imported > 0 ? $" · {imported} imported profile(s) kept" : "") + $" · {DateTime.Now:HH:mm}";
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            ScanNote = "Could not save scan results: " + ex.Message;
-        }
-        finally
-        {
-            IsBusy = false;
-            OnPropertyChanged(nameof(IsEmpty));
-        }
-        if (saved) OfferPurgeNonWorking();
-    }
-
-    private void OfferPurgeNonWorking()
-    {
-        var nonWorking = _all.Where(s => !s.IsImportedProfile && s.IsNonWorking).ToList();
-        if (nonWorking.Count == 0) return;
-        Host.ShowOverlay(new VpnPurgeDialogViewModel(nonWorking, PurgeServers));
-    }
-
-    private void PurgeServers(IReadOnlyList<VpnServer> servers)
-    {
-        try
-        {
-            var removed = _store.PurgeNonWorking(servers.SelectMany(s => new[] { s.Id, s.IP }));
-            if (removed == 0)
-            {
-                Host.ShowSnackbar("No non-working servers were removed.");
-                return;
-            }
-            _all = _store.Load();
-            ApplyFilter();
-            UpdateCatalogNote();
-            ScanNote = $"Purged {removed} non-working server(s) · {_all.Count} servers kept";
-            Host.ShowSnackbar($"Purged {removed} non-working VPN server(s).");
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            ScanNote = "Could not purge VPN servers: " + ex.Message;
-            Host.ShowSnackbar(ScanNote);
-        }
+        var dispatcher = Application.Current?.Dispatcher;
+        if (dispatcher is null || dispatcher.HasShutdownStarted || dispatcher.CheckAccess()) action();
+        else dispatcher.BeginInvoke(action);
     }
 
     [RelayCommand]
@@ -330,22 +183,97 @@ public sealed partial class VpnViewModel : PageViewModel
         if (row is null || IsBusy) return;
         if (!row.CanConnect)
         {
-            Host.ShowSnackbar(row.ConnectProtocolLine + " · " + VpnClientTools.UnavailableReason(row.Server, PreferredProtocol));
+            var reason = row.ConnectProtocolLine + " · " + VpnClientTools.UnavailableReason(row.Server, PreferredProtocol);
+            ConnectionProgress.Fail(reason, "Cannot connect");
+            Host.ShowSnackbar(reason);
             return;
         }
         IsBusy = true;
+        ConnectionProgress.Start("Connecting", "Preparing the VPN connection…");
+        State.App.Activities.Begin("vpn-connect", "VPN connection", "Preparing the VPN connection…");
         try
         {
-            var status = await _vpn.ConnectAsync(row.Server, row.SelectedProtocol);
+            var server = row.Server;
+            var protocol = row.SelectedProtocol;
+            if (protocol is null)
+            {
+                var missing = VpnClientTools.MissingClient(server, PreferredProtocol);
+                if (missing is null || !VpnClientTools.CanAutoInstall(missing.Value))
+                {
+                    var reason = VpnClientTools.UnavailableReason(server, PreferredProtocol);
+                    ConnectionProgress.Fail(reason, "Cannot connect");
+                    State.App.Activities.Fail("vpn-connect", reason);
+                    Host.ShowSnackbar(reason);
+                    return;
+                }
+                var prerequisiteName = VpnProtocolPlanner.DisplayName(missing.Value);
+                var preparing = $"Preparing the {prerequisiteName} installer…";
+                ConnectionProgress.Update(preparing, indeterminate: true);
+                State.App.Activities.ReportIndeterminate("vpn-connect", preparing);
+                var setupActive = true;
+                var progress = new Progress<VpnInstallProgress>(update => RunOnUi(() =>
+                {
+                    if (!setupActive) return;
+                    if (update.Percent is { } percent)
+                    {
+                        ConnectionProgress.Report(percent, update.Message);
+                        State.App.Activities.Report("vpn-connect", percent, update.Message);
+                    }
+                    else
+                    {
+                        ConnectionProgress.Update(update.Message, indeterminate: true);
+                        State.App.Activities.ReportIndeterminate("vpn-connect", update.Message);
+                    }
+                    if (!update.Message.Contains('%')) Host.ShowSnackbar(update.Message);
+                }));
+                VpnPrerequisiteInstallResult install;
+                try
+                {
+                    install = await VpnPrerequisiteInstaller.EnsureInstalledAsync(missing.Value, progress);
+                }
+                finally
+                {
+                    setupActive = false;
+                }
+                if (!install.Success)
+                {
+                    ConnectionProgress.Fail(install.Message, "Setup failed");
+                    State.App.Activities.Fail("vpn-connect", "Setup failed: " + install.Message);
+                    Host.ShowSnackbar(install.Message);
+                    return;
+                }
+                ApplyFilter();
+                protocol = VpnClientTools.SelectProtocol(server, PreferredProtocol);
+                if (protocol is null)
+                {
+                    var reason = VpnClientTools.UnavailableReason(server, PreferredProtocol);
+                    ConnectionProgress.Fail(reason, "Cannot connect");
+                    State.App.Activities.Fail("vpn-connect", reason);
+                    Host.ShowSnackbar(reason);
+                    return;
+                }
+                var connecting = $"{prerequisiteName} installed. Connecting to {server.ProfileName}…";
+                ConnectionProgress.Update(connecting, indeterminate: true);
+                State.App.Activities.ReportIndeterminate("vpn-connect", connecting);
+                Host.ShowSnackbar(connecting);
+            }
+            var status = await _vpn.ConnectAsync(server, protocol);
             ApplyStatus(status);
             if (status.State == VpnConnectionState.Connected)
             {
+                ConnectionProgress.Stop();
+                State.App.Activities.Complete("vpn-connect", "VPN connected.");
+                if (IsProxyVpnMode) await StartCombinedFilteringAsync();
+                UpdateFilteringStatus();
                 Host.ShowSnackbar(status is { InternetOk: true, TunnelVerified: true }
-                    ? $"VPN connected. Internet OK, exit IP {status.ExitIp}."
-                    : "VPN connected. " + status.Message);
+                    ? $"VPN connected. Internet OK, exit IP {status.ExitIp}." + (IsProxyVpnMode ? " " + FilteringStatus : "")
+                    : "VPN connected. " + status.Message + (IsProxyVpnMode ? " " + FilteringStatus : ""));
             }
             else
             {
+                ConnectionProgress.Fail(status.Message, "Connection failed");
+                State.App.Activities.Fail("vpn-connect", status.Message);
+                await StopCombinedFilteringAsync();
                 Host.ShowSnackbar(status.Message);
             }
         }
@@ -360,11 +288,23 @@ public sealed partial class VpnViewModel : PageViewModel
     {
         if (IsBusy) return;
         IsBusy = true;
+        ConnectionProgress.Start("Disconnecting", "Closing the VPN tunnel and removing the temporary profile…");
+        State.App.Activities.Begin("vpn-connect", "VPN disconnect", "Closing the VPN tunnel…");
         try
         {
             await _vpn.DisconnectAsync();
+            await StopCombinedFilteringAsync();
             ApplyStatus(_vpn.Status);
+            UpdateFilteringStatus();
+            ConnectionProgress.Stop();
+            State.App.Activities.Complete("vpn-connect", "VPN disconnected.");
             Host.ShowSnackbar("VPN disconnected. Temporary profile removed.");
+        }
+        catch (Exception ex)
+        {
+            ConnectionProgress.Fail(ex.Message, "Disconnect failed");
+            State.App.Activities.Fail("vpn-connect", ex.Message);
+            Host.ShowSnackbar("VPN disconnect failed: " + ex.Message);
         }
         finally
         {
@@ -377,10 +317,22 @@ public sealed partial class VpnViewModel : PageViewModel
     {
         if (IsBusy) return;
         IsBusy = true;
+        ConnectionProgress.Start("Checking VPN internet", "Testing internet access through the tunnel…");
+        State.App.Activities.Begin("vpn-connect", "VPN internet check", "Testing internet access through the tunnel…");
         try
         {
             var status = await _vpn.RefreshInternetAsync();
             ApplyStatus(status);
+            if (status is { InternetOk: true, TunnelVerified: true })
+            {
+                ConnectionProgress.Stop();
+                State.App.Activities.Complete("vpn-connect", $"Internet OK through VPN. Exit IP {status.ExitIp}.");
+            }
+            else
+            {
+                ConnectionProgress.Fail(status.Message, "Internet check failed");
+                State.App.Activities.Fail("vpn-connect", status.Message);
+            }
             Host.ShowSnackbar(status is { InternetOk: true, TunnelVerified: true }
                 ? $"Internet OK through VPN. Exit IP {status.ExitIp}."
                 : status.Message);
@@ -388,20 +340,6 @@ public sealed partial class VpnViewModel : PageViewModel
         finally
         {
             IsBusy = false;
-        }
-    }
-
-    private bool SaveCatalog()
-    {
-        try
-        {
-            _store.Save(_all);
-            return true;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            ScanNote = "Could not save the VPN server list: " + ex.Message;
-            return false;
         }
     }
 
@@ -440,13 +378,74 @@ public sealed partial class VpnViewModel : PageViewModel
         foreach (var server in query.OrderByDescending(s => s.Score))
             Servers.Add(new VpnServerRow(server, preferred));
         OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(CanConnectAll));
     }
 
     private void OnVpnStatusChanged(object? sender, EventArgs e)
     {
         var dispatcher = Application.Current?.Dispatcher;
-        if (dispatcher is null || dispatcher.CheckAccess()) ApplyStatus(_vpn.Status);
-        else dispatcher.BeginInvoke(() => ApplyStatus(_vpn.Status));
+        if (dispatcher is null || dispatcher.CheckAccess()) HandleVpnStatusChanged();
+        else dispatcher.BeginInvoke(HandleVpnStatusChanged);
+    }
+
+    private void HandleVpnStatusChanged()
+    {
+        ApplyStatus(_vpn.Status);
+        if (_vpn.Status.State != VpnConnectionState.Connected &&
+            (_startedLocalForVpn || _startedHttpsForVpn))
+            _ = StopCombinedFilteringAsync();
+        UpdateFilteringStatus();
+    }
+
+    private async Task StartCombinedFilteringAsync()
+    {
+        if (!IsProxyVpnMode) return;
+        if (State.App.Engine.State != EngineState.Running)
+            _startedLocalForVpn = await State.App.StartLocalEngineAsync();
+        var https = State.App.HttpsFiltering;
+        var config = https.LoadConfig();
+        var status = https.GetStatus();
+        if (!status.Enabled && config.Enabled && status.CertInstalled)
+            _startedHttpsForVpn = (await https.EnableAsync(config.Port)).Success;
+        UpdateFilteringStatus();
+    }
+
+    private async Task StopCombinedFilteringAsync()
+    {
+        if (_startedLocalForVpn)
+        {
+            await State.App.StopLocalEngineAsync();
+            _startedLocalForVpn = false;
+        }
+        if (_startedHttpsForVpn)
+        {
+            State.App.HttpsFiltering.Disable();
+            _startedHttpsForVpn = false;
+        }
+        UpdateFilteringStatus();
+    }
+
+    private void UpdateFilteringStatus()
+    {
+        if (!IsProxyVpnMode)
+        {
+            FilteringStatus = "";
+            return;
+        }
+        if (_vpn.Status.State != VpnConnectionState.Connected)
+        {
+            FilteringStatus = "Proxy + VPN mode is on. Connect to a VPN server to start Sift filtering with the tunnel.";
+            return;
+        }
+        var parts = new List<string>();
+        if (State.App.Engine.State == EngineState.Running)
+            parts.Add($"local DNS filtering on 127.0.0.1:{State.App.Engine.Port}");
+        var httpsStatus = State.App.HttpsFiltering.GetStatus();
+        if (httpsStatus.Enabled)
+            parts.Add($"HTTPS filtering proxy on 127.0.0.1:{httpsStatus.Port}");
+        FilteringStatus = parts.Count > 0
+            ? "Proxy + VPN active: " + string.Join(" + ", parts) + ". Tunnel traffic is filtered by Sift."
+            : "Proxy + VPN: VPN is connected, but Sift filtering is not running. Enable System Protection or HTTPS filtering.";
     }
 
     private void ApplyStatus(VpnConnectionStatus status)
@@ -485,5 +484,6 @@ public sealed partial class VpnViewModel : PageViewModel
         if (status.ExitIp.Length > 0) lines.Add($"Tunnel exit IP: {status.ExitIp}");
         if (status.Message.Length > 0) lines.Add(status.Message);
         StatusDetail = string.Join(Environment.NewLine, lines);
+        UpdateFilteringStatus();
     }
 }

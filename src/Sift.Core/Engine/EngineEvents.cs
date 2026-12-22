@@ -26,4 +26,11 @@ public sealed record EngineQueryEvent(
 
 public sealed record EngineStatsEvent(string Raw) : EngineEvent;
 
+public sealed record EngineMlEvent(
+    string Domain,
+    bool Blocked,
+    string Category,
+    int Score,
+    double Micros) : EngineEvent;
+
 public sealed record EngineStoppedEvent : EngineEvent;

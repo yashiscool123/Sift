@@ -27,7 +27,25 @@ public static class EngineLineParser
         if (text.StartsWith("QUERY ", StringComparison.Ordinal))
             return ParseQuery(text[6..]);
 
+        if (text.StartsWith("ML ", StringComparison.Ordinal))
+            return ParseMl(text[3..]);
+
         return null;
+    }
+
+    private static EngineEvent? ParseMl(string value)
+    {
+        MlPayload? payload;
+        try
+        {
+            payload = JsonSerializer.Deserialize<MlPayload>(value, JsonOptions);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+        if (payload is null || string.IsNullOrWhiteSpace(payload.Domain)) return null;
+        return new EngineMlEvent(payload.Domain, payload.Blocked ?? false, payload.Category ?? "", payload.Score ?? 0, payload.Micros ?? 0);
     }
 
     private static EngineEvent? ParseReady(string value)
@@ -86,5 +104,14 @@ public static class EngineLineParser
         public string? App { get; set; }
         public string? Ip { get; set; }
         public string? BlockedBy { get; set; }
+    }
+
+    private sealed class MlPayload
+    {
+        public string? Domain { get; set; }
+        public bool? Blocked { get; set; }
+        public string? Category { get; set; }
+        public int? Score { get; set; }
+        public double? Micros { get; set; }
     }
 }

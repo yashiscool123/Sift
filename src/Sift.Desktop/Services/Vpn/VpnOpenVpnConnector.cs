@@ -168,11 +168,31 @@ internal sealed class VpnOpenVpnConnector
         var lines = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
             .Select(l => l.Trim())
             .Where(l => l.Length > 0)
-            .TakeLast(2)
             .ToList();
-        var summary = string.Join(" | ", lines);
+        var errorLine = lines.LastOrDefault(IsErrorLine);
+        var summary = errorLine ?? string.Join(" | ", lines.TakeLast(2));
+        foreach (var noise in new[] { "Options error: " })
+        {
+            if (summary.StartsWith(noise, StringComparison.OrdinalIgnoreCase))
+                summary = summary[noise.Length..];
+        }
         return summary.Length > 220 ? summary[..220] : summary;
     }
+
+    private static bool IsErrorLine(string line) =>
+        line.StartsWith("AUTH_FAILED", StringComparison.OrdinalIgnoreCase) ||
+        line.StartsWith("Options error", StringComparison.OrdinalIgnoreCase) ||
+        line.StartsWith("TLS Error", StringComparison.OrdinalIgnoreCase) ||
+        line.Contains("Exiting due to fatal error", StringComparison.OrdinalIgnoreCase) ||
+        line.Contains("TLS handshake failed", StringComparison.OrdinalIgnoreCase) ||
+        line.Contains("Cannot resolve host address", StringComparison.OrdinalIgnoreCase) ||
+        line.Contains("Connection refused", StringComparison.OrdinalIgnoreCase) ||
+        line.Contains("Network is unreachable", StringComparison.OrdinalIgnoreCase) ||
+        line.Contains("No route to host", StringComparison.OrdinalIgnoreCase) ||
+        line.Contains("Connection timed out", StringComparison.OrdinalIgnoreCase) ||
+        line.StartsWith("Error", StringComparison.OrdinalIgnoreCase) ||
+        line.Contains(" failed", StringComparison.OrdinalIgnoreCase) ||
+        line.Contains(" error", StringComparison.OrdinalIgnoreCase);
 
     private void Stop()
     {

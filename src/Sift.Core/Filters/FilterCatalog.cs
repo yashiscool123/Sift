@@ -45,6 +45,10 @@ public static class FilterCatalog
         "GoodbyeAds",
         "Dan Pollock",
         "uBlock filters",
+        "Anudeep Youtube (Domains)",
+        "Adblock YouTube Ads",
+        "Spotify Ad Domains",
+        "Twitch: Pure Viewing Experience",
     ];
 
     public static IReadOnlyList<FilterCatalogEntry> Recommended
@@ -60,7 +64,7 @@ public static class FilterCatalog
                     !picks.Any(p => p.Id == e.Id));
                 if (match is not null) picks.Add(match);
             }
-            return picks.Take(12).ToList();
+            return picks.Take(16).ToList();
         }
     }
 

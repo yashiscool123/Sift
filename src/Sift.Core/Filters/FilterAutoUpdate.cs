@@ -22,6 +22,15 @@ public static class FilterAutoUpdate
         _ => TimeSpan.FromHours(24),
     };
 
+    /// <summary>Returns true when the auto-update timer may start another background run.</summary>
+    public static bool IsRunDue(bool enabled, string? frequency, DateTimeOffset? lastAttemptUtc, DateTimeOffset now)
+    {
+        if (!ShouldRun(enabled, frequency)) return false;
+        var interval = Interval(frequency);
+        if (interval is null) return false;
+        return lastAttemptUtc is null || now - lastAttemptUtc.Value >= interval.Value;
+    }
+
     public static bool IsDue(FilterListInfo list, string? frequency, DateTimeOffset now)
     {
         var interval = Interval(frequency);
@@ -30,6 +39,19 @@ public static class FilterAutoUpdate
         return now - list.LastUpdatedUtc.Value >= interval.Value;
     }
 
+    /// <summary>Only enabled lists receive automatic updates.</summary>
     public static List<FilterListInfo> DueLists(IEnumerable<FilterListInfo> lists, string? frequency, DateTimeOffset now) =>
-        lists.Where(l => IsDue(l, frequency, now)).ToList();
+        lists.Where(l => l.Enabled && IsDue(l, frequency, now)).ToList();
+
+    public static List<FilterListInfo> EnabledLists(IEnumerable<FilterListInfo> lists) =>
+        lists.Where(l => l.Enabled).ToList();
+
+    /// <summary>Formats failed list names and real errors for a notification or status line.</summary>
+    public static string DescribeFailures(IEnumerable<FilterListInfo> lists)
+    {
+        var failed = lists.Where(l => l.Error.Length > 0).ToList();
+        return failed.Count == 0
+            ? ""
+            : string.Join("; ", failed.Select(l => $"{l.Name}: {l.Error}"));
+    }
 }

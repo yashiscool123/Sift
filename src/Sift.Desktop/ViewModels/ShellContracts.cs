@@ -95,6 +95,7 @@ public abstract class PageViewModel : ObservableObject
     public IShell Host { get; }
     public ShellState State { get; }
     public AppSettings Settings => State.Settings;
+    public PageProgress Progress { get; } = new();
 }
 
 public abstract partial class OverlayViewModel : ObservableObject

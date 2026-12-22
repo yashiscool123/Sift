@@ -60,6 +60,29 @@
                 <StackPanel>
                     <TextBlock Text="{Binding StatusText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding FilterHint}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    <WrapPanel Margin="0,4,0,0">
+                        <Button Content="{Binding AdBlockLabel}" Style="{StaticResource TonalButton}" Command="{Binding ToggleAdBlockCommand}"
+                                Margin="0,0,6,0" Padding="8,4" MinHeight="32" />
+                        <Button Content="{Binding PopupLabel}" Style="{StaticResource TonalButton}" Command="{Binding TogglePopupsCommand}"
+                                Margin="0,0,6,0" Padding="8,4" MinHeight="32" />
+                        <Button Content="{Binding DesktopLabel}" Style="{StaticResource TonalButton}" Command="{Binding ToggleDesktopModeCommand}"
+                                Margin="0,0,6,0" Padding="8,4" MinHeight="32" />
+                        <Button Content="{Binding PickerLabel}" Style="{StaticResource TonalButton}" Command="{Binding ToggleElementPickerCommand}"
+                                Margin="0,0,6,0" Padding="8,4" MinHeight="32" />
+                        <Button Content="{Binding ElementRulesLabel}" Style="{StaticResource TonalButton}" Command="{Binding ShowElementRulesCommand}"
+                                Margin="0,0,6,0" Padding="8,4" MinHeight="32" />
+                        <Button Content="Clear hiding rules" Style="{StaticResource TonalButton}" Command="{Binding ClearElementRulesCommand}"
+                                IsEnabled="{Binding HasElementRules}" Margin="0,0,6,0" Padding="8,4" MinHeight="32" />
+                        <Button Content="Float video" Style="{StaticResource TonalButton}" Command="{Binding FloatVideoCommand}"
+                                Margin="0,0,6,0" Padding="8,4" MinHeight="32" />
+                        <Button Content="Refresh rules" Style="{StaticResource TonalButton}" Command="{Binding RefreshRulesCommand}"
+                                Margin="0,0,6,0" Padding="8,4" MinHeight="32" />
+                        <Button Content="Clear browsing data" Style="{StaticResource TonalButton}" Command="{Binding ClearBrowsingDataCommand}"
+                                Padding="8,4" MinHeight="32" />
+                    </WrapPanel>
+                    <ProgressBar Height="4" Margin="0,6,0,0" IsIndeterminate="True" Style="{StaticResource SiftProgressBar}"
+                                 Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"
+                                 AutomationProperties.Name="Page loading progress" />
                 </StackPanel>
             </Border>
 
@@ -71,11 +94,20 @@
                 <views:BrowserView Grid.Column="0" />
                 <Border Grid.Column="1" Width="250" Background="{DynamicResource SecondarySoftBrush}"
                         BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1,0,0,0" Padding="10"
-                        Visibility="{Binding HasBlocked, Converter={StaticResource BoolToVis}}">
+                        Visibility="{Binding SidebarVisible, Converter={StaticResource BoolToVis}}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel>
                             <TextBlock Text="Blocked in this browser" Style="{StaticResource TextLabel}" Margin="2,0,0,4" />
                             <ItemsControl ItemsSource="{Binding BlockedLines}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,3,0,3" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="ELEMENT HIDING RULES" Style="{StaticResource TextLabel}" Margin="2,12,0,4"
+                                       Visibility="{Binding HasElementRules, Converter={StaticResource BoolToVis}}" />
+                            <ItemsControl ItemsSource="{Binding ElementRuleLines}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,3,0,3" />

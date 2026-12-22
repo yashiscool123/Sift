@@ -10,21 +10,45 @@ internal static class VpnClientTools
     public const string SoftEtherEnvVar = "SIFT_VPNCMD_PATH";
     public const string WireGuardEnvVar = "SIFT_WIREGUARD_PATH";
 
-    private static readonly Lazy<string?> OpenVpnPath = new(() => FindExecutable(
+    private static Lazy<string?> OpenVpnPath = new(() => FindExecutable(
         OpenVpnEnvVar, "openvpn.exe",
         [@"OpenVPN\bin\openvpn.exe", @"Programs\OpenVPN\bin\openvpn.exe", "openvpn.exe"]));
 
-    private static readonly Lazy<string?> SoftEtherPath = new(() => FindExecutable(
+    private static Lazy<string?> SoftEtherPath = new(() => FindExecutable(
         SoftEtherEnvVar, "vpncmd.exe",
         [@"SoftEther VPN Client\vpncmd.exe", "vpncmd.exe"]));
 
-    private static readonly Lazy<string?> WireGuardPath = new(() => FindExecutable(
+    private static Lazy<string?> WireGuardPath = new(() => FindExecutable(
         WireGuardEnvVar, "wireguard.exe",
         [@"WireGuard\wireguard.exe", "wireguard.exe"]));
 
     public static string? OpenVpnExecutable => OpenVpnPath.Value;
     public static string? SoftEtherVpnCmd => SoftEtherPath.Value;
     public static string? WireGuardExecutable => WireGuardPath.Value;
+
+    public static void InvalidateCache()
+    {
+        OpenVpnPath = new(() => FindExecutable(OpenVpnEnvVar, "openvpn.exe",
+            [@"OpenVPN\bin\openvpn.exe", @"Programs\OpenVPN\bin\openvpn.exe", "openvpn.exe"]));
+        SoftEtherPath = new(() => FindExecutable(SoftEtherEnvVar, "vpncmd.exe",
+            [@"SoftEther VPN Client\vpncmd.exe", "vpncmd.exe"]));
+        WireGuardPath = new(() => FindExecutable(WireGuardEnvVar, "wireguard.exe",
+            [@"WireGuard\wireguard.exe", "wireguard.exe"]));
+    }
+
+    public static bool IsAvailable(VpnProtocol protocol) => protocol switch
+    {
+        VpnProtocol.OpenVpn => OpenVpnPath.Value is not null,
+        VpnProtocol.SoftEther => SoftEtherPath.Value is not null,
+        VpnProtocol.WireGuard => WireGuardPath.Value is not null,
+        _ => true,
+    };
+
+    public static VpnProtocol? MissingClient(VpnServer server, VpnProtocol? preferred = null) =>
+        VpnProtocolPlanner.MissingTool(server, preferred,
+            OpenVpnPath.Value is not null, SoftEtherPath.Value is not null, WireGuardPath.Value is not null);
+
+    public static bool CanAutoInstall(VpnProtocol protocol) => VpnProtocolPlanner.CanAutoInstall(protocol);
 
     public static IReadOnlyList<VpnProtocol> AvailableProtocols(VpnServer server) =>
         VpnProtocolPlanner.Select(server, OpenVpnPath.Value is not null, SoftEtherPath.Value is not null, WireGuardPath.Value is not null);

@@ -7,7 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Sift.Desktop.ViewModels.Pages;
 
-/// <summary>Lists trusted Wi-Fi networks that pause the local test engine while connected.</summary>
+/// <summary>Lists trusted Wi-Fi networks that pause local filtering while connected.</summary>
 public sealed partial class TrustedNetworksViewModel : PageViewModel
 {
     [ObservableProperty]
@@ -34,8 +34,8 @@ public sealed partial class TrustedNetworksViewModel : PageViewModel
     public ObservableCollection<string> Networks { get; } = [];
     public bool HasNetworks => Networks.Count > 0;
     public bool ShowEmpty => Networks.Count == 0;
-    public string EmptyText => "No trusted networks yet. Add your home Wi-Fi to pause the local test engine there.";
-    public string PauseNote => "When pause is on and this PC connects to a trusted Wi-Fi network, the app stops the local test engine. It starts again when you leave the network and Auto-reconnect is on. System protection in the Windows service is not paused.";
+    public string EmptyText => "No trusted networks yet. Add your home Wi-Fi to pause local filtering there.";
+    public string PauseNote => "When pause is on and this PC connects to a trusted Wi-Fi network, the app stops local filtering. It starts again when you leave the network and Auto-reconnect is on. System protection in the Windows service is not paused.";
     public string CurrentButtonLabel => "Add current Wi-Fi";
 
     public bool PauseOnTrusted
@@ -56,6 +56,7 @@ public sealed partial class TrustedNetworksViewModel : PageViewModel
         if (IsRefreshing) return;
         IsRefreshing = true;
         CurrentStatus = "Checking the current Wi-Fi network…";
+        Progress.Start("Checking current Wi-Fi", "Reading the connected Wi-Fi network name…");
         try
         {
             var ssid = await TrustedNetworkService.CurrentWifiSsidAsync();
@@ -68,6 +69,7 @@ public sealed partial class TrustedNetworksViewModel : PageViewModel
         }
         finally
         {
+            Progress.Stop();
             IsRefreshing = false;
         }
     }
@@ -150,18 +152,31 @@ public sealed partial class AppManagementViewModel : PageViewModel
 
     private async Task LoadAsync()
     {
-        var apps = await Task.Run(InstalledAppCatalog.Load);
-        var dispatcher = Application.Current?.Dispatcher;
-        if (dispatcher is not null && !dispatcher.CheckAccess())
-            _ = dispatcher.BeginInvoke(() => Apply(apps));
-        else
-            Apply(apps);
+        Progress.Start("Loading installed apps", "Scanning installed programs on this PC…");
+        State.App.Activities.Begin("app-management", "Installed app scan", "Scanning installed programs on this PC…", isBackground: true);
+        try
+        {
+            var apps = await Task.Run(InstalledAppCatalog.Load);
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher is not null && !dispatcher.CheckAccess())
+                _ = dispatcher.BeginInvoke(() => Apply(apps));
+            else
+                Apply(apps);
+        }
+        catch (Exception ex)
+        {
+            Status = "Could not load installed apps: " + ex.Message;
+            Progress.Fail(Status, "App scan failed");
+            State.App.Activities.Fail("app-management", Status);
+        }
     }
 
     private void Apply(List<InstalledApp> apps)
     {
         _all = apps;
         Status = $"{apps.Count} installed app{(apps.Count == 1 ? "" : "s")} · read-only list · no per-app usage data on Windows";
+        Progress.Stop();
+        State.App.Activities.Complete("app-management", Status);
         Rebuild();
     }
 

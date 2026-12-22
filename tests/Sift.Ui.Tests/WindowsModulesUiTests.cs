@@ -32,4 +32,21 @@ public class WindowsModulesUiTests
         app.WaitText("PEERS & EXIT NODES");
         app.WaitTextContaining("Tailscale");
     }
+
+    [Fact]
+    public void Settings_AutoUpdateRows_AreShownForFiltersAndVpn()
+    {
+        using var app = AppSession.Launch(AppSession.SeededSettings);
+        app.WaitText("Not connected");
+        app.SelectListItem("Settings");
+
+        app.WaitButton("Enable auto-update");
+        app.WaitButton("Update frequency");
+        app.WaitButton("Enable VPN auto-update");
+        app.WaitButton("VPN update frequency");
+        app.WaitButton("VPN update notifications");
+        app.ClickButton("VPN update frequency");
+        app.WaitText("VPN update frequency");
+        app.WaitText("How often Sift refreshes the VPN Gate server list when Enable VPN auto-update is on. Updates run at app startup and then at this interval.");
+    }
 }

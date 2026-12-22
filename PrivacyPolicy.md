@@ -64,6 +64,10 @@ You can turn crash reporting off at any time in Settings. Turning it off removes
 
 Sift includes a catalog of public VPN Gate servers, can import public OpenVPN `.ovpn` and WireGuard `.conf` files from third-party GitHub lists, and lets you add your own proxy, WireGuard, OpenVPN, or other supported profiles. When you connect to a VPN server, all data you send and receive (browsing activity, IP address, DNS queries and other traffic not blocked by Sift) is shared with that VPN server and its operator; the app shows this disclaimer on the VPN screen. Traffic sent through a selected server is handled by that third party under its own privacy and logging policy. Review the server operator's policy before connecting. Proxy/VPN credentials you enter are kept on your device and are excluded from crash reports.
 
+## Updates
+
+Sift for Windows and GitHub builds of Sift for Android ask the Sift website at `https://sift-updates.vercel.app` for release information. The request includes the app version and does not include personal data. The website reads Sift release data from GitHub. Play Store builds also ask the same website for remote update settings. You can turn off automatic update checks in Settings and check for updates manually.
+
 ## Children
 
 Sift is not directed at children and does not knowingly collect personal information from anyone.
@@ -77,3 +81,5 @@ This policy may be updated when features change. The current version is kept in 
 Questions about privacy: [yashiscool@gmail.com](mailto:yashiscool@gmail.com)
 
 Source code: https://github.com/yashiscool123/Sift
+
+Website: https://sift-updates.vercel.app

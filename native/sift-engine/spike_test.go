@@ -169,7 +169,7 @@ HOST,exact-block.test,REJECT-DROP
 HOST-SUFFIX,allow-override.example,REJECT
 HOST-SUFFIX,allow-override.example,PASS
 bare-block.test
-HOST-KEYWORD,ad,PASS
+HOST-KEYWORD,allowedkw,PASS
 HOST,proxy.test,PROXY
 `
 
@@ -186,8 +186,8 @@ func TestRuleCheckerParsing(t *testing.T) {
 	if err != nil {
 		t.Fatalf("loadRules: %v", err)
 	}
-	if loaded != 5 || len(skipped) != 2 {
-		t.Fatalf("loaded=%d skipped=%d (%v), want 5 and 2", loaded, len(skipped), skipped)
+	if loaded != 6 || len(skipped) != 1 {
+		t.Fatalf("loaded=%d skipped=%d (%v), want 6 and 1", loaded, len(skipped), skipped)
 	}
 
 	cases := map[string]int{
@@ -198,6 +198,7 @@ func TestRuleCheckerParsing(t *testing.T) {
 		"x.allow-override.example": 0,
 		"bare-block.test":          1,
 		"sub.bare-block.test":      1,
+		"foo.allowedkw.test":       0,
 		"clean.example.net":        -1,
 		"custom-block.test.":       1,
 	}

@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows;
+using System.Windows.Threading;
 using Sift.Core.Engine;
-using Sift.Desktop.ViewModels.Overlays;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -9,8 +9,14 @@ namespace Sift.Desktop.ViewModels.Pages;
 
 public sealed partial class HomeViewModel : PageViewModel
 {
+    private DateTimeOffset? _pauseUntil;
+    private DispatcherTimer? _pauseTimer;
+
     [ObservableProperty]
     private bool _isEditing;
+
+    [ObservableProperty]
+    private bool _isDnsLeakRunning;
 
     public HomeViewModel(IShell host, ShellState state) : base(host, state)
     {
@@ -23,33 +29,40 @@ public sealed partial class HomeViewModel : PageViewModel
 
     private EngineProcessHost Engine => State.App.Engine;
     private QuerySession Session => State.App.Queries;
+    private bool IsPaused => _pauseUntil is not null;
 
-    public string StatusTitle => Engine.State switch
+    public string StatusTitle => IsPaused ? "Paused" : Engine.State switch
     {
-        EngineState.Running => "Local test mode",
-        EngineState.Starting => "Starting local test",
+        EngineState.Running => "Local filtering active",
+        EngineState.Starting => "Starting local filtering",
         EngineState.Faulted => "Engine error",
         _ => "Not connected",
     };
 
-    public string StatusText => Engine.State switch
-    {
-        EngineState.Running =>
-            $"DNS filtering runs on {EngineOptions.DefaultHost}:{Engine.Port} for manual tests. " +
-            "Enabled filter lists, Domain Rules and ML rules apply. Windows DNS is not changed.",
-        EngineState.Starting => "Starting the local DNS helper on the loopback address.",
-        EngineState.Faulted => Engine.LastError ?? "The local engine could not start.",
-        _ => "Protection is not set up yet. Start local test, or open System protection in Settings to send system DNS through Sift.",
-    };
+    public string StatusText => IsPaused
+        ? $"Local filtering is paused until {_pauseUntil!.Value:HH:mm}. Use Resume filtering to start it again."
+        : Engine.State switch
+        {
+            EngineState.Running =>
+                $"DNS filtering runs on {EngineOptions.DefaultHost}:{Engine.Port}. " +
+                "Enabled filter lists, Domain Rules and ML rules apply. Windows DNS is not changed.",
+            EngineState.Starting => "Starting the local DNS helper on the loopback address.",
+            EngineState.Faulted => Engine.LastError ?? "The local engine could not start.",
+            _ => "Protection is not set up yet. Start local filtering, or open System protection to send system DNS through Sift.",
+        };
 
-    public string PowerCaption => Engine.State switch
+    public string PowerCaption => IsPaused ? "Start filtering" : Engine.State switch
     {
-        EngineState.Running => "Stop local test",
+        EngineState.Running => "Stop filtering",
         EngineState.Starting => "Starting…",
-        _ => "Start local test",
+        _ => "Start filtering",
     };
 
-    public string RoutingPill => Engine.State switch
+    public string PauseLabel => IsPaused ? "Resume filtering" : "Pause 15 min";
+    public bool CanPause => IsPaused || Engine.State == EngineState.Running;
+    public string LeakButtonLabel => IsDnsLeakRunning ? "Checking DNS leak…" : "DNS leak test";
+
+    public string RoutingPill => IsPaused ? "Local DNS · paused" : Engine.State switch
     {
         EngineState.Running => $"Local DNS · {EngineOptions.DefaultHost}:{Engine.Port} · running",
         EngineState.Starting => "Local DNS · starting",
@@ -77,59 +90,88 @@ public sealed partial class HomeViewModel : PageViewModel
     public bool CanAddTopBlocked => !ShowTopBlocked;
     public bool HasWidgets => ShowOverview || ShowTraffic || ShowTopBlocked;
 
+    partial void OnIsDnsLeakRunningChanged(bool value) => OnPropertyChanged(nameof(LeakButtonLabel));
+
     [RelayCommand]
     private async Task ToggleEngineAsync()
     {
         if (Engine.State == EngineState.Starting) return;
         if (Engine.State == EngineState.Running)
         {
+            ClearPause();
             await State.App.StopLocalEngineAsync();
             RaiseEngineState();
-            Host.ShowSnackbar("Local test mode stopped.");
+            Host.ShowSnackbar("Local filtering stopped.");
             return;
         }
-
+        ClearPause();
         var started = await State.App.StartLocalEngineAsync();
         RaiseEngineState();
         if (started)
         {
-            Host.ShowSnackbar($"Local test mode started on {EngineOptions.DefaultHost}:{Engine.Port}.");
+            Host.ShowSnackbar($"Local filtering started on {EngineOptions.DefaultHost}:{Engine.Port}.");
         }
         else
         {
             var reason = Engine.LastError ?? "unknown error";
-            Host.ShowSnackbar("Engine could not start: " + reason);
+            Host.ShowSnackbar("Local filtering could not start: " + reason);
         }
     }
 
     [RelayCommand]
+    private async Task TogglePauseAsync()
+    {
+        if (Engine.State == EngineState.Starting) return;
+        if (IsPaused)
+        {
+            ClearPause();
+            var started = await State.App.StartLocalEngineAsync();
+            RaiseEngineState();
+            Host.ShowSnackbar(started
+                ? "Local filtering resumed."
+                : "Local filtering could not start: " + (Engine.LastError ?? "unknown error"));
+            return;
+        }
+        if (Engine.State != EngineState.Running)
+        {
+            Host.ShowSnackbar("Start filtering first to pause it.");
+            return;
+        }
+        await State.App.StopLocalEngineAsync();
+        _pauseUntil = DateTimeOffset.Now.AddMinutes(15);
+        _pauseTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(15) };
+        _pauseTimer.Tick += OnPauseTimerTick;
+        _pauseTimer.Start();
+        RaiseEngineState();
+        Host.ShowSnackbar("Local filtering paused for 15 minutes.");
+    }
+
+    private void OnPauseTimerTick(object? sender, EventArgs e)
+    {
+        _pauseTimer?.Stop();
+        _pauseTimer = null;
+        _ = ResumeAfterPauseAsync();
+    }
+
+    private async Task ResumeAfterPauseAsync()
+    {
+        _pauseUntil = null;
+        var started = await State.App.StartLocalEngineAsync();
+        RaiseEngineState();
+        Host.ShowSnackbar(started
+            ? "Pause ended. Local filtering started again."
+            : "Pause ended. Local filtering could not start: " + (Engine.LastError ?? "unknown error"));
+    }
+
+    private void ClearPause()
+    {
+        _pauseTimer?.Stop();
+        _pauseTimer = null;
+        _pauseUntil = null;
+    }
+
+    [RelayCommand]
     private void ToggleEdit() => IsEditing = !IsEditing;
-
-    [RelayCommand]
-    private void OpenStatistics() => Host.Navigate(new StatisticsViewModel(Host, State));
-
-    [RelayCommand]
-    private void OpenLogs() => Host.Navigate(new LogsViewModel(Host, State));
-
-    [RelayCommand]
-    private void OpenBrowser() => Host.Navigate(new BrowserViewModel(Host, State));
-
-    [RelayCommand]
-    private void OpenTestPage() =>
-        Host.ShowOverlay(new InfoSheetViewModel("Test ad blocking",
-            $"Local test mode runs a DNS server on {EngineOptions.DefaultHost}:{Engine.Port} only. To use a browser with it, install System protection in Settings so system DNS uses Sift, or point the browser to {EngineOptions.DefaultHost}:{Engine.Port}."));
-
-    [RelayCommand]
-    private void OpenDns() => Host.OpenSettingsPage(new DnsServerViewModel(Host, State));
-
-    [RelayCommand]
-    private void OpenFirewall() => Host.SelectTab(TabKind.Firewall);
-
-    [RelayCommand]
-    private void OpenFilter() => Host.SelectTab(TabKind.Filter);
-
-    [RelayCommand]
-    private void OpenDomainRules() => Host.SelectTab(TabKind.DomainRules);
 
     [RelayCommand]
     private void DismissTip()
@@ -197,6 +239,8 @@ public sealed partial class HomeViewModel : PageViewModel
         OnPropertyChanged(nameof(StatusTitle));
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(PowerCaption));
+        OnPropertyChanged(nameof(PauseLabel));
+        OnPropertyChanged(nameof(CanPause));
         OnPropertyChanged(nameof(RoutingPill));
         OnPropertyChanged(nameof(RuleCountText));
     }

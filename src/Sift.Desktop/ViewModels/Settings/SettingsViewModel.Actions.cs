@@ -2,6 +2,7 @@ using System.IO;
 using Sift.Core.Backup;
 using Sift.Core.Filters;
 using Sift.Core.Updates;
+using Sift.Core.Vpn;
 using Sift.Desktop.Services;
 using Sift.Desktop.ViewModels.Overlays;
 using CommunityToolkit.Mvvm.Input;
@@ -30,7 +31,7 @@ public sealed partial class SettingsViewModel
     {
         var options = FilterAutoUpdateOptions();
         Host.ShowOverlay(new ChoiceSheetViewModel("Update frequency",
-            "How often Sift updates saved filter lists when Enable auto-update is on. Updates run at app startup and after backup import when lists are due.",
+            "How often Sift updates all enabled filter lists when Enable auto-update is on. Updates run at app startup and then at this interval.",
             options, choice =>
             {
                 Settings.FilterUpdateFrequency = choice;
@@ -42,24 +43,41 @@ public sealed partial class SettingsViewModel
 
     private IReadOnlyList<ChoiceOption> FilterAutoUpdateOptions() =>
         FilterAutoUpdate.Frequencies
-            .Select(f => new ChoiceOption(f, f == "Manual" ? "Only update when you press Update" : $"Update lists every {f}",
+            .Select(f => new ChoiceOption(f, f == "Manual" ? "Only update when you press Update" : $"Update enabled lists every {f}",
                 string.Equals(f, Settings.FilterUpdateFrequency, StringComparison.OrdinalIgnoreCase)))
             .ToList();
+
+    private void OpenVpnFrequency()
+    {
+        var options = VpnAutoUpdate.Frequencies
+            .Select(f => new ChoiceOption(f, f == "Manual" ? "Only update when you press Refresh" : $"Update VPN servers every {f}",
+                string.Equals(f, Settings.VpnUpdateFrequency, StringComparison.OrdinalIgnoreCase)))
+            .ToList();
+        Host.ShowOverlay(new ChoiceSheetViewModel("VPN update frequency",
+            "How often Sift refreshes the VPN Gate server list when Enable VPN auto-update is on. Updates run at app startup and then at this interval.",
+            options, choice =>
+            {
+                Settings.VpnUpdateFrequency = choice;
+                State.Save();
+                UpdateDynamicRows();
+                Host.ShowSnackbar($"VPN update frequency: {choice}.");
+            }));
+    }
 
     private void OpenRetention()
     {
         var options = RetentionChoices
-            .Select(c => new ChoiceOption(c.Label, c.Days == 0 ? "Keep session logs until the app closes" : $"Remove logs older than {c.Label}",
+            .Select(c => new ChoiceOption(c.Label, c.Days == 0 ? "Keep saved logs until you clear them" : $"Remove logs older than {c.Label}",
                 c.Days == Settings.LogRetentionDays))
             .ToList();
         Host.ShowOverlay(new ChoiceSheetViewModel("Auto-delete old logs",
-            "Logs are held in memory for this session. Sift drops entries older than the chosen window.",
+            "Query logs are saved on this PC. Sift drops entries older than the chosen window.",
             options, choice =>
             {
                 var days = RetentionChoices.FirstOrDefault(c => c.Label == choice).Days;
                 Settings.LogRetentionDays = days;
                 State.Save();
-                if (days > 0) State.App.Queries.PruneOlderThan(days);
+                State.App.PruneQueryHistory();
                 UpdateDynamicRows();
                 Host.ShowSnackbar($"Log retention: {choice}.");
             }));
@@ -88,6 +106,15 @@ public sealed partial class SettingsViewModel
         _ => "Stable public releases",
     };
 
+    private void ViewDebugLog()
+    {
+        var lines = State.App.DebugLogTail(120);
+        var text = lines.Count == 0
+            ? "No debug log entries yet. Turn on Local Debug Logging, use Sift, then check again."
+            : string.Join(Environment.NewLine, lines);
+        Info("Local debug log", text);
+    }
+
     private void ExportLogs()
     {
         var message = LogFileExporter.ExportWithDialog(Host, State);
@@ -97,7 +124,7 @@ public sealed partial class SettingsViewModel
     private void ClearLogs() =>
         Host.ShowOverlay(new ConfirmDialogViewModel("Clear logs", "Delete all query logs from this session? This cannot be undone.", "Clear", () =>
         {
-            State.App.Queries.Clear();
+            State.App.ClearQueryHistory();
             Host.ShowSnackbar("Logs cleared.");
         }));
 
@@ -200,8 +227,19 @@ public sealed partial class SettingsViewModel
 
     private async void CheckForUpdates()
     {
+        const string id = "update-check";
         Host.ShowSnackbar("Checking for updates…");
-        var result = await UpdateCheckService.CheckAsync(Settings.UpdateChannel, AppVersion.Current);
-        Info("Check for updates", result.Message);
+        State.App.Activities.Begin(id, "Update check", "Checking GitHub releases…");
+        try
+        {
+            var result = await UpdateCheckService.CheckAsync(Settings.UpdateChannel, AppVersion.Current);
+            State.App.Activities.Complete(id, "Update check finished.");
+            Info("Check for updates", result.Message);
+        }
+        catch (Exception ex)
+        {
+            State.App.Activities.Fail(id, "Update check failed: " + ex.Message);
+            Info("Check for updates", "Update check failed: " + ex.Message);
+        }
     }
 }

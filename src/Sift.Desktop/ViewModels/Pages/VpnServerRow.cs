@@ -13,10 +13,13 @@ public sealed class VpnServerRow
         Server = server;
         _preferred = preferred;
         SelectedProtocol = VpnClientTools.SelectProtocol(server, preferred);
+        MissingClient = SelectedProtocol is null ? VpnClientTools.MissingClient(server, preferred) : null;
     }
 
     public VpnServer Server { get; }
     public VpnProtocol? SelectedProtocol { get; }
+    public VpnProtocol? MissingClient { get; }
+    public bool CanAutoInstall => MissingClient is { } protocol && VpnClientTools.CanAutoInstall(protocol);
     public bool IsCustomProfile => Server.IsCustomProfile;
     public bool IsPublicConfig => Server.IsPublicConfig;
     private bool IsImported => Server.IsImportedProfile;
@@ -53,9 +56,9 @@ public sealed class VpnServerRow
         false => $"offline · {Server.LastCheckedUtc?.ToLocalTime():HH:mm}",
         _ => "not checked yet",
     };
-    public bool CanConnect => SelectedProtocol is not null;
+    public bool CanConnect => SelectedProtocol is not null || CanAutoInstall;
     public string UnavailableLabel => _preferred is { } preferred
         ? VpnClientTools.PreferredUnavailableLabel(Server, preferred)
         : VpnClientTools.NoProtocolLabel(Server);
-    public string ConnectLabel => SelectedProtocol is not null ? "Connect" : UnavailableLabel;
+    public string ConnectLabel => SelectedProtocol is not null ? "Connect" : CanAutoInstall ? "Resolve & connect" : UnavailableLabel;
 }

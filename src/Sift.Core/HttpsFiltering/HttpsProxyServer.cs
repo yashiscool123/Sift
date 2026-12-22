@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Text;
 using Sift.Core.Browser;
+using Sift.Core.Rules;
 
 namespace Sift.Core.HttpsFiltering;
 
@@ -15,17 +16,34 @@ public sealed class HttpsProxyServer : IDisposable
     private readonly CertificateAuthority _ca;
     private readonly Func<BrowserRequestFilter> _filterProvider;
     private readonly Action<string>? _log;
+    private readonly Func<IReadOnlyList<string>>? _skippedProvider;
     private readonly CancellationTokenSource _cts = new();
     private int _blockedCount;
     private int _requestCount;
     private bool _disposed;
 
-    public HttpsProxyServer(int port, CertificateAuthority ca, Func<BrowserRequestFilter> filterProvider, Action<string>? log = null)
+    public HttpsProxyServer(int port, CertificateAuthority ca, Func<BrowserRequestFilter> filterProvider, Action<string>? log = null,
+        Func<IReadOnlyList<string>>? skippedProvider = null)
     {
         _ca = ca;
         _filterProvider = filterProvider;
         _log = log;
+        _skippedProvider = skippedProvider;
         _listener = new TcpListener(IPAddress.Loopback, port);
+    }
+
+    private bool IsSkipped(string host)
+    {
+        var h = DomainRuleMatcher.NormalizeHost(host);
+        if (h.Length == 0 || _skippedProvider is null) return false;
+        foreach (var raw in _skippedProvider())
+        {
+            var skipped = DomainRuleMatcher.NormalizeHost(raw);
+            if (skipped.Length == 0) continue;
+            if (h.Equals(skipped, StringComparison.OrdinalIgnoreCase) || h.EndsWith("." + skipped, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
     }
 
     public int Port => ((IPEndPoint)_listener.LocalEndpoint).Port;
@@ -96,14 +114,28 @@ public sealed class HttpsProxyServer : IDisposable
 
     private async Task HandleConnectAsync(NetworkStream client, ProxyReader reader, ProxyHead head, CancellationToken ct)
     {
-        var host = head.Target;
-        var colon = host.LastIndexOf(':');
-        if (colon > 0) host = host[..colon];
+        var target = head.Target;
+        var host = target;
+        var port = 443;
+        var colon = target.LastIndexOf(':');
+        if (colon > 0)
+        {
+            host = target[..colon];
+            if (int.TryParse(target[(colon + 1)..], out var parsed) && parsed is > 0 and <= 65535) port = parsed;
+        }
         if (string.IsNullOrWhiteSpace(host)) return;
+        if (IsSkipped(host))
+        {
+            _log?.Invoke("passthrough (skipped) " + host);
+            await TunnelAsync(client, host, port, ct).ConfigureAwait(false);
+            return;
+        }
         var filter = _filterProvider();
-        if (filter.IsBlocked(new Uri("https://" + host + "/"), out _))
+        Uri? targetUri = Uri.TryCreate("https://" + host + "/", UriKind.Absolute, out var parsedUri) ? parsedUri : null;
+        if (targetUri is not null && filter.IsBlocked(targetUri, out var reason))
         {
             Interlocked.Increment(ref _blockedCount);
+            _log?.Invoke("blocked " + targetUri + " (" + reason + ")");
             await WriteSimpleAsync(client, 403, "Blocked by Sift", "This domain is blocked by Sift HTTPS filtering.", ct).ConfigureAwait(false);
             return;
         }
@@ -146,13 +178,15 @@ public sealed class HttpsProxyServer : IDisposable
             await WriteSimpleAsync(client, 400, "Bad Request", "Sift proxy could not read this request.", ct).ConfigureAwait(false);
             return;
         }
-        if (_filterProvider().IsBlocked(uri, out var reason))
+        var skipped = IsSkipped(uri.Host);
+        if (!skipped && _filterProvider().IsBlocked(uri, out var reason))
         {
             Interlocked.Increment(ref _blockedCount);
             _log?.Invoke("blocked " + uri + " (" + reason + ")");
             await WriteSimpleAsync(client, 403, "Blocked by Sift", "Blocked by Sift HTTPS filtering.", ct).ConfigureAwait(false);
             return;
         }
+        if (skipped) _log?.Invoke("passthrough (skipped) " + uri);
         var body = head.ContentLength > 0 ? await reader.ReadBodyAsync(head.ContentLength, ct).ConfigureAwait(false) : [];
         using var request = new HttpRequestMessage(new HttpMethod(head.Method), uri);
         foreach (var (name, value) in head.Headers)
@@ -176,6 +210,29 @@ public sealed class HttpsProxyServer : IDisposable
         await client.WriteAsync(Encoding.ASCII.GetBytes(builder.ToString()), ct).ConfigureAwait(false);
         if (responseBody.Length > 0) await client.WriteAsync(responseBody, ct).ConfigureAwait(false);
         await client.FlushAsync(ct).ConfigureAwait(false);
+    }
+
+    private static async Task TunnelAsync(NetworkStream client, string host, int port, CancellationToken ct)
+    {
+        using var upstream = new TcpClient();
+        try
+        {
+            await upstream.ConnectAsync(host, port, ct).ConfigureAwait(false);
+            await client.WriteAsync(Encoding.ASCII.GetBytes("HTTP/1.1 200 Connection Established\r\nProxy-Agent: Sift\r\n\r\n"), ct).ConfigureAwait(false);
+            using var upstreamStream = upstream.GetStream();
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            var up = client.CopyToAsync(upstreamStream, cts.Token);
+            var down = upstreamStream.CopyToAsync(client, cts.Token);
+            await Task.WhenAny(up, down).ConfigureAwait(false);
+            cts.Cancel();
+            try { await Task.WhenAll(up, down).ConfigureAwait(false); }
+            catch (Exception ex) when (ex is OperationCanceledException or IOException or SocketException or ObjectDisposedException) { }
+        }
+        catch (Exception ex) when (ex is SocketException or IOException or OperationCanceledException or ObjectDisposedException)
+        {
+            try { await WriteSimpleAsync(client, 502, "Bad Gateway", "Sift proxy could not reach this skipped domain.", ct).ConfigureAwait(false); }
+            catch (Exception inner) when (inner is IOException or SocketException or ObjectDisposedException) { }
+        }
     }
 
     private static bool IsHopByHop(string name) =>

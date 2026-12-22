@@ -117,8 +117,28 @@
                     </Border>
                 </Border>
 
-                <!-- Current page -->
-                <ContentControl x:Name="ContentHost" Content="{Binding CurrentPage}" Focusable="False" />
+                <!-- Current page with shared task progress above it -->
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}"
+                            BorderThickness="0,0,0,1" Padding="16,8,16,2"
+                            Visibility="{Binding State.App.Activities.HasActivities, Converter={StaticResource BoolToVis}}"
+                            AutomationProperties.Name="Background tasks">
+                        <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding State.App.Activities.Activities}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <views:ProgressStrip DataContext="{Binding}" Margin="0,0,0,6" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+                    <ContentControl Grid.Row="1" x:Name="ContentHost" Content="{Binding CurrentPage}" Focusable="False" />
+                </Grid>
             </DockPanel>
         </Grid>
 

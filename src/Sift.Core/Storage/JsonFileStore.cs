@@ -25,10 +25,14 @@ public static class AppPaths
     public static string HttpsFilteringFile => Path.Combine(DataDirectory, "https-filtering.json");
     public static string ProxyBackupFile => Path.Combine(DataDirectory, "proxy-backup.json");
     public static string HttpsCaFile => Path.Combine(DataDirectory, "https-ca.pfx");
+    public static string QueryLogFile => Path.Combine(DataDirectory, "query-logs.jsonl");
+    public static string DebugLogFile => Path.Combine(DataDirectory, "sift-debug.log");
+    public static string ElementRulesFile => Path.Combine(DataDirectory, "element-rules.json");
 }
 
 public static class JsonFileStore
 {
+    private static readonly object SaveGate = new();
     private static readonly JsonSerializerOptions Options = new()
     {
         WriteIndented = true,
@@ -54,10 +58,13 @@ public static class JsonFileStore
     /// <summary>Write atomically: write a temp file, then replace the target.</summary>
     public static void Save<T>(string path, T value)
     {
-        var dir = Path.GetDirectoryName(path);
-        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-        var temp = path + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(value, Options));
-        File.Move(temp, path, overwrite: true);
+        lock (SaveGate)
+        {
+            var dir = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            var temp = path + ".tmp";
+            File.WriteAllText(temp, JsonSerializer.Serialize(value, Options));
+            File.Move(temp, path, overwrite: true);
+        }
     }
 }

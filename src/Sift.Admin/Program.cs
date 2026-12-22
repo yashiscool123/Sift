@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using Sift.Core.Storage;
 using Sift.Core.SystemIntegration;
+using Sift.Core.Vpn;
 
 string? resultPath = null;
 var argsList = new List<string>(args);
@@ -21,11 +22,12 @@ try
         "system-enable" when argsList.Count > 1 => await EnableSystemAsync(argsList[1]),
         "system-disable" => await DisableSystemAsync(),
         "service-uninstall" => await UninstallServiceAsync(),
-        "firewall-sync" when argsList.Count > 1 => await SyncFirewallAsync(argsList[1]),
+        "firewall-sync" when argsList.Count > 1 => await SyncFirewallAsync(argsList[1], argsList.Count > 2 && argsList[2] == "off"),
         "wireguard-install" when argsList.Count > 2 => await RunWireGuardAsync("/installtunnelservice", argsList[1], argsList[2]),
         "wireguard-uninstall" when argsList.Count > 2 => await RunWireGuardAsync("/uninstalltunnelservice", argsList[1], argsList[2]),
+        "vpn-install-msi" when argsList.Count > 2 => await InstallMsiAsync(argsList[1], argsList[2], argsList.Count > 3 ? argsList[3] : null),
         "restore-dns" => await DnsManager.RestoreSystemAsync(),
-        _ => new SystemActionResult(false, "Usage: system-enable <config.json> | system-disable | service-uninstall | firewall-sync <rules.json> | wireguard-install <wireguard.exe> <config> | wireguard-uninstall <wireguard.exe> <tunnel> | restore-dns"),
+        _ => new SystemActionResult(false, "Usage: system-enable <config.json> | system-disable | service-uninstall | firewall-sync <rules.json> | wireguard-install <wireguard.exe> <config> | wireguard-uninstall <wireguard.exe> <tunnel> | vpn-install-msi <msi> <log> [openvpn|wireguard] | restore-dns"),
     };
 }
 catch (Exception ex)
@@ -170,7 +172,47 @@ static async Task<SystemActionResult> RunWireGuardAsync(string mode, string exec
     return new SystemActionResult(true, "WireGuard tunnel service updated.");
 }
 
-static async Task<SystemActionResult> SyncFirewallAsync(string rulesFile)
+static async Task<SystemActionResult> InstallMsiAsync(string msiPath, string logPath, string? protocolArg)
+{
+    if (!File.Exists(msiPath))
+        return new SystemActionResult(false, "Installer file was not found: " + msiPath);
+    if (!msiPath.EndsWith(".msi", StringComparison.OrdinalIgnoreCase))
+        return new SystemActionResult(false, "Only .msi installers are supported.");
+    VpnProtocol? protocol = string.IsNullOrWhiteSpace(protocolArg)
+        ? null
+        : protocolArg.Trim().ToLowerInvariant() switch
+        {
+            "openvpn" => VpnProtocol.OpenVpn,
+            "wireguard" => VpnProtocol.WireGuard,
+            _ => null,
+        };
+    if (!string.IsNullOrWhiteSpace(protocolArg) && protocol is null)
+        return new SystemActionResult(false, "Installer verification failed: Unknown installer type: " + protocolArg);
+    var verification = InstallerSignatureVerifier.VerifyVpnMsi(msiPath, protocol);
+    if (!verification.Success)
+        return new SystemActionResult(false, "Installer verification failed: " + verification.Message);
+    var run = await RunToolAsync("msiexec.exe", ["/i", msiPath, "/qn", "/norestart", "/L*v", logPath], 240000);
+    if (run.ExitCode is 0 or 3010 or 1641)
+        return new SystemActionResult(true, "VPN client installed.");
+    var detail = "";
+    try
+    {
+        if (File.Exists(logPath))
+        {
+            detail = File.ReadLines(logPath)
+                .Select(line => line.Trim())
+                .LastOrDefault(line => line.Length > 0 &&
+                    (line.Contains("Error", StringComparison.OrdinalIgnoreCase) ||
+                     line.Contains("return value 3", StringComparison.OrdinalIgnoreCase))) ?? "";
+        }
+    }
+    catch (Exception) { }
+    if (detail.Length > 200) detail = detail[..200];
+    var status = run.ExitCode < 0 && run.Output.Length > 0 ? run.Output : $"exit code {run.ExitCode}";
+    return new SystemActionResult(false, detail.Length > 0 ? $"Installer failed ({status}): {detail}" : "Installer failed (" + status + ").");
+}
+
+static async Task<SystemActionResult> SyncFirewallAsync(string rulesFile, bool disabled = false)
 {
     List<FirewallRule> rules;
     try
@@ -181,5 +223,6 @@ static async Task<SystemActionResult> SyncFirewallAsync(string rulesFile)
     {
         return new SystemActionResult(false, "Cannot read firewall rules: " + ex.Message);
     }
+    if (disabled) return await FirewallApplier.SyncAsync([]);
     return await FirewallApplier.SyncAsync(rules);
 }

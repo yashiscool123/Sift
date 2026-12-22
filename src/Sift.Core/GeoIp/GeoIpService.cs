@@ -7,6 +7,8 @@ public sealed record GeoIpStatus(bool Available, int RecordCount, long FileSizeB
 
 public sealed record GeoIpUpdateResult(bool Success, int RecordCount, string Message);
 
+public sealed record GeoIpUpdateProgress(string Stage, string Detail, double? Percent);
+
 /// <summary>Downloads the IPv4 country CSV and caches a compact binary database.</summary>
 public sealed class GeoIpService
 {
@@ -49,28 +51,67 @@ public sealed class GeoIpService
 
     public string? Lookup(string ip) => GetDatabase()?.Lookup(ip);
 
-    public async Task<GeoIpUpdateResult> UpdateAsync(CancellationToken ct = default)
+    public async Task<GeoIpUpdateResult> UpdateAsync(
+        CancellationToken ct = default, IProgress<GeoIpUpdateProgress>? progress = null)
     {
         var tempCsv = _dbPath + ".download.csv";
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(TimeSpan.FromSeconds(180));
+            progress?.Report(new GeoIpUpdateProgress("download", "Connecting to sapics/ip-location-db…", null));
             using var response = await Client.GetAsync(SourceUrl, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
                 return new GeoIpUpdateResult(false, 0, $"GeoIP download failed: HTTP {(int)response.StatusCode}.");
-            await using (var input = await response.Content.ReadAsStreamAsync(timeout.Token).ConfigureAwait(false))
+            var contentLength = response.Content.Headers.ContentLength;
+            await using var input = await response.Content.ReadAsStreamAsync(timeout.Token).ConfigureAwait(false);
             await using (var output = File.Create(tempCsv))
             {
-                await input.CopyToAsync(output, timeout.Token).ConfigureAwait(false);
+                var buffer = new byte[81920];
+                long total = 0;
+                long lastMegabyte = 0;
+                var lastBucket = -1;
+                int read;
+                while ((read = await input.ReadAsync(buffer, timeout.Token).ConfigureAwait(false)) > 0)
+                {
+                    total += read;
+                    if (total > 256L * 1024 * 1024)
+                        return new GeoIpUpdateResult(false, 0, "GeoIP download was larger than 256 MB. The old database was kept.");
+                    await output.WriteAsync(buffer.AsMemory(0, read), timeout.Token).ConfigureAwait(false);
+                    if (contentLength is > 0)
+                    {
+                        var percent = (int)Math.Min(100, total * 100 / contentLength.Value);
+                        var bucket = percent / 5;
+                        if (bucket != lastBucket)
+                        {
+                            lastBucket = bucket;
+                            progress?.Report(new GeoIpUpdateProgress("download",
+                                $"Downloading GeoIP database… {percent}% ({FormatSize(total)} of {FormatSize(contentLength.Value)})", percent));
+                        }
+                    }
+                    else if (total - lastMegabyte >= 1024L * 1024)
+                    {
+                        lastMegabyte = total;
+                        progress?.Report(new GeoIpUpdateProgress("download", $"Downloading GeoIP database… {FormatSize(total)} received", null));
+                    }
+                }
+                if (contentLength is > 0)
+                    progress?.Report(new GeoIpUpdateProgress("download", $"Downloaded {FormatSize(total)}.", 100));
             }
-            GeoIpDatabase db;
-            await using (var stream = File.OpenRead(tempCsv))
-                db = GeoIpDatabase.ParseCsv(stream);
+            progress?.Report(new GeoIpUpdateProgress("processing", "Converting the downloaded CSV into the local database…", null));
+            var db = await Task.Run(() =>
+            {
+                using var stream = File.OpenRead(tempCsv);
+                return GeoIpDatabase.ParseCsv(stream);
+            }, timeout.Token).ConfigureAwait(false);
             if (db.Count < 100)
                 return new GeoIpUpdateResult(false, 0, "GeoIP download was empty or invalid. The old database was kept.");
-            db.Save(_dbPath);
-            File.WriteAllText(_markerPath, "sapics\n" + SourceUrl + "\n");
+            progress?.Report(new GeoIpUpdateProgress("processing", "Saving the local GeoIP database…", null));
+            await Task.Run(() =>
+            {
+                db.Save(_dbPath);
+                File.WriteAllText(_markerPath, "sapics\n" + SourceUrl + "\n");
+            }, timeout.Token).ConfigureAwait(false);
             _cached = null;
             Changed?.Invoke(this, EventArgs.Empty);
             return new GeoIpUpdateResult(true, db.Count, $"GeoIP database updated: {db.Count:N0} IPv4 ranges.");
@@ -83,6 +124,15 @@ public sealed class GeoIpService
         {
             try { if (File.Exists(tempCsv)) File.Delete(tempCsv); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
+    }
+
+    private static string FormatSize(long bytes)
+    {
+        if (bytes >= 1024L * 1024)
+            return FormattableString.Invariant($"{bytes / (1024.0 * 1024.0):0.0} MB");
+        if (bytes >= 1024)
+            return FormattableString.Invariant($"{bytes / 1024.0:0.0} KB");
+        return bytes + " bytes";
     }
 
     private static HttpClient CreateClient()
