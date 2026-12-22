@@ -137,6 +137,11 @@ class AdBlockVpnServiceShellTest {
         }
         mockkStatic(Tunnel::class)
         every { Tunnel.newEngine() } returns engine
+        var engineRunning = false
+        every { engine.isRunning } answers { engineRunning }
+        every { engine.startFull(any(), any()) } answers { engineRunning = true }
+        every { engine.start(any(), any(), any()) } answers { engineRunning = true }
+        every { engine.stop() } answers { engineRunning = false }
         mockkStatic(VpnService::class)
         every { VpnService.prepare(any()) } returns null
         mockkConstructor(VpnService.Builder::class)
