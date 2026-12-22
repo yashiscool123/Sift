@@ -4,7 +4,7 @@
   <p><strong>Sift</strong> is a free, open-source ad blocker for Android, Android TV, and Windows.</p>
 <p>It blocks ads, trackers, and malware system-wide using local VPN-based DNS filtering — no root required, no data collection.</p>
 <p>Built with Jetpack Compose and Material 3 on Android and Android TV, and WPF on Windows, with a milky glass look and glossy labels.</p>
-<p>Current release: <strong>v8.7.0</strong> (<code>app.pwhs.blockads</code>). Sift for Windows is <strong>v0.2.0</strong>.</p>
+<p>Current release: <strong>v9.0.0</strong> (<code>app.ys.sift</code>). Sift for Windows is <strong>v0.4.0</strong>.</p>
 <p>Website and update feeds: <a href="https://sift-updates.vercel.app">sift-updates.vercel.app</a></p>
 <p><em>A fork of <a href="https://github.com/pass-with-high-score/blockads-android">pass-with-high-score/blockads-android</a>, baselined at v7.2.2 and further developed by <a href="https://github.com/yashiscool123">yashiscool123</a>.</em></p>
   <br><br>
@@ -34,7 +34,7 @@
 
 * **Sift for Android** (`app/`) — phone and tablet app with local VPN filtering, root proxy mode, HTTPS filtering, firewall, per-app rules, ML domain classifier, DNS provider catalog, VPN server catalog, widgets and Quick Settings tile.
 * **Sift TV** (`blockadstv/`) — Android TV app with D-pad navigation, glass cards, DNS setup, filter updates, proxy profiles, port firewall and query logs.
-* **Sift for Windows** (`src/`, `Sift.slnx`) — WPF app (v0.2.0) with local DNS engine and Windows service, compiled filter lists, GeoIP, live logs and statistics, rules and presets, firewall, in-app browser, HTTPS filtering, Tailscale, VPN Gate catalog and tunnel tools, encrypted backup, trusted networks and update checks. See [`documentation/windows/README.md`](documentation/windows/README.md).
+* **Sift for Windows** (`src/`, `Sift.slnx`) — WPF app (v0.4.0) with local DNS engine and Windows service, compiled filter lists, GeoIP, live logs and statistics, rules and presets, firewall, in-app browser, HTTPS filtering, Tailscale, VPN Gate catalog and tunnel tools, encrypted backup, trusted networks and update checks. See [`documentation/windows/README.md`](documentation/windows/README.md).
 * **Sift website** (`website/`) — Vercel homepage and public update feeds used by the Android, Android TV and Windows apps. See [`website/README.md`](website/README.md).
 
 ## Screenshots
@@ -213,20 +213,36 @@ improve the app.
    ```
    The script `scripts/build-installer.ps1` publishes the app, builds `Sift.Admin`/`Sift.Service`, compiles the Inno Setup 6 installer, signs the installer and app files, and writes the result to `publish/windows/x64/`:
    ```powershell
-   ./scripts/build-installer.ps1 -Version 0.3.0 -Channel stable -Tag win-0.3.0
+   ./scripts/build-installer.ps1 -Version 0.4.0 -Channel stable -Tag win-0.4.0
    ```
    Inno Setup 6 is required (ISCC.exe on PATH, in Program Files or in `%LOCALAPPDATA%\Programs\Inno Setup 6`). Signing is required: set `SIFT_SIGN_CERT` and `SIFT_CERT_PASSWORD` for a trusted certificate, or let the script use the local self-signed `signing\sift-codesign.pfx`. A self-signed certificate is not trusted by Windows, so SmartScreen warns on first run.
 
-   To publish a Windows release, push a `win-*` tag (for example `win-0.3.0`). The workflow `.github/workflows/deploy-windows.yml` builds and signs the installer, uploads it with the zip to the GitHub Release, and commits the new `windows-update.json` to `main`. Set `SIFT_SIGN_CERT_BASE64` and `SIFT_CERT_PASSWORD` secrets for a trusted certificate.
+   To publish a Windows release, push a `win-*` tag (for example `win-0.4.0`). The workflow `.github/workflows/deploy-windows.yml` builds and signs the installer, uploads it with the zip to the GitHub Release, and commits the new `windows-update.json` to `main`. Set `SIFT_SIGN_CERT_BASE64` and `SIFT_CERT_PASSWORD` secrets for a trusted certificate.
 
 ### Published builds
 
-Release binaries live under `publish/`, split by OS and platform: `publish/android/phone`, `publish/android/tv`, `publish/android/tunnel` and `publish/windows/x64`. Git tracks only `publish/README.md`. Copy signed Android release files into `publish/android/` with:
+Release binaries live under `publish/`, split by OS and platform: `publish/android/phone`, `publish/android/tv`, `publish/android/tunnel` and `publish/windows/x64`. Old and new versions sit side by side:
+
+- **Android APKs** keep the version in the file name, for example `Sift_9.0.0_github-arm64-v8a-A8-release.apk`, `Sift_9.0.0_github-universal-all-release.apk` and `SiftTV_9.0.0_github-arm64-v8a-A8-release.apk`. Store-flavor APK names also carry the version, for example `Sift_9.0.0_store-universal-all-release.apk` and `SiftTV_9.0.0_store-universal-all-release.apk`. Older builds such as `Sift_8.9.0_...` and `SiftTV_8.9.0_...` stay in the same folder.
+- **Store bundles**: the current Play bundles are `app-store-release.aab` (phone) and `blockadstv-store-release.aab` (TV). Older bundles carry their version in the name, for example `app-8.9.0-store-release.aab` and `blockadstv-8.9.0-store-release.aab`.
+- **Legacy universal APKs**: `app-universal-release.apk` and `blockadstv-universal-release.apk` copy the current universal `github` APK for old installs that look for those names.
+- **Windows**: `publish/windows/x64/` keeps each version side by side, for example `SiftSetup-0.4.0.exe`, `Sift-Windows-0.4.0.zip` and the unpacked `Sift-Windows-0.4.0/` folder next to the older `0.3.0` files. `windows-update.json` holds the feed entry for the current stable version.
+
+Git tracks only `publish/README.md`. There are two sync paths, one for Android and one for Windows:
+
+- **Android** — copy signed Android release files from the local Gradle outputs into `publish/android/`:
    ```bash
    ./gradlew :app:assembleGithubRelease :blockadstv:assembleGithubRelease
    ./gradlew --no-build-cache :app:bundleStoreRelease :blockadstv:bundleStoreRelease
    ./scripts/publish-android.sh
    ```
+   The script needs `key.properties` and `release.jks`, copies the current APKs, store bundles and `tunnel.aar`, and stops when any APK is not signed.
+- **Windows** — sync `publish/windows/x64/` from the GitHub `win-*` release assets:
+   ```bash
+   ./scripts/sync-windows-publish.sh                         # newest win-* release
+   ./scripts/sync-windows-publish.sh win-0.3.0 win-0.4.0   # older and newer side by side
+   ```
+   For each tag the script downloads `SiftSetup-<version>.exe`, `Sift-Windows-<version>.zip` and `windows-update.json`, checks the installer SHA-256 against the release feed, and unpacks the `Sift-Windows-<version>/` folder. `windows-update.json` is updated only from the newest `win-*` release. Older version files stay in the folder. Set `GITHUB_TOKEN` for a higher GitHub API rate limit.
 
 ---  
 
