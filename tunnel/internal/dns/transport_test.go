@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/tls"
 	"encoding/binary"
+	"errors"
 	"io"
 	"net"
 	"net/http"
@@ -300,5 +301,44 @@ func TestDoTErrors(t *testing.T) {
 	addr := startDoT(t, other, dotAnswer("192.0.2.1"))
 	if _, err := r.queryDoT(raw, addr); err == nil || !strings.Contains(err.Error(), "handshake") {
 		t.Errorf("untrusted cert err = %v", err)
+	}
+}
+
+type flakyRoundTripper struct {
+	calls atomic.Int64
+	err   error
+	next  http.RoundTripper
+}
+
+func (f *flakyRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
+	if f.calls.Add(1) == 1 {
+		return nil, f.err
+	}
+	return f.next.RoundTrip(req)
+}
+
+func TestDoHRetriesTransientStaleErrors(t *testing.T) {
+	srv := startDoH(t, false, dohAnswer("192.0.2.77"))
+	for _, errMsg := range []string{
+		"http2: client connection lost",
+		"read tcp 127.0.0.1:1234->127.0.0.1:443: wsarecv: connection reset by peer",
+		"use of closed network connection",
+	} {
+		r := NewResolver(nil)
+		base := r.httpClient.Transport
+		flaky := &flakyRoundTripper{err: errors.New(errMsg), next: base}
+		r.httpClient.Transport = flaky
+
+		resp, err := r.queryDoH(query(t, "example.com", miekgdns.TypeA), srv.URL)
+		r.Shutdown()
+		if err != nil {
+			t.Fatalf("err=%q: queryDoH failed after retry: %v", errMsg, err)
+		}
+		if ip := firstA(t, resp); ip != "192.0.2.77" {
+			t.Fatalf("err=%q: answer = %s, want 192.0.2.77", errMsg, ip)
+		}
+		if flaky.calls.Load() != 2 {
+			t.Fatalf("err=%q: calls = %d, want 2", errMsg, flaky.calls.Load())
+		}
 	}
 }

@@ -51,9 +51,11 @@ class VpnSessionController(
         private const val GO_STOP_TIMEOUT_MS = 300L
         private const val VERIFY_TIMEOUT_MS = 8000L
         private const val ENGINE_START_TIMEOUT_MS = 15000L
+        private val VERIFY_RETRY_BACKOFF_MS = longArrayOf(1000L, 2000L, 5000L, 10000L, 20000L, 30000L)
     }
 
     val retryManager = VpnRetryManager(maxRetries = 5, maxDelayMs = 60000L)
+    @Volatile private var consecutiveVerifyFailures = 0
 
     private var vpnInterface: ParcelFileDescriptor? = null
     @Volatile private var resolvedWgConfigJson: String = ""
@@ -96,17 +98,17 @@ class VpnSessionController(
         }
     }
 
-    fun restart() {
+    fun restart(cleanupDelayMs: Long = RESTART_CLEANUP_DELAY_MS) {
         if (status.state.value == VpnState.RESTARTING) return
         val s = status.state.value
         if (s != VpnState.RUNNING && s != VpnState.STARTING) return
 
-        Timber.d("Restarting VPN to apply new settings")
+        Timber.d("Restarting VPN to apply new settings (delay=${cleanupDelayMs}ms)")
         restartJob?.cancel()
         restartJob = scope.launch(ioDispatcher) {
             tearDownForRestart()
             retryManager.reset()
-            delay(RESTART_CLEANUP_DELAY_MS)
+            delay(cleanupDelayMs)
             start()
         }
     }
@@ -234,12 +236,19 @@ class VpnSessionController(
                     true
                 }
                 if (!internetOk) {
-                    Timber.e("VPN connected but the real internet access check failed")
-                    runCatching { host.showInternetCheckFailed() }
-                    runCatching { appPrefs.setRoutingMode(AppPreferences.ROUTING_MODE_DIRECT) }
-                    stop(showStoppedNotification = false)
+                    consecutiveVerifyFailures++
+                    Timber.e("VPN connected but the real internet access check failed (attempt=$consecutiveVerifyFailures)")
+                    if (consecutiveVerifyFailures == 1) {
+                        runCatching { host.showInternetCheckFailed() }
+                    }
+                    val backoffMs = VERIFY_RETRY_BACKOFF_MS[
+                        (consecutiveVerifyFailures - 1).coerceAtMost(VERIFY_RETRY_BACKOFF_MS.lastIndex)
+                    ]
+                    // Keep the selected mode and back off between retries instead of thrashing every 1s.
+                    restart(cleanupDelayMs = backoffMs)
                     return@launch
                 }
+                consecutiveVerifyFailures = 0
 
                 setPhase("")
                 status.state.value = VpnState.RUNNING
@@ -286,6 +295,7 @@ class VpnSessionController(
         startJob = null
         restartJob?.cancel()
         restartJob = null
+        consecutiveVerifyFailures = 0
         status.state.value = VpnState.STOPPING
         setPhase(host.getString(R.string.vpn_phase_closing_tunnel))
         isReconnecting = false
@@ -361,6 +371,7 @@ class VpnSessionController(
         startJob = null
         restartJob?.cancel()
         restartJob = null
+        consecutiveVerifyFailures = 0
 
         scope.launch(NonCancellable + ioDispatcher) {
             appPrefs.setVpnEnabled(false)
@@ -404,6 +415,7 @@ class VpnSessionController(
         startJob = null
         restartJob?.cancel()
         restartJob = null
+        consecutiveVerifyFailures = 0
 
         scope.cancel()
         try {

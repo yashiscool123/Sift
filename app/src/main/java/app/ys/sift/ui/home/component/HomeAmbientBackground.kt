@@ -19,12 +19,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.tooling.preview.Preview
 import app.ys.sift.ui.component.rememberMilkyBackdropBrush
-import app.ys.sift.ui.theme.AccentBlue
 import app.ys.sift.ui.theme.AccentOrange
 import app.ys.sift.ui.theme.AccentTeal
 import app.ys.sift.ui.theme.SiftTheme
 import app.ys.sift.ui.theme.DangerRed
 import app.ys.sift.ui.theme.NeonGreen
+import app.ys.sift.ui.theme.NeonYellow
 
 /**
  * Background animation matching Crystal Scan Paywall verbatim.
@@ -44,7 +44,7 @@ fun HomeAmbientBackground(
     // Dynamic color pairs: Crystal Scan Purple & Pink when inactive, Green/Teal when protected
     val (targetTint, targetSecondaryTint) = when {
         vpnStopping -> Pair(AccentOrange, DangerRed)
-        vpnConnecting -> Pair(AccentBlue, Color(0xFF38BDF8))
+        vpnConnecting -> Pair(NeonYellow, NeonYellow)
         vpnEnabled -> Pair(primaryAccent, AccentTeal)
         else -> Pair(Color(0xFF8B5CF6), Color(0xFFEC4899))
     }

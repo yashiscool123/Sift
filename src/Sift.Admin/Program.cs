@@ -14,6 +14,11 @@ if (resultIndex >= 0 && resultIndex + 1 < argsList.Count)
 }
 
 var command = argsList.Count > 0 ? argsList[0].ToLowerInvariant() : "help";
+if (command == "local-tunnel" && argsList.Count > 3)
+{
+    Environment.ExitCode = await RunLocalTunnelAsync(argsList[1], argsList[2], argsList[3]);
+    return;
+}
 SystemActionResult result;
 try
 {
@@ -210,6 +215,98 @@ static async Task<SystemActionResult> InstallMsiAsync(string msiPath, string log
     if (detail.Length > 200) detail = detail[..200];
     var status = run.ExitCode < 0 && run.Output.Length > 0 ? run.Output : $"exit code {run.ExitCode}";
     return new SystemActionResult(false, detail.Length > 0 ? $"Installer failed ({status}): {detail}" : "Installer failed (" + status + ").");
+}
+
+static async Task<int> RunLocalTunnelAsync(string pidText, string controlFile, string readyFile)
+{
+    if (!int.TryParse(pidText, out var pid) || pid <= 0)
+    {
+        WriteTunnelResult(readyFile, new SystemActionResult(false, "Invalid app process id for the local tunnel."));
+        return 2;
+    }
+    var applied = false;
+    try
+    {
+        await DnsManager.EnsureBackupAndApplyAsync().ConfigureAwait(false);
+        applied = true;
+        WriteTunnelResult(readyFile, new SystemActionResult(true, "System DNS points to 127.0.0.1 through Sift."));
+        var driftTicks = 0;
+        while (true)
+        {
+            await Task.Delay(400).ConfigureAwait(false);
+            var alive = true;
+            try
+            {
+                using var appProcess = Process.GetProcessById(pid);
+                alive = !appProcess.HasExited;
+            }
+            catch (ArgumentException) { alive = false; }
+            catch (InvalidOperationException) { alive = false; }
+            if (!alive) break;
+
+            var control = "stop";
+            try
+            {
+                if (File.Exists(controlFile)) control = File.ReadAllText(controlFile).Trim().ToLowerInvariant();
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+
+            if (control == "stop") break;
+            if (control == "pause" && applied)
+            {
+                await DnsManager.RestoreSystemAsync().ConfigureAwait(false);
+                applied = false;
+                driftTicks = 0;
+            }
+            else if (control == "run" && !applied)
+            {
+                await DnsManager.EnsureBackupAndApplyAsync().ConfigureAwait(false);
+                applied = true;
+                driftTicks = 0;
+                WriteTunnelResult(readyFile, new SystemActionResult(true, "System DNS points to 127.0.0.1 through Sift."));
+            }
+            else if (control == "apply")
+            {
+                await DnsManager.EnsureBackupAndApplyAsync().ConfigureAwait(false);
+                applied = true;
+                driftTicks = 0;
+                WriteTunnelResult(readyFile, new SystemActionResult(true, "System DNS points to 127.0.0.1 on all active adapters, including VPN adapters."));
+                try { File.WriteAllText(controlFile, "run"); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            }
+            else if (control == "run" && applied && ++driftTicks >= 12)
+            {
+                driftTicks = 0;
+                try { await DnsManager.EnsureLoopbackEnforcedAsync().ConfigureAwait(false); } catch (Exception) { }
+            }
+        }
+    }
+    catch (Exception ex)
+    {
+        WriteTunnelResult(readyFile, new SystemActionResult(false, "Local tunnel failed: " + ex.Message));
+        return 1;
+    }
+    finally
+    {
+        if (applied)
+        {
+            try { await DnsManager.RestoreSystemAsync().ConfigureAwait(false); } catch (Exception) { }
+        }
+    }
+    return 0;
+}
+
+static void WriteTunnelResult(string path, SystemActionResult result)
+{
+    try
+    {
+        var dir = Path.GetDirectoryName(path);
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+        var temp = path + ".tmp";
+        File.WriteAllText(temp, JsonSerializer.Serialize(result));
+        File.Move(temp, path, overwrite: true);
+    }
+    catch (Exception) { }
 }
 
 static async Task<SystemActionResult> SyncFirewallAsync(string rulesFile, bool disabled = false)

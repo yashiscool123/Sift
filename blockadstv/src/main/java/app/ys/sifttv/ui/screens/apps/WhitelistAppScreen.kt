@@ -54,6 +54,7 @@ import app.ys.sifttv.data.datastore.TvPreferences
 import app.ys.shared.data.entities.FirewallRule
 import app.ys.sifttv.service.TvFirewallManager
 import app.ys.sifttv.ui.components.TvSwitch
+import app.ys.sifttv.ui.components.TvTextInput
 import app.ys.sifttv.ui.components.tvGlassChrome
 import app.ys.sifttv.ui.components.tvGlossyTextStyle
 import app.ys.sifttv.ui.theme.DangerRed
@@ -94,6 +95,13 @@ fun WhitelistAppScreen(
 
     var installedApps by remember { mutableStateOf<List<AppInfo>>(emptyList()) }
     var showSystemApps by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
+    val query = searchQuery.trim()
+    val visibleApps = remember(installedApps, query) {
+        if (query.isEmpty()) installedApps else installedApps.filter {
+            it.name.contains(query, ignoreCase = true) || it.packageName.contains(query, ignoreCase = true)
+        }
+    }
 
     LaunchedEffect(showSystemApps) {
         withContext(Dispatchers.IO) {
@@ -191,7 +199,16 @@ fun WhitelistAppScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(12.dp))
+
+        TvTextInput(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            placeholder = "Search apps or packages",
+            onDone = {},
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
 
         if (installedApps.isEmpty()) {
             Text(
@@ -199,11 +216,17 @@ fun WhitelistAppScreen(
                 style = MaterialTheme.typography.bodyLarge,
                 color = TextSecondary,
             )
+        } else if (visibleApps.isEmpty()) {
+            Text(
+                text = "No apps match your search.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = TextSecondary,
+            )
         } else {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                items(installedApps, key = { it.packageName }) { app ->
+                items(visibleApps, key = { it.packageName }) { app ->
                     val isChecked = if (selectedTab == AppTab.FIREWALL) {
                         app.packageName in blockedSet
                     } else {

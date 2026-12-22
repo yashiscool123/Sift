@@ -42,14 +42,14 @@ import app.ys.sifttv.R
 import app.ys.sifttv.service.VpnState
 import app.ys.sifttv.ui.components.bringIntoViewOnFocus
 import app.ys.sifttv.ui.components.rememberTvGlossTextBrush
-import app.ys.sifttv.ui.components.tvGlassButton
 import app.ys.sifttv.ui.components.tvGlassChrome
 import app.ys.sifttv.ui.components.tvGlossyTextStyle
+import app.ys.sifttv.ui.components.tvPowerGlass
 import app.ys.sifttv.ui.components.tvSoftGlass
 import app.ys.sifttv.ui.theme.AccentBlue
 import app.ys.sifttv.ui.theme.DangerRed
 import app.ys.sifttv.ui.theme.NeonGreen
-import app.ys.sifttv.ui.theme.NeonGreenDim
+import app.ys.sifttv.ui.theme.NeonYellow
 import app.ys.sifttv.ui.theme.TextSecondary
 import org.koin.androidx.compose.koinViewModel
 import java.util.Locale
@@ -76,7 +76,7 @@ fun HomeScreen(
     val blockRate = if (totalCount > 0) (blockedCount.toFloat() / totalCount * 100) else 0f
     val statusColor = when {
         vpnEnabled -> NeonGreen
-        vpnConnecting -> AccentBlue
+        vpnConnecting -> NeonYellow
         else -> DangerRed
     }
     val statusBrush = rememberTvGlossTextBrush(statusColor)
@@ -324,29 +324,22 @@ private fun PowerButton(
 ) {
     var isFocused by remember { mutableStateOf(false) }
 
-    val borderWidth = if (isFocused) 3.dp else 1.dp
-    val powerModifier = when {
-        vpnEnabled -> Modifier.tvGlassButton(
-            shape = CircleShape,
-            tint = if (isFocused) NeonGreen else NeonGreenDim,
-            borderWidth = borderWidth,
-            borderHighlight = if (isFocused) NeonGreen else null,
-        )
-
-        vpnConnecting -> Modifier.tvGlassButton(
-            shape = CircleShape,
-            tint = AccentBlue.copy(alpha = 0.75f),
-            borderWidth = borderWidth,
-            borderHighlight = if (isFocused) AccentBlue else null,
-        )
-
-        else -> Modifier.tvGlassChrome(
-            shape = CircleShape,
-            borderWidth = borderWidth,
-            tintAlpha = if (isFocused) 0.6f else 0.48f,
-            borderHighlight = if (isFocused) NeonGreen else null,
-        )
+    val glassTint = when {
+        vpnEnabled -> NeonGreen
+        vpnConnecting -> NeonYellow
+        else -> null
     }
+    val borderWidth = if (isFocused) 3.dp else 1.5.dp
+    val powerModifier = Modifier.tvPowerGlass(
+        tint = glassTint,
+        shape = CircleShape,
+        borderWidth = borderWidth,
+        borderHighlight = if (isFocused) {
+            if (glassTint != null) Color.White else NeonGreen
+        } else {
+            null
+        },
+    )
 
     Box(
         modifier = Modifier
@@ -364,11 +357,7 @@ private fun PowerButton(
             painter = painterResource(R.drawable.ic_power),
             contentDescription = if (vpnEnabled) "Turn off" else "Turn on",
             modifier = Modifier.size(44.dp),
-            tint = if (vpnEnabled) {
-                MaterialTheme.colorScheme.background
-            } else {
-                TextSecondary
-            },
+            tint = if (glassTint != null) Color(0xFF0B1117) else TextSecondary,
         )
     }
 }

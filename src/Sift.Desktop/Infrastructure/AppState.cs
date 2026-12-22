@@ -53,6 +53,7 @@ public sealed partial class AppState
     public VpnServerStore VpnStore { get; }
     public VpnCatalogService VpnCatalog { get; }
     public VpnConnectionService Vpn { get; } = new();
+    private readonly LocalTunnelManager _localTunnel = new();
     public FilterListService Filters { get; }
     public GeoIpService GeoIp { get; }
     public FirewallRulesStore FirewallRules { get; }
@@ -344,7 +345,70 @@ public sealed partial class AppState
         Activities.Complete("engine-stop", "Local filtering stopped.");
     }
 
-    public void StopEngineOnExit() => Engine.Dispose();
+    public bool LocalTunnelActive => _localTunnel.IsSystemDnsApplied;
+
+    /// <summary>Starts the local engine and the local DNS tunnel that sends Windows DNS through it.</summary>
+    public async Task<SystemActionResult> StartLocalTunnelAsync(int port = EngineOptions.DefaultPort)
+    {
+        if (LocalTunnelActive && Engine.State == EngineState.Running)
+            return new SystemActionResult(true, "Local tunnel is already active.");
+        if (!await StartLocalEngineAsync(port).ConfigureAwait(false))
+            return new SystemActionResult(false, Engine.LastError ?? "Local filtering could not start.");
+        var result = await _localTunnel.StartAsync(Environment.ProcessId, port, AppPaths.DataDirectory).ConfigureAwait(false);
+        if (!result.Success)
+        {
+            await StopLocalEngineAsync().ConfigureAwait(false);
+            return new SystemActionResult(false, result.Message);
+        }
+        return new SystemActionResult(true, result.Message);
+    }
+
+    /// <summary>Re-applies local DNS when a VPN or proxy adds a new adapter.</summary>
+    public async Task<SystemActionResult> RefreshLocalTunnelAsync()
+    {
+        if (!LocalTunnelActive)
+            return new SystemActionResult(true, "Local tunnel is not active.");
+        var result = await _localTunnel.RefreshAsync().ConfigureAwait(false);
+        return result.Success
+            ? new SystemActionResult(true, result.Message)
+            : new SystemActionResult(false, result.Message);
+    }
+
+    public async Task<SystemActionResult> StopLocalTunnelAsync()
+    {
+        var hadTunnel = LocalTunnelActive;
+        await _localTunnel.StopAsync().ConfigureAwait(false);
+        await StopLocalEngineAsync().ConfigureAwait(false);
+        return new SystemActionResult(true,
+            hadTunnel ? "Local filtering stopped. Windows DNS restored." : "Local filtering stopped.");
+    }
+
+    public async Task<SystemActionResult> PauseLocalTunnelAsync()
+    {
+        var result = await _localTunnel.PauseAsync().ConfigureAwait(false);
+        if (!result.Success) return new SystemActionResult(false, result.Message);
+        await StopLocalEngineAsync().ConfigureAwait(false);
+        return new SystemActionResult(true, result.Message);
+    }
+
+    public async Task<SystemActionResult> ResumeLocalTunnelAsync()
+    {
+        if (!await StartLocalEngineAsync().ConfigureAwait(false))
+            return new SystemActionResult(false, Engine.LastError ?? "Local filtering could not start.");
+        var result = await _localTunnel.ResumeAsync().ConfigureAwait(false);
+        if (!result.Success)
+        {
+            await StopLocalEngineAsync().ConfigureAwait(false);
+            return new SystemActionResult(false, result.Message);
+        }
+        return new SystemActionResult(true, result.Message);
+    }
+
+    public void StopEngineOnExit()
+    {
+        _localTunnel.StopOnExit();
+        Engine.Dispose();
+    }
 
     public void StopVpnOnExit() => Vpn.StopOnExit();
 

@@ -2,10 +2,13 @@ package tunnel
 
 import (
 	"encoding/binary"
+	"errors"
 	"io"
 	"net"
 	"os"
 	"strconv"
+	"strings"
+	"syscall"
 	"time"
 
 	"github.com/miekg/dns"
@@ -57,20 +60,56 @@ func (b *bufferedTun) Write(p []byte) (int, error) {
 	return len(p), nil
 }
 
-// drain writes queued packets to the real TUN until stopped or a write
-// fails (TUN closed).
+// drain writes queued packets to the real TUN until stopped or the TUN
+// file descriptor itself is closed. Transient errors (EAGAIN/ENOBUFS/EMSGSIZE)
+// must not stop the writer permanently, because doing so would blackhole all
+// return packets for the remainder of the VPN session.
 func (b *bufferedTun) drain() {
 	for {
 		select {
 		case pkt := <-b.out:
-			if _, err := b.tun.Write(pkt); err != nil {
-				logf("StartFull: TUN drain write error, stopping writer: %v", err)
-				return
+			if err := b.writePacket(pkt); err != nil {
+				if isPermanentTunWriteError(err) {
+					logf("StartFull: TUN closed, stopping writer: %v", err)
+					return
+				}
+				logf("StartFull: transient TUN write error (dropping packet): %v", err)
 			}
 		case <-b.stop:
 			return
 		}
 	}
+}
+
+func (b *bufferedTun) writePacket(pkt []byte) error {
+	const maxEagainRetries = 4
+	for attempt := 0; attempt <= maxEagainRetries; attempt++ {
+		_, err := b.tun.Write(pkt)
+		if err == nil {
+			return nil
+		}
+		if !isRetryableTunError(err) || attempt == maxEagainRetries {
+			return err
+		}
+		select {
+		case <-b.stop:
+			return os.ErrClosed
+		case <-time.After(time.Millisecond):
+		}
+	}
+	return nil
+}
+
+func isRetryableTunError(err error) bool {
+	return errors.Is(err, syscall.EAGAIN) || errors.Is(err, syscall.EWOULDBLOCK) || errors.Is(err, syscall.EINTR)
+}
+
+func isPermanentTunWriteError(err error) bool {
+	if errors.Is(err, os.ErrClosed) || errors.Is(err, io.ErrClosedPipe) || errors.Is(err, syscall.EBADF) {
+		return true
+	}
+	msg := strings.ToLower(err.Error())
+	return strings.Contains(msg, "file already closed") || strings.Contains(msg, "bad file descriptor")
 }
 
 // halt stops the drain goroutine. Safe to call once.
@@ -189,6 +228,17 @@ func (e *Engine) StartFull(fd int, protector SocketProtector) {
 			e.reportBlockedFlow(flow, ProtocolTCP, "ip_blocklist")
 			_ = conn.Close()
 			return
+		}
+		if e.blockWebRTC.Load() && (flow.serverPort == 3478 || flow.serverPort == 5349) {
+			_ = conn.Close()
+			return
+		}
+		if policy, matched := e.evaluateFlowRuleset(flow, ProtocolTCP, uidr); policy != "" {
+			if policy == "REJECT" || policy == "REJECT-DROP" {
+				e.reportBlockedFlow(flow, ProtocolTCP, "custom_rule:"+matched)
+				_ = conn.Close()
+				return
+			}
 		}
 		if flow.serverPort == 443 {
 			if handled, nextConn := trySniProxyRedirectTCP(conn, flow, e, uidr, protectFn); handled {

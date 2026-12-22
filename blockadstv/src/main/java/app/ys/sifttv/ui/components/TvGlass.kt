@@ -188,6 +188,67 @@ fun Modifier.tvGlassButton(
 }
 
 /**
+ * Power-button glass matching the phone app: neon tinted glass when tint is set, muted dark glass when null.
+ */
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+fun Modifier.tvPowerGlass(
+    tint: Color?,
+    shape: Shape = CircleShape,
+    borderWidth: Dp = 1.5.dp,
+    borderHighlight: Color? = null,
+): Modifier {
+    val fillTop = if (tint != null) {
+        lerp(tint, Color.White, 0.28f).copy(alpha = 0.86f)
+    } else {
+        Color(0xFF3D313A).copy(alpha = 0.96f)
+    }
+    val fillBottom = if (tint != null) {
+        lerp(tint, Color.Black, 0.14f).copy(alpha = 0.92f)
+    } else {
+        Color(0xFF3A2D36).copy(alpha = 0.96f)
+    }
+    val rimTop = borderHighlight ?: if (tint != null) {
+        lerp(tint, Color.White, 0.70f)
+    } else {
+        Color(0xFF66707C)
+    }
+    val rimBottom = borderHighlight?.copy(alpha = 0.45f) ?: if (tint != null) {
+        tint.copy(alpha = 0.55f)
+    } else {
+        Color(0xFF59626D)
+    }
+    val sheenAlpha = if (tint != null) 0.32f else 0.05f
+    return this
+        .clip(shape)
+        .drawBehind {
+            val height = size.height.coerceAtLeast(1f)
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(fillTop, fillBottom),
+                    startY = 0f,
+                    endY = height,
+                ),
+            )
+            val sheenHeight = height * 0.55f
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(Color.White.copy(alpha = sheenAlpha), Color.Transparent),
+                    startY = 0f,
+                    endY = sheenHeight,
+                ),
+                topLeft = Offset.Zero,
+                size = Size(size.width, sheenHeight),
+            )
+        }
+        .border(
+            width = borderWidth,
+            brush = Brush.verticalGradient(listOf(rimTop, rimBottom)),
+            shape = shape,
+        )
+}
+
+/**
  * Milky aurora backdrop shared by all TV screens behind the navigation rail and content.
  */
 @Composable

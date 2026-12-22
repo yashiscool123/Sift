@@ -43,7 +43,7 @@ public sealed partial class StatisticsViewModel : PageViewModel
     public string EmptyTitle => HasData ? "History in progress" : "No activity yet";
     public string EmptyText => HasData
         ? "No queries in this time range. Query history is saved on this PC and trimmed by the retention setting."
-        : "Statistics appear after you start filtering on Home and send DNS queries to 127.0.0.1:53053. History stays saved on this PC.";
+        : "Statistics appear after you start filtering on Home and create the local tunnel. History stays saved on this PC.";
     public ObservableCollection<string> DestinationLines { get; } = [];
     public bool HasDestinations => DestinationLines.Count > 0;
     public string DestinationsEmpty => !State.App.GeoIp.GetStatus().Available
@@ -173,7 +173,7 @@ public sealed partial class LogsViewModel : PageViewModel
         : $"{Session.Count} saved {(Session.Count == 1 ? "entry" : "entries")} · kept on this PC";
     public string EmptyTitle => Session.Count == 0 ? "No DNS query logs yet" : "No matching entries";
     public string EmptyText => Session.Count == 0
-        ? "Start filtering on Home, then send DNS queries to 127.0.0.1:53053. Logs are saved on this PC and survive restarts until retention removes them."
+        ? "Start filtering on Home to create the local tunnel. Logs are saved on this PC and survive restarts until retention removes them."
         : "Choose another filter or clear the search to see other entries.";
     public string SortLabel => "Newest first";
 

@@ -33,7 +33,7 @@ public sealed partial class HomeViewModel : PageViewModel
 
     public string StatusTitle => IsPaused ? "Paused" : Engine.State switch
     {
-        EngineState.Running => "Local filtering active",
+        EngineState.Running => State.App.LocalTunnelActive ? "Local VPN active" : "Local filtering active",
         EngineState.Starting => "Starting local filtering",
         EngineState.Faulted => "Engine error",
         _ => "Not connected",
@@ -43,12 +43,15 @@ public sealed partial class HomeViewModel : PageViewModel
         ? $"Local filtering is paused until {_pauseUntil!.Value:HH:mm}. Use Resume filtering to start it again."
         : Engine.State switch
         {
+            EngineState.Running when State.App.LocalTunnelActive =>
+                $"Local VPN tunnel is active: Windows DNS points to {EngineOptions.DefaultHost} and passes through Sift's filter engine on port 53. " +
+                "Enabled filter lists, Domain Rules and ML rules apply. Stop filtering restores Windows DNS.",
             EngineState.Running =>
                 $"DNS filtering runs on {EngineOptions.DefaultHost}:{Engine.Port}. " +
                 "Enabled filter lists, Domain Rules and ML rules apply. Windows DNS is not changed.",
             EngineState.Starting => "Starting the local DNS helper on the loopback address.",
             EngineState.Faulted => Engine.LastError ?? "The local engine could not start.",
-            _ => "Protection is not set up yet. Start local filtering, or open System protection to send system DNS through Sift.",
+            _ => "Protection is not set up yet. Start filtering to create the local tunnel and send Windows DNS through Sift.",
         };
 
     public string PowerCaption => IsPaused ? "Start filtering" : Engine.State switch
@@ -64,6 +67,7 @@ public sealed partial class HomeViewModel : PageViewModel
 
     public string RoutingPill => IsPaused ? "Local DNS · paused" : Engine.State switch
     {
+        EngineState.Running when State.App.LocalTunnelActive => $"Local VPN · {EngineOptions.DefaultHost}:53 · running",
         EngineState.Running => $"Local DNS · {EngineOptions.DefaultHost}:{Engine.Port} · running",
         EngineState.Starting => "Local DNS · starting",
         EngineState.Faulted => "Local DNS · error",
@@ -99,22 +103,23 @@ public sealed partial class HomeViewModel : PageViewModel
         if (Engine.State == EngineState.Running)
         {
             ClearPause();
-            await State.App.StopLocalEngineAsync();
+            var stopped = await State.App.StopLocalTunnelAsync();
             RaiseEngineState();
-            Host.ShowSnackbar("Local filtering stopped.");
+            Host.ShowSnackbar(stopped.Message);
             return;
         }
         ClearPause();
-        var started = await State.App.StartLocalEngineAsync();
+        var result = await State.App.StartLocalTunnelAsync();
         RaiseEngineState();
-        if (started)
+        if (result.Success)
         {
-            Host.ShowSnackbar($"Local filtering started on {EngineOptions.DefaultHost}:{Engine.Port}.");
+            Host.ShowSnackbar(State.App.LocalTunnelActive
+                ? $"Local VPN tunnel active. Windows DNS points to {EngineOptions.DefaultHost}."
+                : $"Local filtering started on {EngineOptions.DefaultHost}:{Engine.Port}.");
         }
         else
         {
-            var reason = Engine.LastError ?? "unknown error";
-            Host.ShowSnackbar("Local filtering could not start: " + reason);
+            Host.ShowSnackbar("Local filtering could not start: " + result.Message);
         }
     }
 
@@ -125,11 +130,11 @@ public sealed partial class HomeViewModel : PageViewModel
         if (IsPaused)
         {
             ClearPause();
-            var started = await State.App.StartLocalEngineAsync();
+            var resumed = await State.App.ResumeLocalTunnelAsync();
             RaiseEngineState();
-            Host.ShowSnackbar(started
-                ? "Local filtering resumed."
-                : "Local filtering could not start: " + (Engine.LastError ?? "unknown error"));
+            Host.ShowSnackbar(resumed.Success
+                ? (State.App.LocalTunnelActive ? "Local VPN tunnel resumed." : "Local filtering resumed.")
+                : "Local filtering could not start: " + resumed.Message);
             return;
         }
         if (Engine.State != EngineState.Running)
@@ -137,13 +142,21 @@ public sealed partial class HomeViewModel : PageViewModel
             Host.ShowSnackbar("Start filtering first to pause it.");
             return;
         }
-        await State.App.StopLocalEngineAsync();
+        var wasTunnel = State.App.LocalTunnelActive;
+        var paused = await State.App.PauseLocalTunnelAsync();
+        if (!paused.Success)
+        {
+            Host.ShowSnackbar("Local filtering could not pause: " + paused.Message);
+            return;
+        }
         _pauseUntil = DateTimeOffset.Now.AddMinutes(15);
         _pauseTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(15) };
         _pauseTimer.Tick += OnPauseTimerTick;
         _pauseTimer.Start();
         RaiseEngineState();
-        Host.ShowSnackbar("Local filtering paused for 15 minutes.");
+        Host.ShowSnackbar(wasTunnel
+            ? "Local filtering paused for 15 minutes. Windows DNS restored."
+            : "Local filtering paused for 15 minutes.");
     }
 
     private void OnPauseTimerTick(object? sender, EventArgs e)
@@ -156,11 +169,11 @@ public sealed partial class HomeViewModel : PageViewModel
     private async Task ResumeAfterPauseAsync()
     {
         _pauseUntil = null;
-        var started = await State.App.StartLocalEngineAsync();
+        var resumed = await State.App.ResumeLocalTunnelAsync();
         RaiseEngineState();
-        Host.ShowSnackbar(started
-            ? "Pause ended. Local filtering started again."
-            : "Pause ended. Local filtering could not start: " + (Engine.LastError ?? "unknown error"));
+        Host.ShowSnackbar(resumed.Success
+            ? (State.App.LocalTunnelActive ? "Pause ended. Local VPN tunnel started again." : "Pause ended. Local filtering started again.")
+            : "Pause ended. Local filtering could not start: " + resumed.Message);
     }
 
     private void ClearPause()

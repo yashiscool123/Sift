@@ -20,6 +20,7 @@ public sealed partial class VpnViewModel : PageViewModel
     private List<VpnServer> _all = [];
     private bool _startedLocalForVpn;
     private bool _startedHttpsForVpn;
+    private string _lastFilteringError = "";
 
     [ObservableProperty]
     private string _searchText = "";
@@ -57,9 +58,6 @@ public sealed partial class VpnViewModel : PageViewModel
     public PageProgress ConnectionProgress { get; } = new();
 
     [ObservableProperty]
-    private bool _isProxyVpnMode;
-
-    [ObservableProperty]
     private string _filteringStatus = "";
 
     [ObservableProperty]
@@ -81,7 +79,6 @@ public sealed partial class VpnViewModel : PageViewModel
         _vpn = state.App.Vpn;
         WeakEventManager<VpnConnectionService, EventArgs>.AddHandler(_vpn, nameof(VpnConnectionService.StatusChanged), OnVpnStatusChanged);
         WeakEventManager<AppState, EventArgs>.AddHandler(state.App, nameof(AppState.VpnServersChanged), OnVpnServersChanged);
-        _isProxyVpnMode = state.App.Settings.ProxyVpnMode;
         ApplyStatus(_vpn.Status);
         UpdateFilteringStatus();
         _ = InitializeAsync();
@@ -94,8 +91,8 @@ public sealed partial class VpnViewModel : PageViewModel
     public bool HasCatalogError => CatalogError.Length > 0;
     public bool HasAutoUpdateNote => AutoUpdateNote.Length > 0;
     public string Disclaimer => "DISCLAIMER: When you connect to a VPN server, all data you send and receive — browsing activity, IP address, DNS queries and other traffic that is not blocked — is shared with that VPN server and its operator. Free public VPN servers are often run by unknown third parties and can read or log your traffic. Use them only for non-sensitive traffic, and never for banking, passwords or private accounts.";
-    public string HowItWorks => "Sift downloads the live list of free public VPN Gate servers (University of Tsukuba), saves them in a local VPN server database, and scans each server for reachability and latency. Import public configs downloads public OpenVPN (.ovpn) files from the third-party GitHub list 9xN/auto-ovpn, checks that each server is reachable, and adds only reachable ones to the same database. Refresh and Scan all offer to purge non-working servers from the database after your confirmation. Import profile adds local WireGuard (.conf) or OpenVPN (.ovpn) files; these stay on this PC and are not removed by refresh or purge. Use a self-contained profile with inline keys or certificates. Connect picks the first protocol the server offers that this PC can use: MS-SSTP or L2TP/IPsec through the built-in Windows VPN client (username vpn, password vpn; L2TP also uses pre-shared key vpn), OpenVPN through openvpn.exe, WireGuard through wireguard.exe, and SoftEther SSL-VPN through vpncmd.exe. When a server needs OpenVPN or WireGuard and that client is missing, Resolve & connect installs the official client after Windows approval, then connects. If the client is already installed and the server fails, Sift shows the real error from the client. Resolve & connect all tries the shown servers in order, installs a missing OpenVPN or WireGuard client when needed, and stops at the first working server. When connected, all Windows internet traffic goes through the full-tunnel VPN and is shared with the VPN server. Sift checks internet access through the tunnel and compares the public IP before and after connect. Proxy + VPN mode keeps Sift filtering on together with the VPN: when you connect, Sift starts its local filtering engine, and HTTPS filtering when it is configured and its certificate is trusted, so tunnel traffic is filtered on this PC like the Android Proxy + VPN routing mode.";
-    public string ProxyVpnModeNote => "Keep Sift filtering active while the VPN tunnel is connected. Connect starts the local filtering engine and keeps configured HTTPS filtering running with the VPN.";
+    public string HowItWorks => "Sift downloads the live list of free public VPN Gate servers (University of Tsukuba), saves them in a local VPN server database, and scans each server for reachability and latency. Import public configs downloads public OpenVPN (.ovpn) files from the third-party GitHub list 9xN/auto-ovpn, checks that each server is reachable, and adds only reachable ones to the same database. Refresh and Scan all offer to purge non-working servers from the database after your confirmation. Import profile adds local WireGuard (.conf) or OpenVPN (.ovpn) files; these stay on this PC and are not removed by refresh or purge. Use a self-contained profile with inline keys or certificates. Connect picks the first protocol the server offers that this PC can use: MS-SSTP or L2TP/IPsec through the built-in Windows VPN client (username vpn, password vpn; L2TP also uses pre-shared key vpn), OpenVPN through openvpn.exe, WireGuard through wireguard.exe, and SoftEther SSL-VPN through vpncmd.exe. When a server needs OpenVPN or WireGuard and that client is missing, Resolve & connect installs the official client after Windows approval, then connects. If the client is already installed and the server fails, Sift shows the real error from the client. Resolve & connect all tries the shown servers in order, installs a missing OpenVPN or WireGuard client when needed, and stops at the first working server. When connected, all Windows internet traffic goes through the full-tunnel VPN and is shared with the VPN server. Sift checks internet access through the tunnel and compares the public IP before and after connect. Sift filtering always stays on together with the VPN: when you connect, Sift starts its local DNS tunnel so Windows DNS points to 127.0.0.1 through the filter engine on all active adapters, including the VPN adapter. Configured HTTPS filtering also stays on when its certificate is trusted. If Sift filtering cannot start, the VPN connection is closed so traffic does not run unfiltered.";
+    public string ProxyVpnModeNote => "Sift filtering stays on automatically while a VPN server is connected. Connect starts the local DNS tunnel so Windows DNS goes through the filter engine on 127.0.0.1. Configured HTTPS filtering also stays on. If filtering cannot start, the VPN connection is closed.";
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();
 
@@ -114,17 +111,6 @@ public sealed partial class VpnViewModel : PageViewModel
     partial void OnCatalogErrorChanged(string value) => OnPropertyChanged(nameof(HasCatalogError));
 
     partial void OnAutoUpdateNoteChanged(string value) => OnPropertyChanged(nameof(HasAutoUpdateNote));
-
-    partial void OnIsProxyVpnModeChanged(bool value)
-    {
-        if (State.App.Settings.ProxyVpnMode == value) return;
-        State.App.Settings.ProxyVpnMode = value;
-        State.Save();
-        UpdateFilteringStatus();
-        Host.ShowSnackbar(value
-            ? "Proxy + VPN mode on. Connect to a VPN server to start Sift filtering with the tunnel."
-            : "Proxy + VPN mode off. Sift filtering is no longer started with the VPN.");
-    }
 
     private async Task InitializeAsync()
     {
@@ -257,17 +243,44 @@ public sealed partial class VpnViewModel : PageViewModel
                 State.App.Activities.ReportIndeterminate("vpn-connect", connecting);
                 Host.ShowSnackbar(connecting);
             }
+            _lastFilteringError = "";
             var status = await _vpn.ConnectAsync(server, protocol);
             ApplyStatus(status);
             if (status.State == VpnConnectionState.Connected)
             {
-                ConnectionProgress.Stop();
-                State.App.Activities.Complete("vpn-connect", "VPN connected.");
-                if (IsProxyVpnMode) await StartCombinedFilteringAsync();
+                var filteringStarted = await StartCombinedFilteringAsync();
                 UpdateFilteringStatus();
-                Host.ShowSnackbar(status is { InternetOk: true, TunnelVerified: true }
-                    ? $"VPN connected. Internet OK, exit IP {status.ExitIp}." + (IsProxyVpnMode ? " " + FilteringStatus : "")
-                    : "VPN connected. " + status.Message + (IsProxyVpnMode ? " " + FilteringStatus : ""));
+                if (!filteringStarted)
+                {
+                    var reason = "VPN closed because Sift filtering could not start: " + _lastFilteringError;
+                    await _vpn.DisconnectAsync();
+                    ApplyStatus(_vpn.Status);
+                    await StopCombinedFilteringAsync();
+                    UpdateFilteringStatus();
+                    ConnectionProgress.Fail(reason, "Protection failed");
+                    State.App.Activities.Fail("vpn-connect", reason);
+                    Host.ShowSnackbar(reason);
+                    return;
+                }
+                var verified = await VerifyInternetWithFilteringAsync();
+                ApplyStatus(verified);
+                if (verified.State != VpnConnectionState.Connected || !verified.InternetOk)
+                {
+                    var reason = "VPN closed because internet is unreachable through Sift filtering: " + verified.Message;
+                    await _vpn.DisconnectAsync();
+                    ApplyStatus(_vpn.Status);
+                    await StopCombinedFilteringAsync();
+                    UpdateFilteringStatus();
+                    ConnectionProgress.Fail(reason, "Internet check failed");
+                    State.App.Activities.Fail("vpn-connect", reason);
+                    Host.ShowSnackbar(reason);
+                    return;
+                }
+                ConnectionProgress.Stop();
+                State.App.Activities.Complete("vpn-connect", "VPN connected. Sift filtering is active.");
+                Host.ShowSnackbar((verified is { InternetOk: true, TunnelVerified: true }
+                    ? $"VPN connected. Internet OK, exit IP {verified.ExitIp}."
+                    : "VPN connected. " + verified.Message) + " " + FilteringStatus);
             }
             else
             {
@@ -395,57 +408,6 @@ public sealed partial class VpnViewModel : PageViewModel
             (_startedLocalForVpn || _startedHttpsForVpn))
             _ = StopCombinedFilteringAsync();
         UpdateFilteringStatus();
-    }
-
-    private async Task StartCombinedFilteringAsync()
-    {
-        if (!IsProxyVpnMode) return;
-        if (State.App.Engine.State != EngineState.Running)
-            _startedLocalForVpn = await State.App.StartLocalEngineAsync();
-        var https = State.App.HttpsFiltering;
-        var config = https.LoadConfig();
-        var status = https.GetStatus();
-        if (!status.Enabled && config.Enabled && status.CertInstalled)
-            _startedHttpsForVpn = (await https.EnableAsync(config.Port)).Success;
-        UpdateFilteringStatus();
-    }
-
-    private async Task StopCombinedFilteringAsync()
-    {
-        if (_startedLocalForVpn)
-        {
-            await State.App.StopLocalEngineAsync();
-            _startedLocalForVpn = false;
-        }
-        if (_startedHttpsForVpn)
-        {
-            State.App.HttpsFiltering.Disable();
-            _startedHttpsForVpn = false;
-        }
-        UpdateFilteringStatus();
-    }
-
-    private void UpdateFilteringStatus()
-    {
-        if (!IsProxyVpnMode)
-        {
-            FilteringStatus = "";
-            return;
-        }
-        if (_vpn.Status.State != VpnConnectionState.Connected)
-        {
-            FilteringStatus = "Proxy + VPN mode is on. Connect to a VPN server to start Sift filtering with the tunnel.";
-            return;
-        }
-        var parts = new List<string>();
-        if (State.App.Engine.State == EngineState.Running)
-            parts.Add($"local DNS filtering on 127.0.0.1:{State.App.Engine.Port}");
-        var httpsStatus = State.App.HttpsFiltering.GetStatus();
-        if (httpsStatus.Enabled)
-            parts.Add($"HTTPS filtering proxy on 127.0.0.1:{httpsStatus.Port}");
-        FilteringStatus = parts.Count > 0
-            ? "Proxy + VPN active: " + string.Join(" + ", parts) + ". Tunnel traffic is filtered by Sift."
-            : "Proxy + VPN: VPN is connected, but Sift filtering is not running. Enable System Protection or HTTPS filtering.";
     }
 
     private void ApplyStatus(VpnConnectionStatus status)

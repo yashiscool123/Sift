@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="port_rules_title">Port firewall</string>
     <string name="port_rules_open">Port rules</string>
     <string name="port_rules_platform">%1$s default rules</string>
@@ -8,6 +8,8 @@
     <string name="port_rules_all_apps">All apps</string>
     <string name="port_rules_per_app">Per app</string>
     <string name="port_rules_empty">No port rules yet. Add one, or restore the built-in defaults.</string>
+    <string name="port_rules_search" tools:ignore="MissingTranslation">Search port rules…</string>
+    <string name="port_rules_search_empty" tools:ignore="MissingTranslation">No port rules match your search.</string>
     <string name="port_rules_add">Add port rule</string>
     <string name="port_rules_delete">Delete rule</string>
     <string name="port_rules_restore_defaults">Restore default rules</string>

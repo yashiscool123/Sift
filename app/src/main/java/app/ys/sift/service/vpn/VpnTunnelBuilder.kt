@@ -160,6 +160,11 @@ class VpnTunnelBuilder(
                         }
                     }
                 }
+                // Every packet must enter the local filter tunnel, even with a split-tunnel WireGuard profile,
+                // except where excludeLan decomposed IPv4/IPv6 routes to keep LAN direct below API 33.
+                if (!addedV4Bypass && seenRoutes.add("0.0.0.0/0")) b.addRoute("0.0.0.0", 0)
+                if (!addedV6Bypass && seenRoutes.add("::/0")) b.addRoute("::", 0)
+                anyFullTunnel = true
                 resolvedWgConfigJson = if (resolvedEntries.size == 1) {
                     resolvedEntries[0].second.toJson()
                 } else {
@@ -216,7 +221,8 @@ class VpnTunnelBuilder(
                 // not take a family out of the tunnel. Leaving IPv6 unrouted sends it past
                 // the filter, so carry it whenever the device can actually use IPv6.
                 val allowIpv6 = preferredIp == AppPreferences.PREFERRED_IP_IPV6 || hasIpv6Provider()
-                val allowIpv4 = preferredIp != AppPreferences.PREFERRED_IP_IPV6
+                // IPv4 always stays in the tunnel; the preferred IP type only controls DNS answers.
+                val allowIpv4 = true
                 Timber.d("Establishing VPN in direct mode (fullTunnel=true, excludeLan=$excludeLan, excludeLanPref=$excludeLanPref, tailscale=$tailscaleEnabled, preferredIp=$preferredIp, allowIpv6=$allowIpv6)")
                 val appName = vpnService.getString(R.string.app_name)
                 val b = vpnService.Builder()

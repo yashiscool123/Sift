@@ -20,7 +20,11 @@ public sealed class ServiceStatus
     public DateTimeOffset UpdatedUtc { get; set; } = DateTimeOffset.UtcNow;
 }
 
-public sealed record DnsAdapter(string InterfaceAlias, int InterfaceIndex, List<string> ServerAddresses);
+public sealed record DnsAdapter(
+    string InterfaceAlias,
+    int InterfaceIndex,
+    List<string> ServerAddresses,
+    List<string>? Ipv6ServerAddresses = null);
 
 public sealed class DnsBackup
 {

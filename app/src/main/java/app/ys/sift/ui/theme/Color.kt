@@ -11,6 +11,9 @@ val DarkSurfaceVariant = Color(0xFF21262D)
 val NeonGreen = Color(0xFF39D353)
 val NeonGreenDim = Color(0xFF238636)
 
+// Neon yellow for "connecting" state
+val NeonYellow = Color(0xFFFFE600)
+
 // Danger accent - Red for "unprotected" state
 val DangerRed = Color(0xFFFF6B6B)
 val DangerRedDim = Color(0xFFDA3633)

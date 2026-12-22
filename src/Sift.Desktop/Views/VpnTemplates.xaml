@@ -67,19 +67,9 @@
 
                     <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                         <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                                    <TextBlock Text="PROXY + VPN" Style="{StaticResource TextLabel}" />
-                                    <TextBlock Text="Proxy + VPN mode" Style="{StaticResource TextSection}" Margin="0,4,0,2" />
-                                    <TextBlock Text="{Binding ProxyVpnModeNote}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
-                                </StackPanel>
-                                <ToggleButton Grid.Column="1" Style="{StaticResource SwitchToggle}" VerticalAlignment="Top"
-                                              IsChecked="{Binding IsProxyVpnMode, Mode=TwoWay}" AutomationProperties.Name="Proxy + VPN mode" />
-                            </Grid>
+                            <TextBlock Text="PROXY + VPN" Style="{StaticResource TextLabel}" />
+                            <TextBlock Text="Sift filtering stays on with the VPN" Style="{StaticResource TextSection}" Margin="0,4,0,2" />
+                            <TextBlock Text="{Binding ProxyVpnModeNote}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
                             <TextBlock Text="{Binding FilteringStatus}" Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,8,0,0" />
                         </StackPanel>
                     </Border>

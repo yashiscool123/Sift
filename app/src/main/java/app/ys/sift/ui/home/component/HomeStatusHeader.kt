@@ -31,8 +31,8 @@ import app.ys.sift.data.datastore.AppPreferences
 import app.ys.sift.ui.component.glossyTextStyle
 import app.ys.sift.ui.component.milkyGlass
 import app.ys.sift.ui.component.rememberGlossTextBrush
-import app.ys.sift.ui.theme.AccentBlue
 import app.ys.sift.ui.theme.DangerRed
+import app.ys.sift.ui.theme.NeonYellow
 import app.ys.sift.ui.theme.SecurityOrange
 import app.ys.sift.ui.theme.TextSecondary
 
@@ -50,7 +50,7 @@ fun HomeStatusHeader(
 ) {
     val statusColor = when {
         vpnStopping -> SecurityOrange
-        vpnConnecting -> AccentBlue
+        vpnConnecting -> NeonYellow
         vpnEnabled -> MaterialTheme.colorScheme.primary
         showTrustedPause -> SecurityOrange
         else -> DangerRed

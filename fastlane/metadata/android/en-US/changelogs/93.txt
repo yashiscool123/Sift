@@ -1,0 +1,5 @@
+- Fixed post-VPN browsing stalls by recovering stale DoH, DoQ, and HTTP/3 sockets
+- Enforced port and filter rules inside HTTPS filtering without bypassing MITM or HTTP/3 blocking
+- Added search filtering for port rules on phone and TV
+- Updated Android TV Standard VPN to full-tunnel filtering with refreshed glass UI
+- Improved IPv6 tunnel detection and WireGuard LAN exclusion compatibility

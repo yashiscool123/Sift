@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="..\..\shared-data\filter_catalog.json" LogicalName="Sift.Core.filter_catalog.json" />
+    <InternalsVisibleTo Include="Sift.Core.Tests" />
   </ItemGroup>
 
 </Project>

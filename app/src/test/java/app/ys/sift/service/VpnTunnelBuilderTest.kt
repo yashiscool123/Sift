@@ -160,7 +160,19 @@ class VpnTunnelBuilderTest {
         val result = establish("com.bank", hasIpv6 = false) as TunnelResult.Success
         assertEquals("", result.resolvedWgConfigJson)
         assertTrue("::/0" in routes)
+        assertTrue("0.0.0.0/0" in routes)
         assertTrue("fd00::2/128" in addresses)
+    }
+
+    @Test
+    fun `wireguard split profile still routes every packet through the filter tunnel`() {
+        routingMode = AppPreferences.ROUTING_MODE_WIREGUARD
+        wgJson = wgConfig.copy(
+            peers = listOf(WireGuardPeer(publicKey = "p", endpoint = "203.0.113.5:51820", allowedIPs = listOf("10.8.0.0/24")))
+        ).toJson()
+        establish()
+        assertTrue("0.0.0.0/0" in routes)
+        assertTrue("::/0" in routes)
     }
 
     @Test

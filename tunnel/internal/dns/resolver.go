@@ -72,9 +72,11 @@ type Resolver struct {
 	// HTTP/3 client for DoH3 (RFC 9114 over QUIC)
 	h3Client *http.Client
 	// QUIC connection for DoQ (reusable)
-	quicMu     sync.Mutex
-	quicConn   *quic.Conn
-	quicServer string
+	quicMu        sync.Mutex
+	quicConn      *quic.Conn
+	quicTransport *quic.Transport
+	quicUDPConn   *net.UDPConn
+	quicServer    string
 
 	// Local response cache and ODoH relay rotation
 	cache           dnsResponseCache
@@ -151,7 +153,18 @@ func NewResolver(protectFn func(fd int) bool) *Resolver {
 				}
 			}
 			tr := &quic.Transport{Conn: udpConn}
-			return tr.Dial(ctx, udpAddr, tlsCfg, cfg)
+			conn, err := tr.Dial(ctx, udpAddr, tlsCfg, cfg)
+			if err != nil {
+				_ = tr.Close()
+				_ = udpConn.Close()
+				return nil, err
+			}
+			go func() {
+				<-conn.Context().Done()
+				_ = tr.Close()
+				_ = udpConn.Close()
+			}()
+			return conn, nil
 		},
 	}
 	r.h3Client = &http.Client{

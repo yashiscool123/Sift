@@ -86,7 +86,8 @@ object TunnelPlanner {
         // The family preference only suppresses answers; it never takes a family out
         // of the tunnel while the device can actually use it.
         val allowIpv6 = input.preferredIpType == AppPreferences.PREFERRED_IP_IPV6 || input.hasIpv6Provider
-        val allowIpv4 = input.preferredIpType != AppPreferences.PREFERRED_IP_IPV6
+        // IPv4 always stays in the tunnel; the preferred IP type only controls DNS answers.
+        val allowIpv4 = true
         return TunnelPlan(
             session = SESSION_DIRECT,
             mtu = MTU_DIRECT,

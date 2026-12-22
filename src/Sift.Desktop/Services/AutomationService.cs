@@ -104,36 +104,38 @@ public sealed class AutomationService : IDisposable
             case "START":
                 if (_app.Engine.State == EngineState.Running) return "OK already running";
                 if (_app.Engine.State == EngineState.Starting) return "OK starting";
-                return await _app.StartLocalEngineAsync().ConfigureAwait(false)
-                    ? $"OK started on {EngineOptions.DefaultHost}:{_app.Engine.Port}"
-                    : "ERR engine start failed: " + (_app.Engine.LastError ?? "unknown error");
+                var started = await _app.StartLocalTunnelAsync().ConfigureAwait(false);
+                return started.Success
+                    ? $"OK started on {EngineOptions.DefaultHost}:{_app.Engine.Port}" + (_app.LocalTunnelActive ? " with local DNS tunnel" : "")
+                    : "ERR engine start failed: " + started.Message;
             case "STOP":
-                await _app.StopLocalEngineAsync().ConfigureAwait(false);
+                await _app.StopLocalTunnelAsync().ConfigureAwait(false);
                 return "OK stopped";
             case "TOGGLE":
                 if (_app.Engine.State == EngineState.Running)
                 {
-                    await _app.StopLocalEngineAsync().ConfigureAwait(false);
+                    await _app.StopLocalTunnelAsync().ConfigureAwait(false);
                     return "OK stopped";
                 }
                 if (_app.Engine.State == EngineState.Starting) return "OK starting";
-                return await _app.StartLocalEngineAsync().ConfigureAwait(false)
-                    ? $"OK started on {EngineOptions.DefaultHost}:{_app.Engine.Port}"
-                    : "ERR engine start failed: " + (_app.Engine.LastError ?? "unknown error");
+                var toggled = await _app.StartLocalTunnelAsync().ConfigureAwait(false);
+                return toggled.Success
+                    ? $"OK started on {EngineOptions.DefaultHost}:{_app.Engine.Port}" + (_app.LocalTunnelActive ? " with local DNS tunnel" : "")
+                    : "ERR engine start failed: " + toggled.Message;
             case "START_PROXY":
                 _app.Settings.ProxyVpnMode = true;
                 _app.Save();
                 if (_app.Engine.State != EngineState.Running)
                 {
-                    var started = await _app.StartLocalEngineAsync().ConfigureAwait(false);
-                    if (!started) return "ERR proxy filtering start failed: " + (_app.Engine.LastError ?? "unknown error");
+                    var proxyStarted = await _app.StartLocalTunnelAsync().ConfigureAwait(false);
+                    if (!proxyStarted.Success) return "ERR proxy filtering start failed: " + proxyStarted.Message;
                     _app.RefreshEngineInBackground();
                 }
                 return "OK proxy filtering on";
             case "STOP_PROXY":
                 _app.Settings.ProxyVpnMode = false;
                 _app.Save();
-                await _app.StopLocalEngineAsync().ConfigureAwait(false);
+                await _app.StopLocalTunnelAsync().ConfigureAwait(false);
                 return "OK proxy filtering off";
             case "TOGGLE_PROXY":
                 if (_app.Settings.ProxyVpnMode) goto case "STOP_PROXY";

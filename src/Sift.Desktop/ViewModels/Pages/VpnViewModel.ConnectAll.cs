@@ -1,3 +1,4 @@
+using Sift.Core.Engine;
 using Sift.Core.Vpn;
 using Sift.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -94,19 +95,46 @@ public sealed partial class VpnViewModel
                 var connecting = $"Server {index + 1}/{total}: connecting to {ServerLabel(server)}…";
                 ConnectionProgress.Report(basePercent, connecting);
                 State.App.Activities.Report(activityId, basePercent, connecting);
+                _lastFilteringError = "";
                 var status = await _vpn.ConnectAsync(server, protocol, ct);
                 ApplyStatus(status);
                 if (ct.IsCancellationRequested) throw new OperationCanceledException(ct);
                 if (status.State == VpnConnectionState.Connected)
                 {
+                    var filteringStarted = await StartCombinedFilteringAsync();
+                    UpdateFilteringStatus();
+                    if (!filteringStarted)
+                    {
+                        var reason = "VPN closed because Sift filtering could not start: " + _lastFilteringError;
+                        await _vpn.DisconnectAsync();
+                        ApplyStatus(_vpn.Status);
+                        await StopCombinedFilteringAsync();
+                        UpdateFilteringStatus();
+                        ConnectionProgress.Fail(reason, "Protection failed");
+                        State.App.Activities.Fail(activityId, reason);
+                        Host.ShowSnackbar(reason);
+                        return;
+                    }
+                    var verified = await VerifyInternetWithFilteringAsync(ct);
+                    ApplyStatus(verified);
+                    if (verified.State != VpnConnectionState.Connected || !verified.InternetOk)
+                    {
+                        lastError = "Internet is unreachable through Sift filtering: " + verified.Message;
+                        await _vpn.DisconnectAsync();
+                        ApplyStatus(_vpn.Status);
+                        await StopCombinedFilteringAsync();
+                        UpdateFilteringStatus();
+                        var failedCheckPercent = (index + 1) * 100.0 / total;
+                        var failedCheck = $"Server {index + 1}/{total} failed internet check after filtering started.";
+                        ConnectionProgress.Report(failedCheckPercent, failedCheck);
+                        State.App.Activities.Report(activityId, failedCheckPercent, failedCheck);
+                        continue;
+                    }
                     ConnectionProgress.Stop();
                     State.App.Activities.Complete(activityId,
-                        $"Connected to {ServerLabel(server)} on attempt {index + 1}/{total}.");
-                    if (IsProxyVpnMode) await StartCombinedFilteringAsync();
-                    UpdateFilteringStatus();
+                        $"Connected to {ServerLabel(server)} on attempt {index + 1}/{total}. Sift filtering is active.");
                     Host.ShowSnackbar(
-                        $"VPN connected to {ServerLabel(server)} on attempt {index + 1}/{total} of {total}." +
-                        (IsProxyVpnMode ? " " + FilteringStatus : ""));
+                        $"VPN connected to {ServerLabel(server)} on attempt {index + 1}/{total} of {total}. " + FilteringStatus);
                     return;
                 }
 
@@ -176,6 +204,88 @@ public sealed partial class VpnViewModel
         {
             _bulkSetupActive = false;
         }
+    }
+
+    private async Task<bool> StartCombinedFilteringAsync()
+    {
+        _lastFilteringError = "";
+        if (!State.App.LocalTunnelActive)
+        {
+            var tunnel = await State.App.StartLocalTunnelAsync();
+            if (!tunnel.Success)
+            {
+                _lastFilteringError = tunnel.Message;
+                return false;
+            }
+            _startedLocalForVpn = true;
+        }
+        else
+        {
+            var refresh = await State.App.RefreshLocalTunnelAsync();
+            if (!refresh.Success)
+            {
+                _lastFilteringError = refresh.Message;
+                return false;
+            }
+        }
+        var https = State.App.HttpsFiltering;
+        var config = https.LoadConfig();
+        var status = https.GetStatus();
+        if (!status.Enabled && config.Enabled && status.CertInstalled)
+            _startedHttpsForVpn = (await https.EnableAsync(config.Port)).Success;
+        return true;
+    }
+
+    private async Task<VpnConnectionStatus> VerifyInternetWithFilteringAsync(CancellationToken ct = default)
+    {
+        var checkedStatus = await _vpn.RefreshInternetAsync(ct);
+        if (checkedStatus is { State: VpnConnectionState.Connected, InternetOk: true })
+            return checkedStatus;
+        await State.App.RefreshLocalTunnelAsync();
+        await Task.Delay(500, ct);
+        return await _vpn.RefreshInternetAsync(ct);
+    }
+
+    private async Task StopCombinedFilteringAsync()
+    {
+        if (_startedLocalForVpn)
+        {
+            await State.App.StopLocalTunnelAsync();
+            _startedLocalForVpn = false;
+        }
+        if (_startedHttpsForVpn)
+        {
+            State.App.HttpsFiltering.Disable();
+            _startedHttpsForVpn = false;
+        }
+        UpdateFilteringStatus();
+    }
+
+    private void UpdateFilteringStatus()
+    {
+        if (_vpn.Status.State != VpnConnectionState.Connected)
+        {
+            FilteringStatus = _lastFilteringError.Length > 0
+                ? "Sift filtering did not start: " + _lastFilteringError
+                : "Sift filtering starts automatically when you connect to a VPN server.";
+            return;
+        }
+        if (_lastFilteringError.Length > 0)
+        {
+            FilteringStatus = "Sift filtering is not active: " + _lastFilteringError;
+            return;
+        }
+        var parts = new List<string>();
+        if (State.App.LocalTunnelActive)
+            parts.Add("local DNS tunnel on 127.0.0.1:53 (all Windows DNS through the filter engine)");
+        else if (State.App.Engine.State == EngineState.Running)
+            parts.Add($"local DNS filtering on 127.0.0.1:{State.App.Engine.Port}");
+        var httpsStatus = State.App.HttpsFiltering.GetStatus();
+        if (httpsStatus.Enabled)
+            parts.Add($"HTTPS filtering proxy on 127.0.0.1:{httpsStatus.Port}");
+        FilteringStatus = parts.Count > 0
+            ? "VPN + Sift filters active: " + string.Join(" + ", parts) + "."
+            : "VPN is connected, but Sift filtering is not running.";
     }
 
     private static string ServerLabel(VpnServer server) =>

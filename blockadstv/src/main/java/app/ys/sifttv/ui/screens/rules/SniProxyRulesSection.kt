@@ -43,6 +43,7 @@ import androidx.tv.material3.Text
 import app.ys.sifttv.data.datastore.TvPreferences
 import app.ys.sifttv.data.model.SniProxyRule
 import app.ys.sifttv.data.model.SniProxyRuleCodec
+import app.ys.sifttv.ui.components.TvTextInput
 import app.ys.sifttv.ui.components.tvGlassChrome
 import app.ys.sifttv.ui.components.tvGlossyTextStyle
 import app.ys.sifttv.ui.theme.NeonGreen
@@ -62,6 +63,16 @@ fun SniProxyRulesSection(
 
     var editingRule by remember { mutableStateOf<SniProxyRule?>(null) }
     var showDialog by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
+    val query = searchQuery.trim()
+    val visibleRules = remember(rules, query) {
+        if (query.isEmpty()) rules else rules.filter { rule ->
+            rule.name.contains(query, ignoreCase = true) ||
+                rule.targetIp.contains(query, ignoreCase = true) ||
+                rule.domains.any { it.contains(query, ignoreCase = true) } ||
+                rule.packageNames.any { it.contains(query, ignoreCase = true) }
+        }
+    }
 
     fun persist(updated: List<SniProxyRule>) {
         scope.launch {
@@ -100,6 +111,16 @@ fun SniProxyRulesSection(
             )
         }
 
+        Spacer(modifier = Modifier.height(12.dp))
+
+        TvTextInput(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            placeholder = "Search SNI Proxy rules",
+            modifier = Modifier.fillMaxWidth(),
+            onDone = {},
+        )
+
         Spacer(modifier = Modifier.height(16.dp))
 
         if (rules.isEmpty()) {
@@ -108,9 +129,15 @@ fun SniProxyRulesSection(
                 style = MaterialTheme.typography.bodyLarge,
                 color = TextSecondary,
             )
+        } else if (visibleRules.isEmpty()) {
+            Text(
+                text = "No SNI Proxy rules match your search.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = TextSecondary,
+            )
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(rules, key = { it.id }) { rule ->
+                items(visibleRules, key = { it.id }) { rule ->
                     SniProxyRuleRow(
                         rule = rule,
                         onToggle = {

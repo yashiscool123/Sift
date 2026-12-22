@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
@@ -74,7 +75,23 @@ fun PortRulesScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showAddDialog by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
     val context = androidx.compose.ui.platform.LocalContext.current
+    val query = searchQuery.trim()
+    val globalRules = remember(state.globalRules, query) {
+        if (query.isEmpty()) state.globalRules else state.globalRules.filter { rule ->
+            listOf(rule.portRange, rule.direction.name, rule.protocol.name, rule.action.name, rule.note)
+                .any { it.contains(query, ignoreCase = true) }
+        }
+    }
+    val appRules = remember(state.appRules, state.apps, query) {
+        if (query.isEmpty()) state.appRules else state.appRules.filter { rule ->
+            listOf(
+                rule.portRange, rule.direction.name, rule.protocol.name,
+                rule.action.name, rule.note, state.labelFor(rule)
+            ).any { it.contains(query, ignoreCase = true) }
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
@@ -138,6 +155,16 @@ fun PortRulesScreen(
                 )
             }
             item { PlatformRow(current = state.platform, onSelect = { viewModel.processIntent(PortRulesIntent.SetPlatform(it)) }) }
+            item {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = { Text(stringResource(R.string.port_rules_search)) },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
             if (state.rules.isEmpty() && !state.isLoading) {
                 item {
                     Text(
@@ -147,10 +174,19 @@ fun PortRulesScreen(
                         modifier = Modifier.padding(vertical = 12.dp)
                     )
                 }
+            } else if (query.isNotEmpty() && globalRules.isEmpty() && appRules.isEmpty()) {
+                item {
+                    Text(
+                        text = stringResource(R.string.port_rules_search_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondary,
+                        modifier = Modifier.padding(vertical = 12.dp)
+                    )
+                }
             }
-            if (state.globalRules.isNotEmpty()) {
+            if (globalRules.isNotEmpty()) {
                 item { SectionHeader(stringResource(R.string.port_rules_all_apps)) }
-                items(state.globalRules, key = { it.id }) { rule ->
+                items(globalRules, key = { it.id }) { rule ->
                     RuleRow(
                         rule = rule,
                         label = "",
@@ -158,9 +194,9 @@ fun PortRulesScreen(
                     )
                 }
             }
-            if (state.appRules.isNotEmpty()) {
+            if (appRules.isNotEmpty()) {
                 item { SectionHeader(stringResource(R.string.port_rules_per_app)) }
-                items(state.appRules, key = { it.id }) { rule ->
+                items(appRules, key = { it.id }) { rule ->
                     RuleRow(
                         rule = rule,
                         label = state.labelFor(rule),

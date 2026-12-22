@@ -54,7 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.ys.sift.R
-import app.ys.sift.ui.theme.AccentBlue
+import app.ys.sift.ui.theme.NeonYellow
 import app.ys.sift.ui.theme.SecurityOrange
 import app.ys.sift.ui.theme.TextSecondary
 import kotlinx.coroutines.delay
@@ -134,7 +134,7 @@ fun VpnPhaseActivityBanner(
         targetValue = when {
             showCompleted && currentIsActive && !wasStopping -> MaterialTheme.colorScheme.primary
             wasStopping || isStopping -> SecurityOrange
-            else -> AccentBlue
+            else -> NeonYellow
         },
         animationSpec = tween(250),
         label = "phase_accent"

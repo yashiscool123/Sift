@@ -18,7 +18,7 @@ public partial class BrowserView : UserControl
     private bool _loading;
     private string _defaultUserAgent = "";
     private EventHandler<CoreWebView2NavigationStartingEventArgs>? _navigationStartingHandler;
-    private EventHandler<object?>? _sourceChangedHandler;
+    private EventHandler<CoreWebView2SourceChangedEventArgs>? _sourceChangedHandler;
     private EventHandler<object?>? _documentTitleChangedHandler;
     private EventHandler<CoreWebView2NavigationCompletedEventArgs>? _navigationCompletedHandler;
     private EventHandler<object?>? _historyChangedHandler;

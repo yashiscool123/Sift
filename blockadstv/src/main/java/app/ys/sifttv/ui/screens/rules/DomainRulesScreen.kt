@@ -73,7 +73,18 @@ fun DomainRulesScreen(
     val whitelistDomains by whitelistDao.getAll().collectAsStateWithLifecycle(initialValue = emptyList())
     val customRules by customRuleDao.getAllFlow().collectAsStateWithLifecycle(initialValue = emptyList())
     var domainInput by remember { mutableStateOf("") }
+    var searchQuery by remember { mutableStateOf("") }
     var selectedTab by remember { mutableStateOf(0) } // 0 = Domain Rules, 1 = SNI Proxy IP
+    val blockRules = remember(customRules) { customRules.filter { it.ruleType == RuleType.BLOCK } }
+    val query = searchQuery.trim()
+    val visibleWhitelist = remember(whitelistDomains, query) {
+        if (query.isEmpty()) whitelistDomains else whitelistDomains.filter { it.domain.contains(query, ignoreCase = true) }
+    }
+    val visibleBlockRules = remember(blockRules, query) {
+        if (query.isEmpty()) blockRules else blockRules.filter {
+            it.domain.contains(query, ignoreCase = true) || it.rule.contains(query, ignoreCase = true)
+        }
+    }
 
     Column(
         modifier = modifier
@@ -177,31 +188,17 @@ fun DomainRulesScreen(
             )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-        // Whitelist section
-        if (whitelistDomains.isNotEmpty()) {
-            Text(
-                text = "Allowed Domains (${whitelistDomains.size})",
-                style = MaterialTheme.typography.titleMedium,
-                color = NeonGreen,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-        }
+        TvTextInput(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            placeholder = "Search domain rules",
+            modifier = Modifier.fillMaxWidth(),
+            onDone = {},
+        )
 
-        // Blacklist section
-        val blockRules = customRules.filter { it.ruleType == RuleType.BLOCK }
-        if (blockRules.isNotEmpty()) {
-            if (whitelistDomains.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(4.dp))
-            }
-            Text(
-                text = "Blocked Domains (${blockRules.size})",
-                style = MaterialTheme.typography.titleMedium,
-                color = DangerRed,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-        }
+        Spacer(modifier = Modifier.height(16.dp))
 
         if (whitelistDomains.isEmpty() && blockRules.isEmpty()) {
             Text(
@@ -209,11 +206,34 @@ fun DomainRulesScreen(
                 style = MaterialTheme.typography.bodyLarge,
                 color = TextSecondary,
             )
+        } else if (visibleWhitelist.isEmpty() && visibleBlockRules.isEmpty()) {
+            Text(
+                text = "No domain rules match your search.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = TextSecondary,
+            )
         } else {
+            if (visibleWhitelist.isNotEmpty()) {
+                Text(
+                    text = "Allowed Domains (${visibleWhitelist.size})",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = NeonGreen,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+            if (visibleBlockRules.isNotEmpty()) {
+                if (visibleWhitelist.isNotEmpty()) Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Blocked Domains (${visibleBlockRules.size})",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = DangerRed,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                items(whitelistDomains, key = { "w_${it.id}" }) { item ->
+                items(visibleWhitelist, key = { "w_${it.id}" }) { item ->
                     DomainRuleRow(
                         domain = item.domain,
                         isAllow = true,
@@ -222,7 +242,7 @@ fun DomainRulesScreen(
                         },
                     )
                 }
-                items(blockRules, key = { "b_${it.id}" }) { item ->
+                items(visibleBlockRules, key = { "b_${it.id}" }) { item ->
                     DomainRuleRow(
                         domain = item.domain,
                         isAllow = false,

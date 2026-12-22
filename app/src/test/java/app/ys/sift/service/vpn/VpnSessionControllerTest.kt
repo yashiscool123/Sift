@@ -67,18 +67,17 @@ class VpnSessionControllerTest {
     }
 
     @Test
-    fun `internet check failure stops the session and resets routing to direct`() = session { f ->
+    fun `internet check failure keeps the selected mode and retries the session`() = session { f ->
         f.verifyResult = false
         f.controller.start()
-        advanceUntilIdle()
-        assertEquals(VpnState.STOPPING, f.state)
-        assertFalse(f.states.contains(VpnState.RUNNING))
+        runCurrent()
+        advanceTimeBy(400L)
+        runCurrent()
         assertTrue("internet-check-failed" in f.events)
-        assertTrue("stopped-notice" !in f.events)
-        f.finalizeStops()
-        assertEquals(VpnState.STOPPED, f.state)
-        assertTrue(AppPreferences.ROUTING_MODE_DIRECT in f.routingModeWrites)
+        assertTrue(f.state == VpnState.RESTARTING || f.state == VpnState.STARTING)
+        assertFalse(AppPreferences.ROUTING_MODE_DIRECT in f.routingModeWrites)
         assertFalse(true in f.vpnEnabledWrites)
+        f.controller.stop()
     }
 
     @Test
@@ -258,5 +257,22 @@ class VpnSessionControllerTest {
         f.controller.onPhysicalNetworkLostChanged(true)
         f.controller.onPhysicalNetworkLostChanged(false)
         assertEquals(listOf("notify", "notify"), f.events)
+    }
+
+    @Test
+    fun `repeated internet check failures notify once and back off`() = session { f ->
+        f.verifyResult = false
+        f.controller.start()
+        runCurrent()
+        advanceTimeBy(400L)
+        runCurrent()
+        assertEquals(1, f.events.count { it == "internet-check-failed" })
+
+        // First restart waits 1000ms cleanup delay; second verify failure waits 2000ms instead of 1000ms.
+        advanceTimeBy(1_500L)
+        runCurrent()
+        assertEquals(1, f.events.count { it == "internet-check-failed" })
+        assertEquals(VpnState.RESTARTING, f.state)
+        f.controller.stop()
     }
 }

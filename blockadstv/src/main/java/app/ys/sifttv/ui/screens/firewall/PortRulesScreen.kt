@@ -61,6 +61,17 @@ fun PortRulesScreen(
     var portEnd by remember { mutableStateOf("") }
     var protocol by remember { mutableStateOf(PortProtocol.ANY) }
     var action by remember { mutableStateOf(PortAction.BLOCK) }
+    var searchQuery by remember { mutableStateOf("") }
+    val query = searchQuery.trim()
+    val visibleRules = remember(state.rules, query) {
+        if (query.isEmpty()) state.rules else state.rules.filter { rule ->
+            rule.portRange.contains(query, ignoreCase = true) ||
+                rule.packageName.contains(query, ignoreCase = true) ||
+                rule.protocol.name.contains(query, ignoreCase = true) ||
+                rule.action.name.contains(query, ignoreCase = true) ||
+                rule.note.contains(query, ignoreCase = true)
+        }
+    }
 
     Dialog(onDismissRequest = onDismiss) {
         Column(
@@ -132,6 +143,15 @@ fun PortRulesScreen(
                 )
             }
 
+            Spacer(Modifier.height(10.dp))
+
+            TvTextInput(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = stringResource(R.string.port_rules_search),
+                onDone = {},
+            )
+
             Spacer(Modifier.height(12.dp))
 
             if (state.rules.isEmpty()) {
@@ -140,12 +160,18 @@ fun PortRulesScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            } else if (visibleRules.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.port_rules_search_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    items(state.rules, key = { it.id }) { rule ->
+                    items(visibleRules, key = { it.id }) { rule ->
                         RuleRow(rule) { viewModel.processIntent(PortRulesIntent.DeleteRule(rule.id)) }
                     }
                 }

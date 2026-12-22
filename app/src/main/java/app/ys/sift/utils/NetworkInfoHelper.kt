@@ -167,8 +167,16 @@ object NetworkInfoHelper {
         return try {
             val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-                val network = cm.activeNetwork ?: return false
-                val lp = cm.getLinkProperties(network) ?: return false
+                // Unwrap TRANSPORT_VPN so we inspect the physical carrier/Wi-Fi network,
+                // not the synthetic fd00::2 address assigned to Sift's own TUN interface.
+                val physicalNet = runCatching { cm.allNetworks }.getOrNull()
+                    ?.firstOrNull { net ->
+                        val caps = cm.getNetworkCapabilities(net) ?: return@firstOrNull false
+                        caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN) &&
+                            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    }
+                val targetNet = physicalNet ?: cm.activeNetwork ?: return false
+                val lp = cm.getLinkProperties(targetNet) ?: return false
                 return hasRoutableIpv6(lp)
             }
             @Suppress("DEPRECATION")

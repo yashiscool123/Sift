@@ -120,7 +120,7 @@
                     </StackPanel>
                     <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,10,0,0"
                                Foreground="{DynamicResource OnSurfaceVariantBrush}"
-                               Text="Start filtering runs the DNS engine on 127.0.0.1 only and does not change system DNS. For system-wide protection, install the Windows service in Settings > System protection." />
+                               Text="Start filtering creates a local DNS tunnel: it runs the filter engine on 127.0.0.1 and points Windows DNS to 127.0.0.1 after administrator approval. Stop filtering restores Windows DNS. Install the Windows service in Settings > System protection to keep filtering on from boot." />
                     <Button Content="Dismiss" HorizontalAlignment="Right" Style="{StaticResource TextButton}"
                             Command="{Binding DismissTipCommand}" Margin="0,4,0,0" />
                 </StackPanel>
@@ -187,7 +187,7 @@
                                         Visibility="{Binding HasTraffic, Converter={StaticResource BoolToVisInverted}}">
                                 <TextBlock Text="No traffic yet" Style="{StaticResource TextCardTitle}" HorizontalAlignment="Center" />
                                 <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"
-                                           Text="Start filtering on Home and send DNS queries to 127.0.0.1:53053. This panel shows saved query history only." />
+                                           Text="Start filtering on Home to create the local tunnel, then browse normally. This panel shows saved query history." />
                             </StackPanel>
                             <ItemsControl ItemsSource="{Binding TrafficLines}"
                                           Visibility="{Binding HasTraffic, Converter={StaticResource BoolToVis}}">

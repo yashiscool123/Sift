@@ -37,6 +37,21 @@ public static class AdminLauncher
         return null;
     }
 
+    public static Process StartElevated(string arguments)
+    {
+        var admin = FindAdminExe();
+        if (admin is null)
+            throw new InvalidOperationException("Sift.Admin.exe was not found. Build the solution or run the installer.");
+        var psi = new ProcessStartInfo(admin)
+        {
+            Arguments = arguments,
+            UseShellExecute = true,
+            Verb = "runas",
+            WindowStyle = ProcessWindowStyle.Hidden,
+        };
+        return Process.Start(psi) ?? throw new InvalidOperationException("Administrator helper did not start.");
+    }
+
     public static async Task<SystemActionResult> RunAsync(string arguments, int timeoutMs = 90000)
     {
         var admin = FindAdminExe();

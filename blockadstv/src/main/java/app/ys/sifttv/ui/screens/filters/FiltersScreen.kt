@@ -73,7 +73,16 @@ fun FiltersScreen(
     val scope = rememberCoroutineScope()
     val filters by filterListDao.getAll().collectAsStateWithLifecycle(initialValue = emptyList())
     var customUrl by remember { mutableStateOf("") }
+    var searchQuery by remember { mutableStateOf("") }
     var selectedFilterForAction by remember { mutableStateOf<FilterList?>(null) }
+    val query = searchQuery.trim()
+    val visibleFilters = remember(filters, query) {
+        if (query.isEmpty()) filters else filters.filter {
+            it.name.contains(query, ignoreCase = true) ||
+                it.url.contains(query, ignoreCase = true) ||
+                it.description.contains(query, ignoreCase = true)
+        }
+    }
 
     Column(
         modifier = modifier
@@ -113,6 +122,15 @@ fun FiltersScreen(
             text = "$enabledCount of ${filters.size} lists enabled",
             style = MaterialTheme.typography.labelLarge,
             color = NeonGreen,
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        TvTextInput(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            placeholder = "Search filter lists",
+            onDone = {},
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -191,11 +209,17 @@ fun FiltersScreen(
                 style = MaterialTheme.typography.bodyLarge,
                 color = TextSecondary,
             )
+        } else if (visibleFilters.isEmpty()) {
+            Text(
+                text = "No filter lists match your search.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = TextSecondary,
+            )
         } else {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                items(filters, key = { it.id }) { filter ->
+                items(visibleFilters, key = { it.id }) { filter ->
                     FilterListItem(
                         filter = filter,
                         onClick = {

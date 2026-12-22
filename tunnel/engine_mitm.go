@@ -12,7 +12,7 @@ import (
 	"github.com/nqmgaming/blockads-tunnel/internal/mitm"
 )
 
-const defaultTunMTU = 1500
+const defaultTunMTU = 1350
 
 var (
 	localAssetSynthIP   = net.IPv4(64, 29, 17, 100)

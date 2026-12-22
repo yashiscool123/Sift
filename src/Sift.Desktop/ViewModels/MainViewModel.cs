@@ -72,14 +72,15 @@ public sealed partial class MainViewModel : ObservableObject, IShell
             var onTrusted = TrustedNetworkService.IsTrusted(Settings.TrustedSsids, ssid);
             if (onTrusted && Settings.PauseOnTrustedNetwork && _app.Engine.State == EngineState.Running)
             {
-                await _app.StopLocalEngineAsync();
+                var paused = await _app.PauseLocalTunnelAsync();
+                if (!paused.Success) return;
                 _pausedByTrusted = true;
                 ShowSnackbar($"Paused local filtering on trusted network {ssid}.");
             }
             else if (!onTrusted && _pausedByTrusted)
             {
                 _pausedByTrusted = false;
-                if (Settings.AutoReconnect && await _app.StartLocalEngineAsync())
+                if (Settings.AutoReconnect && (await _app.ResumeLocalTunnelAsync()).Success)
                     ShowSnackbar("Left trusted network. Local filtering started again.");
             }
         }

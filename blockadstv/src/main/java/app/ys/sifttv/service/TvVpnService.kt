@@ -187,15 +187,15 @@ class TvVpnService : VpnService() {
                 val initialSniRules = app.ys.sifttv.data.model.SniProxyRuleCodec.fromJsonList(
                     tvPrefs.getSniProxyRulesJsonSnapshot()
                 )
-                val hasActiveSniProxy = initialSniRules.any { it.enabled && it.targetIp.isNotBlank() }
-                val needsFullTunnel = isProxyVpn || hasActiveSniProxy
+                // Always route all TV traffic through the local filter tunnel, with or without a proxy.
+                val needsFullTunnel = true
 
                 Timber.d("DNS: protocol=$dnsProtocol, primary=$upstreamDns, fallback=$fallbackDns")
                 Timber.d("Response type: $dnsResponseType, routingMode: $routingMode, fullTunnel: $needsFullTunnel, proxy: ${activeProxy?.displayName}")
 
                 // Phase 3: Establish VPN
                 Timber.d("Phase 3: Establishing VPN tunnel (isProxyVpn=$isProxyVpn, fullTunnel=$needsFullTunnel)...")
-                val established = establishVpn(whitelistedApps, needsFullTunnel)
+                val established = establishVpn(whitelistedApps, isProxyVpn)
                 if (!established) {
                     Timber.e("Failed to establish VPN")
                     stopVpn()
@@ -267,24 +267,16 @@ class TvVpnService : VpnService() {
                     }
                 }
 
-                // Dynamically update SNI proxy rules
+                // Dynamically update SNI proxy rules. The tunnel is always full, so no restart is needed.
                 launch {
-                    var wasFullTunnel = needsFullTunnel
                     tvPrefs.sniProxyRulesJson.drop(1).collectLatest { raw ->
                         val parsed = app.ys.sifttv.data.model.SniProxyRuleCodec.fromJsonList(raw)
-                        val nowNeedsFull = isProxyVpn || parsed.any { it.enabled && it.targetIp.isNotBlank() }
-                        if (nowNeedsFull != wasFullTunnel) {
-                            wasFullTunnel = nowNeedsFull
-                            Timber.d("SNI proxy full-tunnel requirement changed to $nowNeedsFull, restarting VPN")
-                            requestRestart(this@TvVpnService)
-                        } else {
-                            goTunnelAdapter.setSniProxyRules(
-                                app.ys.sifttv.data.model.SniProxyRuleCodec.toEngineJson(
-                                    parsed,
-                                    packageManager
-                                )
+                        goTunnelAdapter.setSniProxyRules(
+                            app.ys.sifttv.data.model.SniProxyRuleCodec.toEngineJson(
+                                parsed,
+                                packageManager
                             )
-                        }
+                        )
                     }
                 }
 
@@ -310,8 +302,9 @@ class TvVpnService : VpnService() {
                 val internetProbe = runInternetProbe(timeoutMs = 6000)
                 if (!internetProbe.ok) {
                     Timber.e("TV VPN connected but the real internet check failed: ${internetProbe.error}")
-                    runCatching { tvPrefs.setRoutingMode(TvPreferences.ROUTING_MODE_DIRECT) }
-                    stopVpn()
+                    // Keep the selected mode and retry until the user stops filtering.
+                    delay(2000L)
+                    withContext(Dispatchers.Main) { requestRestart(this@TvVpnService) }
                     return@launch
                 }
 
@@ -376,16 +369,13 @@ class TvVpnService : VpnService() {
                 .addAddress("fd00::2", 128)
                 .addDnsServer("100.64.100.1")
                 .addDnsServer("fd00::1")
-                .setBlocking(false)
+                // Fail closed: no TV app can send traffic outside the local filter tunnel.
+                .setBlocking(true)
                 .setMtu(1350)
-
-            if (isProxyVpn) {
-                builder.addRoute("0.0.0.0", 0)
-                builder.addRoute("::", 0)
-            } else {
-                builder.addRoute("100.64.100.1", 32)
-                builder.addRoute("fd00::1", 128)
-            }
+                .addRoute("0.0.0.0", 0)
+                .addRoute("::", 0)
+                .addRoute("100.64.100.1", 32)
+                .addRoute("fd00::1", 128)
 
             // Keep Sift itself out of the tunnel. The post-connect probe tests
             // the active path separately; the Go engine protects its own sockets.
@@ -398,8 +388,6 @@ class TvVpnService : VpnService() {
                     Timber.w(e, "Could not exclude $appPackage")
                 }
             }
-
-            builder.allowBypass()
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 builder.setUnderlyingNetworks(null)

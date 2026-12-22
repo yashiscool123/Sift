@@ -462,6 +462,9 @@ class GoTunnelAdapter(
                 app.ys.sift.utils.InternetProbeResult(ok = false, error = e.message ?: "WireGuard check failed")
             }
         }
+        if (!isEngineRunning()) {
+            return app.ys.sift.utils.InternetProbeResult(ok = false, error = "Go tunnel engine is not running")
+        }
         return app.ys.sift.utils.InternetAccessProbe.probe(timeoutMs = timeoutMs)
     }
 

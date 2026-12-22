@@ -85,6 +85,7 @@ public sealed class AppSession : IDisposable
             WorkingDirectory = Path.GetDirectoryName(ExePath)!,
         };
         psi.Environment["SIFT_DATA_DIR"] = dataDir;
+        psi.Environment["SIFT_LOCAL_TUNNEL"] = "off";
         var engine = EnginePath();
         if (engine is not null) psi.Environment["SIFT_ENGINE_PATH"] = engine;
 

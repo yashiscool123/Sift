@@ -38,23 +38,29 @@ public static class DnsManager
         try { if (File.Exists(file)) File.Delete(file); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
-    /// <summary>Reads the current IPv4 DNS servers of physical adapters that are up.</summary>
+    /// <summary>Reads the current IPv4 and IPv6 DNS servers of all active adapters, including VPN adapters.</summary>
     public static async Task<IReadOnlyList<DnsAdapter>> CaptureAsync(CancellationToken ct = default)
     {
         const string script = """
             $ErrorActionPreference='Stop'
-            $up = @(Get-NetAdapter -Physical | Where-Object { $_.Status -eq 'Up' })
+            $ProgressPreference='SilentlyContinue'
+            $WarningPreference='SilentlyContinue'
+            $up = @(Get-NetAdapter | Where-Object { $_.Status -eq 'Up' -and $_.InterfaceDescription -notmatch 'Loopback' })
+            $v6ByIndex = @{}
+            foreach ($entry in @(Get-DnsClientServerAddress -AddressFamily IPv6 | Where-Object { $up.InterfaceIndex -contains $_.InterfaceIndex })) {
+              $v6ByIndex[$entry.InterfaceIndex] = @($entry.ServerAddresses)
+            }
             $items = @(Get-DnsClientServerAddress -AddressFamily IPv4 | Where-Object { $up.InterfaceIndex -contains $_.InterfaceIndex } | ForEach-Object {
-              [pscustomobject]@{ InterfaceAlias = $_.InterfaceAlias; InterfaceIndex = $_.InterfaceIndex; ServerAddresses = @($_.ServerAddresses) }
+              $v6 = if ($v6ByIndex.ContainsKey($_.InterfaceIndex)) { $v6ByIndex[$_.InterfaceIndex] } else { @() }
+              [pscustomobject]@{ InterfaceAlias = $_.InterfaceAlias; InterfaceIndex = $_.InterfaceIndex; ServerAddresses = @($_.ServerAddresses); Ipv6ServerAddresses = @($v6) }
             })
-            ConvertTo-Json -InputObject $items -Compress
+            ConvertTo-Json -InputObject $items -Compress -Depth 5
             """;
         var result = await RunPowerShellAsync(script, 30000, ct).ConfigureAwait(false);
         if (result.ExitCode != 0) throw new InvalidOperationException("DNS backup failed: " + Short(result.Output));
         try
         {
-            var adapters = JsonSerializer.Deserialize<List<DnsAdapter>>(result.Output) ?? [];
-            return adapters;
+            return ParseCaptureOutput(result.Output);
         }
         catch (JsonException ex)
         {
@@ -62,7 +68,27 @@ public static class DnsManager
         }
     }
 
-    /// <summary>Saves a backup of current DNS if none exists, then points active physical adapters at loopback.</summary>
+    internal static List<DnsAdapter> ParseCaptureOutput(string output)
+    {
+        return JsonSerializer.Deserialize<List<DnsAdapter>>(ExtractJson(output)) ?? [];
+    }
+
+    /// <summary>Reads the JSON line only; PowerShell can append CLIXML or warning lines around it.</summary>
+    private static string ExtractJson(string output)
+    {
+        var lines = output.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+        for (var i = 0; i < lines.Length; i++)
+        {
+            var trimmed = lines[i].Trim();
+            if (!trimmed.StartsWith('[') && !trimmed.StartsWith('{')) continue;
+            var text = string.Join('\n', lines, i, lines.Length - i).Trim();
+            var end = text.LastIndexOfAny([']', '}']);
+            return end >= 0 ? text[..(end + 1)] : text;
+        }
+        return output.Trim();
+    }
+
+    /// <summary>Saves a backup of current DNS if none exists, then points all active adapters (including VPN) at loopback.</summary>
     public static async Task<DnsBackup> EnsureBackupAndApplyAsync(string? backupPath = null, string loopback = MachinePaths.LoopbackDns, CancellationToken ct = default)
     {
         var backup = TryLoadBackup(backupPath);
@@ -87,10 +113,24 @@ public static class DnsManager
         foreach (var alias in aliases)
         {
             var safeAlias = alias.Replace("'", "''");
-            var script = $"$ErrorActionPreference='SilentlyContinue'; Set-DnsClientServerAddress -InterfaceAlias '{safeAlias}' -ServerAddresses @('{loopback}'); Clear-DnsClientCache";
+            var script = $"$ErrorActionPreference='SilentlyContinue'; Set-DnsClientServerAddress -InterfaceAlias '{safeAlias}' -ServerAddresses @('{loopback}'); Set-DnsClientServerAddress -InterfaceAlias '{safeAlias}' -ServerAddresses @('::1'); Clear-DnsClientCache";
             await RunPowerShellAsync(script, 20000, ct).ConfigureAwait(false);
         }
         return backup;
+    }
+
+    /// <summary>Re-applies loopback DNS if any active adapter lost it (for example after VPN DHCP/PPP DNS push).</summary>
+    public static async Task<bool> EnsureLoopbackEnforcedAsync(string? backupPath = null, string loopback = MachinePaths.LoopbackDns, CancellationToken ct = default)
+    {
+        var current = await CaptureAsync(ct).ConfigureAwait(false);
+        var drifted = current.Any(a =>
+            a.ServerAddresses.Count == 0 ||
+            !string.Equals(a.ServerAddresses[0], loopback, StringComparison.OrdinalIgnoreCase) ||
+            a.ServerAddresses.Count > 1 ||
+            (a.Ipv6ServerAddresses is { Count: > 0 } v6 && v6.Any(s => !string.Equals(s, "::1", StringComparison.OrdinalIgnoreCase))));
+        if (!drifted) return false;
+        await EnsureBackupAndApplyAsync(backupPath, loopback, ct).ConfigureAwait(false);
+        return true;
     }
 
     /// <summary>Restores the DNS servers saved in the backup. Empty original values reset to DHCP.</summary>
@@ -102,17 +142,28 @@ public static class DnsManager
         {
             if (string.IsNullOrWhiteSpace(adapter.InterfaceAlias)) continue;
             var safeAlias = adapter.InterfaceAlias.Replace("'", "''");
-            string script;
+            var sb = new StringBuilder("$ErrorActionPreference='SilentlyContinue'; ");
             if (adapter.ServerAddresses.Count > 0)
             {
                 var servers = string.Join(",", adapter.ServerAddresses.Select(s => "'" + s.Replace("'", "''") + "'"));
-                script = $"$ErrorActionPreference='SilentlyContinue'; Set-DnsClientServerAddress -InterfaceAlias '{safeAlias}' -ServerAddresses @({servers})";
+                sb.Append($"Set-DnsClientServerAddress -InterfaceAlias '{safeAlias}' -ServerAddresses @({servers}); ");
             }
             else
             {
-                script = $"$ErrorActionPreference='SilentlyContinue'; Set-DnsClientServerAddress -InterfaceAlias '{safeAlias}' -ResetServerAddresses";
+                sb.Append($"Set-DnsClientServerAddress -InterfaceAlias '{safeAlias}' -ResetServerAddresses; ");
             }
-            await RunPowerShellAsync(script + "; Clear-DnsClientCache", 20000, ct).ConfigureAwait(false);
+            if (adapter.Ipv6ServerAddresses is { Count: > 0 } v6 && v6.Any(s => !string.Equals(s, "::1", StringComparison.OrdinalIgnoreCase)))
+            {
+                var v6Servers = string.Join(",", v6.Select(s => "'" + s.Replace("'", "''") + "'"));
+                sb.Append($"Set-DnsClientServerAddress -InterfaceAlias '{safeAlias}' -ServerAddresses @({v6Servers}); ");
+            }
+            else if (adapter.ServerAddresses.Count > 0)
+            {
+                // Reset IPv6 DNS back to automatic/DHCP if IPv4 was static and IPv6 had no saved entries.
+                sb.Append($"netsh interface ipv6 set dnsservers name=\"{adapter.InterfaceAlias.Replace("\"", "")}\" source=dhcp | Out-Null; ");
+            }
+            sb.Append("Clear-DnsClientCache");
+            await RunPowerShellAsync(sb.ToString(), 20000, ct).ConfigureAwait(false);
         }
         DeleteBackup(backupPath);
     }
@@ -168,7 +219,11 @@ public static class DnsManager
             try { process.Kill(true); } catch (Exception) { }
             return (-1, "PowerShell command timed out.");
         }
-        return (process.ExitCode, ((await stdout.ConfigureAwait(false)) + "\n" + (await stderr.ConfigureAwait(false))).Trim());
+        var outText = await stdout.ConfigureAwait(false);
+        var errText = await stderr.ConfigureAwait(false);
+        // On success, keep stderr out: PowerShell can write CLIXML there, which breaks JSON parsing.
+        var output = process.ExitCode == 0 ? outText.Trim() : (outText + "\n" + errText).Trim();
+        return (process.ExitCode, output);
     }
 
     private static string Short(string text)

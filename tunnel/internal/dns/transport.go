@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/tls"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -17,6 +18,33 @@ import (
 
 	"github.com/apernet/quic-go"
 )
+
+func isTransientConnError(err error) bool {
+	if err == nil {
+		return false
+	}
+	if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
+		return true
+	}
+	var netErr net.Error
+	if errors.As(err, &netErr) && netErr.Timeout() {
+		return true
+	}
+	s := strings.ToLower(err.Error())
+	for _, needle := range []string{
+		"eof",
+		"connection reset",
+		"broken pipe",
+		"use of closed network connection",
+		"client connection lost",
+		"goaway",
+	} {
+		if strings.Contains(s, needle) {
+			return true
+		}
+	}
+	return false
+}
 
 // queryDoH sends a DNS query via DNS-over-HTTPS (RFC 8484 POST).
 func (r *Resolver) queryDoH(rawQuery []byte, dohURL string) ([]byte, error) {
@@ -46,8 +74,10 @@ func (r *Resolver) queryDoH(rawQuery []byte, dohURL string) ([]byte, error) {
 		}
 
 		cancel()
-		errStr := err.Error()
-		if strings.Contains(errStr, "EOF") && attempt == 1 {
+		if attempt == 1 && isTransientConnError(err) {
+			if r.httpClient != nil {
+				r.httpClient.CloseIdleConnections()
+			}
 			time.Sleep(10 * time.Millisecond)
 			continue
 		}
@@ -211,8 +241,20 @@ func (r *Resolver) getOrCreateQUICConn(host, port string) (*quic.Conn, error) {
 	defer r.quicMu.Unlock()
 
 	addr := net.JoinHostPort(host, port)
-	if r.quicConn != nil && r.quicServer == addr {
+	if r.quicConn != nil && r.quicServer == addr && r.quicConn.Context().Err() == nil {
 		return r.quicConn, nil
+	}
+	if r.quicConn != nil {
+		r.quicConn.CloseWithError(quic.ApplicationErrorCode(0), "stale")
+		r.quicConn = nil
+	}
+	if r.quicTransport != nil {
+		_ = r.quicTransport.Close()
+		r.quicTransport = nil
+	}
+	if r.quicUDPConn != nil {
+		_ = r.quicUDPConn.Close()
+		r.quicUDPConn = nil
 	}
 
 	targetIP := host
@@ -260,11 +302,14 @@ func (r *Resolver) getOrCreateQUICConn(host, port string) (*quic.Conn, error) {
 		MaxIdleTimeout: 30 * time.Second,
 	})
 	if err != nil {
-		udpConn.Close()
+		_ = transport.Close()
+		_ = udpConn.Close()
 		return nil, fmt.Errorf("DoQ dial: %w", err)
 	}
 
 	r.quicConn = conn
+	r.quicTransport = transport
+	r.quicUDPConn = udpConn
 	r.quicServer = addr
 	return conn, nil
 }
@@ -277,6 +322,15 @@ func (r *Resolver) resetQUICConn() {
 		r.quicConn.CloseWithError(quic.ApplicationErrorCode(0), "reset")
 		r.quicConn = nil
 	}
+	if r.quicTransport != nil {
+		_ = r.quicTransport.Close()
+		r.quicTransport = nil
+	}
+	if r.quicUDPConn != nil {
+		_ = r.quicUDPConn.Close()
+		r.quicUDPConn = nil
+	}
+	r.quicServer = ""
 }
 
 func parseDoQURL(url string) (host, port string) {
@@ -409,6 +463,9 @@ func (r *Resolver) queryDoH3(rawQuery []byte, dohURL string) ([]byte, error) {
 
 		cancel()
 		if attempt == 1 {
+			if r.h3Client != nil {
+				r.h3Client.CloseIdleConnections()
+			}
 			time.Sleep(10 * time.Millisecond)
 			continue
 		}

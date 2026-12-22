@@ -271,6 +271,9 @@ public sealed partial class PortRulesViewModel : PageViewModel
     private string _newPort = "";
 
     [ObservableProperty]
+    private string _searchText = "";
+
+    [ObservableProperty]
     private string _selectedProtocol;
 
     [ObservableProperty]
@@ -300,14 +303,27 @@ public sealed partial class PortRulesViewModel : PageViewModel
     public IReadOnlyList<string> Actions { get; } = ["Block", "Allow"];
     public bool HasRules => Rules.Count > 0;
     public bool ShowEmpty => !HasRules;
+    public string EmptyTitle => SearchText.Trim().Length > 0 ? "No matching port rules" : "No port rules yet";
+    public string EmptyText => SearchText.Trim().Length > 0
+        ? "Try another search term."
+        : "Add a TCP or UDP port rule above. Windows Firewall applies it after administrator approval.";
+
+    partial void OnSearchTextChanged(string value) => Rebuild();
 
     private void Rebuild()
     {
         Rules.Clear();
+        var text = SearchText.Trim();
         foreach (var rule in _rules.Where(r => r.Kind == FirewallActions.Port && r.Enabled).OrderByDescending(r => r.CreatedUtc))
-            Rules.Add(new PortRuleRow(rule));
+        {
+            var row = new PortRuleRow(rule);
+            if (text.Length == 0 || row.Title.Contains(text, StringComparison.OrdinalIgnoreCase) || row.Detail.Contains(text, StringComparison.OrdinalIgnoreCase))
+                Rules.Add(row);
+        }
         OnPropertyChanged(nameof(HasRules));
         OnPropertyChanged(nameof(ShowEmpty));
+        OnPropertyChanged(nameof(EmptyTitle));
+        OnPropertyChanged(nameof(EmptyText));
     }
 
     [RelayCommand]
