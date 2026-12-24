@@ -197,6 +197,7 @@ var NewResolver func(protectFn func(fd int) bool) *internal/dns.Resolver
 func NewRouter() *Router
 var NewSafeSearch func() *internal/safesearch.SafeSearch
 func NewTcpIpStack() *TcpIpStack
+var NewUdpDnsForwarder func(localIP net.IP, sendFn func([]byte), chTun *internal/wireguard.ChannelTUN) *internal/wireguard.UdpDnsForwarder
 var NewWgOutbound func(tunDev github.com/amnezia-vpn/amneziawg-go/v3/tun.Device, ipcConfig string, protectFn func(fd int) bool) (*internal/wireguard.WgOutbound, error)
 type OutboundAdapter interface
 	method OutboundAdapter.HandlePacket(packet []byte, length int)
@@ -258,6 +259,7 @@ type Resolver = internal/dns.Resolver
 	method Resolver.SetODoHRelay(relayURL string)
 	method Resolver.SetProxyDialer(fn internal/dns.ProxyDialFunc)
 	method Resolver.SetSplitDNS(dnsServer string, zones []string)
+	method Resolver.SetWgDnsForwarder(fn internal/dns.WgDnsQueryFunc)
 	method Resolver.Shutdown()
 	method Resolver.SplitDNS() string
 	method Resolver.SplitZones() []string
@@ -392,6 +394,7 @@ type WgInterface = internal/wireguard.WgInterface
 	field WgInterface.I4 *string
 	field WgInterface.I5 *string
 type WgOutbound = internal/wireguard.WgOutbound
+	method WgOutbound.Dev() *github.com/amnezia-vpn/amneziawg-go/v3/device.Device
 	method WgOutbound.HandlePacket(packet []byte, length int)
 	method WgOutbound.IsRunning() bool
 	method WgOutbound.Name() string
