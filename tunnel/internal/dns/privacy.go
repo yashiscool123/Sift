@@ -27,6 +27,7 @@ type queryMask struct {
 	maskedQ     string
 	changed     bool
 	questionSet bool
+	hadEdns     bool
 }
 
 // prepareQuery applies per-query identity masking: a random transaction ID,
@@ -61,9 +62,11 @@ func prepareQuery(raw []byte) ([]byte, *queryMask, error) {
 	}
 
 	opt := msg.IsEdns0()
+	mask.hadEdns = opt != nil
 	if opt == nil {
 		msg.SetEdns0(1232, false)
 		opt = msg.IsEdns0()
+		mask.changed = true
 	}
 	if opt != nil {
 		filtered := opt.Option[:0]
@@ -127,7 +130,7 @@ func randomizeQNameCase(name string) (string, bool) {
 // restoreResponse puts back the original transaction ID and question name.
 // Answer owner names echoed with the randomized case are restored too.
 func restoreResponse(rawResp []byte, mask *queryMask) []byte {
-	if mask == nil || !mask.changed {
+	if mask == nil || (!mask.changed && !mask.hadEdns) {
 		return rawResp
 	}
 	var msg miekgdns.Msg
@@ -151,11 +154,41 @@ func restoreResponse(rawResp []byte, mask *queryMask) []byte {
 			}
 		}
 	}
+	restoreResponseEdns(&msg, mask.hadEdns)
 	packed, err := msg.Pack()
 	if err != nil {
 		return rawResp
 	}
 	return packed
+}
+
+// restoreResponseEdns removes EDNS data that only existed for the private
+// upstream query. A client that sent no OPT must not get one back, and
+// upstream padding is never useful (or wanted) on the local hop.
+func restoreResponseEdns(msg *miekgdns.Msg, hadEdns bool) {
+	if !hadEdns {
+		extra := msg.Extra[:0]
+		for _, rr := range msg.Extra {
+			if rr != nil && rr.Header().Rrtype == miekgdns.TypeOPT {
+				continue
+			}
+			extra = append(extra, rr)
+		}
+		msg.Extra = extra
+		return
+	}
+	opt := msg.IsEdns0()
+	if opt == nil {
+		return
+	}
+	options := opt.Option[:0]
+	for _, o := range opt.Option {
+		if _, padding := o.(*miekgdns.EDNS0_PADDING); padding {
+			continue
+		}
+		options = append(options, o)
+	}
+	opt.Option = options
 }
 
 func restoreRRName(rr miekgdns.RR, mask *queryMask) {

@@ -2,6 +2,7 @@ package tunnel
 
 import (
 	"fmt"
+	"net"
 	"strings"
 	"time"
 
@@ -82,7 +83,22 @@ func (e *Engine) standaloneForward(w dns.ResponseWriter, r *dns.Msg, appName str
 	}
 
 	respMsg.Id = r.Id
-	_ = w.WriteMsg(&respMsg)
+	writeStandaloneReply(w, r, &respMsg)
+}
+
+// writeStandaloneReply fits a UDP answer to the client's advertised buffer.
+// Plain clients without EDNS0 have a 512-byte limit (RFC 1035).
+func writeStandaloneReply(w dns.ResponseWriter, r, reply *dns.Msg) {
+	if addr := w.LocalAddr(); addr != nil {
+		if _, ok := addr.(*net.UDPAddr); ok {
+			size := dns.MinMsgSize
+			if opt := r.IsEdns0(); opt != nil {
+				size = int(opt.UDPSize())
+			}
+			reply.Truncate(size)
+		}
+	}
+	_ = w.WriteMsg(reply)
 }
 
 func (e *Engine) standaloneRedirect(w dns.ResponseWriter, r *dns.Msg, redirectDomain, appName string, startTime time.Time) bool {
