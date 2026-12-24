@@ -55,7 +55,7 @@ jobs:
           # dated tag. Deriving one would make a second dispatch on the same day
           # recompute an identical tag, which `gh release create` then rejects.
           EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[].tag_name' \
-            | grep -E "^tunnel-[0-9]{4}\.[0-9]{2}\.[0-9]{2}\.${TREE}$" | head -1 || true)
+            | grep -E "^tunnel-[0-9]{4}\.[0-9]{2}\.[0-9]{2}\.${TREE}(\.[0-9]+)?$" | head -1 || true)
 
           if [ -n "$EXISTING" ]; then
             # This source is already published: never cut a second release for it,
