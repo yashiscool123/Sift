@@ -22,6 +22,7 @@ import io.mockk.mockkObject
 import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -139,7 +140,7 @@ class DnsProviderViewModelTest {
 
         vm.onIntent(DnsProviderUiIntent.SelectProvider(DnsProviders.SYSTEM))
         assertEquals(DnsProtocol.PLAIN, protocol.value)
-        assertEquals("0.0.0.0", upstream.value)
+        assertEquals("8.8.8.8", upstream.value)
 
         vm.onIntent(DnsProviderUiIntent.SelectProvider(DnsProviders.OPENDNS))
         assertEquals(DnsProtocol.DOH, protocol.value)
@@ -328,7 +329,11 @@ class DnsProviderViewModelTest {
                 cb(p.id, app.ys.sift.utils.NodePingResult.Success(ms))
             }
         }
-        val benchVm = DnsProviderViewModel(appPrefs, mockk(relaxed = true), fakeTester)
+        val fakePlatform = mockk<PlatformRepository>(relaxed = true) {
+            every { observeSystemDnsServers() } returns flowOf(emptyList())
+            every { resolveSystemDnsPair(any()) } returns ("8.8.8.8" to "1.1.1.1")
+        }
+        val benchVm = DnsProviderViewModel(appPrefs, fakePlatform, fakeTester)
         keepHot(benchVm.state)
 
         benchVm.onIntent(DnsProviderUiIntent.SelectCategory(DnsCategory.UNCENSORED))
