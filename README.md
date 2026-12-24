@@ -4,7 +4,7 @@
   <p><strong>Sift</strong> is a free, open-source ad blocker for Android, Android TV, and Windows.</p>
 <p>It blocks ads, trackers, and malware system-wide using local VPN-based DNS filtering — no root required, no data collection.</p>
 <p>Built with Jetpack Compose and Material 3 on Android and Android TV, and WPF on Windows, with a milky glass look and glossy labels.</p>
-<p>Current release: <strong>v9.1.1</strong> (<code>app.ys.sift</code>). Sift for Windows is <strong>v0.5.1</strong>.</p>
+<p>Current release: <strong>v9.1.2</strong> (<code>app.ys.sift</code>). Sift for Windows is <strong>v0.5.2</strong>.</p>
 <p>Website and update feeds: <a href="https://sift-updates.vercel.app">sift-updates.vercel.app</a></p>
 <p><em>A fork of <a href="https://github.com/pass-with-high-score/blockads-android">pass-with-high-score/blockads-android</a>, baselined at v7.2.2 and further developed by <a href="https://github.com/yashiscool123">yashiscool123</a>.</em></p>
   <br><br>
@@ -34,7 +34,7 @@
 
 * **Sift for Android** (`app/`) — phone and tablet app with local VPN filtering, root proxy mode, HTTPS filtering, firewall, per-app rules, ML domain classifier, DNS provider catalog, VPN server catalog, widgets and Quick Settings tile.
 * **Sift TV** (`blockadstv/`) — Android TV app with D-pad navigation, glass cards, DNS setup, filter updates, proxy profiles, port firewall and query logs.
-* **Sift for Windows** (`src/`, `Sift.slnx`) — WPF app (v0.5.1) with local DNS engine and Windows service, compiled filter lists, GeoIP, live logs and statistics, rules and presets, firewall, in-app browser, HTTPS filtering, Tailscale, VPN Gate catalog and tunnel tools, encrypted backup, trusted networks and update checks. See [`documentation/windows/README.md`](documentation/windows/README.md).
+* **Sift for Windows** (`src/`, `Sift.slnx`) — WPF app (v0.5.2) with local DNS engine and Windows service, compiled filter lists, GeoIP, live logs and statistics, rules and presets, firewall, in-app browser, HTTPS filtering, Tailscale, VPN Gate catalog and tunnel tools, encrypted backup, trusted networks and update checks. See [`documentation/windows/README.md`](documentation/windows/README.md).
 * **Sift website** (`website/`) — Vercel homepage and public update feeds used by the Android, Android TV and Windows apps. See [`website/README.md`](website/README.md).
 
 ## Screenshots

@@ -21,8 +21,8 @@ android {
         applicationId = "app.ys.sift"
         minSdk = 22
         targetSdk = 36
-        versionCode = 2032
-        versionName = "9.1.1"
+        versionCode = 2033
+        versionName = "9.1.2"
     }
 
     flavorDimensions += "distribution"
