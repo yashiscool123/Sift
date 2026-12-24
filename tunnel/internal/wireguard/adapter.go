@@ -115,3 +115,10 @@ func (w *WgOutbound) IsRunning() bool {
 	defer w.mu.Unlock()
 	return w.running
 }
+
+// Dev returns the underlying WireGuard device while running, or nil.
+func (w *WgOutbound) Dev() *device.Device {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.dev
+}

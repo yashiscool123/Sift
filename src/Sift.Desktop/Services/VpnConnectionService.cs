@@ -49,8 +49,15 @@ public sealed class VpnConnectionService
 
     public VpnConnectionStatus Status => Volatile.Read(ref _status);
 
-    /// <summary>Connects, then checks that a real HTTPS request exits through a different public IP.</summary>
-    public async Task<VpnConnectionStatus> ConnectAsync(VpnServer server, VpnProtocol? preferred = null, CancellationToken ct = default)
+    /// <summary>Connects, optionally starts local filtering before probing, then checks that a real HTTPS request exits through the tunnel.</summary>
+    public Task<VpnConnectionStatus> ConnectAsync(VpnServer server, VpnProtocol? preferred = null, CancellationToken ct = default) =>
+        ConnectAsync(server, preferred, beforeProbeAsync: null, ct);
+
+    public async Task<VpnConnectionStatus> ConnectAsync(
+        VpnServer server,
+        VpnProtocol? preferred,
+        Func<Task<bool>>? beforeProbeAsync,
+        CancellationToken ct = default)
     {
         if (!server.IsImportedProfile && !IPAddress.TryParse(server.IP, out _))
             return Update(VpnConnectionStatus.Failed("The server has an invalid IP address."));
@@ -97,7 +104,18 @@ public sealed class VpnConnectionService
             }
 
             Update(new VpnConnectionStatus(VpnConnectionState.Connected, server, directIp, "", false, false, false,
-                "Connected. Checking internet access through the VPN tunnel…", DateTimeOffset.UtcNow, protocol));
+                "Connected. Enabling Sift filtering and checking internet access…", DateTimeOffset.UtcNow, protocol));
+
+            if (beforeProbeAsync is not null)
+            {
+                var filterReady = await beforeProbeAsync().ConfigureAwait(false);
+                if (!filterReady)
+                {
+                    await CleanupAsync(CancellationToken.None).ConfigureAwait(false);
+                    return Update(VpnConnectionStatus.Failed(
+                        "VPN closed because Sift filtering could not start."));
+                }
+            }
 
             var probe = await ProbeThroughTunnelAsync(ct).ConfigureAwait(false);
             if (!probe.Success)

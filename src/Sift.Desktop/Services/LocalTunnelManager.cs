@@ -81,8 +81,9 @@ public sealed class LocalTunnelManager : IDisposable
             Directory.CreateDirectory(dir);
             TryDelete(readyFile);
             await File.WriteAllTextAsync(controlFile, "run", ct).ConfigureAwait(false);
+            var ipv6Arg = relayV6 is not null ? "" : " --no-v6";
             helper = AdminLauncher.StartElevated(
-                $"local-tunnel {processId} \"{controlFile}\" \"{readyFile}\"");
+                $"local-tunnel {processId} \"{controlFile}\" \"{readyFile}\"{ipv6Arg}");
         }
         catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
         {

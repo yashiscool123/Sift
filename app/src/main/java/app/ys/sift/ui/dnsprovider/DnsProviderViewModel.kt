@@ -59,7 +59,8 @@ class DnsProviderViewModel(
         _showCustomSheet,
         _showFallbackSheet,
         _benchmarkState,
-        appPrefs.resolveViaRelay
+        appPrefs.resolveViaRelay,
+        platform.observeSystemDnsServers()
     ) { args: Array<Any?> ->
         val providerId = args[0] as String?
         val upstream = args[1] as String
@@ -75,40 +76,61 @@ class DnsProviderViewModel(
         val showFallback = args[11] as Boolean
         val bench = args[12] as BenchmarkUiState
         val relayRotation = args[13] as Boolean
+        @Suppress("UNCHECKED_CAST")
+        val systemDnsServers = args[14] as List<String>
 
-        val isCustom = providerId == AppPreferences.CUSTOM_DNS_PROVIDER_ID ||
-                (providerId == null && DnsProviders.getByIp(upstream) == null)
+        val (resolvedSystemPrimary, _) = app.ys.sift.utils.SystemDnsResolver.resolvePair(systemDnsServers, fallback)
+        val systemDnsDisplay = if (systemDnsServers.isNotEmpty()) resolvedSystemPrimary else ""
 
-        val activeProvider = if (isCustom) null else DnsProviders.getById(providerId ?: "")
-        val providerName = activeProvider?.name ?: if (isCustom) "Custom DNS" else "System Default"
+        val isSystem = providerId == DnsProviders.SYSTEM.id ||
+            (providerId == null && app.ys.sift.utils.SystemDnsResolver.isPlaceholderOrInternalDns(upstream))
+        val isCustom = !isSystem && (providerId == AppPreferences.CUSTOM_DNS_PROVIDER_ID ||
+                (providerId == null && DnsProviders.getByIp(upstream) == null))
+
+        val activeProvider = when {
+            isSystem -> DnsProviders.SYSTEM
+            isCustom -> null
+            else -> DnsProviders.getById(providerId ?: "")
+        }
+        val providerName = activeProvider?.name ?: if (isCustom) "Custom DNS" else DnsProviders.SYSTEM.name
+        val effectiveUpstream = if (isSystem || app.ys.sift.utils.SystemDnsResolver.isPlaceholderOrInternalDns(upstream)) {
+            resolvedSystemPrimary
+        } else {
+            upstream
+        }
 
         val endpoint = when (protocol) {
             DnsProtocol.DOH, DnsProtocol.ODOH -> doh
             DnsProtocol.DOH3 -> if (doh.startsWith("h3://", ignoreCase = true)) doh else "h3://${doh.removePrefix("https://")}"
-            DnsProtocol.DOT -> "tls://$upstream"
+            DnsProtocol.DOT -> "tls://$effectiveUpstream"
             DnsProtocol.DOQ -> if (doh.startsWith("quic://", ignoreCase = true)) doh else "quic://${doh.removePrefix("https://")}"
-            DnsProtocol.PLAIN -> upstream
+            DnsProtocol.PLAIN -> effectiveUpstream
         }
 
         val customDisplay = when (protocol) {
             DnsProtocol.DOH, DnsProtocol.ODOH -> doh
             DnsProtocol.DOH3 -> if (doh.startsWith("h3://", ignoreCase = true)) doh else "h3://${doh.removePrefix("https://")}"
-            DnsProtocol.DOT -> "tls://$upstream"
+            DnsProtocol.DOT -> "tls://$effectiveUpstream"
             DnsProtocol.DOQ -> if (doh.startsWith("quic://", ignoreCase = true)) doh else "quic://${doh.removePrefix("https://")}"
-            DnsProtocol.PLAIN -> upstream
+            DnsProtocol.PLAIN -> effectiveUpstream
         }
 
         DnsProviderUiState(
             selectedTab = tab,
             selectedCategory = category,
-            selectedProviderId = if (isCustom) null else providerId,
+            selectedProviderId = when {
+                isCustom -> null
+                isSystem -> DnsProviders.SYSTEM.id
+                else -> providerId
+            },
             activeProviderName = providerName,
             activeProtocol = protocol,
             activeEndpoint = endpoint,
-            upstreamDns = upstream,
+            upstreamDns = effectiveUpstream,
             dohUrl = doh,
             odohRelayUrl = odohRelay,
             fallbackDns = fallback,
+            systemDnsDisplay = systemDnsDisplay,
             customDnsDisplay = customDisplay,
             isCustomDns = isCustom,
             blockDohBypass = dohBypass,
@@ -158,7 +180,12 @@ class DnsProviderViewModel(
             _benchmarkState.value = current.copy(
                 pingResults = current.pingResults + (provider.id to app.ys.sift.utils.NodePingResult.Testing)
             )
-            val result = latencyTester.pingProvider(provider)
+            val systemIp = if (provider.id == DnsProviders.SYSTEM.id) {
+                platform.resolveSystemDnsPair(appPrefs.fallbackDns.first()).first
+            } else {
+                null
+            }
+            val result = latencyTester.pingProvider(provider, systemFallbackIp = systemIp)
             val updatedMap = _benchmarkState.value.pingResults + (provider.id to result)
             _benchmarkState.value = _benchmarkState.value.copy(
                 pingResults = updatedMap,
@@ -184,7 +211,8 @@ class DnsProviderViewModel(
                 pingResults = _benchmarkState.value.pingResults + testingMap
             )
             try {
-                latencyTester.pingAll(targets) { id, res ->
+                val systemIp = platform.resolveSystemDnsPair(appPrefs.fallbackDns.first()).first
+                latencyTester.pingAll(targets, systemFallbackIp = systemIp) { id, res ->
                     val nextResults = _benchmarkState.value.pingResults + (id to res)
                     _benchmarkState.value = _benchmarkState.value.copy(
                         pingResults = nextResults,
@@ -242,7 +270,12 @@ class DnsProviderViewModel(
     private fun selectProvider(provider: DnsProvider) {
         viewModelScope.launch {
             appPrefs.setDnsProviderId(provider.id)
-            appPrefs.setUpstreamDns(provider.ipAddress)
+            val resolvedIp = if (provider.id == DnsProviders.SYSTEM.id) {
+                platform.resolveSystemDnsPair(appPrefs.fallbackDns.first()).first
+            } else {
+                provider.ipAddress
+            }
+            appPrefs.setUpstreamDns(resolvedIp)
 
             if (provider.odohRelayUrl != null && provider.dohUrl != null) {
                 appPrefs.setDnsProtocol(DnsProtocol.ODOH)

@@ -1,0 +1,4 @@
+- Fixed post-VPN internet access across Local VPN, OpenVPN/VPN Gate, proxy, and WireGuard with filter rules active
+- Resolved System Default DNS from the active physical network instead of 0.0.0.0 across phone, TV, and Windows
+- Suppressed IPv6 AAAA leaks on IPv4-only OpenVPN tunnels and forwarded internal WireGuard DNS inside the tunnel
+- Virtualized Windows Filter and VPN lists, fixed Domain Rules header wrapping, and fixed the Tor bottom sheet

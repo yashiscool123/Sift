@@ -40,7 +40,7 @@ func (e *Engine) handleDNSQuery(queryInfo *DNSQueryInfo) {
 	}
 
 	pref := e.getPreferredIPType()
-	if pref == "ipv4" && queryInfo.QueryType == dns.TypeAAAA {
+	if (pref == "ipv4" || e.isActiveProxyIPv4Only()) && queryInfo.QueryType == dns.TypeAAAA {
 		emptyResp := BuildRedirectResponse(queryInfo, nil)
 		e.writeToTUN(emptyResp)
 		e.totalQueries.Add(1)

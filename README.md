@@ -4,7 +4,7 @@
   <p><strong>Sift</strong> is a free, open-source ad blocker for Android, Android TV, and Windows.</p>
 <p>It blocks ads, trackers, and malware system-wide using local VPN-based DNS filtering — no root required, no data collection.</p>
 <p>Built with Jetpack Compose and Material 3 on Android and Android TV, and WPF on Windows, with a milky glass look and glossy labels.</p>
-<p>Current release: <strong>v9.1.0</strong> (<code>app.ys.sift</code>). Sift for Windows is <strong>v0.5.0</strong>.</p>
+<p>Current release: <strong>v9.1.1</strong> (<code>app.ys.sift</code>). Sift for Windows is <strong>v0.5.1</strong>.</p>
 <p>Website and update feeds: <a href="https://sift-updates.vercel.app">sift-updates.vercel.app</a></p>
 <p><em>A fork of <a href="https://github.com/pass-with-high-score/blockads-android">pass-with-high-score/blockads-android</a>, baselined at v7.2.2 and further developed by <a href="https://github.com/yashiscool123">yashiscool123</a>.</em></p>
   <br><br>
@@ -34,7 +34,7 @@
 
 * **Sift for Android** (`app/`) — phone and tablet app with local VPN filtering, root proxy mode, HTTPS filtering, firewall, per-app rules, ML domain classifier, DNS provider catalog, VPN server catalog, widgets and Quick Settings tile.
 * **Sift TV** (`blockadstv/`) — Android TV app with D-pad navigation, glass cards, DNS setup, filter updates, proxy profiles, port firewall and query logs.
-* **Sift for Windows** (`src/`, `Sift.slnx`) — WPF app (v0.5.0) with local DNS engine and Windows service, compiled filter lists, GeoIP, live logs and statistics, rules and presets, firewall, in-app browser, HTTPS filtering, Tailscale, VPN Gate catalog and tunnel tools, encrypted backup, trusted networks and update checks. See [`documentation/windows/README.md`](documentation/windows/README.md).
+* **Sift for Windows** (`src/`, `Sift.slnx`) — WPF app (v0.5.1) with local DNS engine and Windows service, compiled filter lists, GeoIP, live logs and statistics, rules and presets, firewall, in-app browser, HTTPS filtering, Tailscale, VPN Gate catalog and tunnel tools, encrypted backup, trusted networks and update checks. See [`documentation/windows/README.md`](documentation/windows/README.md).
 * **Sift website** (`website/`) — Vercel homepage and public update feeds used by the Android, Android TV and Windows apps. See [`website/README.md`](website/README.md).
 
 ## Screenshots
@@ -256,28 +256,29 @@ When HTTPS Filtering is enabled, a userspace TCP/IP stack (gVisor netstack via t
 
 To keep browsing accessible after VPN connect (including beyond the 30-second idle/cache window) while keeping all filter and firewall rules effective across the Go tunnel, Android VPN service, and Windows VPN/local-tunnel stack:
 
-1. **Go DNS Resolver Idle Reconnects & Socket Lifecycle (`tunnel/internal/dns/`)**
-   * `resolver.go`: `NewResolver` sets `IdleConnTimeout: 30 * time.Second` on the DoH/ODoH HTTP/2 `http.Transport` and `MaxIdleTimeout: 30 * time.Second` on the DoH3 `http3.Transport` `quic.Config`.
-   * `transport.go`: `getOrCreateQUICConn` sets `MaxIdleTimeout: 30 * time.Second` on the DoQ `quic.Config`.
-   * `privacy.go`: `dnsResponseCache` caches valid/NXDOMAIN replies in memory for `cacheMinTTL` (15s) to `cacheMaxTTL` (3600s), defaulting to `cacheDefaultTTL` (60s).
-   * **Hardening**: `queryDoH` closes idle connections and retries on any transient/stale connection error (not only `"EOF"`), `queryDoH3` closes idle HTTP/3 connections on retry, `h3Transport.Dial` closes each `quic.Transport` and `net.UDPConn` when its `quic.Conn` closes, and `getOrCreateQUICConn` / `resetQUICConn()` verify `quicConn.Context().Err()` and close `quicTransport` + `quicUDPConn` so 30s idle cycles never leak UDP sockets.
+1. **Go DNS Resolver Idle Reconnects, `0.0.0.0` Guard & Internal WireGuard DNS (`tunnel/internal/dns/`, `tunnel/internal/wireguard/`)**
+   * `resolver.go`: `NewResolver` sets `IdleConnTimeout: 30 * time.Second` on the DoH/ODoH HTTP/2 `http.Transport` and `MaxIdleTimeout: 30 * time.Second` on the DoH3 `http3.Transport` `quic.Config`; `Configure()` and `queryPlain()` reject unspecified/wildcard addresses (`0.0.0.0`, `::`) so invalid upstreams are never dialed.
+   * `transport.go`: `getOrCreateQUICConn` sets `MaxIdleTimeout: 30 * time.Second` on the DoQ `quic.Config`, and DoH/DoQ/DoH3 bootstrap falls back to A-record resolution when system lookup fails inside Android VPN mode.
+   * **Hardening**: `queryDoH` closes idle connections and retries on any transient/stale connection error (not only `"EOF"`), `queryDoH3` closes idle HTTP/3 connections on retry, `h3Transport.Dial` closes each `quic.Transport` and `net.UDPConn` when its `quic.Conn` closes, `getOrCreateQUICConn` / `resetQUICConn()` verify `quicConn.Context().Err()` and close `quicTransport` + `quicUDPConn` so 30s idle cycles never leak UDP sockets, and private/CGNAT WireGuard DNS servers (`SetWgDnsForwarder`) query directly inside `WgOutbound` via `UdpDnsForwarder` instead of timing out via `protectFn`.
 
-2. **Full-Tunnel TUN Stability, MTU Alignment & Uniform Ruleset Enforcement (`tunnel/fulltunnel.go`, `tunnel/engine_mitm.go`, `app/.../service/vpn/`)**
+2. **Full-Tunnel TUN, OpenVPN/Proxy Internet Access & Ruleset Enforcement (`tunnel/fulltunnel.go`, `tunnel/engine_dns_server.go`, `tunnel/internal/openvpn/`, `tunnel/proxy_delay.go`)**
    * **Fail-closed TUN & MTU alignment (`VpnTunnelBuilder.kt`, `engine_mitm.go`)**: Android configures `setBlocking(true)` and TUN MTU `1350` (direct) or `1280` (WireGuard); `defaultTunMTU` in `engine_mitm.go` is aligned to `1350` so gVisor does not emit oversized packets into the TUN.
+   * **IPv4-only OpenVPN / VPN Gate protection (`engine_dns_server.go`, `engine_dns_query.go`, `fulltunnel.go`, `openvpn/client.go`)**: Both `serveDNS` (full-tunnel DNS) and `handleDNSQuery` suppress `AAAA` answers and `newFullTunnelUdpHandler` drops non-DNS IPv6 UDP flows when an IPv4-only proxy (`openvpn`) is active so dual-stack browsers do not hit IPv6 `ERR_CONNECTION_RESET`. `openvpn.Client` automatically resets its session if the transport pump exits unexpectedly so new dials reconnect cleanly, and `testProxyNodeDelayWithProtect` supports `openvpn` alongside proxy protocols.
+   * **Live-tunnel internet probe (`proxy_delay.go`, `wireguard_delay.go`)**: When `Engine` already has an active proxy/OpenVPN client or running `WgOutbound`, `TestProxyDelay` and `TestWireGuardDelay` probe through the live tunnel session rather than spawning a duplicate conflicting client.
    * **Resilient TUN write drain (`fulltunnel.go`)**: `bufferedTun.drain()` retries `EAGAIN`/`EWOULDBLOCK`/`EINTR` and drops only single packets on transient write errors instead of exiting permanently, stopping only when `halt()` is called or the TUN file descriptor itself is closed.
    * **Uniform L3/L4 filter & port rules (`fulltunnel.go`, `PortRuleCompiler.kt`)**: `StartFull` evaluates `evaluateFlowRuleset` and `blockWebRTC` before handing TCP flows to either `newMitmTcpHandler` or `newFullPassthroughTcpHandler`, so port/ruleset blocks remain active when HTTPS filtering is enabled; `PASS` / `PASS-RULE` port-firewall allows proceed through the adblock/proxy/HTTP3 pipeline instead of bypassing proxy or QUIC checks.
    * **DoT / DoH / HTTP3 gates**: TCP `853` (DoT) is closed fast, UDP `443` (QUIC/HTTP3 via `filterHttp3`) and known DoH IPs (`blockDohBypass`) are blocked unless an app UID is in `filterExemptUIDs`. Note: if Android System **Private DNS** is set to Strict (`MODE_HOSTNAME` in `PrivateDnsMonitor.kt`), Android refuses port `53` fallback.
 
-3. **Android Startup Probe, Backoff & Physical Network Unwrapping (`VpnSessionController.kt`, `GoTunnelAdapter.kt`, `NetworkInfoHelper.kt`, `VpnTunnelBuilder.kt`)**
-   * **Engine liveness in probe (`GoTunnelAdapter.probeInternet`)**: Direct mode checks `isEngineRunning()` before `InternetAccessProbe.probe(timeoutMs)` so a dead Go engine is never masked by Sift's excluded UID.
-   * **Verify-failure backoff (`VpnSessionController.kt`)**: Repeated `verifyInternet` failures (`VERIFY_TIMEOUT_MS = 8s`) notify once and back off (`1s, 2s, 5s, 10s, 20s, 30s`) instead of thrashing the TUN every second.
+3. **Android System Default DNS Resolution, Startup Probe & UI Polish (`SystemDnsResolver.kt`, `VpnSessionController.kt`, `TvVpnService.kt`)**
+   * **Real System Default DNS (`SystemDnsResolver.kt`, `DnsProviderViewModel.kt`, `VpnEngineCoordinator.kt`, `TvVpnService.kt`)**: Instead of showing or connecting to `0.0.0.0`, Sift resolves the active non-VPN physical network's real DNS servers (preferring Wi-Fi > Ethernet > Cellular and global IPv4 over link-local IPv6), displays them live in Home and DNS Server screens, uses the resolved IP for latency checks, and updates dynamically on network changes.
+   * **Verify-failure backoff (`VpnSessionController.kt`, `AdBlockVpnService.kt`)**: Repeated `verifyInternet` failures (`VERIFY_TIMEOUT_MS = 15s`) notify once and back off (`1s, 2s, 5s, 10s, 20s, 30s`) instead of thrashing the TUN every second.
    * **Physical IPv6 detection & WireGuard route hygiene (`NetworkInfoHelper.kt`, `VpnTunnelBuilder.kt`)**: `hasRoutableIpv6` unwraps `TRANSPORT_VPN` to inspect the physical network rather than `fd00::2`, and WireGuard `excludeLan` below API 33 preserves decomposed LAN-bypass routes without overwriting them with `0.0.0.0/0`.
-   * **Prebuilt `tunnel.aar` pin (`gradle/libs.versions.toml`)**: Default Gradle builds resolve the pinned `tunnel.aar` (`2026.12.21.1822c8d4`); pass `-Ptunnel.source=local` when compiling local `tunnel/*.go` edits into the Android APK.
 
-4. **Windows VPN & Local DNS Tunnel (`src/Sift.Desktop/`, `src/Sift.Core/`, `src/Sift.Admin/`)**
+4. **Windows System DNS, VPN + Filtering & UI Virtualization (`src/Sift.Desktop/`, `src/Sift.Core/`, `src/Sift.Admin/`)**
+   * **Real System Default DNS (`SystemDnsResolver.cs`, `EngineOptions.cs`, `DnsLeakService.cs`, `DnsServerViewModel.cs`)**: Resolves real upstream DNS servers from active Windows adapters (with `DnsManager` backup fallback while loopback DNS is active) instead of `0.0.0.0`, and skips `--no-v6` adapter DNS override when `[::1]:53` is unavailable.
    * **Dual-stack loopback relay (`DnsRelay.cs`, `LocalTunnelManager.cs`)**: `LocalTunnelManager` runs `DnsRelay` on `127.0.0.1:53` and (when IPv6 is available) `[::1]:53`, forwarding both to `sift-engine.exe` on `127.0.0.1:53053`.
-   * **IPv4 + IPv6 DNS backup & drift enforcement (`DnsManager.cs`, `Sift.Admin/Program.cs`)**: `DnsManager` backs up and restores both IPv4 and IPv6 DNS servers, points active adapters (including VPN adapters) at `127.0.0.1` and `::1`, and `RunLocalTunnelAsync` checks every ~5s (`EnsureLoopbackEnforcedAsync`) to re-apply loopback DNS if VPN DHCP/PPP overwrites it after connect.
-   * **Post-filtering internet verification (`VpnViewModel.cs`, `VpnViewModel.ConnectAll.cs`)**: After `StartCombinedFilteringAsync()` starts the local tunnel and optional HTTPS proxy, `VerifyInternetWithFilteringAsync()` probes internet connectivity through the filtered VPN path (refreshing the local tunnel once on retry) before marking the connection healthy.
+   * **IPv4 + IPv6 DNS backup, VPN probe & drift enforcement (`DnsManager.cs`, `Sift.Admin/Program.cs`, `VpnViewModel.ConnectAll.cs`)**: `DnsManager` backs up and restores both IPv4 and IPv6 DNS servers, applies loopback DNS to all active adapters (including VPN adapters via `beforeProbeAsync`) before `ProbeThroughTunnelAsync()` validates internet access, and `RunLocalTunnelAsync` re-enforces loopback DNS if VPN DHCP overwrites it.
+   * **Virtualized Filter & VPN lists (`Controls.xaml`, `FilterTemplates.xaml`, `VpnTemplates.xaml`, `FilterViewModel.cs`)**: Virtualizes large filter/VPN catalogs (`MaxHeight="520"`, `CanContentScroll="True"`) and sorts enabled/starred filter lists first.
 
 ---  
 

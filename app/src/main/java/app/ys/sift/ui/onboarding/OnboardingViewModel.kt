@@ -50,8 +50,14 @@ class OnboardingViewModel(
     suspend fun completeOnboarding() {
         // Save DNS provider
         val provider = _selectedDnsProvider.value
+        val fallbackProvider = selectFallbackDns(provider)
         appPrefs.setDnsProviderId(provider.id)
-        appPrefs.setUpstreamDns(provider.ipAddress)
+        val resolvedUpstream = if (provider.id == DnsProviders.SYSTEM.id) {
+            platform.resolveSystemDnsPair(fallbackProvider.ipAddress).first
+        } else {
+            provider.ipAddress
+        }
+        appPrefs.setUpstreamDns(resolvedUpstream)
 
         // Set protocol based on provider capabilities
         if (provider.dohUrl != null) {
@@ -65,7 +71,7 @@ class OnboardingViewModel(
             appPrefs.setDnsProtocol(DnsProtocol.PLAIN)
         }
 
-        appPrefs.setFallbackDns(selectFallbackDns(provider).ipAddress)
+        appPrefs.setFallbackDns(fallbackProvider.ipAddress)
 
         // Mark onboarding as completed
         appPrefs.setOnboardingCompleted(true)

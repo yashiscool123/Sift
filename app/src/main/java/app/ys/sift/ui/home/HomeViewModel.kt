@@ -260,16 +260,28 @@ class HomeViewModel(
         appPrefs.upstreamDns,
         appPrefs.dnsProtocol,
         appPrefs.dohUrl,
-    ) { providerId, upstream, protocol, doh ->
-        val isCustom = providerId == AppPreferences.CUSTOM_DNS_PROVIDER_ID ||
-            (providerId == null && DnsProviders.getByIp(upstream) == null)
-        val activeProvider = if (isCustom) null else DnsProviders.getById(providerId ?: "") ?: DnsProviders.getByIp(upstream)
+        platform.observeSystemDnsServers(),
+    ) { providerId, upstream, protocol, doh, systemDnsServers ->
+        val isSystem = providerId == DnsProviders.SYSTEM.id ||
+            (providerId == null && app.ys.sift.utils.SystemDnsResolver.isPlaceholderOrInternalDns(upstream))
+        val isCustom = !isSystem && (providerId == AppPreferences.CUSTOM_DNS_PROVIDER_ID ||
+            (providerId == null && DnsProviders.getByIp(upstream) == null))
+        val activeProvider = when {
+            isSystem -> DnsProviders.SYSTEM
+            isCustom -> null
+            else -> DnsProviders.getById(providerId ?: "") ?: DnsProviders.getByIp(upstream)
+        }
+        val effectiveUpstream = if (isSystem || app.ys.sift.utils.SystemDnsResolver.isPlaceholderOrInternalDns(upstream)) {
+            app.ys.sift.utils.SystemDnsResolver.resolvePair(systemDnsServers, "").first
+        } else {
+            upstream
+        }
         val endpoint = when (protocol) {
             DnsProtocol.DOH, DnsProtocol.ODOH -> doh
             DnsProtocol.DOH3 -> if (doh.startsWith("h3://", ignoreCase = true)) doh else "h3://${doh.removePrefix("https://")}"
-            DnsProtocol.DOT -> "tls://$upstream"
+            DnsProtocol.DOT -> "tls://$effectiveUpstream"
             DnsProtocol.DOQ -> if (doh.startsWith("quic://", ignoreCase = true)) doh else "quic://${doh.removePrefix("https://")}"
-            DnsProtocol.PLAIN -> upstream
+            DnsProtocol.PLAIN -> effectiveUpstream
         }
         ActiveDnsInfo(
             providerName = activeProvider?.name.orEmpty(),

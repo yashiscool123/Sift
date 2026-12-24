@@ -50,6 +50,10 @@ func ParseProtocol(s string) DNSProtocol {
 // Returns (conn, true, err) when handled by the proxy, or (nil, false, nil) to fall back to direct dialing.
 type ProxyDialFunc func(targetIP net.IP, targetPort int) (net.Conn, bool, error)
 
+// WgDnsQueryFunc forwards a raw DNS query packet through an active WireGuard tunnel
+// when the configured DNS server is reachable only inside the tunnel.
+type WgDnsQueryFunc func(rawQuery []byte, server string) ([]byte, error)
+
 // Resolver handles DNS query forwarding across multiple protocols.
 type Resolver struct {
 	mu sync.RWMutex
@@ -62,6 +66,7 @@ type Resolver struct {
 	protocol        DNSProtocol
 	protectSocketFn func(fd int) bool
 	proxyDialer     ProxyDialFunc
+	wgDnsForwarder  WgDnsQueryFunc
 
 	// Split-DNS: route queries for specific zones to a different DNS server
 	splitDNS   string
@@ -181,14 +186,14 @@ func (r *Resolver) Configure(protocol DNSProtocol, primary, fallback, dohURL str
 	defer r.mu.Unlock()
 
 	r.protocol = protocol
-	if primary != "" {
-		r.primaryServer = primary
+	if isUsableDNSAddress(primary) {
+		r.primaryServer = strings.TrimSpace(primary)
 	}
 	if fallback == "none" {
 		r.fallbackServer = ""
-	} else if fallback != "" {
-		r.fallbackServer = fallback
-	} else if primary != "" {
+	} else if isUsableDNSAddress(fallback) {
+		r.fallbackServer = strings.TrimSpace(fallback)
+	} else if isUsableDNSAddress(primary) {
 		r.fallbackServer = ""
 	}
 	r.dohURL = dohURL
@@ -196,6 +201,21 @@ func (r *Resolver) Configure(protocol DNSProtocol, primary, fallback, dohURL str
 	if protocol != ProtocolDoQ {
 		r.resetQUICConn()
 	}
+}
+
+func isUsableDNSAddress(addr string) bool {
+	s := strings.TrimSpace(addr)
+	if s == "" {
+		return false
+	}
+	host := s
+	if h, _, err := net.SplitHostPort(s); err == nil {
+		host = h
+	}
+	if host == "0.0.0.0" || host == "::" {
+		return false
+	}
+	return true
 }
 
 // SetODoHRelay configures the relay URL for Oblivious DoH (RFC 9230).
@@ -208,6 +228,14 @@ func (r *Resolver) SetODoHRelay(relayURL string) {
 // ClearCache drops all locally cached DNS responses.
 func (r *Resolver) ClearCache() {
 	r.cache.clear()
+}
+
+// SetWgDnsForwarder sets an optional callback for querying internal VPN DNS servers
+// through the active WireGuard tunnel.
+func (r *Resolver) SetWgDnsForwarder(fn WgDnsQueryFunc) {
+	r.mu.Lock()
+	r.wgDnsForwarder = fn
+	r.mu.Unlock()
 }
 
 // SetProxyDialer sets an optional callback used to route upstream DNS TCP
@@ -350,6 +378,19 @@ func (r *Resolver) Resolve(rawQuery []byte) ([]byte, error) {
 	return resp, nil
 }
 
+func isInternalTunnelIP(ip net.IP) bool {
+	if ip == nil {
+		return false
+	}
+	if ip.IsPrivate() || ip.IsLoopback() || ip.IsLinkLocalUnicast() {
+		return true
+	}
+	if ip4 := ip.To4(); ip4 != nil {
+		return ip4[0] == 100 && ip4[1] >= 64 && ip4[1] <= 127
+	}
+	return false
+}
+
 // query executes a DNS query using the specified protocol.
 func (r *Resolver) query(rawQuery []byte, protocol DNSProtocol, server, dohURL string) ([]byte, error) {
 	switch protocol {
@@ -378,15 +419,26 @@ func (r *Resolver) query(rawQuery []byte, protocol DNSProtocol, server, dohURL s
 // queryPlain sends a plain DNS query, upgrading to DNS-over-TCP via proxyDialer
 // when an outbound proxy is active, or falling back to protected UDP.
 func (r *Resolver) queryPlain(rawQuery []byte, server string) ([]byte, error) {
-	host := server
+	if !isUsableDNSAddress(server) {
+		return nil, fmt.Errorf("invalid upstream DNS server %q", server)
+	}
+	host := strings.TrimSpace(server)
 	port := "53"
-	if h, p, err := net.SplitHostPort(server); err == nil {
+	if h, p, err := net.SplitHostPort(host); err == nil {
 		host = h
 		port = p
 	}
 
 	if portNum, err := strconv.Atoi(port); err == nil && portNum > 0 {
 		if ip := net.ParseIP(host); ip != nil {
+			r.mu.RLock()
+			wgFwd := r.wgDnsForwarder
+			r.mu.RUnlock()
+			if wgFwd != nil && isInternalTunnelIP(ip) {
+				if resp, fwdErr := wgFwd(rawQuery, net.JoinHostPort(host, port)); fwdErr == nil {
+					return resp, nil
+				}
+			}
 			if proxyConn, used, dialErr := r.dialProxy(ip, portNum); used {
 				if dialErr != nil {
 					return nil, fmt.Errorf("plain proxy dial: %w", dialErr)

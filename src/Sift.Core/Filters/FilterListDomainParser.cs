@@ -24,22 +24,23 @@ public static class FilterListDomainParser
         var domains = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var line in lines)
         {
-            var domain = ParseLine(line);
-            if (domain is not null) domains.Add(domain);
+            foreach (var domain in ParseDomains(line)) domains.Add(domain);
         }
         return domains;
     }
 
-    public static string? ParseLine(string line)
+    public static string? ParseLine(string line) => ParseDomains(line).FirstOrDefault();
+
+    public static IEnumerable<string> ParseDomains(string line)
     {
         line = line.TrimStart('\uFEFF').Trim();
-        if (line.Length == 0 || line[0] is '#' or '!') return null;
-        if (line.StartsWith("@@", StringComparison.Ordinal)) return null;
+        if (line.Length == 0 || line[0] is '#' or '!') yield break;
+        if (line.StartsWith("@@", StringComparison.Ordinal)) yield break;
         if (line.Contains("##", StringComparison.Ordinal) ||
             line.Contains("#@#", StringComparison.Ordinal) ||
             line.Contains("#?#", StringComparison.Ordinal) ||
             line.Contains("#$#", StringComparison.Ordinal) ||
-            line.Contains("#%#", StringComparison.Ordinal)) return null;
+            line.Contains("#%#", StringComparison.Ordinal)) yield break;
 
         if (line.StartsWith("*.", StringComparison.Ordinal)) line = line[2..];
         if (line.StartsWith("server=/", StringComparison.Ordinal) ||
@@ -49,16 +50,15 @@ public static class FilterListDomainParser
             var slash = clean.IndexOf('/');
             if (slash >= 0) line = clean[..slash];
         }
-        if (line.IndexOfAny(UrlSyntax) >= 0 && !line.StartsWith("||", StringComparison.Ordinal)) return null;
+        if (line.IndexOfAny(UrlSyntax) >= 0 && !line.StartsWith("||", StringComparison.Ordinal)) yield break;
 
         var isAbp = line.StartsWith("||", StringComparison.Ordinal);
-        string domain;
         if (isAbp)
         {
-            domain = line[2..];
+            var domain = line[2..];
             if (domain.StartsWith("*.", StringComparison.Ordinal)) domain = domain[2..];
             if (domain.StartsWith('*')) domain = domain[1..];
-            if (domain.IndexOfAny(['/', '*', '?']) >= 0) return null;
+            if (domain.IndexOfAny(['/', '*', '?']) >= 0) yield break;
 
             var dollar = domain.IndexOf('$');
             if (dollar >= 0)
@@ -74,31 +74,37 @@ public static class FilterListDomainParser
                         option.StartsWith("ctag", StringComparison.Ordinal) ||
                         (singleLabelTld && option.StartsWith("denyallow=", StringComparison.Ordinal)))
                         continue;
-                    return null;
+                    yield break;
                 }
                 domain = domain[..dollar];
             }
             var caret = domain.IndexOf('^');
             if (caret >= 0) domain = domain[..caret];
-        }
-        else if (line.StartsWith("0.0.0.0 ", StringComparison.Ordinal) ||
-                 line.StartsWith("127.0.0.1 ", StringComparison.Ordinal))
-        {
-            var fields = line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-            domain = fields.Length >= 2 ? fields[1] : "";
-            var hash = domain.IndexOf('#');
-            if (hash >= 0) domain = domain[..hash];
-        }
-        else if (!line.Any(c => c is ' ' or '\t') && line.Contains('.'))
-        {
-            domain = line;
-        }
-        else
-        {
-            return null;
+            if (Normalize(domain, isAbp) is { } abpDomain) yield return abpDomain;
+            yield break;
         }
 
-        domain = domain.Trim().ToLowerInvariant();
+        var fields = line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        if (fields.Length >= 2 && IsHostsSink(fields[0]))
+        {
+            var hash = line.IndexOf('#');
+            if (hash >= 0) line = line[..hash];
+            foreach (var host in line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Skip(1))
+            {
+                if (Normalize(host, false) is { } hostDomain) yield return hostDomain;
+            }
+            yield break;
+        }
+        if (line.Any(c => c is ' ' or '\t') || !line.Contains('.')) yield break;
+        if (Normalize(line, false) is { } plainDomain) yield return plainDomain;
+    }
+
+    private static bool IsHostsSink(string value) =>
+        value is "0.0.0.0" or "0.0.0.1" or "127.0.0.1" or "::" or "::1";
+
+    private static string? Normalize(string rawDomain, bool isAbp)
+    {
+        var domain = rawDomain.Trim().ToLowerInvariant();
         if (domain.Length == 0 || domain is "localhost" or "localhost.localdomain" or "local" or "broadcasthost")
             return null;
         if (!domain.Contains('.') && !isAbp) return null;

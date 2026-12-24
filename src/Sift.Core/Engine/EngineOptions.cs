@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Sift.Core.Dns;
 using Sift.Core.Models;
+using Sift.Core.SystemIntegration;
 
 namespace Sift.Core.Engine;
 
@@ -37,7 +38,10 @@ public sealed record EngineOptions(
         var isCustom = string.Equals(provider.Id, "custom", StringComparison.OrdinalIgnoreCase);
 
         var address = isCustom ? (settings.CustomDnsAddress ?? "").Trim() : provider.Address.Trim();
-        var upstream = address.Length == 0 || address == "0.0.0.0" ? DefaultUpstream : address;
+        var useSystem = string.Equals(provider.Id, "system", StringComparison.OrdinalIgnoreCase) ||
+            address.Length == 0 || address == "0.0.0.0";
+        ResolvedSystemDns? resolvedSystem = useSystem ? SystemDnsResolver.Resolve() : null;
+        var upstream = useSystem ? resolvedSystem!.Primary : address;
         var dohUrl = isCustom ? (settings.DohUrl ?? "").Trim()
             : !string.IsNullOrWhiteSpace(settings.DohUrl) ? settings.DohUrl.Trim()
             : !string.IsNullOrWhiteSpace(provider.DohUrl) ? provider.DohUrl
@@ -47,7 +51,7 @@ public sealed record EngineOptions(
             : !string.IsNullOrWhiteSpace(provider.OdoHRelayUrl) ? provider.OdoHRelayUrl
             : "";
         var protocol = NormalizeProtocol(settings.DnsProtocol, dohUrl);
-        if (protocol == "PLAIN" && !isCustom && provider.ProtocolArg != "PLAIN" && settings.DohUrl.Length == 0 &&
+        if (protocol == "PLAIN" && !isCustom && provider.ProtocolArg != "PLAIN" && string.IsNullOrWhiteSpace(settings.DohUrl) &&
             string.Equals(settings.DnsProtocol, "PLAIN", StringComparison.OrdinalIgnoreCase) && provider.SupportsDoh == false && provider.ProtocolArg is "DOQ" or "DOH3")
             protocol = provider.ProtocolArg;
         if (protocol == "PLAIN") dohUrl = "";
@@ -58,6 +62,8 @@ public sealed record EngineOptions(
             dohUrl = "h3://" + dohUrl.Replace("https://", "", StringComparison.OrdinalIgnoreCase);
 
         var fallback = (settings.FallbackDnsAddress ?? "").Trim();
+        if (useSystem && (fallback.Length == 0 || fallback == "0.0.0.0") && resolvedSystem is not null)
+            fallback = resolvedSystem.Secondary;
         if (string.Equals(fallback, upstream, StringComparison.OrdinalIgnoreCase)) fallback = "";
         var tries = triePaths is null ? "" : string.Join(",", triePaths.Where(p => !string.IsNullOrWhiteSpace(p)));
         var blooms = bloomPaths is null ? "" : string.Join(",", bloomPaths.Where(p => !string.IsNullOrWhiteSpace(p)));

@@ -36,8 +36,10 @@ func TestParseDomainLine(t *testing.T) {
 		{"0.0.0.0 ads.example.com # tracker", "ads.example.com"},
 		{"0.0.0.0 ads.example.com#tracker", "ads.example.com"},
 		{"0.0.0.0 ADS.Example.com", "ads.example.com"},
-		{"0.0.0.0\tads.example.com", ""}, // tab separator isn't recognized
-		{"::1 ads.example.com", ""},      // IPv6 sinks aren't recognized
+		{"0.0.0.0\tads.example.com", "ads.example.com"},
+		{"0.0.0.1 ads.example.com", "ads.example.com"},
+		{":: ads.example.com", "ads.example.com"},
+		{"::1 ads.example.com", "ads.example.com"},
 		{"0.0.0.0 localhost", ""},
 		{"127.0.0.1 localhost", ""},
 		{"0.0.0.0 localhost.localdomain", ""},
@@ -92,6 +94,14 @@ func TestParseDomainLine(t *testing.T) {
 		if got := parseDomainLine(c.line); got != c.want {
 			t.Errorf("parseDomainLine(%q) = %q, want %q", c.line, got, c.want)
 		}
+	}
+}
+
+func TestParseDomainLinesMultiHosts(t *testing.T) {
+	got := parseDomainLines("0.0.0.1 one.example.com two.example.com # note three.example.com")
+	want := []string{"one.example.com", "two.example.com"}
+	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
+		t.Fatalf("parseDomainLines = %q, want %q", got, want)
 	}
 }
 
@@ -160,7 +170,7 @@ func TestCompileLoadRoundTrip(t *testing.T) {
 	list := strings.Join([]string{
 		"! Title: test list",
 		"# hosts section",
-		"0.0.0.0 tracker.example.com",
+		"0.0.0.1 tracker.example.com other-tracker.example.com",
 		"127.0.0.1 localhost",
 		"||ads.example.org^",
 		"||ADS.example.org^", // duplicate after lowercasing
@@ -171,12 +181,13 @@ func TestCompileLoadRoundTrip(t *testing.T) {
 		"",
 	}, "\n")
 	tr, n := compile(t, list)
-	if n != 5 {
-		t.Errorf("compiled %d domains, want 5", n)
+			if n != 6 {
+		t.Errorf("compiled %d domains, want 6", n)
 	}
 
 	cases := map[string]bool{
 		"tracker.example.com":          true,
+		"other-tracker.example.com":    true,
 		"a.b.tracker.example.com":      true,
 		"ads.example.org":              true,
 		"x.ads.example.org":            true,

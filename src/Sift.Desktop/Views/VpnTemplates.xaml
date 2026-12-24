@@ -112,7 +112,8 @@
 
                     <ListBox Style="{StaticResource PlainListBox}" ItemsSource="{Binding Servers}"
                              ItemContainerStyle="{StaticResource ListRowItem}" AutomationProperties.Name="VPN servers"
-                             ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                             MaxHeight="520" ScrollViewer.CanContentScroll="True"
+                             VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Grid Margin="4,2">

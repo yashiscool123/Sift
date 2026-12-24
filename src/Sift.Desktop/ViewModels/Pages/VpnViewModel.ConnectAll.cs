@@ -96,25 +96,12 @@ public sealed partial class VpnViewModel
                 ConnectionProgress.Report(basePercent, connecting);
                 State.App.Activities.Report(activityId, basePercent, connecting);
                 _lastFilteringError = "";
-                var status = await _vpn.ConnectAsync(server, protocol, ct);
+                var status = await _vpn.ConnectAsync(server, protocol, StartCombinedFilteringAsync, ct);
                 ApplyStatus(status);
+                UpdateFilteringStatus();
                 if (ct.IsCancellationRequested) throw new OperationCanceledException(ct);
                 if (status.State == VpnConnectionState.Connected)
                 {
-                    var filteringStarted = await StartCombinedFilteringAsync();
-                    UpdateFilteringStatus();
-                    if (!filteringStarted)
-                    {
-                        var reason = "VPN closed because Sift filtering could not start: " + _lastFilteringError;
-                        await _vpn.DisconnectAsync();
-                        ApplyStatus(_vpn.Status);
-                        await StopCombinedFilteringAsync();
-                        UpdateFilteringStatus();
-                        ConnectionProgress.Fail(reason, "Protection failed");
-                        State.App.Activities.Fail(activityId, reason);
-                        Host.ShowSnackbar(reason);
-                        return;
-                    }
                     var verified = await VerifyInternetWithFilteringAsync(ct);
                     ApplyStatus(verified);
                     if (verified.State != VpnConnectionState.Connected || !verified.InternetOk)
@@ -135,6 +122,16 @@ public sealed partial class VpnViewModel
                         $"Connected to {ServerLabel(server)} on attempt {index + 1}/{total}. Sift filtering is active.");
                     Host.ShowSnackbar(
                         $"VPN connected to {ServerLabel(server)} on attempt {index + 1}/{total} of {total}. " + FilteringStatus);
+                    return;
+                }
+                if (_lastFilteringError.Length > 0)
+                {
+                    var reason = "VPN closed because Sift filtering could not start: " + _lastFilteringError;
+                    await StopCombinedFilteringAsync();
+                    UpdateFilteringStatus();
+                    ConnectionProgress.Fail(reason, "Protection failed");
+                    State.App.Activities.Fail(activityId, reason);
+                    Host.ShowSnackbar(reason);
                     return;
                 }
 
@@ -227,6 +224,7 @@ public sealed partial class VpnViewModel
                 _lastFilteringError = refresh.Message;
                 return false;
             }
+            await State.App.RefreshEngineIfRunningAsync();
         }
         var https = State.App.HttpsFiltering;
         var config = https.LoadConfig();

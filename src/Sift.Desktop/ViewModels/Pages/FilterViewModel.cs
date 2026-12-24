@@ -206,7 +206,10 @@ public sealed partial class FilterViewModel : PageViewModel
         }
         if (SelectedChip == "Starred") query = query.Where(f => f.Starred);
         Lists.Clear();
-        foreach (var info in query.OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase))
+        foreach (var info in query
+            .OrderByDescending(f => f.Enabled)
+            .ThenByDescending(f => f.Starred)
+            .ThenBy(f => f.Name, StringComparer.OrdinalIgnoreCase))
             Lists.Add(new FilterRow(info, OnRowToggled));
         OnPropertyChanged(nameof(HasLists));
         OnPropertyChanged(nameof(ShowEmpty));

@@ -409,3 +409,26 @@ func TestEngineIsDomainBlockedRuleset(t *testing.T) {
 		t.Errorf("Expected allowed.com not to be blocked")
 	}
 }
+
+func TestServeDNS_OpenVpnSuppressesAAAA(t *testing.T) {
+	e, _ := newServeEngine(t, deadUpstream)
+	cfgJSON := `{"config":"client\nproto tcp\nremote 198.51.100.10 1194\ncipher AES-128-CBC\nauth-user-pass\n","username":"vpn","password":"vpn"}`
+	if err := e.SetProxyNodeConfig("openvpn", cfgJSON); err != nil {
+		t.Fatalf("SetProxyNodeConfig(openvpn): %v", err)
+	}
+	if !e.isActiveProxyIPv4Only() {
+		t.Fatalf("expected isActiveProxyIPv4Only() = true for openvpn")
+	}
+
+	m := new(dns.Msg)
+	m.SetQuestion("example.com.", dns.TypeAAAA)
+	w := &fakeWriter{remote: udpClient(12345)}
+	e.ServeDNS(w, m)
+	if w.writes != 1 || w.msg == nil {
+		t.Fatalf("expected 1 DNS response, got writes=%d", w.writes)
+	}
+	if w.msg.Rcode != dns.RcodeSuccess || len(w.msg.Answer) != 0 {
+		t.Fatalf("expected empty NOERROR AAAA reply for IPv4-only OpenVPN, got rcode=%d answers=%d",
+			w.msg.Rcode, len(w.msg.Answer))
+	}
+}

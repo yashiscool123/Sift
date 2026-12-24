@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.ys.sift.R
 import app.ys.sift.data.entities.DnsProvider
@@ -41,6 +42,7 @@ fun DnsProviderGroupCard(
     onSelectProvider: (DnsProvider) -> Unit,
     pingResults: Map<String, NodePingResult> = emptyMap(),
     fastestProviderId: String? = null,
+    systemDnsDisplay: String = "",
     onPingProvider: (DnsProvider) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -85,7 +87,10 @@ fun DnsProviderGroupCard(
                                 text = provider.name,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
 
                             Spacer(modifier = Modifier.width(8.dp))
@@ -107,6 +112,8 @@ fun DnsProviderGroupCard(
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = badgeTextColor,
+                                    maxLines = 1,
+                                    softWrap = false,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                 )
                             }
@@ -122,6 +129,8 @@ fun DnsProviderGroupCard(
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = Color(0xFF059669),
+                                        maxLines = 1,
+                                        softWrap = false,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                     )
                                 }
@@ -135,11 +144,15 @@ fun DnsProviderGroupCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
 
-                        // Only show raw IP for plain UDP DNS (avoids confusing users on DoH/DoQ/ODoH)
-                        if (!isDoh && !isDoq && !isOdoh && provider.ipAddress != "0.0.0.0") {
+                        val displayIp = if (provider.id == "system") {
+                            systemDnsDisplay.ifBlank { "" }
+                        } else {
+                            provider.ipAddress
+                        }
+                        if (!isDoh && !isDoq && !isOdoh && displayIp.isNotBlank() && displayIp != "0.0.0.0") {
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = provider.ipAddress,
+                                text = displayIp,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
                                 fontWeight = FontWeight.Medium
@@ -174,6 +187,8 @@ fun DnsProviderGroupCard(
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = pingColor,
+                                maxLines = 1,
+                                softWrap = false,
                                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
                             )
                         }

@@ -49,7 +49,7 @@ class VpnSessionController(
     companion object {
         private const val RESTART_CLEANUP_DELAY_MS = 1000L
         private const val GO_STOP_TIMEOUT_MS = 300L
-        private const val VERIFY_TIMEOUT_MS = 8000L
+        private const val VERIFY_TIMEOUT_MS = 15000L
         private const val ENGINE_START_TIMEOUT_MS = 15000L
         private val VERIFY_RETRY_BACKOFF_MS = longArrayOf(1000L, 2000L, 5000L, 10000L, 20000L, 30000L)
     }

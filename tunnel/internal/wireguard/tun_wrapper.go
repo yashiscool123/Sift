@@ -12,12 +12,14 @@ const defaultMTU = 1280
 // ChannelTUN implements tun.Device using channels for inbound and writing
 // directly to the real TUN for outbound (decrypted packets from WireGuard).
 type ChannelTUN struct {
-	realTUN   *os.File
-	writeFn   func([]byte) error
-	inbound   chan []byte
-	events    chan tun.Event
-	closeOnce sync.Once
-	closed    chan struct{}
+	realTUN      *os.File
+	writeFn      func([]byte) error
+	inbound      chan []byte
+	events       chan tun.Event
+	closeOnce    sync.Once
+	closed       chan struct{}
+	interceptMu  sync.RWMutex
+	dnsIntercept func([]byte) bool
 }
 
 // NewChannelTUN creates a virtual TUN device backed by channels.
@@ -65,14 +67,28 @@ func (t *ChannelTUN) Read(bufs [][]byte, sizes []int, offset int) (int, error) {
 	}
 }
 
+// SetDnsIntercept registers an optional packet filter for decrypted inbound WireGuard packets.
+// Returning true consumes the packet so it is not forwarded to the OS TUN.
+func (t *ChannelTUN) SetDnsIntercept(fn func([]byte) bool) {
+	t.interceptMu.Lock()
+	t.dnsIntercept = fn
+	t.interceptMu.Unlock()
+}
+
 // Write is called by wireguard-go to inject decrypted packets back into the real TUN.
 func (t *ChannelTUN) Write(bufs [][]byte, offset int) (int, error) {
-	if t.realTUN == nil && t.writeFn == nil {
+	t.interceptMu.RLock()
+	intercept := t.dnsIntercept
+	t.interceptMu.RUnlock()
+	if t.realTUN == nil && t.writeFn == nil && intercept == nil {
 		return len(bufs), nil
 	}
 	for i, buf := range bufs {
 		packet := buf[offset:]
 		if len(packet) == 0 {
+			continue
+		}
+		if intercept != nil && intercept(packet) {
 			continue
 		}
 		if t.writeFn != nil {
@@ -81,8 +97,10 @@ func (t *ChannelTUN) Write(bufs [][]byte, offset int) (int, error) {
 			}
 			continue
 		}
-		if _, err := t.realTUN.Write(packet); err != nil {
-			return i, err
+		if t.realTUN != nil {
+			if _, err := t.realTUN.Write(packet); err != nil {
+				return i, err
+			}
 		}
 	}
 	return len(bufs), nil

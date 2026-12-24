@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Sift.Core.Dns;
 using Sift.Core.Engine;
 using Sift.Core.Models;
+using Sift.Core.SystemIntegration;
 using Sift.Desktop.ViewModels.Overlays;
 
 namespace Sift.Desktop.ViewModels.Pages;
@@ -45,8 +46,9 @@ public sealed partial class DnsServerViewModel : PageViewModel
         _customDohUrl = Settings.DohUrl;
         _customOdoHRelay = Settings.OdoHRelayUrl;
         _fallbackAddress = Settings.FallbackDnsAddress;
+        var resolvedSystem = SystemDnsResolver.Resolve().Primary;
         ProviderRows = new ObservableCollection<DnsProviderRow>(
-            DnsProviderCatalog.All.Select(p => new DnsProviderRow(p)));
+            DnsProviderCatalog.All.Select(p => new DnsProviderRow(p, p.Id == "system" ? resolvedSystem : null)));
         _defaultOrder = ProviderRows.ToList();
         _selectedProvider = DnsProviderCatalog.Get(Settings.DnsProviderId);
         _selectedRow = ProviderRows.FirstOrDefault(r => r.Provider.Id == _selectedProvider.Id);
@@ -88,6 +90,13 @@ public sealed partial class DnsServerViewModel : PageViewModel
             {
                 var url = SelectedProvider.Id == "custom" ? Settings.DohUrl : (SelectedProvider.DohUrl.Length > 0 ? SelectedProvider.DohUrl : Settings.DohUrl);
                 if (!string.IsNullOrWhiteSpace(url)) return url;
+            }
+            if (SelectedProvider.Id == "system")
+            {
+                var resolved = SystemDnsResolver.Resolve();
+                return resolved.AdapterName.Length > 0
+                    ? $"{resolved.Primary} ({resolved.AdapterName})"
+                    : resolved.Primary;
             }
             return SelectedProvider.Id == "custom"
                 ? (Settings.CustomDnsAddress.Length > 0 ? Settings.CustomDnsAddress : "(not set)")
@@ -142,8 +151,20 @@ public sealed partial class DnsServerViewModel : PageViewModel
     private void OnEngineChanged(object? sender, EventArgs e)
     {
         var dispatcher = System.Windows.Application.Current?.Dispatcher;
-        if (dispatcher is null || dispatcher.HasShutdownStarted || dispatcher.CheckAccess()) OnPropertyChanged(nameof(EngineNote));
-        else dispatcher.BeginInvoke(() => OnPropertyChanged(nameof(EngineNote)));
+        Action update = () =>
+        {
+            OnPropertyChanged(nameof(EngineNote));
+            RefreshSystemDnsDisplay();
+        };
+        if (dispatcher is null || dispatcher.HasShutdownStarted || dispatcher.CheckAccess()) update();
+        else dispatcher.BeginInvoke(update);
+    }
+
+    private void RefreshSystemDnsDisplay()
+    {
+        var primary = SystemDnsResolver.Resolve().Primary;
+        foreach (var row in ProviderRows) row.UpdateSystemAddress(primary);
+        OnPropertyChanged(nameof(ActiveAddress));
     }
 
     partial void OnSelectedProviderChanged(DnsProvider value)

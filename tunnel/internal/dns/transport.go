@@ -386,6 +386,15 @@ func (d *protectedDialer) DialContext(ctx context.Context, network, addr string)
 					if ip == nil {
 						if ips, lookupErr := net.DefaultResolver.LookupIP(ctx, "ip4", targetHost); lookupErr == nil && len(ips) > 0 {
 							ip = ips[0]
+						} else if d.resolver != nil {
+							d.resolver.mu.RLock()
+							bootstrapDNS := d.resolver.primaryServer
+							d.resolver.mu.RUnlock()
+							if isUsableDNSAddress(bootstrapDNS) {
+								if resolved, rErr := d.resolver.ResolveARecord(targetHost, bootstrapDNS); rErr == nil && resolved != nil {
+									ip = resolved
+								}
+							}
 						}
 					}
 					if ip != nil {

@@ -240,6 +240,10 @@ func (e *Engine) GetActiveProxyServerAddress() string {
 	return ""
 }
 
+func (e *Engine) isActiveProxyIPv4Only() bool {
+	return strings.EqualFold(e.GetActiveProxyProtocol(), "openvpn")
+}
+
 // SetShadowsocksConfig configures the Shadowsocks / Outline client.
 // Kept for backward compatibility.
 func (e *Engine) SetShadowsocksConfig(configJSON string) error {

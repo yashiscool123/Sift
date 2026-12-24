@@ -1,6 +1,7 @@
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Sift.Core.Dns;
+using Sift.Core.SystemIntegration;
 
 namespace Sift.Desktop.ViewModels.Pages;
 
@@ -16,12 +17,23 @@ public sealed class DnsProviderRow : ObservableObject
     private string _pingText = "";
     private Brush _pingBackground = NeutralBrush;
     private int? _latencyMs;
+    private string _resolvedAddress;
 
-    public DnsProviderRow(DnsProvider provider) => Provider = provider;
+    public DnsProviderRow(DnsProvider provider, string? resolvedAddress = null)
+    {
+        Provider = provider;
+        _resolvedAddress = resolvedAddress ?? (provider.Id == "system" ? SystemDnsResolver.Resolve().Primary : provider.Address);
+    }
 
     public DnsProvider Provider { get; }
     public string Name => Provider.Name;
-    public string Address => Provider.Address;
+    public string Address => Provider.Id == "system" ? _resolvedAddress : Provider.Address;
+    public void UpdateSystemAddress(string address)
+    {
+        if (Provider.Id != "system" || string.Equals(_resolvedAddress, address, StringComparison.OrdinalIgnoreCase)) return;
+        _resolvedAddress = address;
+        OnPropertyChanged(nameof(Address));
+    }
     public string Category => Provider.Category;
     public string Protocol => Provider.Protocol;
     public string Description => Provider.Description;

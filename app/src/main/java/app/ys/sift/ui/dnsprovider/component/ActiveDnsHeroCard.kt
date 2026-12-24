@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -136,7 +137,7 @@ fun ActiveDnsHeroCard(
 
             // Endpoint
             Text(
-                text = endpoint.ifBlank { "0.0.0.0" },
+                text = endpoint.ifBlank { providerName.ifBlank { "System DNS" } },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -213,6 +214,7 @@ fun ActiveDnsHeroCard(
                 androidx.compose.material3.OutlinedButton(
                     onClick = onBenchmarkAll,
                     enabled = !isBenchmarking,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                     modifier = Modifier
                         .weight(1f)
                         .milkyGlassButton(
@@ -233,13 +235,14 @@ fun ActiveDnsHeroCard(
                             modifier = Modifier.size(15.dp)
                         )
                     }
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = stringResource(
                             if (isBenchmarking) R.string.dns_benchmark_testing else R.string.dns_benchmark_all
                         ),
                         style = MaterialTheme.typography.labelMedium,
                         maxLines = 1,
+                        softWrap = false,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -247,6 +250,7 @@ fun ActiveDnsHeroCard(
                 androidx.compose.material3.FilledTonalButton(
                     onClick = onSelectFastest,
                     enabled = !isBenchmarking,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(10.dp)
                 ) {

@@ -225,7 +225,7 @@ class AdBlockVpnService : VpnService() {
                 }
             },
             onRequestRestart = { requestRestart(this@AdBlockVpnService) },
-            checkTunnelInternet = { goTunnelAdapter.probeInternet(timeoutMs = 4000).ok }
+            checkTunnelInternet = { goTunnelAdapter.probeInternet(timeoutMs = 8000).ok }
         )
         session = VpnSessionController(
             scope = serviceScope,
@@ -237,7 +237,7 @@ class AdBlockVpnService : VpnService() {
             dnsLogDao = dnsLogDao,
             nextMilestoneThreshold = notificationHelper::nextMilestoneThreshold,
             establishTunnel = tunnelBuilder::establish,
-            verifyInternet = { goTunnelAdapter.probeInternet(timeoutMs = 6000).ok },
+            verifyInternet = { goTunnelAdapter.probeInternet(timeoutMs = 12000).ok },
         )
         privateDnsMonitor = PrivateDnsMonitor(
             context = this,

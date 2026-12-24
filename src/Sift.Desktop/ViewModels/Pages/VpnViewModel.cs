@@ -244,24 +244,11 @@ public sealed partial class VpnViewModel : PageViewModel
                 Host.ShowSnackbar(connecting);
             }
             _lastFilteringError = "";
-            var status = await _vpn.ConnectAsync(server, protocol);
+            var status = await _vpn.ConnectAsync(server, protocol, StartCombinedFilteringAsync);
             ApplyStatus(status);
+            UpdateFilteringStatus();
             if (status.State == VpnConnectionState.Connected)
             {
-                var filteringStarted = await StartCombinedFilteringAsync();
-                UpdateFilteringStatus();
-                if (!filteringStarted)
-                {
-                    var reason = "VPN closed because Sift filtering could not start: " + _lastFilteringError;
-                    await _vpn.DisconnectAsync();
-                    ApplyStatus(_vpn.Status);
-                    await StopCombinedFilteringAsync();
-                    UpdateFilteringStatus();
-                    ConnectionProgress.Fail(reason, "Protection failed");
-                    State.App.Activities.Fail("vpn-connect", reason);
-                    Host.ShowSnackbar(reason);
-                    return;
-                }
                 var verified = await VerifyInternetWithFilteringAsync();
                 ApplyStatus(verified);
                 if (verified.State != VpnConnectionState.Connected || !verified.InternetOk)
@@ -284,10 +271,13 @@ public sealed partial class VpnViewModel : PageViewModel
             }
             else
             {
-                ConnectionProgress.Fail(status.Message, "Connection failed");
-                State.App.Activities.Fail("vpn-connect", status.Message);
+                var failureMessage = _lastFilteringError.Length > 0
+                    ? "VPN closed because Sift filtering could not start: " + _lastFilteringError
+                    : status.Message;
+                ConnectionProgress.Fail(failureMessage, _lastFilteringError.Length > 0 ? "Protection failed" : "Connection failed");
+                State.App.Activities.Fail("vpn-connect", failureMessage);
                 await StopCombinedFilteringAsync();
-                Host.ShowSnackbar(status.Message);
+                Host.ShowSnackbar(failureMessage);
             }
         }
         finally

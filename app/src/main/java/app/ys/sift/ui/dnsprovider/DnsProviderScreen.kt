@@ -195,6 +195,7 @@ fun DnsProviderScreen(
                         onSelectProvider = { viewModel.onIntent(DnsProviderUiIntent.SelectProvider(it)) },
                         pingResults = state.pingResults,
                         fastestProviderId = state.fastestProviderId,
+                        systemDnsDisplay = state.systemDnsDisplay,
                         onPingProvider = { viewModel.onIntent(DnsProviderUiIntent.PingSingleDns(it)) }
                     )
                 }

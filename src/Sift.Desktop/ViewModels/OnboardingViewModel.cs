@@ -1,5 +1,6 @@
 using Sift.Core.Dns;
 using Sift.Core.Models;
+using Sift.Core.SystemIntegration;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -26,12 +27,17 @@ public sealed partial class OnboardingViewModel : ObservableObject
     {
         _host = host;
         var settings = state.Settings;
-        _selectedProvider = DnsProviderCatalog.Get(settings.DnsProviderId);
+        var systemPrimary = SystemDnsResolver.Resolve().Primary;
+        Providers = DnsProviderCatalog.All
+            .Select(p => p.Id == "system" ? p with { Address = systemPrimary } : p)
+            .ToList();
+        _selectedProvider = Providers.FirstOrDefault(p => string.Equals(p.Id, settings.DnsProviderId, StringComparison.OrdinalIgnoreCase))
+            ?? Providers[0];
         _crashYes = settings.OnboardingCrashReportsChoice == 1;
         _crashNo = settings.OnboardingCrashReportsChoice == 0;
     }
 
-    public IReadOnlyList<DnsProvider> Providers => DnsProviderCatalog.All;
+    public IReadOnlyList<DnsProvider> Providers { get; }
     public int DisplayStep => CurrentStep + 1;
     public bool IsFirst => CurrentStep == 0;
     public bool IsLast => CurrentStep == TotalSteps - 1;

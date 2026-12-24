@@ -76,10 +76,12 @@ public class EngineOptionsTests
     }
 
     [Fact]
-    public void FromSettings_SystemProvider_UsesPublicUpstream()
+    public void FromSettings_SystemProvider_UsesResolvedSystemUpstream()
     {
+        var resolved = Sift.Core.SystemIntegration.SystemDnsResolver.Resolve();
         var options = EngineOptions.FromSettings(new AppSettings(), null);
-        Assert.Equal("1.1.1.1", options.Upstream);
+        Assert.Equal(resolved.Primary, options.Upstream);
+        Assert.NotEqual("0.0.0.0", options.Upstream);
         Assert.Equal("NXDOMAIN", options.ResponseType);
     }
 

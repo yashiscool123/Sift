@@ -72,14 +72,18 @@ public sealed class FilterUpdateUiTests
 
     private sealed class HostsServer : IDisposable
     {
-        private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
+        private readonly HttpListener _listener = new();
         private readonly CancellationTokenSource _cts = new();
         private int _requests;
 
         public HostsServer()
         {
+            using var probe = new TcpListener(IPAddress.Loopback, 0);
+            probe.Start();
+            Port = ((IPEndPoint)probe.LocalEndpoint).Port;
+            probe.Stop();
+            _listener.Prefixes.Add($"http://127.0.0.1:{Port}/");
             _listener.Start();
-            Port = ((IPEndPoint)_listener.LocalEndpoint).Port;
             _ = Task.Run(AcceptLoopAsync);
         }
 
@@ -88,48 +92,44 @@ public sealed class FilterUpdateUiTests
 
         private async Task AcceptLoopAsync()
         {
-            while (!_cts.IsCancellationRequested)
+            while (!_cts.IsCancellationRequested && _listener.IsListening)
             {
-                TcpClient client;
-                try { client = await _listener.AcceptTcpClientAsync(_cts.Token); }
+                HttpListenerContext ctx;
+                try { ctx = await _listener.GetContextAsync(); }
                 catch (Exception) { break; }
-                _ = Task.Run(() => HandleAsync(client));
+                _ = Task.Run(() => HandleAsync(ctx));
             }
         }
 
-        private async Task HandleAsync(TcpClient client)
+        private async Task HandleAsync(HttpListenerContext ctx)
         {
-            using (client)
+            try
             {
-                try
-                {
-                    var stream = client.GetStream();
-                    var buffer = new byte[4096];
-                    var read = await stream.ReadAsync(buffer);
-                    var request = Encoding.ASCII.GetString(buffer, 0, read);
-                    Interlocked.Increment(ref _requests);
-                    var fail = request.Contains("/fail.txt", StringComparison.Ordinal);
-                    var forbidden = request.Contains("/forbidden.txt", StringComparison.Ordinal);
-                    var missing = request.Contains("/missing.txt", StringComparison.Ordinal);
-                    var body = fail || forbidden || missing ? "error" : "0.0.0.0 ads.test\n0.0.0.0 tracker.test\n";
-                    var status = forbidden ? "403 Forbidden"
-                        : missing ? "404 Not Found"
-                        : fail ? "500 Internal Server Error"
-                        : "200 OK";
-                    var response = $"HTTP/1.1 {status}\r\nContent-Type: text/plain\r\nContent-Length: {Encoding.ASCII.GetByteCount(body)}\r\nConnection: close\r\n\r\n{body}";
-                    await stream.WriteAsync(Encoding.ASCII.GetBytes(response));
-                }
-                catch (Exception)
-                {
-                    // Test server: a dropped client does not fail the test.
-                }
+                var path = ctx.Request.Url?.AbsolutePath ?? "";
+                Interlocked.Increment(ref _requests);
+                var fail = path.Contains("/fail.txt", StringComparison.Ordinal);
+                var forbidden = path.Contains("/forbidden.txt", StringComparison.Ordinal);
+                var missing = path.Contains("/missing.txt", StringComparison.Ordinal);
+                var body = fail || forbidden || missing ? "error" : "0.0.0.0 ads.test\n0.0.0.0 tracker.test\n";
+                var status = forbidden ? 403 : missing ? 404 : fail ? 500 : 200;
+                var bytes = Encoding.ASCII.GetBytes(body);
+                ctx.Response.StatusCode = status;
+                ctx.Response.ContentType = "text/plain";
+                ctx.Response.ContentLength64 = bytes.Length;
+                await ctx.Response.OutputStream.WriteAsync(bytes);
+                ctx.Response.OutputStream.Close();
+            }
+            catch (Exception)
+            {
+                // Test server: a dropped client does not fail the test.
             }
         }
 
         public void Dispose()
         {
             _cts.Cancel();
-            _listener.Stop();
+            try { _listener.Stop(); } catch { }
+            try { _listener.Close(); } catch { }
             _cts.Dispose();
         }
     }

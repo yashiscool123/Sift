@@ -160,9 +160,12 @@ class VpnEngineCoordinator(
         var finalDnsProtocol = config.dnsProtocol.name
 
         val onTrustedWithSystemDns = isTrustedNetworkWithSystemDns()
-        if (config.dnsProviderId == "system" || onTrustedWithSystemDns) {
-            val systemDnsList = getSystemDnsServers(context)
-            val (primary, fallback) = resolveSystemDnsPair(systemDnsList, config.fallbackDns)
+        val isSystemDns = config.dnsProviderId == "system" ||
+            app.ys.sift.utils.SystemDnsResolver.isPlaceholderOrInternalDns(config.upstreamDns) ||
+            onTrustedWithSystemDns
+        if (isSystemDns) {
+            val systemDnsList = app.ys.sift.utils.SystemDnsResolver.resolveDnsServers(context)
+            val (primary, fallback) = app.ys.sift.utils.SystemDnsResolver.resolvePair(systemDnsList, config.fallbackDns)
             finalUpstreamDns = primary
             finalFallbackDns = fallback
             Timber.d("System DNS resolved to primary: $finalUpstreamDns, fallback: $finalFallbackDns (onTrusted=$onTrustedWithSystemDns)")
@@ -203,9 +206,14 @@ class VpnEngineCoordinator(
         val dohUrl = appPrefs.dohUrl.first()
         val odohRelayUrl = selectRelay(appPrefs.odohRelayUrl.first())
 
-        if (providerId == "system" || onTrustedWithSystemDns) {
-            val systemDnsList = getSystemDnsServers(context)
-            val (primary, fallback) = resolveSystemDnsPair(systemDnsList, configuredFallback)
+        val upstreamDns = appPrefs.upstreamDns.first()
+        val isSystemDns = providerId == "system" ||
+            app.ys.sift.utils.SystemDnsResolver.isPlaceholderOrInternalDns(upstreamDns) ||
+            onTrustedWithSystemDns
+
+        if (isSystemDns) {
+            val systemDnsList = app.ys.sift.utils.SystemDnsResolver.resolveDnsServers(context)
+            val (primary, fallback) = app.ys.sift.utils.SystemDnsResolver.resolvePair(systemDnsList, configuredFallback)
             Timber.d("Reloading DNS -> System DNS (primary: $primary, fallback: $fallback, onTrusted=$onTrustedWithSystemDns)")
             goTunnelAdapter.configureDns(
                 protocol = "PLAIN",
@@ -215,7 +223,6 @@ class VpnEngineCoordinator(
                 odohRelayUrl = odohRelayUrl
             )
         } else {
-            val upstreamDns = appPrefs.upstreamDns.first()
             val dnsProtocol = appPrefs.dnsProtocol.first().name
             Timber.d("Reloading DNS -> Configured DNS ($dnsProtocol, primary: $upstreamDns, fallback: $configuredFallback)")
             goTunnelAdapter.configureDns(
@@ -335,12 +342,15 @@ class VpnEngineCoordinator(
         linkProperties: LinkProperties?
     ) {
         val providerId = appPrefs.dnsProviderId.first()
+        val upstreamDns = appPrefs.upstreamDns.first()
         val onTrustedWithSystemDns = isTrustedNetworkWithSystemDns()
-        if (providerId == "system" || onTrustedWithSystemDns) {
-            val newDns = linkProperties?.dnsServers?.mapNotNull { it.hostAddress }
-                ?.filter { it.isNotEmpty() && !isInternalVpnDns(it) } ?: emptyList()
+        if (providerId == "system" ||
+            app.ys.sift.utils.SystemDnsResolver.isPlaceholderOrInternalDns(upstreamDns) ||
+            onTrustedWithSystemDns
+        ) {
+            val newDns = app.ys.sift.utils.SystemDnsResolver.extractServers(linkProperties)
             val configuredFallback = appPrefs.fallbackDns.first()
-            val (primary, fallback) = resolveSystemDnsPair(newDns, configuredFallback)
+            val (primary, fallback) = app.ys.sift.utils.SystemDnsResolver.resolvePair(newDns, configuredFallback)
             Timber.d("Network LinkProperties changed, hot-reloading System DNS primary: $primary, fallback: $fallback")
             val dohUrl = appPrefs.dohUrl.first()
             val odohRelayUrl = appPrefs.odohRelayUrl.first()
@@ -371,69 +381,4 @@ class VpnEngineCoordinator(
         }
     }
 
-    private fun isInternalVpnDns(ip: String): Boolean {
-        return ip == "100.64.100.1" || ip == "fd00::1" || ip.startsWith("100.64.100.") || ip.startsWith("fd00:")
-    }
-
-    private fun resolveSystemDnsPair(dnsList: List<String>, configuredFallback: String): Pair<String, String> {
-        val filtered = dnsList.filter { !isInternalVpnDns(it) }
-        if (filtered.isEmpty()) {
-            return Pair("8.8.8.8", configuredFallback.ifEmpty { "1.1.1.1" })
-        }
-        val ipv4List = filtered.filter { !it.contains(":") }
-        val ipv6List = filtered.filter { it.contains(":") }
-
-        // Prefer IPv4 as primary for stability when ISP doesn't prefer or support IPv6
-        val primary = ipv4List.firstOrNull() ?: filtered.first()
-        val fallback = if (primary in ipv4List) {
-            ipv4List.getOrNull(1) ?: ipv6List.firstOrNull() ?: configuredFallback.ifEmpty { "1.1.1.1" }
-        } else {
-            ipv4List.firstOrNull() ?: filtered.getOrNull(1) ?: configuredFallback.ifEmpty { "1.1.1.1" }
-        }
-        return Pair(primary, fallback)
-    }
-
-    private fun getSystemDnsServers(context: Context): List<String> {
-        val connectivityManager =
-            context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-                ?: return emptyList()
-
-        // 1. Prefer physical networks (WiFi / Cellular) that are NOT VPN
-        try {
-            val physicalNetworks = connectivityManager.allNetworks.filter { network ->
-                val caps = connectivityManager.getNetworkCapabilities(network) ?: return@filter false
-                caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN) &&
-                        caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-            }
-
-            for (network in physicalNetworks) {
-                val lp = connectivityManager.getLinkProperties(network) ?: continue
-                val servers = lp.dnsServers.mapNotNull { it.hostAddress }
-                    .filter { it.isNotEmpty() && !isInternalVpnDns(it) }
-                if (servers.isNotEmpty()) {
-                    return servers
-                }
-            }
-        } catch (e: Exception) {
-            Timber.w(e, "Failed to query physical networks for DNS")
-        }
-
-        // 2. Fallback to activeNetwork (if not the synthetic VPN DNS).
-        // SDK_INT == 0 only occurs in non-Robolectric JVM unit tests.
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M || android.os.Build.VERSION.SDK_INT == 0) {
-            @android.annotation.SuppressLint("NewApi")
-            val activeNetwork = connectivityManager.activeNetwork
-            if (activeNetwork != null) {
-                val lp = connectivityManager.getLinkProperties(activeNetwork)
-                val servers = lp?.dnsServers?.mapNotNull { it.hostAddress }
-                    ?.filter { it.isNotEmpty() && !isInternalVpnDns(it) }
-                    ?: emptyList()
-                if (servers.isNotEmpty()) {
-                    return servers
-                }
-            }
-        }
-
-        return emptyList()
-    }
 }

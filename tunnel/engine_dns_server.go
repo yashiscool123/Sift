@@ -54,7 +54,7 @@ func (e *Engine) serveDNS(w dns.ResponseWriter, r *dns.Msg, appOverride string) 
 	// - "ipv6": suppress A queries ONLY when the domain actually has an AAAA record,
 	//           so IPv4-only domains (e.g. vnexpress.net) still resolve via IPv4.
 	pref := e.getPreferredIPType()
-	if pref == "ipv4" && queryType == dns.TypeAAAA {
+	if (pref == "ipv4" || e.isActiveProxyIPv4Only()) && queryType == dns.TypeAAAA {
 		m := new(dns.Msg)
 		m.SetReply(r)
 		m.Rcode = dns.RcodeSuccess

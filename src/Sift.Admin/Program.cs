@@ -16,7 +16,8 @@ if (resultIndex >= 0 && resultIndex + 1 < argsList.Count)
 var command = argsList.Count > 0 ? argsList[0].ToLowerInvariant() : "help";
 if (command == "local-tunnel" && argsList.Count > 3)
 {
-    Environment.ExitCode = await RunLocalTunnelAsync(argsList[1], argsList[2], argsList[3]);
+    var applyIpv6 = !argsList.Any(a => string.Equals(a, "--no-v6", StringComparison.OrdinalIgnoreCase));
+    Environment.ExitCode = await RunLocalTunnelAsync(argsList[1], argsList[2], argsList[3], applyIpv6);
     return;
 }
 SystemActionResult result;
@@ -217,7 +218,7 @@ static async Task<SystemActionResult> InstallMsiAsync(string msiPath, string log
     return new SystemActionResult(false, detail.Length > 0 ? $"Installer failed ({status}): {detail}" : "Installer failed (" + status + ").");
 }
 
-static async Task<int> RunLocalTunnelAsync(string pidText, string controlFile, string readyFile)
+static async Task<int> RunLocalTunnelAsync(string pidText, string controlFile, string readyFile, bool applyIpv6)
 {
     if (!int.TryParse(pidText, out var pid) || pid <= 0)
     {
@@ -227,7 +228,7 @@ static async Task<int> RunLocalTunnelAsync(string pidText, string controlFile, s
     var applied = false;
     try
     {
-        await DnsManager.EnsureBackupAndApplyAsync().ConfigureAwait(false);
+        await DnsManager.EnsureBackupAndApplyAsync(applyIpv6: applyIpv6).ConfigureAwait(false);
         applied = true;
         WriteTunnelResult(readyFile, new SystemActionResult(true, "System DNS points to 127.0.0.1 through Sift."));
         var driftTicks = 0;
@@ -261,14 +262,14 @@ static async Task<int> RunLocalTunnelAsync(string pidText, string controlFile, s
             }
             else if (control == "run" && !applied)
             {
-                await DnsManager.EnsureBackupAndApplyAsync().ConfigureAwait(false);
+                await DnsManager.EnsureBackupAndApplyAsync(applyIpv6: applyIpv6).ConfigureAwait(false);
                 applied = true;
                 driftTicks = 0;
                 WriteTunnelResult(readyFile, new SystemActionResult(true, "System DNS points to 127.0.0.1 through Sift."));
             }
             else if (control == "apply")
             {
-                await DnsManager.EnsureBackupAndApplyAsync().ConfigureAwait(false);
+                await DnsManager.EnsureBackupAndApplyAsync(applyIpv6: applyIpv6).ConfigureAwait(false);
                 applied = true;
                 driftTicks = 0;
                 WriteTunnelResult(readyFile, new SystemActionResult(true, "System DNS points to 127.0.0.1 on all active adapters, including VPN adapters."));
@@ -277,7 +278,7 @@ static async Task<int> RunLocalTunnelAsync(string pidText, string controlFile, s
             else if (control == "run" && applied && ++driftTicks >= 12)
             {
                 driftTicks = 0;
-                try { await DnsManager.EnsureLoopbackEnforcedAsync().ConfigureAwait(false); } catch (Exception) { }
+                try { await DnsManager.EnsureLoopbackEnforcedAsync(applyIpv6: applyIpv6).ConfigureAwait(false); } catch (Exception) { }
             }
         }
     }

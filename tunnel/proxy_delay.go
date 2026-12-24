@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/nqmgaming/blockads-tunnel/internal/openvpn"
 	"github.com/nqmgaming/blockads-tunnel/internal/proxy"
 	"github.com/nqmgaming/blockads-tunnel/internal/proxy/httpproxy"
 	"github.com/nqmgaming/blockads-tunnel/internal/proxy/hysteria2"
@@ -38,9 +39,39 @@ func TestProxyNodeDelayProtected(protocol string, configJSON string, timeoutMs i
 	return testProxyNodeDelayWithProtect(protocol, configJSON, timeoutMs, protectFn)
 }
 
-// TestProxyDelay on Engine uses the engine's protect function to ensure test packets bypass VPN tunnel.
+// TestProxyDelay on Engine reuses the live proxy client when active, or creates a protected test client.
 func (e *Engine) TestProxyDelay(protocol string, configJSON string, timeoutMs int) (int64, error) {
+	if active := e.activeProxyClientForDelay(protocol); active != nil {
+		if timeoutMs <= 0 {
+			timeoutMs = 5000
+		}
+		return probeProxyClientEndpoints(active, time.Duration(timeoutMs)*time.Millisecond)
+	}
 	return testProxyNodeDelayWithProtect(protocol, configJSON, timeoutMs, e.protectFn)
+}
+
+func (e *Engine) activeProxyClientForDelay(protocol string) proxy.Client {
+	e.mu.Lock()
+	running := e.running
+	e.mu.Unlock()
+	if !running {
+		return nil
+	}
+	norm := strings.ToLower(strings.TrimSpace(protocol))
+	if norm == "ss" {
+		norm = "shadowsocks"
+	}
+	activeProto := strings.ToLower(strings.TrimSpace(e.GetActiveProxyProtocol()))
+	if activeProto == "" || activeProto != norm {
+		return nil
+	}
+	if pc := e.proxyClient.Load(); pc != nil && *pc != nil {
+		return *pc
+	}
+	if ss := e.ssClient.Load(); ss != nil {
+		return ss
+	}
+	return nil
 }
 
 func testProxyNodeDelayWithProtect(protocol string, configJSON string, timeoutMs int, protectFn func(fd int) bool) (int64, error) {
@@ -146,6 +177,13 @@ func testProxyNodeDelayWithProtect(protocol string, configJSON string, timeoutMs
 		}
 		client, err = ssh.NewClient(cfg, protectFn)
 
+	case "openvpn":
+		cfg, parseErr := openvpn.FromJSON(configJSON)
+		if parseErr != nil {
+			return -1, parseErr
+		}
+		client, err = openvpn.NewClient(cfg, protectFn)
+
 	default:
 		return -1, fmt.Errorf("unsupported protocol: %s", protocol)
 	}
@@ -157,6 +195,10 @@ func testProxyNodeDelayWithProtect(protocol string, configJSON string, timeoutMs
 		defer closer.Close()
 	}
 
+	return probeProxyClientEndpoints(client, timeout)
+}
+
+func probeProxyClientEndpoints(client proxy.Client, timeout time.Duration) (int64, error) {
 	type delayEndpoint struct {
 		ip   net.IP
 		host string
@@ -176,12 +218,13 @@ func testProxyNodeDelayWithProtect(protocol string, configJSON string, timeoutMs
 	deadline := time.Now().Add(timeout)
 	var lastErr error
 
-	for _, ep := range endpoints {
+	for idx, ep := range endpoints {
 		if time.Now().After(deadline) {
 			break
 		}
 		perAttemptTimeout := time.Until(deadline)
-		if perAttemptTimeout > 2500*time.Millisecond && len(endpoints) > 1 {
+		if (idx > 0 || !strings.EqualFold(client.Protocol(), "openvpn")) &&
+			perAttemptTimeout > 2500*time.Millisecond && len(endpoints) > 1 {
 			perAttemptTimeout = 2500 * time.Millisecond
 		}
 		attemptDeadline := time.Now().Add(perAttemptTimeout)
@@ -193,6 +236,9 @@ func testProxyNodeDelayWithProtect(protocol string, configJSON string, timeoutMs
 			continue
 		}
 
+		if dl := time.Now().Add(3500 * time.Millisecond); dl.Before(attemptDeadline) {
+			attemptDeadline = dl
+		}
 		_ = conn.SetDeadline(attemptDeadline)
 		rw := conn
 		if ep.tls {

@@ -55,10 +55,12 @@ fun TorConnectBottomSheet(
     onOpenOrbot: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
     androidx.compose.material3.ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = Color.Transparent,
-        modifier = Modifier.milkyGlass(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
+        sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        containerColor = MaterialTheme.colorScheme.surface,
     ) {
         TorConnectCard(
             isTorConnected = isTorConnected,

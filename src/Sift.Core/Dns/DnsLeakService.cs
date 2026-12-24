@@ -180,7 +180,11 @@ public static class DnsLeakService
             isCustom || provider.ProtocolArg == "PLAIN" ? settings.DnsProtocol : provider.ProtocolArg,
             isCustom ? settings.DohUrl : provider.DohUrl);
         var upstream = isCustom ? settings.CustomDnsAddress : provider.Address;
-        if (string.IsNullOrWhiteSpace(upstream) || upstream == "0.0.0.0") upstream = "9.9.9.9";
+        if (string.IsNullOrWhiteSpace(upstream) || upstream == "0.0.0.0" ||
+            string.Equals(provider.Id, "system", StringComparison.OrdinalIgnoreCase))
+        {
+            upstream = SystemIntegration.SystemDnsResolver.Resolve().Primary;
+        }
         var dohUrl = isCustom ? settings.DohUrl : provider.DohUrl;
         try
         {

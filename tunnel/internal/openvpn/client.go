@@ -230,10 +230,34 @@ func (c *Client) ensureStarted() error {
 	c.ep = ep
 	c.cancel = pumpCancel
 	c.started = true
-	go pumpOutbound(pumpCtx, ep, tun)
-	go pumpInbound(pumpCtx, tun, ep, mtu)
+	go c.runOutbound(pumpCtx, ep, tun)
+	go c.runInbound(pumpCtx, tun, ep, mtu)
 	logf("OpenVPN tunnel up: local=%s gw=%s mtu=%d remote=%s", info.IP, info.GW, mtu, c.remoteAddr)
 	return nil
+}
+
+func (c *Client) runOutbound(ctx context.Context, ep *channel.Endpoint, tun *ovpntunnel.TUN) {
+	pumpOutbound(ctx, ep, tun)
+	c.handlePumpExit(ctx, tun)
+}
+
+func (c *Client) runInbound(ctx context.Context, tun *ovpntunnel.TUN, ep *channel.Endpoint, mtu int) {
+	pumpInbound(ctx, tun, ep, mtu)
+	c.handlePumpExit(ctx, tun)
+}
+
+// handlePumpExit resets started state if the OpenVPN transport drops unexpectedly
+// so the next DialTCP can establish a fresh tunnel session.
+func (c *Client) handlePumpExit(ctx context.Context, tun *ovpntunnel.TUN) {
+	if ctx.Err() != nil {
+		return
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.started && c.tun == tun {
+		logf("OpenVPN tunnel connection lost; resetting session for automatic reconnect")
+		c.closeLocked()
+	}
 }
 
 func pumpOutbound(ctx context.Context, ep *channel.Endpoint, tun *ovpntunnel.TUN) {

@@ -17,6 +17,7 @@ data class DnsProviderUiState(
     val dohUrl: String = "",
     val odohRelayUrl: String = "",
     val fallbackDns: String = "",
+    val systemDnsDisplay: String = "",
     val customDnsDisplay: String = "",
     val isCustomDns: Boolean = false,
     val blockDohBypass: Boolean = true,

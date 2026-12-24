@@ -116,21 +116,23 @@ func parseNetworkPathRule(line string) (string, string, bool) {
 	return "", "", false
 }
 
-func parseDomainLine(line string) string {
+// parseDomainLines returns every blocked domain on one raw filter line.
+// Hosts lines can carry several hostnames after the sink IP.
+func parseDomainLines(line string) []string {
 	line = strings.TrimSpace(line)
 
 	if line == "" || line[0] == '#' || line[0] == '!' {
-		return ""
+		return nil
 	}
 
 	if strings.HasPrefix(line, "@@") {
-		return ""
+		return nil
 	}
 
 	// Cosmetic and scriptlet rules are not domains
 	if strings.Contains(line, "##") || strings.Contains(line, "#@#") || strings.Contains(line, "#?#") ||
 		strings.Contains(line, "#$#") || strings.Contains(line, "#%#") {
-		return ""
+		return nil
 	}
 
 	// Support Wildcard domain format: *.example.com (HaGeZi wildcard, OISD domainswild)
@@ -147,15 +149,12 @@ func parseDomainLine(line string) string {
 	}
 
 	if strings.ContainsAny(line, "$/\\*") && !strings.HasPrefix(line, "||") {
-		return ""
+		return nil
 	}
 
-	var domain string
 	isABP := strings.HasPrefix(line, "||")
-
-	switch {
-	case isABP:
-		domain = strings.TrimPrefix(line, "||")
+	if isABP {
+		domain := strings.TrimPrefix(line, "||")
 
 		// Handle wildcard prefixes: ||*.example.com^ or ||*.tld^
 		domain = strings.TrimPrefix(domain, "*.")
@@ -163,7 +162,7 @@ func parseDomainLine(line string) string {
 
 		// If the rule contains wildcards (*, ?) or paths (/), it's a URL-level rule.
 		if strings.ContainsAny(domain, "/*?") {
-			return ""
+			return nil
 		}
 
 		// Handle modifiers after $
@@ -179,7 +178,7 @@ func parseDomainLine(line string) string {
 					(isSingleLabelTLD && strings.HasPrefix(opt, "denyallow=")) {
 					continue
 				}
-				return ""
+				return nil
 			}
 			domain = domain[:dollarIdx]
 		}
@@ -188,23 +187,57 @@ func parseDomainLine(line string) string {
 			domain = domain[:idx]
 		}
 
-	case strings.HasPrefix(line, "0.0.0.0 "),
-		strings.HasPrefix(line, "127.0.0.1 "):
-		fields := strings.Fields(line)
-		if len(fields) >= 2 {
-			domain = fields[1]
+		d := validateDomain(domain, true)
+		if d == "" {
+			return nil
 		}
-		if idx := strings.IndexByte(domain, '#'); idx != -1 {
-			domain = domain[:idx]
-		}
-
-	default:
-		if !strings.ContainsAny(line, " \t") && strings.Contains(line, ".") {
-			domain = line
-		}
+		return []string{d}
 	}
 
-	domain = strings.TrimSpace(strings.ToLower(domain))
+	if fields := strings.Fields(line); len(fields) >= 2 && isHostsSink(fields[0]) {
+		if idx := strings.IndexByte(line, '#'); idx != -1 {
+			line = line[:idx]
+		}
+		var domains []string
+		for _, field := range strings.Fields(line)[1:] {
+			if d := validateDomain(field, false); d != "" {
+				domains = append(domains, d)
+			}
+		}
+		return domains
+	}
+
+	// Plain domain lines must not contain whitespace.
+	if strings.ContainsAny(line, " \t") || !strings.Contains(line, ".") {
+		return nil
+	}
+	d := validateDomain(line, false)
+	if d == "" {
+		return nil
+	}
+	return []string{d}
+}
+
+// parseDomainLine returns the first blocked domain on a line (kept for callers and tests).
+func parseDomainLine(line string) string {
+	domains := parseDomainLines(line)
+	if len(domains) == 0 {
+		return ""
+	}
+	return domains[0]
+}
+
+func isHostsSink(ip string) bool {
+	switch ip {
+	case "0.0.0.0", "0.0.0.1", "127.0.0.1", "::", "::1":
+		return true
+	default:
+		return false
+	}
+}
+
+func validateDomain(raw string, isABP bool) string {
+	domain := strings.TrimSpace(strings.ToLower(raw))
 
 	if domain == "" || domain == "localhost" || domain == "localhost.localdomain" ||
 		domain == "local" || domain == "broadcasthost" {

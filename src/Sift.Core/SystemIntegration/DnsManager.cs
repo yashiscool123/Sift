@@ -89,7 +89,11 @@ public static class DnsManager
     }
 
     /// <summary>Saves a backup of current DNS if none exists, then points all active adapters (including VPN) at loopback.</summary>
-    public static async Task<DnsBackup> EnsureBackupAndApplyAsync(string? backupPath = null, string loopback = MachinePaths.LoopbackDns, CancellationToken ct = default)
+    public static async Task<DnsBackup> EnsureBackupAndApplyAsync(
+        string? backupPath = null,
+        string loopback = MachinePaths.LoopbackDns,
+        bool applyIpv6 = false,
+        CancellationToken ct = default)
     {
         var backup = TryLoadBackup(backupPath);
         var current = await CaptureAsync(ct).ConfigureAwait(false);
@@ -113,23 +117,30 @@ public static class DnsManager
         foreach (var alias in aliases)
         {
             var safeAlias = alias.Replace("'", "''");
-            var script = $"$ErrorActionPreference='SilentlyContinue'; Set-DnsClientServerAddress -InterfaceAlias '{safeAlias}' -ServerAddresses @('{loopback}'); Set-DnsClientServerAddress -InterfaceAlias '{safeAlias}' -ServerAddresses @('::1'); Clear-DnsClientCache";
+            var v6Cmd = applyIpv6
+                ? $"Set-DnsClientServerAddress -InterfaceAlias '{safeAlias}' -ServerAddresses @('::1'); "
+                : "";
+            var script = $"$ErrorActionPreference='SilentlyContinue'; Set-DnsClientServerAddress -InterfaceAlias '{safeAlias}' -ServerAddresses @('{loopback}'); {v6Cmd}Clear-DnsClientCache";
             await RunPowerShellAsync(script, 20000, ct).ConfigureAwait(false);
         }
         return backup;
     }
 
     /// <summary>Re-applies loopback DNS if any active adapter lost it (for example after VPN DHCP/PPP DNS push).</summary>
-    public static async Task<bool> EnsureLoopbackEnforcedAsync(string? backupPath = null, string loopback = MachinePaths.LoopbackDns, CancellationToken ct = default)
+    public static async Task<bool> EnsureLoopbackEnforcedAsync(
+        string? backupPath = null,
+        string loopback = MachinePaths.LoopbackDns,
+        bool applyIpv6 = false,
+        CancellationToken ct = default)
     {
         var current = await CaptureAsync(ct).ConfigureAwait(false);
         var drifted = current.Any(a =>
             a.ServerAddresses.Count == 0 ||
             !string.Equals(a.ServerAddresses[0], loopback, StringComparison.OrdinalIgnoreCase) ||
             a.ServerAddresses.Count > 1 ||
-            (a.Ipv6ServerAddresses is { Count: > 0 } v6 && v6.Any(s => !string.Equals(s, "::1", StringComparison.OrdinalIgnoreCase))));
+            (applyIpv6 && a.Ipv6ServerAddresses is { Count: > 0 } v6 && v6.Any(s => !string.Equals(s, "::1", StringComparison.OrdinalIgnoreCase))));
         if (!drifted) return false;
-        await EnsureBackupAndApplyAsync(backupPath, loopback, ct).ConfigureAwait(false);
+        await EnsureBackupAndApplyAsync(backupPath, loopback, applyIpv6, ct).ConfigureAwait(false);
         return true;
     }
 
@@ -168,11 +179,11 @@ public static class DnsManager
         DeleteBackup(backupPath);
     }
 
-    public static async Task<SystemActionResult> ApplyLoopbackAsync(string? backupPath = null, CancellationToken ct = default)
+    public static async Task<SystemActionResult> ApplyLoopbackAsync(string? backupPath = null, bool applyIpv6 = false, CancellationToken ct = default)
     {
         try
         {
-            var backup = await EnsureBackupAndApplyAsync(backupPath, MachinePaths.LoopbackDns, ct).ConfigureAwait(false);
+            var backup = await EnsureBackupAndApplyAsync(backupPath, MachinePaths.LoopbackDns, applyIpv6, ct).ConfigureAwait(false);
             return new SystemActionResult(true, $"System DNS points to {MachinePaths.LoopbackDns} on {backup.Adapters.Count} adapter(s).");
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException)

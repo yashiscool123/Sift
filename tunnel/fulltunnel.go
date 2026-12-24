@@ -340,6 +340,13 @@ func newFullTunnelUdpHandler(engine *Engine, _ *MitmFilter, uidr UIDResolver, pr
 		}
 		engine.logConnection(flow, ProtocolUDP)
 
+		// When an IPv4-only proxy (OpenVPN) is active, drop non-DNS IPv6 UDP
+		// flows so they do not bypass or leak outside the tunnel.
+		if engine.isActiveProxyIPv4Only() && flow.serverIP.To4() == nil {
+			_ = conn.Close()
+			return
+		}
+
 		// When Proxy (Shadowsocks, Trojan, VLESS) or Tailscale peer routing is active, drop QUIC (UDP 443)
 		// so browsers fall back to TCP through the tunnel.
 		if (engine.proxyClient.Load() != nil || engine.ssClient.Load() != nil || engine.matchTailscalePeer(flow.serverIP)) && flow.serverPort == 443 {

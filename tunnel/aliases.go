@@ -108,6 +108,7 @@ var (
 	newChannelTUN       = wireguard.NewChannelTUN
 	newChannelTUNWriter = wireguard.NewChannelTUNWithWriter
 	NewWgOutbound       = wireguard.NewWgOutbound
+	NewUdpDnsForwarder  = wireguard.NewUdpDnsForwarder
 
 	ParseProtocol = internaldns.ParseProtocol
 	NewResolver   = internaldns.NewResolver

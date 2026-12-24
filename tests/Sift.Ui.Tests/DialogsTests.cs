@@ -58,4 +58,30 @@ public sealed class DialogsTests
         app.WaitFor(() => app.ReadDataFile("settings.json").Contains("\"ThemeMode\": \"System\""),
             "settings.json to return to the default theme");
     }
+
+    [Fact]
+    public void SystemDns_OnboardingAndSettings_ShowResolvedDnsNotZeroIp()
+    {
+        using var app = AppSession.Launch();
+        app.WaitText("Block ads on this PC");
+        app.ClickButton("Next");
+        app.WaitText("Choose a DNS server");
+        app.WaitTextContaining("System Default");
+        Assert.False(app.HasTextContaining("0.0.0.0"));
+
+        app.ClickButton("Skip onboarding");
+        app.WaitText("Not connected");
+        app.SelectListItem("Settings");
+        app.WaitButton("DNS Server");
+        app.ClickButton("DNS Server");
+        app.WaitText("BUILT-IN PROVIDERS");
+        app.WaitTextContaining("System Default");
+        Assert.False(app.HasTextContaining("0.0.0.0"));
+        app.WaitFor(() => app.Window.FindAllDescendants().Any(e =>
+        {
+            var text = e.Properties.Name.ValueOrDefault ?? "";
+            return e.ControlType == FlaUI.Core.Definitions.ControlType.Text &&
+                   System.Text.RegularExpressions.Regex.IsMatch(text, @"\b(?!0\.0\.0\.0\b)\d{1,3}(?:\.\d{1,3}){3}\b");
+        }), "resolved non-0.0.0.0 system DNS IPv4 address");
+    }
 }

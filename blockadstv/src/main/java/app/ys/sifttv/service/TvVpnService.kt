@@ -172,8 +172,9 @@ class TvVpnService : VpnService() {
                 firewallManager.loadRules()
                 portFirewall.seedDefaultsIfNeeded()
                 portFirewall.refresh()
-                val upstreamDns = tvPrefs.upstreamDns.first()
-                val fallbackDns = tvPrefs.fallbackDns.first()
+                val rawUpstreamDns = tvPrefs.upstreamDns.first()
+                val rawFallbackDns = tvPrefs.fallbackDns.first()
+                val (upstreamDns, fallbackDns) = resolveEffectiveDnsPair(rawUpstreamDns, rawFallbackDns)
                 val dnsProtocol = tvPrefs.dnsProtocol.first()
                 val dohUrl = tvPrefs.dohUrl.first()
                 val odohRelayUrl = tvPrefs.odohRelayUrl.first()
@@ -544,5 +545,32 @@ class TvVpnService : VpnService() {
                 Notification.Action.Builder(null, "Stop", stopPendingIntent).build()
             )
             .build()
+    }
+
+    private fun resolveEffectiveDnsPair(rawPrimary: String, rawFallback: String): Pair<String, String> {
+        fun isPlaceholder(ip: String): Boolean {
+            val s = ip.trim()
+            return s.isEmpty() || s == "0.0.0.0" || s == "::" || s == "::1" || s.startsWith("127.")
+        }
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+        val systemServers = if (!isPlaceholder(rawPrimary)) {
+            emptyList()
+        } else if (cm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val physical = cm.allNetworks.firstOrNull { net ->
+                val caps = cm.getNetworkCapabilities(net) ?: return@firstOrNull false
+                caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_VPN) &&
+                    caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            } ?: cm.activeNetwork
+            cm.getLinkProperties(physical)?.dnsServers?.mapNotNull { it.hostAddress }
+                ?.filter { !isPlaceholder(it) }
+                ?: emptyList()
+        } else {
+            emptyList()
+        }
+        val primary = if (!isPlaceholder(rawPrimary)) rawPrimary.trim()
+        else systemServers.firstOrNull { !it.contains(':') } ?: systemServers.firstOrNull() ?: "9.9.9.9"
+        val fallback = if (!isPlaceholder(rawFallback) && rawFallback.trim() != primary) rawFallback.trim()
+        else systemServers.firstOrNull { it != primary && !it.contains(':') } ?: if (primary == "1.1.1.1") "9.9.9.9" else "1.1.1.1"
+        return primary to fallback
     }
 }

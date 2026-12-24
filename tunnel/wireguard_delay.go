@@ -27,9 +27,49 @@ func TestWireGuardDelayProtected(configJSON string, timeoutMs int, protector Soc
 	return testWireGuardDelayWithProtect(configJSON, timeoutMs, protectFn)
 }
 
-// TestWireGuardDelay on Engine uses the engine's protect function to ensure test packets bypass VPN tunnel.
+// TestWireGuardDelay on Engine probes the active WireGuard device when running
+// so internet verification never creates a conflicting second peer session.
 func (e *Engine) TestWireGuardDelay(configJSON string, timeoutMs int) (int64, error) {
+	e.mu.Lock()
+	running := e.running
+	router := e.router
+	e.mu.Unlock()
+	if running && router != nil {
+		if wg, ok := router.GetAdapter().(*wireguard.WgOutbound); ok && wg != nil && wg.IsRunning() {
+			if dev := wg.Dev(); dev != nil {
+				return probeLiveWireGuardDevice(dev, configJSON, timeoutMs)
+			}
+		}
+	}
 	return testWireGuardDelayWithProtect(configJSON, timeoutMs, e.protectFn)
+}
+
+func probeLiveWireGuardDevice(dev *device.Device, configJSON string, timeoutMs int) (int64, error) {
+	if ipc, err := dev.IpcGet(); err == nil && parseLastHandshake(ipc) > 0 {
+		return 1, nil
+	}
+	cfg, err := wireguard.ParseWgConfigJSON(strings.TrimSpace(configJSON))
+	if err != nil {
+		return -1, err
+	}
+	var peer *device.Peer
+	for i := range cfg.Peers {
+		p := &cfg.Peers[i]
+		if p.Endpoint != nil && *p.Endpoint != "" && p.PublicKey != "" {
+			if pubBytes, decErr := base64.StdEncoding.DecodeString(p.PublicKey); decErr == nil && len(pubBytes) == 32 {
+				var npk device.NoisePublicKey
+				copy(npk[:], pubBytes)
+				peer = dev.LookupPeer(npk)
+				if peer != nil {
+					break
+				}
+			}
+		}
+	}
+	if peer == nil {
+		return -1, fmt.Errorf("live wireguard peer not found")
+	}
+	return awaitWireGuardHandshake(dev, peer, "", timeoutMs)
 }
 
 func testWireGuardDelayWithProtect(configJSON string, timeoutMs int, protectFn func(fd int) bool) (int64, error) {
@@ -98,6 +138,10 @@ func testWireGuardDelayWithProtect(configJSON string, timeoutMs int, protectFn f
 		return -1, fmt.Errorf("peer lookup failed")
 	}
 
+	return awaitWireGuardHandshake(dev, peer, *targetPeer.Endpoint, timeoutMs)
+}
+
+func awaitWireGuardHandshake(dev *device.Device, peer *device.Peer, endpoint string, timeoutMs int) (int64, error) {
 	if timeoutMs <= 0 {
 		timeoutMs = 5000
 	}
@@ -117,7 +161,7 @@ func testWireGuardDelayWithProtect(configJSON string, timeoutMs int, protectFn f
 		ipc, err := dev.IpcGet()
 		if err == nil && parseLastHandshake(ipc) > 0 {
 			latency := time.Since(start).Milliseconds()
-			fmt.Fprintf(os.Stderr, "[Sift/Go] testWireGuardDelay: handshake OK in %d ms for %s\n", latency, *targetPeer.Endpoint)
+			fmt.Fprintf(os.Stderr, "[Sift/Go] testWireGuardDelay: handshake OK in %d ms for %s\n", latency, endpoint)
 			return latency, nil
 		}
 		if time.Now().After(nextRetransmit) {
@@ -127,7 +171,7 @@ func testWireGuardDelayWithProtect(configJSON string, timeoutMs int, protectFn f
 	}
 
 	ipc, _ := dev.IpcGet()
-	fmt.Fprintf(os.Stderr, "[Sift/Go] testWireGuardDelay: handshake timed out after %d ms for %s. Last IPC: %s\n", timeoutMs, *targetPeer.Endpoint, summarizeIpc(ipc))
+	fmt.Fprintf(os.Stderr, "[Sift/Go] testWireGuardDelay: handshake timed out after %d ms for %s. Last IPC: %s\n", timeoutMs, endpoint, summarizeIpc(ipc))
 	return -1, fmt.Errorf("handshake timed out")
 }
 

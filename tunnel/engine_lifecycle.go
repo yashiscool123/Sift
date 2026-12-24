@@ -3,8 +3,20 @@ package tunnel
 import (
 	"encoding/json"
 	"fmt"
+	"net"
 	"os"
+	"strings"
 )
+
+func firstWgIPv4(addresses []string) net.IP {
+	for _, raw := range addresses {
+		ipStr := strings.Split(strings.TrimSpace(raw), "/")[0]
+		if ip := net.ParseIP(ipStr).To4(); ip != nil {
+			return ip
+		}
+	}
+	return nil
+}
 
 // Start initializes the engine, configures adapters, and begins reading TUN packets.
 // This call blocks until Stop() is called.
@@ -98,6 +110,7 @@ func (e *Engine) startWireGuard(tunFile *os.File, wgConfigJSON string) error {
 	}
 
 	var adapter OutboundAdapter
+	var chTun *channelTUN
 	var dnsCfg *WgConfig
 	if len(entries) == 1 {
 		wgCfg := entries[0].Config
@@ -105,7 +118,8 @@ func (e *Engine) startWireGuard(tunFile *os.File, wgConfigJSON string) error {
 		if err != nil {
 			return fmt.Errorf("IPC config build: %w", err)
 		}
-		wgAdapter, err := NewWgOutbound(newChannelTUN(tunFile), ipcConfig, e.protectFn)
+		chTun = newChannelTUN(tunFile)
+		wgAdapter, err := NewWgOutbound(chTun, ipcConfig, e.protectFn)
 		if err != nil {
 			return fmt.Errorf("adapter create: %w", err)
 		}
@@ -136,10 +150,20 @@ func (e *Engine) startWireGuard(tunFile *os.File, wgConfigJSON string) error {
 		}
 		e.mu.Lock()
 		if e.resolver != nil {
+			if chTun != nil {
+				if localIP := firstWgIPv4(dnsCfg.Interface.Address); localIP != nil {
+					fwd := NewUdpDnsForwarder(localIP, func(pkt []byte) {
+						adapter.HandlePacket(pkt, len(pkt))
+					}, chTun)
+					e.resolver.SetWgDnsForwarder(fwd.Query)
+				}
+			}
 			primary := dnsCfg.Interface.DNS[0]
-			fallback := ""
+			fallback := e.fallbackDNS
 			if len(dnsCfg.Interface.DNS) > 1 {
 				fallback = dnsCfg.Interface.DNS[1]
+			} else if fallback == "" || fallback == primary {
+				fallback = "1.1.1.1"
 			}
 			e.resolver.Configure(ParseProtocol(e.protocol), primary, fallback, e.dohURL)
 			logf("WireGuard upstream DNS configured: primary=%s, fallback=%s", primary, fallback)

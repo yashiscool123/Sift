@@ -392,6 +392,15 @@ class PlatformRepository(private val context: Context) {
 
     fun currentSsid(): String? = TrustedNetworkManager.currentSsid(appContext)
 
+    fun resolveSystemDnsServers(): List<String> =
+        app.ys.sift.utils.SystemDnsResolver.resolveDnsServers(appContext)
+
+    fun resolveSystemDnsPair(configuredFallback: String): Pair<String, String> =
+        app.ys.sift.utils.SystemDnsResolver.resolvePair(resolveSystemDnsServers(), configuredFallback)
+
+    fun observeSystemDnsServers(): kotlinx.coroutines.flow.Flow<List<String>> =
+        app.ys.sift.utils.SystemDnsResolver.observeDnsServers(appContext)
+
     // ── Backup ───────────────────────────────────────────────────────────
 
     fun configDao(): ConfigDao = AppDatabase.getInstance(appContext).configDao()
