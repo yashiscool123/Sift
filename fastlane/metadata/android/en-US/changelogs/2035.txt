@@ -1,0 +1,3 @@
+- Refreshes VPN and proxy catalogs on a schedule and in the background
+- Downloads and connects to more PublicVPNList and ProxyFreeOnly servers
+- Removes stale catalog entries and scheduled refresh tasks on uninstall

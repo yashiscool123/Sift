@@ -2,7 +2,7 @@
 ; Build inputs are produced by scripts/build-installer.ps1 into ..\build\sift-win.
 #define MyAppName "Sift"
 #ifndef MyAppVersion
-#define MyAppVersion "0.5.3"
+#define MyAppVersion "0.5.4"
 #endif
 #define MyAppPublisher "Sift"
 #define MyAppExeName "Sift.exe"
@@ -46,6 +46,7 @@ Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: no
 
 [UninstallRun]
 Filename: "{app}\Sift.Admin.exe"; Parameters: "service-uninstall"; Flags: runhidden waituntilterminated; RunOnceId: "SiftServiceRestoreDns"
+Filename: "{app}\Sift.Admin.exe"; Parameters: "vpn-catalog-task-uninstall"; Flags: runhidden waituntilterminated; RunOnceId: "SiftVpnCatalogTaskRemove"
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{commonappdata}\Sift"

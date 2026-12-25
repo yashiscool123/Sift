@@ -71,8 +71,8 @@ android {
         applicationId = "app.ys.sift"
         minSdk = 22
         targetSdk = 36
-        versionCode = 96
-        versionName = "9.1.3"
+        versionCode = 97
+        versionName = "9.1.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
