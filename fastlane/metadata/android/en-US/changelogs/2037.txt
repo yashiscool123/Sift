@@ -1,0 +1,3 @@
+- Added public proxy feeds and a new public VPN config source.
+- Improved update handling, browser blocking and private mode cleanup.
+- Fixed stability issues and improved connection reliability.

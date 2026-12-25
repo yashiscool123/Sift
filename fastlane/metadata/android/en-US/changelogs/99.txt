@@ -1,0 +1,3 @@
+- Added public proxy subscription feeds and more public VPN config sources.
+- Improved in-app browser blocking, reload behavior and private mode cleanup.
+- Fixed stability issues and improved connection reliability.
