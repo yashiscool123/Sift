@@ -97,6 +97,8 @@ public sealed class AppSettings
     public List<string> TrustedSsids { get; set; } = [];
     public bool PauseOnTrustedNetwork { get; set; }
     public string UpdateChannel { get; set; } = "Stable";
+    public bool AutoAppUpdate { get; set; } = true;
+    public DateTimeOffset? LastAppUpdateCheckUtc { get; set; }
 
     // Automation (Windows equivalent of Android automation intents)
     public bool AutomationEnabled { get; set; }

@@ -119,7 +119,6 @@
     <string name="settings_milestone_notifications">里程碑通知</string>
     <string name="settings_milestone_notifications_desc">达到拦截里程碑时提醒我</string>
     <string name="settings_sponsor">赞助我们</string>
-    <string name="settings_telegram_desc">加入我们的 Telegram 群聊</string>
     <string name="settings_show_bottom_nav_labels">显示底部导航标签</string>
     <string name="settings_show_bottom_nav_labels_desc">在底部导航栏的图标下方显示文字</string>
     <string name="clear_logs_confirm_message">您确定要清除所有 DNS 日志吗？此操作无法撤销。</string>
@@ -130,7 +129,7 @@
     <string name="settings_crash_reporting_title">匿名崩溃报告</string>
     <string name="settings_crash_reporting_subtitle">保存崩溃日志，并在配置后发送至 GitHub Issues。不包含任何个人数据。</string>
     <string name="settings_export_logs_title">导出本地日志</string>
-    <string name="settings_export_logs_subtitle">直接通过电子邮件、Telegram 等分享离线调试日志。</string>
+    <string name="settings_export_logs_subtitle">直接通过电子邮件、GitHub 等分享离线调试日志。</string>
     <string name="settings_export_logs_chooser_title">分享日志</string>
     <string name="custom_color_title">自定义颜色</string>
     <string name="split_dns_title">分离 DNS 区域</string>
@@ -421,5 +420,4 @@
     <string name="rule_docs_category_app">应用与进程</string>
     <string name="proxy_add_choice_wireguard_file">导入 WireGuard (.conf)</string>
     <string name="proxy_add_choice_wireguard_file_desc">导入 WireGuard 或 AmneziaWG 配置文件</string>
-    <string name="settings_telegram_channel">Telegram 频道</string>
 </resources>

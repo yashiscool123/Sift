@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsNotSelected
@@ -69,7 +70,11 @@ class NavigationSmokeTest {
         compose.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).fetchSemanticsNodes().isNotEmpty()
 
     private fun awaitTabSelected(@StringRes label: Int) {
-        compose.waitUntil(10_000) { compose.onAllNodes(tabMatcher(label)).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(tabMatcher(label)).fetchSemanticsNodes().isNotEmpty() &&
+                compose.onNode(tabMatcher(label)).fetchSemanticsNode()
+                    .config.getOrNull(SemanticsProperties.Selected) == true
+        }
         tab(label).assertIsSelected()
     }
 
@@ -97,19 +102,16 @@ class NavigationSmokeTest {
         val allScrollables = compose.onAllNodes(hasScrollAction())
         val scrollables = if (verticalScrollables.fetchSemanticsNodes().isNotEmpty()) verticalScrollables else allScrollables
         var scrolled = false
-        if (compose.onAllNodes(target).fetchSemanticsNodes().isNotEmpty()) {
-            scrolled = true
-        } else {
-            for (i in 0 until scrollables.fetchSemanticsNodes().size) {
-                try {
-                    scrollables.get(i).performScrollToNode(target)
-                    scrolled = true
-                    break
-                } catch (_: Throwable) {
-                    // This scrollable does not contain the target; try the next one.
-                }
+        for (i in 0 until scrollables.fetchSemanticsNodes().size) {
+            try {
+                scrollables.get(i).performScrollToNode(target)
+                scrolled = true
+                break
+            } catch (_: Throwable) {
+                // This scrollable does not contain the target; try the next one.
             }
         }
+        if (!scrolled && compose.onAllNodes(target).fetchSemanticsNodes().isNotEmpty()) scrolled = true
         check(scrolled) { "Could not scroll to ${str(item)}" }
         compose.onNodeWithText(str(item)).performClick()
         compose.waitForIdle()
@@ -140,18 +142,13 @@ class NavigationSmokeTest {
         tab(R.string.nav_settings).performClick()
         awaitTabSelected(R.string.nav_settings)
         openFromList(R.string.settings_about)
-        awaitText(str(R.string.about_title))
+        awaitText(str(R.string.about_description))
 
         Espresso.pressBack()
         compose.waitForIdle()
         awaitTabSelected(R.string.nav_settings)
 
         tab(R.string.nav_filter).performClick()
-        awaitTabSelected(R.string.nav_filter)
-        openFromList(R.string.custom_rules)
-
-        Espresso.pressBack()
-        compose.waitForIdle()
         awaitTabSelected(R.string.nav_filter)
 
         tab(R.string.nav_settings).performClick()

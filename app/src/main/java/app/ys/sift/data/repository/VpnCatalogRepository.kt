@@ -20,6 +20,7 @@ import app.ys.shared.data.dao.VpnServerDao
 import app.ys.shared.data.entities.ProxyProfile
 import app.ys.shared.data.entities.ProxyProtocol
 import app.ys.shared.data.entities.VpnServerEntry
+import app.ys.shared.utils.ProxyLinkParser
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -130,6 +131,7 @@ class VpnCatalogRepository(
         fun isConnectable(entry: VpnServerEntry): Boolean {
             if (entry.host.isBlank()) return false
             val protocol = entry.protocol.lowercase()
+            if (entry.proxyConfig.isNotBlank() && proxyProtocolFor(protocol) != null) return true
             return when (protocol) {
                 "openvpn" -> entry.openVpnConfig.isNotBlank() || canResolveOpenVpn(entry)
                 "wireguard", "awg" -> entry.wireGuardConfig.isNotBlank()
@@ -138,7 +140,8 @@ class VpnCatalogRepository(
         }
 
         fun canResolveOpenVpn(entry: VpnServerEntry): Boolean =
-            entry.source == PublicVpnListParser.SOURCE ||
+            entry.openVpnConfig.isNotBlank() ||
+                entry.source == PublicVpnListParser.SOURCE ||
                 entry.source == PublicVpnListAllServersParser.SOURCE ||
                 entry.source == ProxyFreeOnlyParser.SOURCE
     }
@@ -331,7 +334,16 @@ class VpnCatalogRepository(
         }
         var effective = entry
         var parsedProxyProfile: ProxyProfile? = null
-        if (entry.source == PublicVpnListAllServersParser.SOURCE && protocol != ProxyProtocol.OPENVPN) {
+        if (entry.proxyConfig.isNotBlank() && protocol != ProxyProtocol.OPENVPN) {
+            val parsed = ProxyLinkParser.parse(entry.proxyConfig)
+                .getOrElse { return Result.failure(IllegalStateException(it.message ?: "Invalid proxy config")) }
+            parsedProxyProfile = parsed.copy(
+                id = "vpn-${entry.id}",
+                name = "${entry.provider.ifEmpty { "VPN" }} - ${entry.country.ifEmpty { entry.name }}",
+                tag = entry.countryCode
+            )
+            effective = entry.copy(host = parsed.server, port = parsed.port)
+        } else if (entry.source == PublicVpnListAllServersParser.SOURCE && protocol != ProxyProtocol.OPENVPN) {
             val parsed = withContext(Dispatchers.IO) { configFetcher.resolveProxyProfile(entry) }
                 .getOrElse { return Result.failure(it) }
             parsedProxyProfile = parsed

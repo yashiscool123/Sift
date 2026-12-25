@@ -9,7 +9,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.java.KoinJavaComponent.getKoin
@@ -28,7 +27,6 @@ class BrowserSecurityTest {
         runBlocking { elementRules.deleteAllForDomain(VICTIM) }
     }
 
-    @Ignore("known bug: the element-picker bridge is attached to every page, so any page can persist hiding rules for any domain")
     @Test
     fun untrustedPageCannotPersistElementRules() {
         browser.launch("/")
@@ -39,7 +37,6 @@ class BrowserSecurityTest {
         assertEquals(emptyList<String>(), runBlocking { elementRules.getSelectorsForDomain(VICTIM) })
     }
 
-    @Ignore("known bug: the exported singleTask browser runs a javascript: URL from another app's EXTRA_URL in the open page")
     @Test
     fun javascriptUrlFromAnotherAppDoesNotRunInTheOpenPage() {
         browser.launch("/")
@@ -49,7 +46,6 @@ class BrowserSecurityTest {
         assertFalse(browser.sawRequestWithin("/pwned-extra"))
     }
 
-    @Ignore("known bug: the exported singleTask browser runs a javascript: URL from another app's intent data in the open page")
     @Test
     fun javascriptDataUriFromAnotherAppDoesNotRunInTheOpenPage() {
         browser.launch("/")

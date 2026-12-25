@@ -9,6 +9,7 @@ public sealed class VpnServer
     public const string PublicVpnListSource = "publicvpnlist.com";
     public const string PublicVpnListAllSource = "publicvpnlist.com/all-servers";
     public const string ProxyFreeOnlySource = "proxyfreeonly.com";
+    public const string PublicProxyFeedSource = "public-proxy-feeds";
 
     public string Id { get; set; } = "";
     public string Source { get; set; } = VpnGateSource;

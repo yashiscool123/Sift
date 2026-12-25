@@ -119,7 +119,6 @@
     <string name="settings_milestone_notifications">마일스톤 알림</string>
     <string name="settings_milestone_notifications_desc">차단 목표치 도달 시 알림</string>
     <string name="settings_sponsor">스폰서 되기</string>
-    <string name="settings_telegram_desc">Telegram 채팅에 참여하세요</string>
     <string name="settings_show_bottom_nav_labels">하단 탐색 라벨 표시</string>
     <string name="settings_show_bottom_nav_labels_desc">하단 탐색 메뉴의 아이콘 아래에 텍스트 표시</string>
     <string name="clear_logs_confirm_message">모든 DNS 로그를 지우시겠습니까? 이 작업은 실행 취소할 수 없습니다.</string>
@@ -130,7 +129,7 @@
     <string name="settings_crash_reporting_title">익명 크래시 보고서</string>
     <string name="settings_crash_reporting_subtitle">충돌 로그를 저장하고 구성된 경우 GitHub Issues로 전송합니다. 개인 데이터는 포함되지 않습니다.</string>
     <string name="settings_export_logs_title">로컬 로그 내보내기</string>
-    <string name="settings_export_logs_subtitle">오프라인 디버그 로그를 이메일, Telegram 등을 통해 직접 공유하세요.</string>
+    <string name="settings_export_logs_subtitle">오프라인 디버그 로그를 이메일, GitHub 등을 통해 직접 공유하세요.</string>
     <string name="settings_export_logs_chooser_title">로그 공유</string>
     <string name="custom_color_title">사용자 지정 색상</string>
     <string name="split_dns_title">Split DNS 영역</string>
@@ -421,5 +420,4 @@
     <string name="rule_docs_category_app">앱 및 프로세스</string>
     <string name="proxy_add_choice_wireguard_file">WireGuard 가져오기 (.conf)</string>
     <string name="proxy_add_choice_wireguard_file_desc">WireGuard 또는 AmneziaWG 구성 파일 가져오기</string>
-    <string name="settings_telegram_channel">Telegram 채널</string>
 </resources>

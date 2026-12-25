@@ -247,9 +247,6 @@
     <string name="settings_firewall">Firewall</string>
     <string name="settings_sponsor">Support Us</string>
     <string name="settings_sponsor_desc" translatable="false">Support Sift development</string>
-    <string name="settings_telegram" translatable="false">Telegram</string>
-    <string name="settings_telegram_desc">Join our chat on Telegram</string>
-    <string name="settings_telegram_channel">Telegram Channel</string>
     <string name="settings_root_proxy">Root Proxy Mode</string>
     <string name="settings_root_proxy_desc">Redirect DNS via iptables instead of VPN (requires Root)</string>
     <string name="settings_privacy_diagnostics_title">Privacy &amp; Diagnostics</string>
@@ -265,7 +262,7 @@
     <string name="settings_local_logging_title">Local Debug Logging</string>
     <string name="settings_local_logging_subtitle">Record offline debug logs on device for troubleshooting. Turn off to stop writing log files.</string>
     <string name="settings_export_logs_title">Export Local Logs</string>
-    <string name="settings_export_logs_subtitle">Share offline debug logs directly via Email, Telegram, etc.</string>
+    <string name="settings_export_logs_subtitle">Share offline debug logs directly via Email, GitHub, etc.</string>
     <string name="settings_export_logs_chooser_title">Share Logs</string>
     <string name="custom_color_title">Custom Color</string>
     <string name="split_dns_title">Split DNS Zones</string>

@@ -5,8 +5,6 @@
     <string name="support_error_filter_title">フィルターの追加に失敗しました</string>
     <string name="support_error_filter_desc">このフィルターリストをダウンロードまたはコンパイルできませんでした。リンクが無効か、未対応の構文が含まれている可能性があります。</string>
     <string name="support_error_subscription_title">サブスクリプションの更新に失敗しました</string>
-    <string name="support_channel_telegram_title">Telegram コミュニティ</string>
-    <string name="support_channel_telegram_desc">チャットに参加して、開発者やコミュニティからリアルタイムでサポートを受ける</string>
     <string name="support_channel_github_title">GitHub で報告</string>
     <string name="support_channel_github_desc">エラーの詳細や診断情報を添付して Issue を作成</string>
     <string name="support_channel_email_title">メールでのお問い合わせ</string>

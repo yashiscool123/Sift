@@ -73,6 +73,10 @@ class BrowserHarness : AutoCloseable {
 
     /** Opens the browser on [path]; the first load fails the TLS check until the test client is installed. */
     fun launch(path: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            InstrumentationRegistry.getInstrumentation().uiAutomation
+                .executeShellCommand("pm grant ${context.packageName} android.permission.POST_NOTIFICATIONS").close()
+        }
         val intent = BrowserActivity.createIntent(context, url(path)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ActivityScenario.launch<BrowserActivity>(intent).onActivity { activity = it }
         installTestClient()

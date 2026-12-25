@@ -18,6 +18,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -39,6 +42,17 @@ object PublicVpnConfigParser {
         runCatching { json.decodeFromString<List<PublicConfigFile>>(body) }
             .getOrDefault(emptyList())
             .filter { it.name.isNotBlank() && !it.downloadUrl.isNullOrBlank() }
+
+    fun parseGitHubTreePaths(body: String): List<String> =
+        runCatching {
+            json.parseToJsonElement(body).jsonObject["tree"]?.jsonArray
+                ?.mapNotNull { item ->
+                    val path = item.jsonObject["path"]?.jsonPrimitive?.content ?: return@mapNotNull null
+                    val type = item.jsonObject["type"]?.jsonPrimitive?.content ?: return@mapNotNull null
+                    path.takeIf { type == "blob" && it.endsWith(".ovpn", ignoreCase = true) }
+                }
+                .orEmpty()
+        }.getOrDefault(emptyList())
 
     fun parseOpenVpn(text: String, fileName: String, source: String): VpnServerEntry? {
         if (text.isBlank() || text.length > MAX_CHARS) return null
@@ -114,6 +128,9 @@ class PublicVpnConfigImporter(private val client: HttpClient) {
     companion object {
         const val AUTO_OVPN_SOURCE = "9xN/auto-ovpn"
         const val AUTO_OVPN_CONTENTS_URL = "https://api.github.com/repos/9xN/auto-ovpn/contents/configs"
+        const val FETCH_OVPN_SOURCE = "onfarooq0008-eng/FetchOvpn"
+        const val FETCH_OVPN_TREE_URL = "https://api.github.com/repos/onfarooq0008-eng/FetchOvpn/git/trees/main?recursive=1"
+        const val FETCH_OVPN_RAW_BASE = "https://raw.githubusercontent.com/onfarooq0008-eng/FetchOvpn/main/"
         const val MAX_OVPN_FILES = 30
         private const val PROBE_TIMEOUT_MS = 3000
     }
@@ -121,7 +138,37 @@ class PublicVpnConfigImporter(private val client: HttpClient) {
     suspend fun fetch(): List<VpnServerEntry> {
         val results = mutableListOf<VpnServerEntry>()
         fetchAutoOvpn(results)
+        fetchFetchOvpn(results)
         return probeReachable(results)
+    }
+
+    private suspend fun fetchFetchOvpn(results: MutableList<VpnServerEntry>) {
+        try {
+            val response = client.get(FETCH_OVPN_TREE_URL) {
+                header(HttpHeaders.Accept, "application/vnd.github+json")
+            }
+            if (!response.status.isSuccess()) return
+            val paths = PublicVpnConfigParser.parseGitHubTreePaths(response.bodyAsText())
+                .sortedBy { it.lowercase() }
+                .take(MAX_OVPN_FILES)
+            for (path in paths) {
+                try {
+                    val encoded = path.split('/').joinToString("/") { java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20") }
+                    val raw = client.get(FETCH_OVPN_RAW_BASE + encoded)
+                    if (!raw.status.isSuccess()) continue
+                    val name = path.substringAfterLast('/')
+                    PublicVpnConfigParser.parseOpenVpn(raw.bodyAsText(), name, FETCH_OVPN_SOURCE)?.let { results.add(it) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // Skip one bad file and keep the rest.
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Source unavailable; the other sources can still work.
+        }
     }
 
     private suspend fun probeReachable(entries: List<VpnServerEntry>): List<VpnServerEntry> = coroutineScope {

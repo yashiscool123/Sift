@@ -106,7 +106,7 @@ public sealed partial class TextPromptSheetViewModel : OverlayViewModel
     [RelayCommand]
     private void Confirm()
     {
-        _onConfirm(Value.Trim());
+        _onConfirm((Value ?? "").Trim());
         RequestClose();
     }
 }

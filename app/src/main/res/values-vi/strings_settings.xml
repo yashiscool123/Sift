@@ -153,8 +153,6 @@
     <string name="settings_home_tips_desc">Hiển thị mẹo hữu ích và gợi ý tính năng ở màn hình chính</string>
     <string name="settings_firewall">Tường lửa</string>
     <string name="settings_sponsor">Tài trợ</string>
-    <string name="settings_telegram_desc">Tham gia nhóm chat trên Telegram</string>
-    <string name="settings_telegram_channel">Kênh Telegram</string>
     <string name="settings_show_bottom_nav_labels">Hiển thị chữ ở thanh điều hướng</string>
     <string name="settings_show_bottom_nav_labels_desc">Hiển thị văn bản bên dưới biểu tượng ở thanh điều hướng dưới cùng</string>
     <string name="settings_navigation">Điều hướng</string>
@@ -168,7 +166,7 @@
     <string name="settings_local_logging_title">Ghi nhật ký cục bộ</string>
     <string name="settings_local_logging_subtitle">Lưu nhật ký gỡ lỗi ngoại tuyến trên thiết bị. Tắt để dừng ghi tệp nhật ký.</string>
     <string name="settings_export_logs_title">Xuất nhật ký cục bộ</string>
-    <string name="settings_export_logs_subtitle">Chia sẻ trực tiếp tệp nhật ký ngoại tuyến qua Email, Telegram, v.v.</string>
+    <string name="settings_export_logs_subtitle">Chia sẻ trực tiếp tệp nhật ký ngoại tuyến qua Email, GitHub, v.v.</string>
     <string name="settings_export_logs_chooser_title">Chia sẻ nhật ký</string>
     <string name="custom_color_title">Màu tùy chỉnh</string>
     <string name="split_dns_title">Vùng DNS phân tách</string>

@@ -180,17 +180,6 @@ fun ErrorSupportBottomSheet(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Telegram
-            SupportChannelCard(
-                title = stringResource(R.string.support_channel_telegram_title),
-                description = stringResource(R.string.support_channel_telegram_desc),
-                iconPainter = painterResource(R.drawable.ic_telegram),
-                iconTint = Color(0xFF229ED9),
-                onClick = { SupportIntentHelper.openTelegram(context) }
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
             // GitHub Issues
             SupportChannelCard(
                 title = stringResource(R.string.support_channel_github_title),

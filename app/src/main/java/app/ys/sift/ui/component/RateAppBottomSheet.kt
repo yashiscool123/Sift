@@ -143,7 +143,7 @@ fun RateAppBottomSheet(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Secondary: Send feedback (Telegram/Email/GitHub)
+            // Secondary: Send feedback (Email/GitHub)
             OutlinedButton(
                 onClick = onFeedback,
                 modifier = Modifier.fillMaxWidth(),

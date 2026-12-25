@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
     <!-- Exclude private MITM CA keys, VPN/proxy secrets, automation tokens, and DNS logs. -->
+    <exclude domain="file" path="ca.key" />
     <exclude domain="file" path="certs" />
     <exclude domain="file" path="datastore" />
     <exclude domain="database" path="." />

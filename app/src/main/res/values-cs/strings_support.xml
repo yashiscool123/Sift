@@ -5,8 +5,6 @@
     <string name="support_error_filter_title">Nepodařilo se přidat filtr</string>
     <string name="support_error_filter_desc">Tento seznam filtrů se nepodařilo stáhnout nebo zkompilovat. Odkaz může být nedostupný nebo obsahuje nepodporovanou syntaxi.</string>
     <string name="support_error_subscription_title">Aktualizace odběru se nezdařila</string>
-    <string name="support_channel_telegram_title">Komunita na Telegramu</string>
-    <string name="support_channel_telegram_desc">Připojte se k chatu pro rychlou podporu od vývojáře a komunity</string>
     <string name="support_channel_github_title">Nahlásit na GitHubu</string>
     <string name="support_channel_github_desc">Otevřete hlášení s podrobnostmi o chybě a diagnostikou</string>
     <string name="support_channel_email_title">E-mailová podpora</string>

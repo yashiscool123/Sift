@@ -33,7 +33,7 @@
                         <StackPanel>
                             <TextBlock Text="VPN DISCLAIMER" Style="{StaticResource TextLabel}" />
                             <TextBlock Text="{Binding Disclaimer}" Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,6,0,0" />
-                            <TextBlock Text="Public config source: github.com/9xN/auto-ovpn (OpenVPN .ovpn). At app start, Sift also loads publicvpnlist.com (OpenVPN list and all-servers VPN/proxy protocols), proxyfreeonly.com/free-vpn-list, and X4BNet/lists_vpn VPN IP ranges. These are third-party public files; Sift does not control them and does not guarantee that they work or are safe." Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <TextBlock Text="Public config source: github.com/9xN/auto-ovpn (OpenVPN .ovpn). At app start, Sift also loads publicvpnlist.com (OpenVPN list and all-servers VPN/proxy protocols), proxyfreeonly.com/free-vpn-list, public proxy subscription feeds (morpheusadam/v2ray-config, lagzian/SS-Collector, AriyanMLZM/github-v2ray-configs), and X4BNet/lists_vpn VPN IP ranges. These are third-party public files; Sift does not control them and does not guarantee that they work or are safe." Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0" />
                             <Button Content="Import public configs" Style="{StaticResource TonalButton}" Command="{Binding ImportPublicConfigsCommand}"
                                     Margin="0,10,0,0" Padding="12,8" MinHeight="38" HorizontalAlignment="Left"
                                     ToolTip="Download public .ovpn and .conf files into the VPN database" AutomationProperties.Name="Import public VPN configs" />
@@ -117,7 +117,7 @@
                             </Border>
                             <TextBlock Text="No VPN servers yet" Style="{StaticResource TextSection}" HorizontalAlignment="Center" Margin="0,12,0,0" />
                             <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0"
-                                       Text="Use Refresh to download the free public VPN Gate, PublicVPNList, and ProxyFreeOnly server lists plus X4BNet VPN ranges, then Scan all to check which servers are online. Or use Import profile to add a local WireGuard .conf or OpenVPN .ovpn file." />
+                                       Text="Use Refresh to download the free public VPN Gate, PublicVPNList, ProxyFreeOnly and public proxy feed server lists plus X4BNet VPN ranges, then Scan all to check which servers are online. Or use Import profile to add a local WireGuard .conf or OpenVPN .ovpn file." />
                         </StackPanel>
                     </Border>
 

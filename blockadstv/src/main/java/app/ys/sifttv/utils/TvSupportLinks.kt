@@ -8,7 +8,7 @@ import timber.log.Timber
 /** Links shown in the Android TV Settings > About section. */
 object TvSupportLinks {
     const val SOURCE_URL = "https://github.com/yashiscool123/Sift"
-    const val WEBSITE_URL = "https://github.com/yashiscool123/sift"
+    const val WEBSITE_URL = "https://sift-updates.vercel.app"
     const val PRIVACY_URL = "https://github.com/yashiscool123/Sift/blob/main/PrivacyPolicy.md"
     const val LICENSE_URL = "https://github.com/yashiscool123/Sift/blob/main/LICENSE"
     const val CONTACT_EMAIL = "yashiscool@gmail.com"

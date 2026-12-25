@@ -45,12 +45,21 @@
                                 Foreground="{DynamicResource PrimaryBrush}" AutomationProperties.Name="Change preferred IP type" />
                     </Grid>
                     <Border Style="{StaticResource Divider}" Margin="8,0,8,6" />
-                    <Grid Margin="8,4,8,8">
-                        <TextBlock Text="Fallback DNS" Style="{StaticResource TextCardTitle}" VerticalAlignment="Center" />
-                        <Button HorizontalAlignment="Right" Style="{StaticResource TextButton}"
-                                Command="{Binding OpenFallbackCommand}" Content="{Binding ActiveFallback}"
-                                Foreground="{DynamicResource PrimaryBrush}" AutomationProperties.Name="Change fallback DNS" />
-                    </Grid>
+                    <Button Style="{StaticResource TextButton}" Margin="8,2,8,6" Padding="0,4"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                            Command="{Binding OpenFallbackCommand}" AutomationProperties.Name="Change fallback DNS">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Fallback DNS" Style="{StaticResource TextCardTitle}"
+                                       Foreground="{DynamicResource OnSurfaceBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{Binding ActiveFallback, Mode=OneWay}"
+                                       Foreground="{DynamicResource PrimaryBrush}" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" Margin="10,0,0,0" />
+                        </Grid>
+                    </Button>
                     <Border Style="{StaticResource Divider}" Margin="8,0,8,6" />
                     <Grid Margin="8,4,8,8">
                         <TextBlock Text="DNS response type" Style="{StaticResource TextCardTitle}" VerticalAlignment="Center" />

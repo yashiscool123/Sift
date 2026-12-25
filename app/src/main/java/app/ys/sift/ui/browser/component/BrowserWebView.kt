@@ -22,6 +22,8 @@ import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
@@ -53,6 +55,8 @@ fun BrowserWebView(
 ) {
     val context = LocalContext.current
     val appContext = context.applicationContext
+    val latestUiState by rememberUpdatedState(uiState)
+    val latestOnIntent by rememberUpdatedState(onIntent)
 
     AndroidView(
         factory = { ctx ->
@@ -106,11 +110,11 @@ fun BrowserWebView(
                                 Uri.parse(url ?: "").host ?: ""
                             }
                             if (currentDomain.isNotBlank()) {
-                                onIntent(BrowserUiIntent.ElementRulePicked(selector, currentDomain))
+                                latestOnIntent(BrowserUiIntent.ElementRulePicked(selector, currentDomain))
                             }
                         },
                         onDismissed = {
-                            onIntent(BrowserUiIntent.DeactivateElementPicker)
+                            latestOnIntent(BrowserUiIntent.DeactivateElementPicker)
                         }
                     ),
                     "siftPickerProxy"
@@ -178,10 +182,10 @@ fun BrowserWebView(
                             durationSec: Double
                         ) {
                             webView.post {
-                                val host = runCatching { Uri.parse(webView.url ?: uiState.displayUrl).host }.getOrNull().orEmpty()
+                                val host = runCatching { Uri.parse(webView.url ?: latestUiState.displayUrl).host }.getOrNull().orEmpty()
                                 app.ys.sift.ui.browser.media.BrowserMediaCoordinator.updateMediaState(
                                     context = context,
-                                    title = title.ifBlank { uiState.displayUrl },
+                                    title = title.ifBlank { latestUiState.displayUrl },
                                     artist = artist.ifBlank { host },
                                     artworkUrl = artworkUrl,
                                     playing = isPlaying,
@@ -202,8 +206,8 @@ fun BrowserWebView(
                     ): WebResourceResponse? {
                         return app.ys.sift.ui.browser.interceptor.BrowserRequestLogger.interceptAndLog(
                             request = request,
-                            adBlockEnabled = uiState.adBlockEnabled,
-                            onAdBlocked = { onIntent(BrowserUiIntent.AdBlocked) }
+                            adBlockEnabled = latestUiState.adBlockEnabled,
+                            onAdBlocked = { latestOnIntent(BrowserUiIntent.AdBlocked) }
                         ) ?: super.shouldInterceptRequest(view, request)
                     }
 
@@ -211,7 +215,7 @@ fun BrowserWebView(
                         view: WebView?,
                         request: WebResourceRequest?
                     ): Boolean {
-                        if (uiState.isElementPickerActive) return true
+                        if (latestUiState.isElementPickerActive) return true
                         val reqUrl = request?.url ?: return false
                         val scheme = reqUrl.scheme?.lowercase(Locale.US) ?: return false
 
@@ -225,8 +229,8 @@ fun BrowserWebView(
                             }.getOrDefault(true)
                         }
 
-                        if (uiState.adBlockEnabled && BrowserAdBlocker.shouldBlockNavigation(request, view?.url)) {
-                            onIntent(BrowserUiIntent.AdBlocked)
+                        if (latestUiState.adBlockEnabled && BrowserAdBlocker.shouldBlockNavigation(request, view?.url)) {
+                            latestOnIntent(BrowserUiIntent.AdBlocked)
                             return true
                         }
 
@@ -250,14 +254,14 @@ fun BrowserWebView(
                         super.onPageStarted(view, url, favicon)
                         onVideoPlaybackChanged(false)
                         onVideoBoundsChanged(null, Rational(16, 9), false)
-                        url?.let { onIntent(BrowserUiIntent.PageStarted(it)) }
+                        url?.let { latestOnIntent(BrowserUiIntent.PageStarted(it)) }
                         if (BrowserIdentityGuard.maskIdentityEnabled) {
                             val host = runCatching { Uri.parse(url ?: "").host }.getOrNull().orEmpty()
                             view?.settings?.userAgentString =
                                 BrowserIdentityGuard.userAgentForHost(baseUa, host)
                         }
                         BrowserIdentityGuard.injectNoise(view, url)
-                        if (uiState.adBlockEnabled) {
+                        if (latestUiState.adBlockEnabled) {
                             BrowserAdBlocker.injectEarlyScripts(context, view, url)
                         }
                     }
@@ -265,9 +269,9 @@ fun BrowserWebView(
                     override fun onPageFinished(view: WebView?, url: String?) {
                         super.onPageFinished(view, url)
                         val currentTitle = view?.title ?: ""
-                        url?.let { onIntent(BrowserUiIntent.PageFinished(it, currentTitle)) }
+                        url?.let { latestOnIntent(BrowserUiIntent.PageFinished(it, currentTitle)) }
                         BrowserIdentityGuard.injectNoise(view, url)
-                        if (uiState.adBlockEnabled) {
+                        if (latestUiState.adBlockEnabled) {
                             BrowserAdBlocker.injectLateScripts(context, view, url)
                         }
                         view?.evaluateJavascript(
@@ -376,6 +380,7 @@ fun BrowserWebView(
                                     } catch (e) {}
                                 }
                                 window.__sift_report_video = reportVideo;
+                                var pauseReportTimer = null;
                                 function scheduleReport(delay) {
                                     if (pauseReportTimer) {
                                         clearTimeout(pauseReportTimer);
@@ -425,9 +430,9 @@ fun BrowserWebView(
                         isUserGesture: Boolean,
                         resultMsg: android.os.Message?
                     ): Boolean {
-                        if (uiState.isElementPickerActive) return false
-                        if (uiState.popupBlockEnabled && !isUserGesture) {
-                            onIntent(BrowserUiIntent.AdBlocked)
+                        if (latestUiState.isElementPickerActive) return false
+                        if (latestUiState.popupBlockEnabled && !isUserGesture) {
+                            latestOnIntent(BrowserUiIntent.AdBlocked)
                             return false
                         }
                         val transport = resultMsg?.obj as? WebView.WebViewTransport ?: return false
@@ -440,17 +445,17 @@ fun BrowserWebView(
                                 request: WebResourceRequest?
                             ): Boolean {
                                 val targetUrl = request?.url?.toString() ?: return false
-                                if (uiState.adBlockEnabled && (BrowserAdBlocker.shouldBlock(request) || BrowserAdBlocker.shouldBlockNavigation(request, view?.url))) {
-                                    onIntent(BrowserUiIntent.AdBlocked)
+                                if (latestUiState.adBlockEnabled && (BrowserAdBlocker.shouldBlock(request) || BrowserAdBlocker.shouldBlockNavigation(request, view?.url))) {
+                                    latestOnIntent(BrowserUiIntent.AdBlocked)
                                     destroyTemp(view)
                                     return true
                                 }
-                                if (uiState.popupBlockEnabled && isBlockedPopupUrl(targetUrl)) {
-                                    onIntent(BrowserUiIntent.AdBlocked)
+                                if (latestUiState.popupBlockEnabled && isBlockedPopupUrl(targetUrl)) {
+                                    latestOnIntent(BrowserUiIntent.AdBlocked)
                                     destroyTemp(view)
                                     return true
                                 }
-                                onIntent(BrowserUiIntent.LoadUrl(targetUrl))
+                                latestOnIntent(BrowserUiIntent.LoadUrl(targetUrl))
                                 destroyTemp(view)
                                 return true
                             }
@@ -463,8 +468,8 @@ fun BrowserWebView(
 
                     override fun onProgressChanged(view: WebView?, newProgress: Int) {
                         super.onProgressChanged(view, newProgress)
-                        onIntent(BrowserUiIntent.UpdateProgress(newProgress))
-                        if (newProgress in 15..25 && uiState.adBlockEnabled) {
+                        latestOnIntent(BrowserUiIntent.UpdateProgress(newProgress))
+                        if (newProgress in 15..25 && latestUiState.adBlockEnabled) {
                             BrowserAdBlocker.injectEarlyScripts(context, view, view?.url)
                         }
                     }
@@ -504,7 +509,7 @@ fun BrowserWebView(
                     }
                 }
 
-                val startUrl = if (initialUrl.isNotBlank()) initialUrl else uiState.currentUrl
+                val startUrl = if (initialUrl.isNotBlank()) initialUrl else latestUiState.currentUrl
                 loadIdentitySafe(startUrl)
                 onWebViewReady(this)
             }

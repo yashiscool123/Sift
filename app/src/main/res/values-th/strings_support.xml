@@ -5,8 +5,6 @@
     <string name="support_error_filter_title">เพิ่มตัวกรองไม่สำเร็จ</string>
     <string name="support_error_filter_desc">ไม่สามารถดาวน์โหลดหรือคอมไพล์รายการตัวกรองนี้ได้ ลิงก์อาจไม่สามารถเข้าถึงได้หรือมีไวยากรณ์ที่ไม่รองรับ</string>
     <string name="support_error_subscription_title">อัปเดตการสมัครสมาชิกไม่สำเร็จ</string>
-    <string name="support_channel_telegram_title">ชุมชน Telegram</string>
-    <string name="support_channel_telegram_desc">เข้าร่วมแชทเพื่อรับการสนับสนุนแบบเรียลไทม์จากผู้พัฒนาและชุมชน</string>
     <string name="support_channel_github_title">รายงานบน GitHub</string>
     <string name="support_channel_github_desc">เปิด issue พร้อมรายละเอียดข้อผิดพลาดและการวินิจฉัย</string>
     <string name="support_channel_email_title">ฝ่ายสนับสนุนทางอีเมล</string>

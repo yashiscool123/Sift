@@ -39,6 +39,7 @@ data class VpnServerEntry(
     val passwordEnc: String = "",
     val openVpnConfig: String = "",
     val wireGuardConfig: String = "",
+    val proxyConfig: String = "",
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis()
 ) {

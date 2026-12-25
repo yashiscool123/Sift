@@ -1,6 +1,6 @@
 # Sift Privacy Policy
 
-Last updated: 20 December 2026
+Last updated: 25 December 2026
 
 Sift is an ad-blocking and privacy application for Android phones, Android TV, and Windows. This policy explains what data Sift handles and how it is used. Sift has no user accounts and does not sell or share personal data.
 
@@ -13,7 +13,9 @@ Sift stores the following data only on your device:
 - Enabled filter list files, compiled filter databases, and cached app rules.
 - Local diagnostic logs, if diagnostic logging is enabled.
 - Crash reports kept locally until they are sent or deleted.
-- VPN/proxy configuration profiles and encrypted credentials you add. Credentials are encrypted on Android with the app's credential cipher.
+- VPN/proxy configuration profiles and credentials you add. On Android, credentials are encrypted with the app's credential cipher. On Windows, profiles and settings are stored in your local app data folder.
+- Backups you export yourself. Backups are saved where you choose and can be encrypted with a passphrase.
+- Website data and browser settings used by the built-in browser on Android, which stay on your device and can be cleared in the app.
 
 Removing the app deletes its local app data from the device, subject to normal operating system and backup behaviour.
 
@@ -21,28 +23,30 @@ Removing the app deletes its local app data from the device, subject to normal o
 
 **Android phones**
 
-- Internet, network state, and Wi-Fi state: download filter lists, check updates, use VPN/proxy servers, and run DNS filtering.
-- VPN service permission: Sift uses Android's VPN API to run the local DNS filter. The app does not route your traffic to Sift servers.
+- Internet, network state, and Wi-Fi state: download filter lists, check and install updates, fetch VPN/proxy catalogs and configs, use VPN/proxy servers, and run DNS filtering.
+- VPN service permission: Sift uses Android's VPN API to run the local DNS filter, or the selected proxy/VPN profile when you connect. The app does not route your traffic to Sift servers.
 - Foreground service, notifications, wake lock, and boot completed: keep filtering active and restore it after restart if you enable that option.
 - Location (fine and coarse): used to read the current Wi-Fi network name for trusted networks on newer Android versions. Sift does not track or store your location.
-- Request ignore battery optimizations, package usage stats (for app management), legacy storage access on Android 9 and older (for exported logs/backups), and query/all package access: used for reliable background filtering, app management, and firewall features.
+- Request install unknown apps (GitHub builds only): lets Sift open the Android package installer for an update you downloaded in the app. Android still asks you to confirm each install.
+- Request ignore battery optimizations, package usage stats, legacy storage access on Android 9 and older, and query/all package access: used for reliable background filtering, app management, and firewall features.
 
 **Android TV**
 
-- Internet, network state, foreground service, notifications, boot completed, and package access for the same filtering, firewall, and app-management features.
+- Internet, network state, foreground service, notifications, boot completed, and package access for the same filtering, firewall, update, and app-management features.
 
 **Windows**
 
-- Sift requests administrator permission so it can run its local DNS engine, configure the Windows service, system DNS, firewall rules, and VPN adapters when you enable those features.
+- Sift requests administrator permission so it can run its local DNS engine, configure the Windows service, system DNS, firewall rules, VPN adapters, and the Windows system proxy when you enable those features.
 - The optional Sift Protection Service runs with Windows service permissions to keep protection active after boot. It applies only the configuration you set in Sift.
+- When you connect to a proxy-protocol server, Sift saves your current Windows system proxy setting, sets the local Sift proxy as the system proxy, and restores the saved setting when you disconnect. Apps that do not use the Windows system proxy are not tunneled through that proxy.
 
 ## Network requests
 
 Sift connects to the internet only for features you use or enable:
 
 - Downloading and updating filter lists from the URLs in the filter catalog and custom lists you add. Only the filter source sees the request.
-- Updating GeoIP data, browser rules, and app updates from GitHub or configured update/channel sources.
-- Fetching public VPN Gate server lists and connecting to the VPN or proxy server you select. VPN/proxy traffic goes to that selected server, not to Sift.
+- Updating GeoIP data, browser rules, and app updates from the Sift update website, GitHub, or configured update/channel sources.
+- Fetching public VPN and proxy catalogs and configs. These include VPN Gate, PublicVPNList, ProxyFreeOnly, public proxy subscription feeds, public OpenVPN/WireGuard config lists on GitHub, and X4BNet VPN IP ranges. When you connect to a VPN or proxy server, your traffic goes to that selected server, not to Sift.
 - Opening links you choose in the About or support screens (GitHub, website, license, privacy policy, email).
 - Optional crash reporting described below.
 - Optional Sentry crash reporting only if the build was configured with a Sentry DSN and you opt in.
@@ -62,11 +66,13 @@ You can turn crash reporting off at any time in Settings. Turning it off removes
 
 ## VPN and proxy servers
 
-Sift includes a catalog of public VPN Gate servers, can import public OpenVPN `.ovpn` and WireGuard `.conf` files from third-party GitHub lists, and lets you add your own proxy, WireGuard, OpenVPN, or other supported profiles. When you connect to a VPN server, all data you send and receive (browsing activity, IP address, DNS queries and other traffic not blocked by Sift) is shared with that VPN server and its operator; the app shows this disclaimer on the VPN screen. Traffic sent through a selected server is handled by that third party under its own privacy and logging policy. Review the server operator's policy before connecting. Proxy/VPN credentials you enter are kept on your device and are excluded from crash reports.
+Sift includes a catalog of public VPN Gate servers and other public VPN/proxy sources. It can import public OpenVPN `.ovpn` and WireGuard `.conf` files from third-party GitHub lists, and lets you add your own proxy, WireGuard, OpenVPN, or other supported profiles. When you connect to a VPN or proxy server, all data you send and receive through that connection (browsing activity, IP address, DNS queries and other traffic not blocked by Sift) is shared with that server and its operator; the app shows this disclaimer on the VPN screen. On Windows, proxy-protocol connections use the Windows system proxy, so only apps that follow the system proxy use that connection. Traffic sent through a selected server is handled by that third party under its own privacy and logging policy. Review the server operator's policy before connecting. Proxy/VPN credentials you enter are kept on your device and are excluded from crash reports.
 
 ## Updates
 
-Sift for Windows and GitHub builds of Sift for Android ask the Sift website at `https://sift-updates.vercel.app` for release information. The request includes the app version and does not include personal data. The website reads Sift release data from GitHub. Play Store builds also ask the same website for remote update settings. You can turn off automatic update checks in Settings and check for updates manually.
+Sift for Windows and GitHub builds of Sift for Android ask the Sift website at `https://sift-updates.vercel.app` for release information. The request includes the app version and does not include personal data. The website reads Sift release data from GitHub. Play Store builds also ask the same website for remote update settings.
+
+When an update is available, Windows and GitHub Android builds download the update file and verify its hash or signature before installing it. On Windows, the installer runs silently with your approval and Sift restarts after install. On Android, the system package installer asks you to confirm the install. Play Store builds use Google Play's update flow. You can turn off automatic app updates in Settings and check for updates manually.
 
 ## Children
 
@@ -74,7 +80,7 @@ Sift is not directed at children and does not knowingly collect personal informa
 
 ## Changes to this policy
 
-This policy may be updated when features change. The current version is kept in the Sift repository at `PrivacyPolicy.md`. Continued use after an update means you accept the updated policy.
+This policy may be updated when features change. The current version is kept on the Sift website at `https://sift-updates.vercel.app/privacy.html` and in the Sift repository at `PrivacyPolicy.md`. Continued use after an update means you accept the updated policy.
 
 ## Contact
 

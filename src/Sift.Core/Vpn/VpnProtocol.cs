@@ -50,7 +50,8 @@ public static partial class VpnProtocolPlanner
     /// <summary>True for proxy-protocol catalog entries that connect through the local proxy helper.</summary>
     public static bool IsProxyOnlyCatalogEntry(VpnServer server) =>
         !server.IsImportedProfile &&
-        server.Source.Equals(VpnServer.PublicVpnListAllSource, StringComparison.OrdinalIgnoreCase) &&
+        (server.Source.Equals(VpnServer.PublicVpnListAllSource, StringComparison.OrdinalIgnoreCase) ||
+         !string.IsNullOrWhiteSpace(server.ProxyConfig)) &&
         !string.IsNullOrWhiteSpace(server.CatalogProtocol) &&
         !server.CatalogProtocol.Equals("OpenVPN", StringComparison.OrdinalIgnoreCase) &&
         !server.SupportsOpenVpn && !server.SupportsWireGuard &&

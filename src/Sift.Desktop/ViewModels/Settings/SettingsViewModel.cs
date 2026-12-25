@@ -237,20 +237,19 @@ public sealed partial class SettingsViewModel : PageViewModel
             new CommunityToolkit.Mvvm.Input.RelayCommand(ConfirmReset)));
 
         Items.Add(new SettingsHeaderItem("About"));
+        Items.Add(Toggle(Glyphs.Refresh, Palette.Green, "Auto-update Sift",
+            "Check, download and install updates in the background. Sift restarts after an update.",
+            () => Settings.AutoAppUpdate, v => Settings.AutoAppUpdate = v,
+            v => { if (v) State.App.AppUpdates.TriggerBackground(); }));
         Items.Add(new SettingsActionItem(Glyphs.Refresh, Palette.Green, "Check for updates",
+            "Check now, then download and install if a new version is found",
             new CommunityToolkit.Mvvm.Input.RelayCommand(CheckForUpdates)));
         _updateChannelRow = new SettingsActionItem(Glyphs.Info, Palette.Blue, "Update channel",
-            "Release channel for update checks", new CommunityToolkit.Mvvm.Input.RelayCommand(OpenUpdateChannel), Settings.UpdateChannel);
+            "Release channel for automatic updates", new CommunityToolkit.Mvvm.Input.RelayCommand(OpenUpdateChannel), Settings.UpdateChannel);
         Items.Add(_updateChannelRow);
         Items.Add(Nav(Glyphs.Info, Palette.Purple, "About", $"Version {AppVersion.Display}", () => new AboutViewModel(Host, State)));
         Items.Add(new SettingsActionItem(Glyphs.Info, Palette.Pink, "Support Us", "Buy me a coffee",
             new CommunityToolkit.Mvvm.Input.RelayCommand(OpenSupport)));
-
-        Items.Add(new SettingsHeaderItem("Community"));
-        Items.Add(Nav(Glyphs.Globe, Palette.Blue, "Telegram channel", "Release notes and updates",
-            null, () => OpenUrl("https://t.me/blockads_android")));
-        Items.Add(Nav(Glyphs.Info, Palette.Green, "Telegram chat", "Ask questions and report bugs",
-            null, () => OpenUrl("https://t.me/blockads_android_chat")));
     }
 
     private void OpenUrl(string url)

@@ -13,6 +13,7 @@ import app.ys.sift.data.repository.FilterListRepository
 import app.ys.sift.data.repository.FilterCatalogRepository
 import app.ys.sift.data.repository.PlatformRepository
 import app.ys.sift.data.repository.ProxyFreeOnlyRepository
+import app.ys.sift.data.repository.PublicProxyFeedRepository
 import app.ys.sift.data.repository.PublicVpnListRepository
 import app.ys.sift.data.repository.VpnCatalogRepository
 import app.ys.sift.data.repository.VpnCatalogSyncManager
@@ -61,7 +62,7 @@ val appModule = module {
             engine {
                 requestTimeout = 60_000
                 endpoint {
-                    connectTimeout = 30_000
+                    connectTimeout = 10_000
                 }
             }
 
@@ -77,7 +78,7 @@ val appModule = module {
 
             install(HttpTimeout) {
                 requestTimeoutMillis = 60_000
-                connectTimeoutMillis = 30_000
+                connectTimeoutMillis = 10_000
             }
 
             install(io.ktor.client.plugins.websocket.WebSockets)
@@ -162,12 +163,14 @@ val appModule = module {
     }
     single { PublicVpnListRepository(client = get(), dao = get()) }
     single { ProxyFreeOnlyRepository(client = get(), dao = get()) }
+    single { PublicProxyFeedRepository(client = get(), dao = get()) }
     single { X4BNetRepository(context = androidContext(), client = get()) }
     single {
         VpnCatalogSyncManager(
             repository = get(),
             publicVpnListRepository = get(),
             proxyFreeOnlyRepository = get(),
+            publicFeedRepository = get(),
             x4BNetRepository = get()
         )
     }

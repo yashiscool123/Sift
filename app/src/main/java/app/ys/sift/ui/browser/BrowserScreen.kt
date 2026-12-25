@@ -82,14 +82,16 @@ fun BrowserScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-
     var webViewInstance by remember { mutableStateOf<WebView?>(null) }
     var customView by remember { mutableStateOf<View?>(null) }
     var customViewCallback by remember { mutableStateOf<WebChromeClient.CustomViewCallback?>(null) }
     val pullToRefreshState = rememberPullToRefreshState()
     var isRefreshing by remember { mutableStateOf(false) }
     var isVideoPlaying by remember { mutableStateOf(false) }
-
+    var lastAdBlock by remember { mutableStateOf(uiState.adBlockEnabled) }
+    LaunchedEffect(uiState.adBlockEnabled) {
+        if (lastAdBlock != uiState.adBlockEnabled) { lastAdBlock = uiState.adBlockEnabled; webViewInstance?.reload() }
+    }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -418,7 +420,6 @@ fun BrowserScreen(
         onDismiss = { viewModel.processIntent(BrowserUiIntent.ToggleBentoMenu(false)) },
         onToggleAdBlock = {
             viewModel.processIntent(BrowserUiIntent.ToggleAdBlock)
-            webViewInstance?.reload()
         },
         onTogglePopupBlock = {
             viewModel.processIntent(BrowserUiIntent.TogglePopupBlock)

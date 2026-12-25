@@ -122,7 +122,6 @@
     <string name="settings_milestone_notifications_desc">Beri tahu saat Anda mencapai tonggak pemblokiran</string>
     <string name="settings_firewall">Firewall</string>
     <string name="settings_sponsor">Sponsori Kami</string>
-    <string name="settings_telegram_desc">Bergabunglah dengan obrolan kami di Telegram</string>
     <string name="settings_root_proxy">Mode Proxy Root</string>
     <string name="settings_root_proxy_desc">Alihkan DNS melalui iptables alih-alih VPN (memerlukan Root)</string>
     <string name="settings_privacy_diagnostics_title">Privasi &amp; Diagnostik</string>
@@ -130,7 +129,7 @@
     <string name="settings_crash_reporting_title">Laporan Kerusakan Anonim</string>
     <string name="settings_crash_reporting_subtitle">Simpan log kerusakan dan kirim ke GitHub Issues saat dikonfigurasi. Tidak ada data pribadi yang disertakan.</string>
     <string name="settings_export_logs_title">Ekspor Log Lokal</string>
-    <string name="settings_export_logs_subtitle">Bagikan log debug offline langsung melalui Email, Telegram, dll.</string>
+    <string name="settings_export_logs_subtitle">Bagikan log debug offline langsung melalui Email, GitHub, dll.</string>
     <string name="settings_export_logs_chooser_title">Bagikan Log</string>
     <string name="custom_color_title">Warna Kustom</string>
     <string name="split_dns_title">Zona DNS Terpisah</string>
@@ -421,5 +420,4 @@
     <string name="rule_docs_category_app">Aplikasi &amp; Proses</string>
     <string name="proxy_add_choice_wireguard_file">Impor WireGuard (.conf)</string>
     <string name="proxy_add_choice_wireguard_file_desc">Impor file konfigurasi WireGuard atau AmneziaWG</string>
-    <string name="settings_telegram_channel">Saluran Telegram</string>
 </resources>

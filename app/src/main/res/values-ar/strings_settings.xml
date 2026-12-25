@@ -102,7 +102,6 @@
     <string name="settings_safe_search">البحث الآمن</string>
     <string name="settings_safe_search_desc">فرض البحث الآمن على محركات البحث المدعومة (Google, Bing)</string>
     <string name="settings_sponsor">رعايتنا</string>
-    <string name="settings_telegram_desc">انضم إلى محادثتنا على Telegram</string>
     <string name="settings_theme">السمة</string>
     <string name="settings_theme_dark">داكن</string>
     <string name="settings_theme_light">فاتح</string>
@@ -131,7 +130,7 @@
     <string name="settings_crash_reporting_title">الإبلاغ عن الأعطال المجهولة</string>
     <string name="settings_crash_reporting_subtitle">احفظ سجلات الأعطال وأرسلها إلى GitHub Issues عند الإعداد. لا يتم تضمين أي بيانات شخصية.</string>
     <string name="settings_export_logs_title">تصدير السجلات المحلية</string>
-    <string name="settings_export_logs_subtitle">شارك سجلات التصحيح في وضع عدم الاتصال مباشرة عبر البريد الإلكتروني، Telegram، إلخ.</string>
+    <string name="settings_export_logs_subtitle">شارك سجلات التصحيح في وضع عدم الاتصال مباشرة عبر البريد الإلكتروني، GitHub، إلخ.</string>
     <string name="settings_export_logs_chooser_title">مشاركة السجلات</string>
     <string name="custom_color_title">لون مخصص</string>
     <string name="split_dns_title">مناطق DNS المقسمة</string>
@@ -422,5 +421,4 @@
     <string name="rule_docs_category_app">التطبيق والعملية</string>
     <string name="proxy_add_choice_wireguard_file">استيراد WireGuard (.conf)</string>
     <string name="proxy_add_choice_wireguard_file_desc">استيراد ملف إعداد WireGuard أو AmneziaWG</string>
-    <string name="settings_telegram_channel">قناة Telegram</string>
 </resources>

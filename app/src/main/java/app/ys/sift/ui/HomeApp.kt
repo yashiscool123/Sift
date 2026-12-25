@@ -123,6 +123,7 @@ import app.ys.sift.ui.update.findActivity
 import app.ys.sift.ui.vpnsettings.VpnSettingsScreen
 import app.ys.sift.update.AppUpdateController
 import app.ys.sift.update.UpdateChannel
+import app.ys.sift.update.UpdateState
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -148,6 +149,12 @@ fun HomeApp(
                 UpdateChannel.fromVersionName(BuildConfig.VERSION_NAME)
             }
             updateController.checkForUpdate(channel = channel, manual = false)
+            when (val state = updateController.state.value) {
+                is UpdateState.Available, is UpdateState.Downloaded ->
+                    context.findActivity()?.let { activity -> updateController.startUpdate(activity) }
+                is UpdateState.PlayReadyToInstall -> updateController.completeUpdate()
+                else -> Unit
+            }
         }
     }
     val showBottomNavLabels by appPrefs.showBottomNavLabels.collectAsStateWithLifecycle(

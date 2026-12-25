@@ -4,14 +4,14 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
-import app.ys.sift.waitUntil
+import app.ys.sift.R
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,7 +28,7 @@ class BrowserBlockingTest {
     @After
     fun tearDown() = browser.close()
 
-    /** Fetches [path] and reads the whole body, so a blocked response fails whichever stage the error surfaces in. */
+    /** Fetches [path] and reads the whole body. */
     private fun fetchBody(path: String) =
         browser.evalAsync("fetch('$path').then(r => r.text()).then(t => window.__result = 'ok:' + t, e => window.__result = 'err:' + e.name)")
 
@@ -36,23 +36,13 @@ class BrowserBlockingTest {
         browser.evalAsync("fetch('$path').then(r => window.__result = 'ok:' + r.status, e => window.__result = 'err:' + e.name)")
 
     @Test
-    fun blockedFetchIsRejectedBeforeItLeavesTheDevice() {
+    fun blockedFetchReturnsEmpty403BeforeItLeavesTheDevice() {
         browser.launch("/")
 
-        assertEquals("err:TypeError", fetchBody("/pagead/ad.gif"))
+        assertEquals("ok:403", fetchStatus("/pagead/ad.gif"))
+        assertEquals("ok:", fetchBody("/pagead/ad.gif"))
         assertFalse(browser.sawRequestWithin("/pagead/ad.gif", 500))
         assertEquals("ok:ok", fetchBody("/content.json"))
-    }
-
-    @Ignore("known bug: a blocked request gets 200 headers and then a failing body (net::ERR_FAILED), not ERR_BLOCKED_BY_CLIENT as createBlockedResponse documents")
-    @Test
-    fun blockedFetchFailsWithBlockedByClient() {
-        browser.launch("/")
-
-        assertEquals("err:TypeError", fetchStatus("/pagead/ad.gif"))
-
-        waitUntil("an error for the blocked request") { browser.subresourceErrors.any { it.first == "/pagead/ad.gif" } }
-        assertEquals("net::ERR_BLOCKED_BY_CLIENT", browser.subresourceErrors.first { it.first == "/pagead/ad.gif" }.second)
     }
 
     @Test
@@ -63,15 +53,16 @@ class BrowserBlockingTest {
         assertFalse(browser.sawRequestWithin("/js/ads.js", 500))
     }
 
-    @Ignore("known bug: WebView callbacks capture adBlockEnabled from the first composition, so turning ad blocking off has no effect")
     @Test
     fun turningAdBlockingOffTakesEffectAfterReload() {
         browser.launch("/")
-        assertEquals("err:TypeError", fetchBody("/pagead/ad.gif"))
+        assertEquals("ok:", fetchBody("/pagead/ad.gif"))
 
         compose.onNodeWithContentDescription("Menu").performClick()
-        compose.onNodeWithText("Chặn Quảng cáo").performClick()
-        browser.awaitPageLoaded("/")
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        compose.onNodeWithText(context.getString(R.string.browser_adblock_title)).performClick()
+        compose.onNodeWithText(context.getString(R.string.browser_status_paused)).fetchSemanticsNode()
+        browser.load("/")
 
         assertEquals("ok:ok", fetchBody("/pagead/ad.gif"))
         assertTrue("/pagead/ad.gif" in browser.requestedPaths)

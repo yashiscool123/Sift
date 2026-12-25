@@ -54,13 +54,14 @@ public sealed class VpnServerStore
             {
                 old.CatalogNote = "";
             }
-            else if (fetchedSources.Contains(NormalizeSource(old.Source)))
+            else if (fetchedSources.Count == 0 || fetchedSources.Contains(NormalizeSource(old.Source)))
             {
                 var label = NormalizeSource(old.Source) switch
                 {
                     VpnServer.PublicVpnListSource => "PublicVPNList",
                     VpnServer.PublicVpnListAllSource => "PublicVPNList all-servers",
                     VpnServer.ProxyFreeOnlySource => "ProxyFreeOnly",
+                    VpnServer.PublicProxyFeedSource => "public proxy feeds",
                     _ => "VPN Gate",
                 };
                 old.CatalogNote = $"Not in latest {label} list";

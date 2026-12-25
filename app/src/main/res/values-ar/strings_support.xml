@@ -5,8 +5,6 @@
     <string name="support_error_filter_title">فشل إضافة الفلتر</string>
     <string name="support_error_filter_desc">تعذر تنزيل قائمة الفلاتر هذه أو تجميعها. قد يكون الرابط غير متاح أو معطلاً أو يحتوي على صيغة غير مدعومة. يمكنك طلب المساعدة أو الإبلاغ عن ذلك.</string>
     <string name="support_error_subscription_title">فشل تحديث الاشتراك</string>
-    <string name="support_channel_telegram_title">مجتمع Telegram</string>
-    <string name="support_channel_telegram_desc">انضم إلى الدردشة للحصول على دعم فوري من المطورين والمجتمع</string>
     <string name="support_channel_github_title">إبلاغ عبر GitHub</string>
     <string name="support_channel_github_desc">افتح مشكلة مع تفاصيل الخطأ والمعلومات التشخيصية</string>
     <string name="support_channel_email_title">الدعم عبر البريد الإلكتروني</string>

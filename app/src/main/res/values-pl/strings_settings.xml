@@ -122,7 +122,6 @@
     <string name="settings_milestone_notifications_desc">Powiadom, gdy osiągniesz określony próg blokowania</string>
     <string name="settings_firewall">Zapora (Firewall)</string>
     <string name="settings_sponsor">Wesprzyj nas</string>
-    <string name="settings_telegram_desc">Dołącz do naszego czatu na Telegramie</string>
     <string name="settings_root_proxy">Tryb Root Proxy</string>
     <string name="settings_root_proxy_desc">Przekieruj DNS przez iptables zamiast VPN (wymaga Roota)</string>
     <string name="settings_privacy_diagnostics_title">Prywatność &amp; Diagnostyka</string>
@@ -130,7 +129,7 @@
     <string name="settings_crash_reporting_title">Anonimowe raportowanie awarii</string>
     <string name="settings_crash_reporting_subtitle">Zapisuj dzienniki awarii i wysyłaj je do GitHub Issues, gdy skonfigurowano. Nie zawierają danych osobowych.</string>
     <string name="settings_export_logs_title">Eksportuj lokalne logi</string>
-    <string name="settings_export_logs_subtitle">Udostępnij logi debugowania offline bezpośrednio przez E-mail, Telegram itp.</string>
+    <string name="settings_export_logs_subtitle">Udostępnij logi debugowania offline bezpośrednio przez E-mail, GitHub itp.</string>
     <string name="settings_export_logs_chooser_title">Udostępnij logi</string>
     <string name="custom_color_title">Niestandardowy kolor</string>
     <string name="split_dns_title">Podzielone strefy DNS</string>
@@ -421,5 +420,4 @@
     <string name="rule_docs_category_app">Aplikacje i procesy</string>
     <string name="proxy_add_choice_wireguard_file">Importuj WireGuard (.conf)</string>
     <string name="proxy_add_choice_wireguard_file_desc">Zaimportuj plik konfiguracyjny WireGuard lub AmneziaWG</string>
-    <string name="settings_telegram_channel">Kanał Telegram</string>
 </resources>

@@ -122,7 +122,6 @@
     <string name="settings_milestone_notifications_desc">הודע לי כאשר אני מגיע לציוני דרך בחסימה</string>
     <string name="settings_firewall">חומת אש</string>
     <string name="settings_sponsor">תמוך בנו (Sponsor)</string>
-    <string name="settings_telegram_desc">הצטרף לצ\'אט שלנו ב-Telegram</string>
     <string name="settings_root_proxy">מצב Proxy עם Root</string>
     <string name="settings_root_proxy_desc">נתב מחדש DNS דרך iptables במקום VPN (דורש Root)</string>
     <string name="settings_privacy_diagnostics_title">פרטיות &amp; אבחון</string>
@@ -130,7 +129,7 @@
     <string name="settings_crash_reporting_title">דיווח קריסות אנונימי</string>
     <string name="settings_crash_reporting_subtitle">שמור יומני קריסות ושלח אותם ל-GitHub Issues כשהוגדר. לא נכלל מידע אישי.</string>
     <string name="settings_export_logs_title">ייצוא יומנים מקומיים</string>
-    <string name="settings_export_logs_subtitle">שתף יומני איתור באגים לא מקוונים ישירות דרך דוא&quot;ל, Telegram וכו\'.</string>
+    <string name="settings_export_logs_subtitle">שתף יומני איתור באגים לא מקוונים ישירות דרך דוא&quot;ל, GitHub וכו\'.</string>
     <string name="settings_export_logs_chooser_title">שתף יומנים</string>
     <string name="custom_color_title">צבע מותאם אישית</string>
     <string name="split_dns_title">אזורי DNS מפוצלים</string>
@@ -421,5 +420,4 @@
     <string name="rule_docs_category_app">אפליקציה ותהליך</string>
     <string name="proxy_add_choice_wireguard_file">ייבוא WireGuard (.conf)</string>
     <string name="proxy_add_choice_wireguard_file_desc">ייבוא קובץ תצורה של WireGuard או AmneziaWG</string>
-    <string name="settings_telegram_channel">ערוץ Telegram</string>
 </resources>

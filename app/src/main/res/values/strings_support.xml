@@ -5,8 +5,6 @@
     <string name="support_error_filter_title">Failed to Add Filter</string>
     <string name="support_error_filter_desc">Unable to download or compile this filter list. The link might be unreachable, down, or contains unsupported syntax. You can ask for assistance or report it to us.</string>
     <string name="support_error_subscription_title">Subscription Update Failed</string>
-    <string name="support_channel_telegram_title">Telegram Community</string>
-    <string name="support_channel_telegram_desc">Join chat for real-time support from dev &amp; community</string>
     <string name="support_channel_github_title">Report on GitHub</string>
     <string name="support_channel_github_desc">Open an issue with error details and diagnostics</string>
     <string name="support_channel_email_title">Email Support</string>

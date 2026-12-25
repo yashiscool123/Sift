@@ -96,6 +96,7 @@ public sealed partial class SettingsViewModel
                 State.Save();
                 UpdateDynamicRows();
                 Host.ShowSnackbar($"Update channel: {choice}.");
+                State.App.AppUpdates.TriggerBackground();
             }));
     }
 
@@ -227,18 +228,19 @@ public sealed partial class SettingsViewModel
 
     private async void CheckForUpdates()
     {
-        const string id = "update-check";
         Host.ShowSnackbar("Checking for updates…");
-        State.App.Activities.Begin(id, "Update check", "Checking GitHub releases…");
         try
         {
-            var result = await UpdateCheckService.CheckAsync(Settings.UpdateChannel, AppVersion.Current);
-            State.App.Activities.Complete(id, "Update check finished.");
-            Info("Check for updates", result.Message);
+            var outcome = await State.App.AppUpdates.CheckAndInstallAsync(manual: true);
+            if (outcome.InstallerStarted)
+            {
+                Host.ShowSnackbar(outcome.Message);
+                return;
+            }
+            Info("Check for updates", outcome.Message);
         }
         catch (Exception ex)
         {
-            State.App.Activities.Fail(id, "Update check failed: " + ex.Message);
             Info("Check for updates", "Update check failed: " + ex.Message);
         }
     }

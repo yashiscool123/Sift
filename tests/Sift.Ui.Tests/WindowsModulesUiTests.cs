@@ -47,6 +47,6 @@ public class WindowsModulesUiTests
         app.WaitButton("VPN update notifications");
         app.ClickButton("VPN update frequency");
         app.WaitText("VPN update frequency");
-        app.WaitText("How often Sift refreshes the VPN Gate server list when Enable VPN auto-update is on. Updates run at app startup and then at this interval.");
+        app.WaitText("How often Sift refreshes the VPN and proxy catalogs when Enable VPN auto-update is on. Updates run at app start, on the app timer and from a background Windows task.");
     }
 }

@@ -265,3 +265,50 @@
     animation: none !important;
   }
 }
+
+/* Privacy policy page */
+.privacy-page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 56px 20px 72px;
+}
+.privacy-page .section-head {
+  text-align: left;
+  margin-bottom: 24px;
+}
+.privacy-card {
+  background: rgba(15, 23, 42, 0.62);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 20px;
+  padding: 28px 30px;
+  color: #cbd5e1;
+  line-height: 1.65;
+}
+.privacy-card h2 {
+  color: #f8fafc;
+  font-size: 1.2rem;
+  margin: 28px 0 10px;
+}
+.privacy-card h3 {
+  color: #e2e8f0;
+  font-size: 1.02rem;
+  margin: 18px 0 8px;
+}
+.privacy-card p,
+.privacy-card li {
+  color: #cbd5e1;
+  font-size: 0.96rem;
+}
+.privacy-card ul {
+  margin: 8px 0 14px;
+  padding-left: 22px;
+}
+.privacy-card li {
+  margin-bottom: 6px;
+}
+.privacy-card a {
+  color: #4ade80;
+}
+.privacy-card code {
+  color: #e2e8f0;
+}

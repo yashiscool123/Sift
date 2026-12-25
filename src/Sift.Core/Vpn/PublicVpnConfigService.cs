@@ -32,6 +32,29 @@ public static partial class PublicVpnConfigParser
     [GeneratedRegex(@"_([A-Za-z]{2})(?:\.[^.]+)?$")]
     private static partial Regex CountrySuffixPattern();
 
+    public static IReadOnlyList<string> ParseGitHubTreePaths(string json)
+    {
+        var paths = new List<string>();
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (!doc.RootElement.TryGetProperty("tree", out var tree) || tree.ValueKind != JsonValueKind.Array)
+                return paths;
+            foreach (var item in tree.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.Object) continue;
+                var path = item.TryGetProperty("path", out var p) && p.ValueKind == JsonValueKind.String ? p.GetString() ?? "" : "";
+                var type = item.TryGetProperty("type", out var t) && t.ValueKind == JsonValueKind.String ? t.GetString() ?? "" : "";
+                if (type == "blob" && path.EndsWith(".ovpn", StringComparison.OrdinalIgnoreCase)) paths.Add(path);
+            }
+        }
+        catch (JsonException)
+        {
+            // Malformed tree: return what was read so far.
+        }
+        return paths;
+    }
+
     public static IReadOnlyList<PublicVpnConfigFile> ParseGitHubContents(string json)
     {
         var files = new List<PublicVpnConfigFile>();
@@ -161,6 +184,9 @@ public sealed class PublicVpnConfigService
 {
     public const string AutoOvpnContentsUrl = "https://api.github.com/repos/9xN/auto-ovpn/contents/configs";
     public const string AutoOvpnSource = "9xN/auto-ovpn";
+    public const string FetchOvpnTreeUrl = "https://api.github.com/repos/onfarooq0008-eng/FetchOvpn/git/trees/main?recursive=1";
+    public const string FetchOvpnRawBase = "https://raw.githubusercontent.com/onfarooq0008-eng/FetchOvpn/main/";
+    public const string FetchOvpnSource = "onfarooq0008-eng/FetchOvpn";
     public const int MaxOpenVpnFiles = 30;
 
     private static readonly HttpClient Client = CreateClient();
@@ -179,8 +205,10 @@ public sealed class PublicVpnConfigService
         var servers = new List<VpnServer>();
         var errors = new List<string>();
         var ok = 0;
+        var sourceTotal = 0;
 
         progress?.Report(new PublicVpnConfigProgress("listing", 0, 1));
+        sourceTotal++;
         var openVpn = await FetchAutoOvpnAsync(ct, progress).ConfigureAwait(false);
         if (openVpn.Servers.Count > 0)
         {
@@ -188,6 +216,15 @@ public sealed class PublicVpnConfigService
             ok++;
         }
         if (openVpn.Error is not null) errors.Add(openVpn.Error);
+
+        sourceTotal++;
+        var fetchOvpn = await FetchFetchOvpnAsync(ct, progress).ConfigureAwait(false);
+        if (fetchOvpn.Servers.Count > 0)
+        {
+            servers.AddRange(fetchOvpn.Servers);
+            ok++;
+        }
+        if (fetchOvpn.Error is not null) errors.Add(fetchOvpn.Error);
 
         var reachable = new List<VpnServer>();
         var unreachable = 0;
@@ -217,7 +254,7 @@ public sealed class PublicVpnConfigService
             }
         }
 
-        var failed = 1 - ok;
+        var failed = Math.Max(0, sourceTotal - ok);
         var error = reachable.Count == 0
             ? (errors.Count > 0
                 ? "Could not import public VPN configs: " + string.Join("; ", errors)
@@ -226,6 +263,54 @@ public sealed class PublicVpnConfigService
                     : "No public VPN configs were found.")
             : null;
         return new PublicVpnConfigFetchResult(reachable, error, ok, failed, unreachable);
+    }
+
+    private static async Task<(List<VpnServer> Servers, string? Error)> FetchFetchOvpnAsync(
+        CancellationToken ct, IProgress<PublicVpnConfigProgress>? progress)
+    {
+        var servers = new List<VpnServer>();
+        try
+        {
+            var tree = await Client.GetStringAsync(FetchOvpnTreeUrl, ct).ConfigureAwait(false);
+            var paths = PublicVpnConfigParser.ParseGitHubTreePaths(tree)
+                .OrderBy(p => p, StringComparer.OrdinalIgnoreCase)
+                .Take(MaxOpenVpnFiles)
+                .ToList();
+            if (paths.Count == 0) return ([], FetchOvpnSource + ": no .ovpn files listed.");
+            var downloaded = new VpnServer?[paths.Count];
+            var done = 0;
+            using var gate = new SemaphoreSlim(4);
+            progress?.Report(new PublicVpnConfigProgress("download", 0, paths.Count));
+            await Task.WhenAll(paths.Select(async (path, index) =>
+            {
+                await gate.WaitAsync(ct).ConfigureAwait(false);
+                try
+                {
+                    if (ct.IsCancellationRequested) return;
+                    var encoded = string.Join("/", path.Split('/').Select(Uri.EscapeDataString));
+                    var text = await Client.GetStringAsync(FetchOvpnRawBase + encoded, ct).ConfigureAwait(false);
+                    var name = Path.GetFileName(path);
+                    downloaded[index] = PublicVpnConfigParser.ParseOpenVpn(text, name, FetchOvpnSource, name);
+                }
+                catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+                {
+                    // Skip one bad file and keep importing the rest.
+                }
+                finally
+                {
+                    gate.Release();
+                    progress?.Report(new PublicVpnConfigProgress("download", Interlocked.Increment(ref done), paths.Count));
+                }
+            })).ConfigureAwait(false);
+            servers.AddRange(downloaded.Where(s => s is not null).Select(s => s!));
+            return servers.Count > 0
+                ? (servers, null)
+                : ([], FetchOvpnSource + ": downloaded files had no usable .ovpn content.");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+        {
+            return ([], FetchOvpnSource + ": " + ex.Message);
+        }
     }
 
     private static async Task<(List<VpnServer> Servers, string? Error)> FetchAutoOvpnAsync(

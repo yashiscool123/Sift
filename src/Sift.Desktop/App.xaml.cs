@@ -52,7 +52,9 @@ public partial class App : Application
         _notifications = new NotificationScheduler(state);
         _automation = new AutomationService(state);
         window.Show();
+        state.AppUpdates.InstallerStarted += (_, _) => Dispatcher.Invoke(() => Shutdown());
         _autoUpdate = new AutoUpdateScheduler(state);
+        state.AppUpdates.TriggerBackground();
         if (state.Settings.OnboardingCompleted)
             state.TriggerStartupAutoUpdatesInBackground();
         else

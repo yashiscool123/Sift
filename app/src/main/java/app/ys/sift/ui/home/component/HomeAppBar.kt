@@ -74,11 +74,8 @@ fun HomeAppBar(
     onToggleEdit: () -> Unit = {},
     onResetWidgets: () -> Unit = {},
 ) {
-    val telegramUri = stringResource(R.string.telegram_link).toUri()
-    val telegramChannelUri = stringResource(R.string.telegram_channel_link).toUri()
     val testBlockUri = stringResource(R.string.test_block_link).toUri()
     val context = LocalContext.current
-    var showTelegramMenu by remember { mutableStateOf(false) }
 
     TopAppBar(
         modifier = modifier,
@@ -102,56 +99,6 @@ fun HomeAppBar(
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(24.dp)
                         )
-                    }
-                    Box {
-                        IconButton(
-                            onClick = { showTelegramMenu = true },
-                            modifier = Modifier
-                                .milkyGlass(CircleShape, soft = true)
-                                .dpadFocusRing(CircleShape),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_telegram),
-                                contentDescription = stringResource(R.string.settings_telegram),
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = showTelegramMenu,
-                            onDismissRequest = { showTelegramMenu = false }
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.settings_telegram_channel)) },
-                                leadingIcon = {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_telegram),
-                                        contentDescription = null,
-                                        tint = Color(0xFF0088CC),
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                },
-                                onClick = {
-                                    showTelegramMenu = false
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, telegramChannelUri))
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.settings_telegram)) },
-                                leadingIcon = {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_telegram),
-                                        contentDescription = null,
-                                        tint = Color(0xFF0088CC),
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                },
-                                onClick = {
-                                    showTelegramMenu = false
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, telegramUri))
-                                }
-                            )
-                        }
                     }
                 }
             }

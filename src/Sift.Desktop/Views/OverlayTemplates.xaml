@@ -343,6 +343,31 @@
         </Border>
     </DataTemplate>
 
+    <!-- One-line text prompt sheet -->
+    <DataTemplate DataType="{x:Type ov:TextPromptSheetViewModel}">
+        <Border Style="{StaticResource SheetCard}" VerticalAlignment="Bottom" HorizontalAlignment="Stretch"
+                MaxWidth="520" Margin="12,0,12,0">
+            <StackPanel>
+                <Border Style="{StaticResource SheetHandle}" />
+                <Grid Style="{StaticResource SheetTitleHeader}">
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource TextSection}" VerticalAlignment="Center"
+                               TextWrapping="Wrap" Margin="0,0,44,0" />
+                    <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" Command="{Binding CloseCommand}"
+                            ToolTip="Close" AutomationProperties.Name="Close">
+                        <views:IconTextBlock Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="16" />
+                    </Button>
+                </Grid>
+                <TextBlock Text="{Binding Message}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                <TextBox Style="{StaticResource InputBox}" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="{Binding Title}" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                    <Button Content="Cancel" Style="{StaticResource TonalButton}" Command="{Binding CloseCommand}" Margin="0,0,8,0" />
+                    <Button Content="Save" Style="{StaticResource PrimaryButton}" Command="{Binding ConfirmCommand}" MinWidth="96" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
     <!-- Quick rule presets sheet -->
     <DataTemplate DataType="{x:Type ov:PresetsSheetViewModel}">
         <Border Style="{StaticResource SheetCard}" VerticalAlignment="Bottom" HorizontalAlignment="Stretch"

@@ -292,7 +292,7 @@ public sealed partial class AboutViewModel : PageViewModel
     public string PrivacyNote => "All data stays on this PC unless you opt in to anonymous crash reports, which upload to GitHub Issues when configured.";
     public string DataFolderNote => "Settings and rules: %LOCALAPPDATA%\\Sift";
     public string SourceCodeUrl => "https://github.com/yashiscool123/Sift";
-    public string WebsiteUrl => "https://github.com/yashiscool123/sift";
+    public string WebsiteUrl => "https://sift-updates.vercel.app";
     public string PrivacyPolicyUrl => "https://github.com/yashiscool123/Sift/blob/main/PrivacyPolicy.md";
     public string LicenseUrl => "https://github.com/yashiscool123/Sift/blob/main/LICENSE";
     public string ContactUrl => "mailto:yashiscool@gmail.com";

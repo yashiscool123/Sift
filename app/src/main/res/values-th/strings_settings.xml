@@ -119,7 +119,6 @@
     <string name="settings_milestone_notifications">การแจ้งเตือนความสำเร็จ</string>
     <string name="settings_milestone_notifications_desc">แจ้งเตือนเมื่อคุณบล็อกได้ตามเป้าหมาย</string>
     <string name="settings_sponsor">สนับสนุนเรา</string>
-    <string name="settings_telegram_desc">เข้าร่วมแชทของเราบน Telegram</string>
     <string name="settings_show_bottom_nav_labels">แสดงป้ายกำกับการนำทางด้านล่าง</string>
     <string name="settings_show_bottom_nav_labels_desc">แสดงข้อความใต้ไอคอนในแถบการนำทางด้านล่าง</string>
     <string name="clear_logs_confirm_message">คุณแน่ใจหรือไม่ว่าต้องการล้างบันทึก DNS ทั้งหมด? การดำเนินการนี้ไม่สามารถยกเลิกได้</string>
@@ -130,7 +129,7 @@
     <string name="settings_crash_reporting_title">รายงานข้อขัดข้องแบบไม่ระบุตัวตน</string>
     <string name="settings_crash_reporting_subtitle">บันทึกบันทึกข้อขัดข้องและส่งไปยัง GitHub Issues เมื่อกำหนดค่าไว้ ไม่มีข้อมูลส่วนบุคคลรวมอยู่ด้วย</string>
     <string name="settings_export_logs_title">ส่งออกบันทึกในเครื่อง</string>
-    <string name="settings_export_logs_subtitle">แชร์บันทึกการแก้ไขจุดบกพร่องแบบออฟไลน์โดยตรงผ่านอีเมล, Telegram ฯลฯ</string>
+    <string name="settings_export_logs_subtitle">แชร์บันทึกการแก้ไขจุดบกพร่องแบบออฟไลน์โดยตรงผ่านอีเมล, GitHub ฯลฯ</string>
     <string name="settings_export_logs_chooser_title">แชร์บันทึก</string>
     <string name="custom_color_title">สีที่กำหนดเอง</string>
     <string name="split_dns_title">โซน DNS แยก</string>
@@ -421,5 +420,4 @@
     <string name="rule_docs_category_app">แอปและโปรเซส</string>
     <string name="proxy_add_choice_wireguard_file">นำเข้า WireGuard (.conf)</string>
     <string name="proxy_add_choice_wireguard_file_desc">นำเข้าไฟล์การตั้งค่า WireGuard หรือ AmneziaWG</string>
-    <string name="settings_telegram_channel">ช่อง Telegram</string>
 </resources>

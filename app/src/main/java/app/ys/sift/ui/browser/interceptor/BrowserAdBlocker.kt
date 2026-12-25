@@ -101,18 +101,22 @@ object BrowserAdBlocker {
     }
 
     /**
-     * Creates a blocked response that aborts the network connection with net::ERR_BLOCKED_BY_CLIENT,
-     * ensuring JavaScript fetch/XHR and test suites properly detect the network block.
+     * Creates an empty HTTP 403 response for blocked requests. WebView cannot synthesize
+     * net::ERR_BLOCKED_BY_CLIENT, and a 200 response with a failing body leaks status 200
+     * to fetch/XHR callers before the body fails.
      */
     fun createBlockedResponse(): WebResourceResponse {
-        val errorStream = object : java.io.InputStream() {
-            override fun read(): Int = throw java.io.IOException("ERR_BLOCKED_BY_CLIENT")
-            override fun read(b: ByteArray, off: Int, len: Int): Int = throw java.io.IOException("ERR_BLOCKED_BY_CLIENT")
-        }
+        val headers = mapOf(
+            "Cache-Control" to "no-store, no-cache, must-revalidate",
+            "Content-Type" to "text/plain; charset=UTF-8"
+        )
         return WebResourceResponse(
             "text/plain",
             "UTF-8",
-            errorStream
+            403,
+            "Blocked",
+            headers,
+            ByteArrayInputStream(ByteArray(0))
         )
     }
 

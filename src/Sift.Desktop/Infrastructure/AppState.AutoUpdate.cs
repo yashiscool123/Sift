@@ -294,7 +294,7 @@ public sealed partial class AppState
         var activityTitle = background ? "VPN server auto-update" : "VPN server refresh";
         var startDetail = includeVpnGate
             ? "Downloading VPN Gate and public VPN/proxy catalogs…"
-            : "Downloading PublicVPNList, ProxyFreeOnly and X4BNet lists…";
+            : "Downloading PublicVPNList, ProxyFreeOnly, public proxy feeds and X4BNet lists…";
         Activities.Begin(activityId, activityTitle, startDetail, indeterminate: true, isBackground: background);
         await _vpnUpdateGate.WaitAsync(ct).ConfigureAwait(false);
         try
@@ -302,14 +302,17 @@ public sealed partial class AppState
             var gateTask = includeVpnGate ? VpnCatalog.FetchAsync(ct) : null;
             var publicTask = PublicVpnList.FetchAsync(ct);
             var proxyTask = ProxyFreeOnly.FetchAsync(ct);
+            var feedTask = PublicProxyFeeds.FetchAsync(ct);
             var rangesTask = X4BNet.FetchAndSaveAsync(ct);
             if (gateTask is not null) await gateTask.ConfigureAwait(false);
             await publicTask.ConfigureAwait(false);
             await proxyTask.ConfigureAwait(false);
+            await feedTask.ConfigureAwait(false);
             await rangesTask.ConfigureAwait(false);
             var gateResult = gateTask?.Result;
             var publicResult = publicTask.Result;
             var proxyResult = proxyTask.Result;
+            var feedResult = feedTask.Result;
             var rangesResult = rangesTask.Result;
             LastX4BNetRangeCount = rangesResult.RangeCount;
             LastX4BNetError = rangesResult.Error ?? "";
@@ -324,6 +327,8 @@ public sealed partial class AppState
             foreach (var server in publicResult.Servers) fetched.TryAdd(server.Id, server);
             if (proxyResult.Error is not null) errors.Add(proxyResult.Error);
             foreach (var server in proxyResult.Servers) fetched.TryAdd(server.Id, server);
+            if (feedResult.Error is not null) errors.Add(feedResult.Error);
+            foreach (var server in feedResult.Servers) fetched.TryAdd(server.Id, server);
             if (rangesResult.Error is not null) errors.Add(rangesResult.Error);
             if (fetched.Count == 0)
             {
@@ -346,6 +351,7 @@ public sealed partial class AppState
             if (gateResult is { Servers.Count: > 0 }) parts.Add($"{gateResult.Servers.Count} from VPN Gate");
             if (publicResult.Servers.Count > 0) parts.Add($"{publicResult.Servers.Count} from PublicVPNList");
             if (proxyResult.Servers.Count > 0) parts.Add($"{proxyResult.Servers.Count} from ProxyFreeOnly");
+            if (feedResult.Servers.Count > 0) parts.Add($"{feedResult.Servers.Count} from public proxy feeds");
             if (rangesResult.RangeCount > 0) parts.Add($"{rangesResult.RangeCount} X4BNet VPN ranges");
             var message = $"Updated {merged.Count} VPN server(s)" +
                           (parts.Count > 0 ? $" ({string.Join(", ", parts)})" : "") + ".";
@@ -381,6 +387,9 @@ public sealed partial class AppState
             _vpnUpdateGate.Release();
         }
     }
+
+    /// <summary>Saves settings without firing UI change events. Used by background update checks.</summary>
+    public void SaveSettingsWithoutNotify() => SaveSettingsQuietly();
 
     private void SaveSettingsQuietly()
     {

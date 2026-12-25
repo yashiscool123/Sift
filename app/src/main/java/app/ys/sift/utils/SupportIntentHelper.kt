@@ -14,8 +14,6 @@ import app.ys.sift.ui.common.SupportErrorInfo
 import timber.log.Timber
 
 object SupportIntentHelper {
-    const val TELEGRAM_URL = "https://t.me/blockads_android_chat"
-    const val TELEGRAM_CHANNEL_URL = "https://t.me/blockads_android"
     const val GITHUB_ISSUES_URL = "https://github.com/yashiscool123/Sift/issues/new"
     const val SUPPORT_EMAIL = "yashiscool@gmail.com"
 
@@ -32,13 +30,6 @@ object SupportIntentHelper {
             appendLine("\n--- Error Log / Context ---")
             appendLine(errorInfo.details)
         }
-    }
-
-    fun openTelegram(context: Context) {
-        val intent = Intent(Intent.ACTION_VIEW, TELEGRAM_URL.toUri()).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        }
-        tryStartActivity(context, intent)
     }
 
     fun openGitHubIssue(context: Context, errorInfo: SupportErrorInfo) {

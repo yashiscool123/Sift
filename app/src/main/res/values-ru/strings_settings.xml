@@ -119,7 +119,6 @@
     <string name="settings_milestone_notifications_desc">Уведомлять при достижении этапов блокировки</string>
     <string name="settings_firewall">Брандмауэр</string>
     <string name="settings_sponsor">Поддержать проект</string>
-    <string name="settings_telegram_desc">Присоединяйтесь к чату в Telegram</string>
     <string name="settings_show_bottom_nav_labels">Показывать подписи нижней панели</string>
     <string name="settings_show_bottom_nav_labels_desc">Отображать текст под значками на нижней панели навигации</string>
     <string name="clear_logs_confirm_message">Вы уверены, что хотите очистить все журналы DNS? Это действие нельзя отменить.</string>
@@ -130,7 +129,7 @@
     <string name="settings_crash_reporting_title">Анонимные отчеты об ошибках</string>
     <string name="settings_crash_reporting_subtitle">Сохранять журналы сбоев и отправлять их в GitHub Issues, если это настроено. Личные данные не включаются.</string>
     <string name="settings_export_logs_title">Экспорт локальных логов</string>
-    <string name="settings_export_logs_subtitle">Поделитесь офлайн-логами отладки напрямую через Email, Telegram и т.д.</string>
+    <string name="settings_export_logs_subtitle">Поделитесь офлайн-логами отладки напрямую через Email, GitHub и т.д.</string>
     <string name="settings_export_logs_chooser_title">Поделиться логами</string>
     <string name="custom_color_title">Пользовательский цвет</string>
     <string name="split_dns_title">Разделённые зоны DNS</string>
@@ -421,5 +420,4 @@
     <string name="rule_docs_category_app">Приложение и процесс</string>
     <string name="proxy_add_choice_wireguard_file">Импорт WireGuard (.conf)</string>
     <string name="proxy_add_choice_wireguard_file_desc">Импортировать файл конфигурации WireGuard или AmneziaWG</string>
-    <string name="settings_telegram_channel">Канал в Telegram</string>
 </resources>

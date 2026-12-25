@@ -5,8 +5,6 @@
     <string name="support_error_filter_title">Сүзгіні қосу сәтсіз аяқталды</string>
     <string name="support_error_filter_desc">Бұл сүзгі тізімін жүктеп алу немесе құрастыру мүмкін болмады. Сілтеме қолжетімсіз немесе қолдау көрсетілмейтін синтаксис бар болуы мүмкін.</string>
     <string name="support_error_subscription_title">Жазылымды жаңарту сәтсіз аяқталды</string>
-    <string name="support_channel_telegram_title">Telegram қауымдастығы</string>
-    <string name="support_channel_telegram_desc">Әзірлеушілер мен қауымдастықтан нақты уақытта көмек алу үшін чатқа қосылыңыз</string>
     <string name="support_channel_github_title">GitHub арқылы хабарлау</string>
     <string name="support_channel_github_desc">Қате мәліметтері мен диагностикасы бар мәселе ашыңыз</string>
     <string name="support_channel_email_title">Электрондық пошта арқылы қолдау</string>

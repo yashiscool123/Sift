@@ -16,7 +16,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -61,7 +60,6 @@ class BrowserIncognitoTest {
         waitUntil("cookies to be cleared", 5_000) { cookie() == null }
     }
 
-    @Ignore("known bug: closing the incognito browser clears cookies but leaves localStorage for the next session")
     @Test
     fun closingTheBrowserClearsWebStorage() {
         storePageData()

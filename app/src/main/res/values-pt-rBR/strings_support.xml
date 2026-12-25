@@ -5,8 +5,6 @@
     <string name="support_error_filter_title">Falha ao adicionar filtro</string>
     <string name="support_error_filter_desc">Não foi possível baixar ou compilar esta lista de filtros. O link pode estar inacessível ou conter sintaxe não compatível.</string>
     <string name="support_error_subscription_title">Falha na atualização da assinatura</string>
-    <string name="support_channel_telegram_title">Comunidade no Telegram</string>
-    <string name="support_channel_telegram_desc">Entre no chat para suporte em tempo real dos desenvolvedores e da comunidade</string>
     <string name="support_channel_github_title">Relatar no GitHub</string>
     <string name="support_channel_github_desc">Abra uma issue com detalhes do erro e diagnóstico</string>
     <string name="support_channel_email_title">Suporte por e-mail</string>

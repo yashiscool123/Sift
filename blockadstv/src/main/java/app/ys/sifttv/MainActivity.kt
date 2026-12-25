@@ -39,6 +39,7 @@ import app.ys.sifttv.ui.update.TvUpdateDialog
 import app.ys.sifttv.ui.update.findActivity
 import app.ys.sifttv.update.TvUpdateController
 import app.ys.sifttv.update.UpdateChannel
+import app.ys.sifttv.update.UpdateState
 import app.ys.sifttv.utils.TvLocaleHelper
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -131,6 +132,14 @@ fun SiftTvApp(
                 UpdateChannel.fromVersionName(BuildConfig.VERSION_NAME)
             }
             updateController.checkForUpdate(channel = channel, manual = false)
+            when (val state = updateController.state.value) {
+                is UpdateState.Available, is UpdateState.Downloaded ->
+                    context.findActivity()?.let { activity ->
+                        updateScope.launch { updateController.startUpdate(activity) }
+                    }
+                is UpdateState.PlayReadyToInstall -> updateController.completeUpdate()
+                else -> Unit
+            }
         }
     }
 

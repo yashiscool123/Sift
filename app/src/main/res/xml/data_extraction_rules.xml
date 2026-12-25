@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
     <cloud-backup>
+        <exclude domain="file" path="ca.key" />
         <exclude domain="file" path="certs" />
         <exclude domain="file" path="datastore" />
         <exclude domain="database" path="." />
@@ -8,6 +9,7 @@
         <exclude domain="sharedpref" path="browser_settings.xml" />
     </cloud-backup>
     <device-transfer>
+        <exclude domain="file" path="ca.key" />
         <exclude domain="file" path="certs" />
         <exclude domain="file" path="datastore" />
         <exclude domain="database" path="." />

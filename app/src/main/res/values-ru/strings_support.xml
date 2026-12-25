@@ -5,8 +5,6 @@
     <string name="support_error_filter_title">Не удалось добавить фильтр</string>
     <string name="support_error_filter_desc">Не удалось загрузить или скомпилировать этот список фильтров. Ссылка может быть недоступна или содержит неподдерживаемый синтаксис.</string>
     <string name="support_error_subscription_title">Ошибка обновления подписки</string>
-    <string name="support_channel_telegram_title">Сообщество в Telegram</string>
-    <string name="support_channel_telegram_desc">Присоединяйтесь к чату для поддержки в реальном времени от разработчиков и сообщества</string>
     <string name="support_channel_github_title">Сообщить на GitHub</string>
     <string name="support_channel_github_desc">Создайте issue с подробностями ошибки и диагностикой</string>
     <string name="support_channel_email_title">Поддержка по эл. почте</string>

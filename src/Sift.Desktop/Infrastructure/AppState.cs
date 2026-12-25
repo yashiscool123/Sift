@@ -39,9 +39,11 @@ public sealed partial class AppState
         VpnCatalog = new VpnCatalogService();
         PublicVpnList = new PublicVpnListService();
         ProxyFreeOnly = new ProxyFreeOnlyService();
+        PublicProxyFeeds = new PublicProxyFeedService();
         X4BNet = new X4BNetService();
         Filters = new FilterListService();
         Filters.EnsureCatalogSeeded();
+        AppUpdates = new AppUpdateManager(this);
         GeoIp = new GeoIpService();
         FirewallRules = new FirewallRulesStore();
         Tailscale = new TailscaleClient();
@@ -57,10 +59,12 @@ public sealed partial class AppState
     public VpnCatalogService VpnCatalog { get; }
     public PublicVpnListService PublicVpnList { get; }
     public ProxyFreeOnlyService ProxyFreeOnly { get; }
+    public PublicProxyFeedService PublicProxyFeeds { get; }
     public X4BNetService X4BNet { get; }
     public VpnConnectionService Vpn { get; } = new();
     private readonly LocalTunnelManager _localTunnel = new();
     public FilterListService Filters { get; }
+    public AppUpdateManager AppUpdates { get; }
     public GeoIpService GeoIp { get; }
     public FirewallRulesStore FirewallRules { get; }
     public TailscaleClient Tailscale { get; }

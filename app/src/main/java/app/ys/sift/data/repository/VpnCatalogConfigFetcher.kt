@@ -39,22 +39,26 @@ internal class VpnCatalogConfigFetcher(private val client: HttpClient) {
     }
 
     suspend fun resolveProxyProfile(entry: VpnServerEntry): Result<ProxyProfile> = try {
-        val detailUrl = entry.auditUrl.trim()
-        if (detailUrl.isBlank()) throw IllegalStateException("Server detail page is missing")
-        val html = getText(detailUrl, "text/html")
-        val link = VpnCatalogConfigSupport.extractProxyConfigLink(html)
-            ?: throw IllegalStateException("No downloadable config link for this server")
-        val body = getText(link, "text/plain, application/json")
-        val uri = body.trim().let { text ->
-            if (text.startsWith("{")) {
-                runCatching {
-                    json.parseToJsonElement(text).jsonObject["config_uri"]?.jsonPrimitive?.content
-                }.getOrNull()
-            } else {
-                text
-            }
-        }.let { VpnCatalogConfigSupport.extractProxyUri(it.orEmpty()) }
-            ?: throw IllegalStateException("The server did not return a usable proxy config")
+        val uri = if (entry.proxyConfig.isNotBlank()) {
+            entry.proxyConfig
+        } else {
+            val detailUrl = entry.auditUrl.trim()
+            if (detailUrl.isBlank()) throw IllegalStateException("Server detail page is missing")
+            val html = getText(detailUrl, "text/html")
+            val link = VpnCatalogConfigSupport.extractProxyConfigLink(html)
+                ?: throw IllegalStateException("No downloadable config link for this server")
+            val body = getText(link, "text/plain, application/json")
+            body.trim().let { text ->
+                if (text.startsWith("{")) {
+                    runCatching {
+                        json.parseToJsonElement(text).jsonObject["config_uri"]?.jsonPrimitive?.content
+                    }.getOrNull()
+                } else {
+                    text
+                }
+            }.let { VpnCatalogConfigSupport.extractProxyUri(it.orEmpty()) }
+                ?: throw IllegalStateException("The server did not return a usable proxy config")
+        }
         val parsed = ProxyLinkParser.parse(uri).getOrElse {
             throw IllegalStateException("Unsupported proxy config: ${it.message ?: "parse error"}")
         }

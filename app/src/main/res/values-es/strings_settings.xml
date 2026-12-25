@@ -119,7 +119,6 @@
     <string name="settings_milestone_notifications">Notificaciones de logros</string>
     <string name="settings_milestone_notifications_desc">Notificar cuando alcances metas de bloqueo</string>
     <string name="settings_sponsor">Patrocínanos</string>
-    <string name="settings_telegram_desc">Únete a nuestro chat en Telegram</string>
     <string name="settings_show_bottom_nav_labels">Mostrar etiquetas de navegación inferior</string>
     <string name="settings_show_bottom_nav_labels_desc">Mostrar texto debajo de los iconos en la barra de navegación inferior</string>
     <string name="clear_logs_confirm_message">¿Estás seguro de que quieres borrar todos los registros DNS? Esta acción no se puede deshacer.</string>
@@ -130,7 +129,7 @@
     <string name="settings_crash_reporting_title">Informes de fallos anónimos</string>
     <string name="settings_crash_reporting_subtitle">Guardar los registros de fallos y enviarlos a GitHub Issues cuando esté configurado. No se incluyen datos personales.</string>
     <string name="settings_export_logs_title">Exportar registros locales</string>
-    <string name="settings_export_logs_subtitle">Comparte registros de depuración sin conexión directamente por correo electrónico, Telegram, etc.</string>
+    <string name="settings_export_logs_subtitle">Comparte registros de depuración sin conexión directamente por correo electrónico, GitHub, etc.</string>
     <string name="settings_export_logs_chooser_title">Compartir registros</string>
     <string name="custom_color_title">Color personalizado</string>
     <string name="split_dns_title">Zonas DNS divididas</string>
@@ -421,5 +420,4 @@
     <string name="rule_docs_category_app">App y proceso</string>
     <string name="proxy_add_choice_wireguard_file">Importar WireGuard (.conf)</string>
     <string name="proxy_add_choice_wireguard_file_desc">Importa un archivo de configuración de WireGuard o AmneziaWG</string>
-    <string name="settings_telegram_channel">Canal de Telegram</string>
 </resources>

@@ -3,7 +3,7 @@ using Sift.Desktop.Infrastructure;
 
 namespace Sift.Desktop.Services;
 
-/// <summary>Checks filter and VPN auto-update intervals in the background.</summary>
+/// <summary>Checks filter, VPN and app auto-update intervals in the background.</summary>
 public sealed class AutoUpdateScheduler : IDisposable
 {
     private readonly AppState _app;
@@ -13,7 +13,11 @@ public sealed class AutoUpdateScheduler : IDisposable
     {
         _app = app;
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(5) };
-        _timer.Tick += (_, _) => _app.TriggerScheduledAutoUpdatesInBackground();
+        _timer.Tick += (_, _) =>
+        {
+            _app.TriggerScheduledAutoUpdatesInBackground();
+            _app.AppUpdates.TriggerBackground();
+        };
         _timer.Start();
     }
 
