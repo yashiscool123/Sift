@@ -1,0 +1,3 @@
+- Added more VPN and proxy server sources: PublicVPNList all servers, ProxyFreeOnly and X4BNet
+- Refreshed the VPN and proxy catalogs on every app start
+- Added support for VLESS, VMess, Trojan, Shadowsocks and Hysteria2 catalog entries
