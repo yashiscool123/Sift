@@ -121,9 +121,32 @@
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}"
+                    <Border Grid.Row="0" Background="{DynamicResource SurfaceVariantBrush}" BorderBrush="{DynamicResource WarningBrush}"
+                            BorderThickness="0,0,0,2" Padding="16,10,16,8"
+                            Visibility="{Binding IsSystemProxyActive, Converter={StaticResource BoolToVis}}"
+                            AutomationProperties.Name="Windows system proxy indicator" AutomationProperties.LiveSetting="Assertive">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource IconTile}" Background="{DynamicResource ErrorSoftBrush}" Width="34" Height="34" CornerRadius="10" VerticalAlignment="Top">
+                                <views:IconTextBlock Text="&#xE7BA;" Style="{StaticResource Glyph}" FontSize="16"
+                                                     Foreground="{DynamicResource WarningBrush}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                <TextBlock Text="{Binding SystemProxyTitle}" Style="{StaticResource TextCardTitle}"
+                                           Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding SystemProxySummary}" Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                <TextBlock Text="{Binding SystemProxyTunneledApps}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                <TextBlock Text="{Binding SystemProxyNotTunneledApps}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}"
                             BorderThickness="0,0,0,1" Padding="16,8,16,2"
                             Visibility="{Binding State.App.Activities.HasActivities, Converter={StaticResource BoolToVis}}"
                             AutomationProperties.Name="Background tasks">
@@ -137,7 +160,7 @@
                             </ItemsControl>
                         </ScrollViewer>
                     </Border>
-                    <ContentControl Grid.Row="1" x:Name="ContentHost" Content="{Binding CurrentPage}" Focusable="False" />
+                    <ContentControl Grid.Row="2" x:Name="ContentHost" Content="{Binding CurrentPage}" Focusable="False" />
                 </Grid>
             </DockPanel>
         </Grid>

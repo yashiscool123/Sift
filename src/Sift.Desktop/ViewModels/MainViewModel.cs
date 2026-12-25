@@ -1,9 +1,11 @@
 using System.Collections.ObjectModel;
+using System.Windows;
 using System.Windows.Controls;
 using Sift.Core.Engine;
 using Sift.Core.Models;
 using Sift.Core.TrustedNetworks;
 using Sift.Desktop.Infrastructure;
+using Sift.Desktop.Services;
 using Sift.Desktop.ViewModels.Pages;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -52,6 +54,8 @@ public sealed partial class MainViewModel : ObservableObject, IShell
             if (e.PropertyName == nameof(ShellState.IsWide)) UpdateNavigationLayout();
         };
         _app.SettingsChanged += OnSettingsChanged;
+        WeakEventManager<VpnConnectionService, EventArgs>.AddHandler(
+            app.Vpn, nameof(VpnConnectionService.StatusChanged), OnVpnStatusChanged);
 
         Onboarding = new OnboardingViewModel(this, State);
         IsOnboarding = !app.Settings.OnboardingCompleted;
@@ -101,6 +105,11 @@ public sealed partial class MainViewModel : ObservableObject, IShell
     public AppSettings Settings => State.Settings;
 
     public string WindowTitle => AppSettings.AppName;
+    public bool IsSystemProxyActive => SystemProxyNotice.IsActive(_app.Vpn.Status);
+    public string SystemProxyTitle => SystemProxyNotice.Title;
+    public string SystemProxySummary => SystemProxyNotice.Summary(_app.Vpn.Status);
+    public string SystemProxyTunneledApps => SystemProxyNotice.TunneledApps;
+    public string SystemProxyNotTunneledApps => SystemProxyNotice.NotTunneledApps;
     public bool IsShellVisible => !IsOnboarding;
     public bool IsRailVisible => !UseBottomNav;
     public bool HasOverlay => Overlay is not null;
@@ -278,6 +287,19 @@ public sealed partial class MainViewModel : ObservableObject, IShell
             return;
         }
         if (SelectedTab.Kind != TabKind.Home) SelectTab(TabKind.Home);
+    }
+
+    private void OnVpnStatusChanged(object? sender, EventArgs e)
+    {
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is null || dispatcher.HasShutdownStarted || dispatcher.CheckAccess()) RaiseSystemProxyNotice();
+        else dispatcher.BeginInvoke(RaiseSystemProxyNotice);
+    }
+
+    private void RaiseSystemProxyNotice()
+    {
+        OnPropertyChanged(nameof(IsSystemProxyActive));
+        OnPropertyChanged(nameof(SystemProxySummary));
     }
 
     private void OnSettingsChanged()

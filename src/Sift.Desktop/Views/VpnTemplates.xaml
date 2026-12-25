@@ -47,6 +47,17 @@
                             <TextBlock Text="{Binding StatusServer}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" />
                             <TextBlock Text="{Binding InternetStatus}" Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,6,0,0" />
                             <TextBlock Text="{Binding StatusDetail}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <Border Background="{DynamicResource SurfaceVariantBrush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1"
+                                    CornerRadius="12" Padding="12,10" Margin="0,10,0,0"
+                                    Visibility="{Binding IsProxyConnectionActive, Converter={StaticResource BoolToVis}}"
+                                    AutomationProperties.Name="Windows system proxy details">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding SystemProxyTitle}" Style="{StaticResource TextLabel}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding SystemProxySummary}" Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                    <TextBlock Text="{Binding SystemProxyTunneledApps}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                    <TextBlock Text="{Binding SystemProxyNotTunneledApps}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
                             <views:ProgressStrip DataContext="{Binding ConnectionProgress}" Margin="0,8,0,0" />
                             <WrapPanel Margin="0,10,0,0">
                                 <Button Content="Disconnect" Style="{StaticResource PrimaryButton}" Command="{Binding DisconnectCommand}"
