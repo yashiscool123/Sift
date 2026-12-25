@@ -79,6 +79,7 @@ class VpnCatalogRepository(
     private val platform: PlatformRepository
 ) {
     private val connectGuard = VpnCatalogConnectGuard(appPrefs, platform)
+    private val configFetcher = VpnCatalogConfigFetcher(client)
 
     companion object {
         const val VPN_GATE_URL = "https://www.vpngate.net/api/iphone/"
@@ -130,11 +131,16 @@ class VpnCatalogRepository(
             if (entry.host.isBlank()) return false
             val protocol = entry.protocol.lowercase()
             return when (protocol) {
-                "openvpn" -> entry.openVpnConfig.isNotBlank()
+                "openvpn" -> entry.openVpnConfig.isNotBlank() || canResolveOpenVpn(entry)
                 "wireguard", "awg" -> entry.wireGuardConfig.isNotBlank()
                 else -> proxyProtocolFor(protocol) != null
             }
         }
+
+        fun canResolveOpenVpn(entry: VpnServerEntry): Boolean =
+            entry.source == PublicVpnListParser.SOURCE ||
+                entry.source == PublicVpnListAllServersParser.SOURCE ||
+                entry.source == ProxyFreeOnlyParser.SOURCE
     }
 
     fun observeServers(): Flow<List<VpnServerEntry>> = dao.getAll()
@@ -323,43 +329,68 @@ class VpnCatalogRepository(
         if (entry.host.isBlank()) {
             return Result.failure(IllegalStateException("Server host is missing"))
         }
-        if (protocol == ProxyProtocol.OPENVPN && entry.openVpnConfig.isBlank()) {
-            return Result.failure(IllegalStateException("OpenVPN config is missing. Refresh the VPN Gate list."))
+        var effective = entry
+        var parsedProxyProfile: ProxyProfile? = null
+        if (entry.source == PublicVpnListAllServersParser.SOURCE && protocol != ProxyProtocol.OPENVPN) {
+            val parsed = withContext(Dispatchers.IO) { configFetcher.resolveProxyProfile(entry) }
+                .getOrElse { return Result.failure(it) }
+            parsedProxyProfile = parsed
+            effective = entry.copy(host = parsed.server, port = parsed.port)
         }
-        var username = VpnCredentialCipher.decrypt(entry.usernameEnc)
-        var password = VpnCredentialCipher.decrypt(entry.passwordEnc)
-        if (protocol == ProxyProtocol.OPENVPN && entry.source == SOURCE_VPNGATE &&
+        if (protocol == ProxyProtocol.OPENVPN) {
+            val config = if (entry.openVpnConfig.isNotBlank()) {
+                entry.openVpnConfig
+            } else {
+                if (!canResolveOpenVpn(entry)) {
+                    return Result.failure(IllegalStateException("OpenVPN config is missing. Refresh the VPN list."))
+                }
+                val resolved = withContext(Dispatchers.IO) { configFetcher.resolveOpenVpnConfig(entry) }
+                    .getOrElse { return Result.failure(it) }
+                val now = System.currentTimeMillis()
+                val updated = entry.copy(openVpnConfig = resolved, updatedAt = now)
+                dao.upsert(updated)
+                effective = updated
+                resolved
+            }
+            effective = effective.copy(openVpnConfig = config)
+        }
+        var username = VpnCredentialCipher.decrypt(effective.usernameEnc)
+        var password = VpnCredentialCipher.decrypt(effective.passwordEnc)
+        if (protocol == ProxyProtocol.OPENVPN &&
+            (effective.source == SOURCE_VPNGATE || effective.source == ProxyFreeOnlyParser.SOURCE) &&
             username.isBlank() && password.isBlank()
         ) {
             username = "vpn"
             password = "vpn"
         }
-        val noTls = protocol == ProxyProtocol.SOCKS5 || protocol == ProxyProtocol.SOCKS4 ||
-            protocol == ProxyProtocol.HTTP || protocol == ProxyProtocol.SSH ||
-            protocol == ProxyProtocol.OPENVPN
-        val isMasque = protocol == ProxyProtocol.MASQUE
-        val profile = ProxyProfile(
-            id = "vpn-${entry.id}",
-            name = "${entry.provider.ifEmpty { "VPN" }} - ${entry.country.ifEmpty { entry.name }}",
-            protocol = protocol,
-            server = entry.host,
-            port = entry.port,
-            method = if (protocol == ProxyProtocol.SHADOWSOCKS) "aes-256-gcm" else "",
-            password = password,
-            uuid = if (protocol == ProxyProtocol.VLESS || protocol == ProxyProtocol.VMESS || protocol == ProxyProtocol.TUIC) {
-                username.ifEmpty { password }
-            } else "",
-            sni = if (isMasque) entry.host else "",
-            security = if (noTls) "none" else "tls",
-            network = "tcp",
-            alpn = if (isMasque) "h3" else "",
-            masquePath = if (isMasque) "/.well-known/masque/ip/*/*/" else "",
-            masqueUser = if (isMasque) username else "",
-            masquePass = if (isMasque) password else "",
-            username = username,
-            tag = entry.countryCode,
-            openVpnConfig = entry.openVpnConfig
-        )
+        val profile = parsedProxyProfile ?: run {
+            val noTls = protocol == ProxyProtocol.SOCKS5 || protocol == ProxyProtocol.SOCKS4 ||
+                protocol == ProxyProtocol.HTTP || protocol == ProxyProtocol.SSH ||
+                protocol == ProxyProtocol.OPENVPN
+            val isMasque = protocol == ProxyProtocol.MASQUE
+            ProxyProfile(
+                id = "vpn-${effective.id}",
+                name = "${effective.provider.ifEmpty { "VPN" }} - ${effective.country.ifEmpty { effective.name }}",
+                protocol = protocol,
+                server = effective.host,
+                port = effective.port,
+                method = if (protocol == ProxyProtocol.SHADOWSOCKS) "aes-256-gcm" else "",
+                password = password,
+                uuid = if (protocol == ProxyProtocol.VLESS || protocol == ProxyProtocol.VMESS || protocol == ProxyProtocol.TUIC) {
+                    username.ifEmpty { password }
+                } else "",
+                sni = if (isMasque) effective.host else "",
+                security = if (noTls) "none" else "tls",
+                network = "tcp",
+                alpn = if (isMasque) "h3" else "",
+                masquePath = if (isMasque) "/.well-known/masque/ip/*/*/" else "",
+                masqueUser = if (isMasque) username else "",
+                masquePass = if (isMasque) password else "",
+                username = username,
+                tag = effective.countryCode,
+                openVpnConfig = effective.openVpnConfig
+            )
+        }
         if (protocol != ProxyProtocol.OPENVPN) {
             val verified = withContext(Dispatchers.IO) { ProxyPingTester.verifyNodeInternet(profile, 6000) }
             if (verified !is NodePingResult.Success) {

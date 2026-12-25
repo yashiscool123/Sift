@@ -36,14 +36,37 @@ public static partial class VpnProtocolPlanner
         return SafeHostPattern().IsMatch(host) ? host : "";
     }
 
+    /// <summary>True when the entry can download its own OpenVPN config from the catalog site.</summary>
+    public static bool IsOpenVpnCatalogSource(VpnServer server) =>
+        server.Source.Equals(VpnServer.PublicVpnListSource, StringComparison.OrdinalIgnoreCase) ||
+        server.Source.Equals(VpnServer.PublicVpnListAllSource, StringComparison.OrdinalIgnoreCase) ||
+        server.Source.Equals(VpnServer.ProxyFreeOnlySource, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>True when OpenVPN can be used now or after downloading the config on connect.</summary>
+    public static bool CanResolveOpenVpn(VpnServer server) =>
+        !string.IsNullOrWhiteSpace(server.OpenVpnConfig) ||
+        (server.SupportsOpenVpn && IsOpenVpnCatalogSource(server));
+
+    /// <summary>True for proxy-protocol catalog entries that connect through the local proxy helper.</summary>
+    public static bool IsProxyOnlyCatalogEntry(VpnServer server) =>
+        !server.IsImportedProfile &&
+        server.Source.Equals(VpnServer.PublicVpnListAllSource, StringComparison.OrdinalIgnoreCase) &&
+        !string.IsNullOrWhiteSpace(server.CatalogProtocol) &&
+        !server.CatalogProtocol.Equals("OpenVPN", StringComparison.OrdinalIgnoreCase) &&
+        !server.SupportsOpenVpn && !server.SupportsWireGuard &&
+        VpnProxyConfigParser.IsSupportedProtocol(ProxyProtocolKey(server));
+
+    /// <summary>Maps a catalog protocol label to the sift-engine proxy protocol key.</summary>
+    public static string ProxyProtocolKey(VpnServer server) =>
+        VpnProxyConfigParser.ProtocolKey(server.CatalogProtocol);
+
     /// <summary>Ordered by preference: built-in SSTP, built-in L2TP, OpenVPN, SoftEther, WireGuard.</summary>
     public static IReadOnlyList<VpnProtocol> Select(VpnServer server, bool hasOpenVpnTool, bool hasSoftEtherTool, bool hasWireGuardTool = false)
     {
         var protocols = new List<VpnProtocol>();
         if (server.SupportsSstp && SstpHost(server).Length > 0) protocols.Add(VpnProtocol.Sstp);
         if (server.SupportsL2tp) protocols.Add(VpnProtocol.L2tp);
-        var hasOpenVpnConfig = !string.IsNullOrWhiteSpace(server.OpenVpnConfig);
-        if ((server.SupportsOpenVpn || server.HasOpenVpnConfig) && hasOpenVpnConfig && hasOpenVpnTool)
+        if ((server.SupportsOpenVpn || server.HasOpenVpnConfig) && CanResolveOpenVpn(server) && hasOpenVpnTool)
             protocols.Add(VpnProtocol.OpenVpn);
         if (server.SupportsSoftEther && hasSoftEtherTool) protocols.Add(VpnProtocol.SoftEther);
         if (server.SupportsWireGuard && !string.IsNullOrWhiteSpace(server.WireGuardConfig) && hasWireGuardTool)
@@ -56,13 +79,13 @@ public static partial class VpnProtocolPlanner
         VpnServer server, VpnProtocol? preferred,
         bool hasOpenVpnTool, bool hasSoftEtherTool, bool hasWireGuardTool = false)
     {
-        var hasOpenVpnConfig = !string.IsNullOrWhiteSpace(server.OpenVpnConfig);
+        var canOpenVpn = CanResolveOpenVpn(server);
         var hasWireGuardConfig = !string.IsNullOrWhiteSpace(server.WireGuardConfig);
         if (preferred is { } wanted)
         {
             return wanted switch
             {
-                VpnProtocol.OpenVpn when (server.SupportsOpenVpn || server.HasOpenVpnConfig) && hasOpenVpnConfig && !hasOpenVpnTool => VpnProtocol.OpenVpn,
+                VpnProtocol.OpenVpn when (server.SupportsOpenVpn || server.HasOpenVpnConfig) && canOpenVpn && !hasOpenVpnTool => VpnProtocol.OpenVpn,
                 VpnProtocol.SoftEther when server.SupportsSoftEther && !hasSoftEtherTool => VpnProtocol.SoftEther,
                 VpnProtocol.WireGuard when server.SupportsWireGuard && hasWireGuardConfig && !hasWireGuardTool => VpnProtocol.WireGuard,
                 _ => null,
@@ -70,7 +93,7 @@ public static partial class VpnProtocolPlanner
         }
         var builtIn = server.SupportsL2tp || (server.SupportsSstp && SstpHost(server).Length > 0);
         if (builtIn) return null;
-        if ((server.SupportsOpenVpn || server.HasOpenVpnConfig) && hasOpenVpnConfig && !hasOpenVpnTool)
+        if ((server.SupportsOpenVpn || server.HasOpenVpnConfig) && canOpenVpn && !hasOpenVpnTool)
             return VpnProtocol.OpenVpn;
         if (server.SupportsSoftEther && !hasSoftEtherTool) return VpnProtocol.SoftEther;
         if (server.SupportsWireGuard && hasWireGuardConfig && !hasWireGuardTool) return VpnProtocol.WireGuard;

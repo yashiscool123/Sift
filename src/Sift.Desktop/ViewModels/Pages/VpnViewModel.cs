@@ -91,7 +91,7 @@ public sealed partial class VpnViewModel : PageViewModel
     public bool HasCatalogError => CatalogError.Length > 0;
     public bool HasAutoUpdateNote => AutoUpdateNote.Length > 0;
     public string Disclaimer => "DISCLAIMER: When you connect to a VPN server, all data you send and receive — browsing activity, IP address, DNS queries and other traffic that is not blocked — is shared with that VPN server and its operator. Free public VPN servers are often run by unknown third parties and can read or log your traffic. Use them only for non-sensitive traffic, and never for banking, passwords or private accounts.";
-    public string HowItWorks => "Sift downloads the live list of free public VPN Gate servers (University of Tsukuba) and, at every app start, scrapes publicvpnlist.com (OpenVPN list plus all-servers VPN and proxy protocols), proxyfreeonly.com/free-vpn-list, and X4BNet/lists_vpn VPN IP ranges. It saves servers in a local VPN server database and scans each server for reachability and latency. Import public configs downloads public OpenVPN (.ovpn) files from the third-party GitHub list 9xN/auto-ovpn, checks that each server is reachable, and adds only reachable ones to the same database. Refresh and Scan all offer to purge non-working servers from the database after your confirmation. Import profile adds local WireGuard (.conf) or OpenVPN (.ovpn) files; these stay on this PC and are not removed by refresh or purge. Use a self-contained profile with inline keys or certificates. Connect picks the first protocol the server offers that this PC can use: MS-SSTP or L2TP/IPsec through the built-in Windows VPN client (username vpn, password vpn; L2TP also uses pre-shared key vpn), OpenVPN through openvpn.exe, WireGuard through wireguard.exe, and SoftEther SSL-VPN through vpncmd.exe. When a server needs OpenVPN or WireGuard and that client is missing, Resolve & connect installs the official client after Windows approval, then connects. If the client is already installed and the server fails, Sift shows the real error from the client. Resolve & connect all tries the shown servers in order, installs a missing OpenVPN or WireGuard client when needed, and stops at the first working server. When connected, all Windows internet traffic goes through the full-tunnel VPN and is shared with the VPN server. Sift checks internet access through the tunnel and compares the public IP before and after connect. Sift filtering always stays on together with the VPN: when you connect, Sift starts its local DNS tunnel so Windows DNS points to 127.0.0.1 through the filter engine on all active adapters, including the VPN adapter. Configured HTTPS filtering also stays on when its certificate is trusted. If Sift filtering cannot start, the VPN connection is closed so traffic does not run unfiltered.";
+    public string HowItWorks => "Sift downloads the live list of free public VPN Gate servers (University of Tsukuba) and, at every app start, scrapes publicvpnlist.com (OpenVPN list plus all-servers VPN and proxy protocols), proxyfreeonly.com/free-vpn-list, and X4BNet/lists_vpn VPN IP ranges. It saves servers in a local VPN server database and scans each server for reachability and latency. Import public configs downloads public OpenVPN (.ovpn) files from the third-party GitHub list 9xN/auto-ovpn, checks that each server is reachable, and adds only reachable ones to the same database. Refresh and Scan all offer to purge non-working servers from the database after your confirmation. Import profile adds local WireGuard (.conf) or OpenVPN (.ovpn) files; these stay on this PC and are not removed by refresh or purge. Use a self-contained profile with inline keys or certificates. Connect picks the first protocol the server offers that this PC can use: MS-SSTP or L2TP/IPsec through the built-in Windows VPN client (username vpn, password vpn; L2TP also uses pre-shared key vpn), OpenVPN through openvpn.exe, WireGuard through wireguard.exe, and SoftEther SSL-VPN through vpncmd.exe. When a server needs OpenVPN or WireGuard and that client is missing, Resolve & connect installs the official client after Windows approval, then connects. If the client is already installed and the server fails, Sift shows the real error from the client. Resolve & connect all tries the shown servers in order, installs a missing OpenVPN or WireGuard client when needed, and stops at the first working server. When connected, all Windows internet traffic goes through the full-tunnel VPN and is shared with the VPN server. Sift checks internet access through the tunnel and compares the public IP before and after connect. Sift filtering always stays on together with the VPN: when you connect, Sift starts its local DNS tunnel so Windows DNS points to 127.0.0.1 through the filter engine on all active adapters, including the VPN adapter. Configured HTTPS filtering also stays on when its certificate is trusted. If Sift filtering cannot start, the VPN connection is closed so traffic does not run unfiltered. VLESS, VMess, Trojan, Shadowsocks and Hysteria2 servers in the PublicVPNList all-servers list download their config on connect, run through Sift's local proxy helper, and use the Windows system proxy; HTTPS filtering must be off, and apps that ignore Windows proxy settings are not tunneled.";
     public string ProxyVpnModeNote => "Sift filtering stays on automatically while a VPN server is connected. Connect starts the local DNS tunnel so Windows DNS goes through the filter engine on 127.0.0.1. Configured HTTPS filtering also stays on. If filtering cannot start, the VPN connection is closed.";
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();
@@ -180,8 +180,17 @@ public sealed partial class VpnViewModel : PageViewModel
         try
         {
             var server = row.Server;
+            var isProxy = row.IsProxyServer;
+            if (isProxy && State.App.HttpsFiltering.GetStatus().Enabled)
+            {
+                var reason = "Turn off HTTPS filtering before connecting to a proxy server.";
+                ConnectionProgress.Fail(reason, "Cannot connect");
+                State.App.Activities.Fail("vpn-connect", reason);
+                Host.ShowSnackbar(reason);
+                return;
+            }
             var protocol = row.SelectedProtocol;
-            if (protocol is null)
+            if (!isProxy && protocol is null)
             {
                 var missing = VpnClientTools.MissingClient(server, PreferredProtocol);
                 if (missing is null || !VpnClientTools.CanAutoInstall(missing.Value))
@@ -244,7 +253,8 @@ public sealed partial class VpnViewModel : PageViewModel
                 Host.ShowSnackbar(connecting);
             }
             _lastFilteringError = "";
-            var status = await _vpn.ConnectAsync(server, protocol, StartCombinedFilteringAsync);
+            var status = await _vpn.ConnectAsync(server, protocol, isProxy ? StartFilteringForProxyAsync : StartCombinedFilteringAsync);
+            if (!string.IsNullOrWhiteSpace(server.OpenVpnConfig) || !string.IsNullOrWhiteSpace(server.ProxyConfig)) SaveCatalog();
             ApplyStatus(status);
             UpdateFilteringStatus();
             if (status.State == VpnConnectionState.Connected)
@@ -413,25 +423,35 @@ public sealed partial class VpnViewModel : PageViewModel
         IsConnected = status.State == VpnConnectionState.Connected;
         CanDisconnect = status.State == VpnConnectionState.Connected;
         CanCheckInternet = status.State == VpnConnectionState.Connected;
+        var isProxy = status.Server is not null && VpnProtocolPlanner.IsProxyOnlyCatalogEntry(status.Server);
+        var label = isProxy ? "Proxy" : "VPN";
         StatusServer = status.Server is null
             ? ""
             : status.Protocol is { } protocol
                 ? $"Server: {(status.Server.IsImportedProfile ? status.Server.ProfileName : status.Server.CountryLong)} · {status.Server.IP} · {VpnProtocolPlanner.DisplayName(protocol)}"
-                : $"Server: {(status.Server.IsImportedProfile ? status.Server.ProfileName : status.Server.CountryLong)} · {status.Server.IP}";
+                : isProxy
+                    ? $"Server: {(status.Server.CountryLong.Length > 0 ? status.Server.CountryLong : status.Server.HostName)} · {status.Server.CatalogProtocol} proxy (system proxy)"
+                    : $"Server: {(status.Server.IsImportedProfile ? status.Server.ProfileName : status.Server.CountryLong)} · {status.Server.IP}";
         InternetStatus = (status.State, status.InternetOk, status.TunnelVerified) switch
         {
             (VpnConnectionState.Disconnected, _, _) => "Internet check runs after connect.",
             (VpnConnectionState.Connecting, _, _) => "Connecting the VPN and checking the direct IP…",
-            (VpnConnectionState.Connected, true, true) => $"Internet OK · traffic exits through the VPN ({status.ExitIp})",
-            (VpnConnectionState.Connected, true, false) => "Internet OK · exit IP did not change, tunnel not verified",
-            (VpnConnectionState.Connected, false, _) => "Internet is not reachable through the VPN",
+            (VpnConnectionState.Connected, true, true) => isProxy
+                ? $"Internet OK · traffic exits through the {label.ToLowerInvariant()} ({status.ExitIp})"
+                : $"Internet OK · traffic exits through the VPN ({status.ExitIp})",
+            (VpnConnectionState.Connected, true, false) => isProxy
+                ? "Internet OK · exit IP did not change, proxy not verified"
+                : "Internet OK · exit IP did not change, tunnel not verified",
+            (VpnConnectionState.Connected, false, _) => $"Internet is not reachable through the {label.ToLowerInvariant()}",
             (VpnConnectionState.Faulted, _, _) => "Internet check did not run",
             _ => status.Message,
         };
 
         var lines = new List<string>();
         if (status.State == VpnConnectionState.Connected)
-            lines.Add(status.TunnelVerified ? "Tunnel: verified full tunnel" : "Tunnel: not verified");
+            lines.Add(isProxy
+                ? (status.TunnelVerified ? "Proxy: verified exit IP (Windows system proxy)" : "Proxy: not verified")
+                : (status.TunnelVerified ? "Tunnel: verified full tunnel" : "Tunnel: not verified"));
         if (status.DirectIp.Length > 0) lines.Add($"Direct IP: {status.DirectIp}");
         if (status.ExitIp.Length > 0) lines.Add($"Tunnel exit IP: {status.ExitIp}");
         if (status.Message.Length > 0) lines.Add(status.Message);

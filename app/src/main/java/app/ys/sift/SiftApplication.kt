@@ -78,6 +78,7 @@ class SiftApplication : Application() {
 
             FilterUpdateScheduler.scheduleFilterUpdate(this@SiftApplication, appPreferences)
             app.ys.sift.worker.ConfigUpdateScheduler.scheduleConfigUpdate(this@SiftApplication, appPreferences)
+            app.ys.sift.worker.VpnCatalogUpdateScheduler.schedule(this@SiftApplication, appPreferences)
             app.ys.sift.ui.browser.rules.BrowserRuleUpdateWorker.schedule(this@SiftApplication)
             app.ys.sift.worker.GeoIpUpdateWorker.schedule(this@SiftApplication)
             app.ys.sift.worker.LogCleanupWorker.syncSchedule(

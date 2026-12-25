@@ -229,47 +229,55 @@ public sealed partial class AppState
         if (!VpnAutoUpdate.ShouldRun(Settings.VpnAutoUpdate, Settings.VpnUpdateFrequency)) return;
         if (!force && !VpnAutoUpdate.IsRunDue(Settings.VpnAutoUpdate, Settings.VpnUpdateFrequency,
                 Settings.LastVpnAutoUpdateAttemptUtc, DateTimeOffset.UtcNow)) return;
-        if (Interlocked.Exchange(ref _vpnAutoUpdateRunning, 1) == 1) return;
         _ = Task.Run(async () =>
         {
             try
             {
-                await RunVpnAutoUpdateCoreAsync().ConfigureAwait(false);
+                await RunScheduledVpnAutoUpdateAsync().ConfigureAwait(false);
             }
             catch (Exception)
             {
                 // Background updates must not crash the app.
             }
-            finally
-            {
-                Interlocked.Exchange(ref _vpnAutoUpdateRunning, 0);
-            }
         });
     }
 
-    private async Task RunVpnAutoUpdateCoreAsync()
+    /// <summary>Runs one scheduled VPN and proxy catalog refresh. Used by the timer and the headless Windows task.</summary>
+    public async Task<VpnCatalogUpdateResult> RunScheduledVpnAutoUpdateAsync(CancellationToken ct = default)
     {
-        if (!VpnAutoUpdate.ShouldRun(Settings.VpnAutoUpdate, Settings.VpnUpdateFrequency)) return;
-        if (Settings.AutoUpdateWifiOnly && !IsUnmeteredNetworkAvailable()) return;
-        Settings.LastVpnAutoUpdateAttemptUtc = DateTimeOffset.UtcNow;
-        SaveSettingsQuietly();
-        var result = await UpdateVpnCatalogAsync(background: true).ConfigureAwait(false);
-        if (result.Success)
+        if (!VpnAutoUpdate.ShouldRun(Settings.VpnAutoUpdate, Settings.VpnUpdateFrequency))
+            return new VpnCatalogUpdateResult(false, 0, 0, "VPN auto-update is disabled or set to manual.");
+        if (Settings.AutoUpdateWifiOnly && !IsUnmeteredNetworkAvailable())
+            return new VpnCatalogUpdateResult(false, 0, 0, "Scheduled VPN update skipped: this PC is not on Wi-Fi.");
+        if (Interlocked.Exchange(ref _vpnAutoUpdateRunning, 1) == 1)
+            return new VpnCatalogUpdateResult(false, 0, 0, "A VPN catalog update is already running.");
+        try
         {
-            LastVpnAutoUpdateError = "";
-            LastVpnAutoUpdateNote = $"VPN servers updated: {result.Count} server(s) · {DateTime.Now:HH:mm}";
-            if (Settings.VpnUpdateNotifications)
-                NotificationService.Notify("VPN servers updated",
-                    $"{result.Count} VPN server{(result.Count == 1 ? "" : "s")} available.");
+            Settings.LastVpnAutoUpdateAttemptUtc = DateTimeOffset.UtcNow;
+            SaveSettingsQuietly();
+            var result = await UpdateVpnCatalogAsync(ct, background: true).ConfigureAwait(false);
+            if (result.Success)
+            {
+                LastVpnAutoUpdateError = "";
+                LastVpnAutoUpdateNote = $"VPN servers updated: {result.Count} server(s) · {DateTime.Now:HH:mm}";
+                if (Settings.VpnUpdateNotifications)
+                    NotificationService.Notify("VPN servers updated",
+                        $"{result.Count} VPN server{(result.Count == 1 ? "" : "s")} available.");
+            }
+            else
+            {
+                LastVpnAutoUpdateError = result.Message;
+                LastVpnAutoUpdateNote = "";
+                if (Settings.VpnUpdateNotifications)
+                    NotificationService.Notify("VPN server update failed", result.Message);
+            }
+            VpnServersChanged?.Invoke(this, EventArgs.Empty);
+            return result;
         }
-        else
+        finally
         {
-            LastVpnAutoUpdateError = result.Message;
-            LastVpnAutoUpdateNote = "";
-            if (Settings.VpnUpdateNotifications)
-                NotificationService.Notify("VPN server update failed", result.Message);
+            Interlocked.Exchange(ref _vpnAutoUpdateRunning, 0);
         }
-        VpnServersChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Fetches all VPN and proxy catalogs, merges servers into the local store and saves X4BNet ranges.</summary>

@@ -28,12 +28,13 @@ try
         "system-enable" when argsList.Count > 1 => await EnableSystemAsync(argsList[1]),
         "system-disable" => await DisableSystemAsync(),
         "service-uninstall" => await UninstallServiceAsync(),
+        "vpn-catalog-task-uninstall" => await UninstallVpnCatalogTaskAsync(),
         "firewall-sync" when argsList.Count > 1 => await SyncFirewallAsync(argsList[1], argsList.Count > 2 && argsList[2] == "off"),
         "wireguard-install" when argsList.Count > 2 => await RunWireGuardAsync("/installtunnelservice", argsList[1], argsList[2]),
         "wireguard-uninstall" when argsList.Count > 2 => await RunWireGuardAsync("/uninstalltunnelservice", argsList[1], argsList[2]),
         "vpn-install-msi" when argsList.Count > 2 => await InstallMsiAsync(argsList[1], argsList[2], argsList.Count > 3 ? argsList[3] : null),
         "restore-dns" => await DnsManager.RestoreSystemAsync(),
-        _ => new SystemActionResult(false, "Usage: system-enable <config.json> | system-disable | service-uninstall | firewall-sync <rules.json> | wireguard-install <wireguard.exe> <config> | wireguard-uninstall <wireguard.exe> <tunnel> | vpn-install-msi <msi> <log> [openvpn|wireguard] | restore-dns"),
+        _ => new SystemActionResult(false, "Usage: system-enable <config.json> | system-disable | service-uninstall | vpn-catalog-task-uninstall | firewall-sync <rules.json> | wireguard-install <wireguard.exe> <config> | wireguard-uninstall <wireguard.exe> <tunnel> | vpn-install-msi <msi> <log> [openvpn|wireguard] | restore-dns"),
     };
 }
 catch (Exception ex)
@@ -155,6 +156,26 @@ static async Task<SystemActionResult> UninstallServiceAsync()
     if (delete.ExitCode != 0 && !delete.Output.Contains("1060", StringComparison.OrdinalIgnoreCase))
         return new SystemActionResult(false, "Service delete failed: " + delete.Output + " " + restore.Message);
     return new SystemActionResult(restore.Success, "Sift Protection Service removed. " + restore.Message);
+}
+
+static async Task<SystemActionResult> UninstallVpnCatalogTaskAsync()
+{
+    var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        VpnCatalogRefreshSchedule.TaskNameFor(Environment.UserName),
+    };
+    var query = await RunToolAsync("schtasks.exe", ["/Query", "/FO", "CSV", "/NH"]);
+    foreach (var name in VpnCatalogRefreshSchedule.ParseTaskNamesFromCsv(query.Output))
+        names.Add(name);
+    foreach (var name in names)
+        await RunToolAsync("schtasks.exe", VpnCatalogRefreshSchedule.BuildDeleteArguments(name));
+    // Verify instead of parsing schtasks error text, which is localized.
+    var verify = await RunToolAsync("schtasks.exe", ["/Query", "/FO", "CSV", "/NH"]);
+    var remaining = VpnCatalogRefreshSchedule.ParseTaskNamesFromCsv(verify.Output);
+    var failures = remaining.Where(names.Contains).ToList();
+    if (failures.Count > 0)
+        return new SystemActionResult(false, "Could not remove VPN catalog task: " + string.Join(", ", failures));
+    return new SystemActionResult(true, "Sift VPN catalog scheduled task removed.");
 }
 
 static async Task<SystemActionResult> RunWireGuardAsync(string mode, string executable, string target)

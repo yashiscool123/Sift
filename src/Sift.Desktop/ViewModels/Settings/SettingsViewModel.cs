@@ -174,7 +174,7 @@ public sealed partial class SettingsViewModel : PageViewModel
             () => new GeoIpViewModel(Host, State)));
 
         Items.Add(new SettingsHeaderItem("VPN Servers"));
-        Items.Add(Toggle(Glyphs.Refresh, Palette.Green, "Enable VPN auto-update", "Refresh the VPN Gate server list at app start and on a schedule.",
+        Items.Add(Toggle(Glyphs.Refresh, Palette.Green, "Enable VPN auto-update", "Refresh the VPN and proxy catalogs at app start and on a schedule, also while Sift is closed.",
             () => Settings.VpnAutoUpdate, v => Settings.VpnAutoUpdate = v,
             v => { if (v) State.App.TriggerVpnAutoUpdateInBackground(force: true); }));
         _vpnFrequencyRow = new SettingsActionItem(Glyphs.Info, Palette.Orange, "VPN update frequency",

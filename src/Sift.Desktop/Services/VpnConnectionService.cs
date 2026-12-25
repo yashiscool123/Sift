@@ -40,9 +40,13 @@ public sealed class VpnConnectionService
     public const string ProfileName = "Sift VPN";
 
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly VpnCatalogConfigResolver _configResolver = new();
     private readonly VpnOpenVpnConnector _openVpn = new();
     private readonly VpnSoftEtherConnector _softEther = new();
     private readonly VpnWireGuardConnector _wireGuard = new();
+    private readonly VpnProxyConnector _proxy = new();
+    private int _proxyPort;
+    private bool _proxySystemProxySet;
     private VpnConnectionStatus _status = VpnConnectionStatus.Idle;
 
     public event EventHandler? StatusChanged;
@@ -59,7 +63,8 @@ public sealed class VpnConnectionService
         Func<Task<bool>>? beforeProbeAsync,
         CancellationToken ct = default)
     {
-        if (!server.IsImportedProfile && !IPAddress.TryParse(server.IP, out _))
+        if (!VpnProtocolPlanner.IsProxyOnlyCatalogEntry(server) &&
+            !server.IsImportedProfile && !IPAddress.TryParse(server.IP, out _))
             return Update(VpnConnectionStatus.Failed("The server has an invalid IP address."));
         if (server.IsImportedProfile && string.IsNullOrWhiteSpace(server.IP))
             return Update(VpnConnectionStatus.Failed("The profile has no server endpoint."));
@@ -74,11 +79,30 @@ public sealed class VpnConnectionService
             var direct = await VpnInternetProbe.ProbeAsync(8000, ct).ConfigureAwait(false);
             var directIp = direct.Success ? direct.Ip : "";
 
+            if (VpnProtocolPlanner.IsProxyOnlyCatalogEntry(server))
+                return await ConnectProxyCoreAsync(server, directIp, beforeProbeAsync, ct).ConfigureAwait(false);
+
             var protocol = VpnClientTools.SelectProtocol(server, preferred);
             if (protocol is null)
             {
                 await CleanupAsync(CancellationToken.None).ConfigureAwait(false);
                 return Update(VpnConnectionStatus.Failed(VpnClientTools.UnavailableReason(server, preferred)));
+            }
+
+            if (protocol.Value == VpnProtocol.OpenVpn && string.IsNullOrWhiteSpace(server.OpenVpnConfig))
+            {
+                Update(new VpnConnectionStatus(VpnConnectionState.Connecting, server, directIp, "", false, false, false,
+                    "Downloading the OpenVPN config for this server…", null, protocol));
+                var resolved = await _configResolver.ResolveOpenVpnConfigAsync(server, ct).ConfigureAwait(false);
+                if (string.IsNullOrWhiteSpace(resolved.Config))
+                {
+                    await CleanupAsync(CancellationToken.None).ConfigureAwait(false);
+                    return Update(VpnConnectionStatus.Failed(resolved.Error ?? "Could not download the OpenVPN config."));
+                }
+                server.OpenVpnConfig = resolved.Config;
+                server.HasOpenVpnConfig = true;
+                if (string.IsNullOrWhiteSpace(server.OpenVpnRemote)) server.OpenVpnRemote = server.HostName;
+                if (server.OpenVpnPort <= 0) server.OpenVpnPort = VpnCatalogConfigResolver.ProxyFreeOnlyOpenVpnPort;
             }
 
             var protocolName = VpnProtocolPlanner.DisplayName(protocol.Value);
@@ -142,6 +166,75 @@ public sealed class VpnConnectionService
         }
     }
 
+    private async Task<VpnConnectionStatus> ConnectProxyCoreAsync(
+        VpnServer server, string directIp, Func<Task<bool>>? beforeProbeAsync, CancellationToken ct)
+    {
+        var display = server.CatalogProtocol;
+        var key = VpnProtocolPlanner.ProxyProtocolKey(server);
+        Update(new VpnConnectionStatus(VpnConnectionState.Connecting, server, directIp, "", false, false, false,
+            $"Downloading the {display} config for this server…", null));
+        var resolved = await _configResolver.ResolveProxyConfigAsync(server, ct).ConfigureAwait(false);
+        if (string.IsNullOrWhiteSpace(resolved.Config))
+        {
+            await CleanupAsync(CancellationToken.None).ConfigureAwait(false);
+            return Update(VpnConnectionStatus.Failed(resolved.Error ?? "Could not download the proxy config."));
+        }
+        server.ProxyConfig = resolved.Config;
+        var parsed = VpnProxyConfigParser.Parse(resolved.Config);
+        if (!parsed.Success)
+        {
+            await CleanupAsync(CancellationToken.None).ConfigureAwait(false);
+            return Update(VpnConnectionStatus.Failed(parsed.Error));
+        }
+
+        Update(new VpnConnectionStatus(VpnConnectionState.Connecting, server, directIp, "", false, false, false,
+            $"Starting the {display} proxy…", null));
+        var started = await _proxy.ConnectAsync(key, parsed.ConfigJson, ct).ConfigureAwait(false);
+        if (started.Error is not null || started.Port <= 0)
+        {
+            await CleanupAsync(CancellationToken.None).ConfigureAwait(false);
+            return Update(VpnConnectionStatus.Failed(started.Error ?? "Could not start the proxy helper."));
+        }
+        _proxyPort = started.Port;
+        SystemProxyManager.BackupAndEnable(_proxyPort);
+        _proxySystemProxySet = true;
+
+        Update(new VpnConnectionStatus(VpnConnectionState.Connected, server, directIp, "", false, false, false,
+            $"Connected through the {display} proxy. Enabling Sift filtering and checking internet access…",
+            DateTimeOffset.UtcNow, null));
+
+        if (beforeProbeAsync is not null)
+        {
+            var filterReady = await beforeProbeAsync().ConfigureAwait(false);
+            if (!filterReady)
+            {
+                await CleanupAsync(CancellationToken.None).ConfigureAwait(false);
+                return Update(VpnConnectionStatus.Failed("Proxy closed because Sift filtering could not start."));
+            }
+        }
+
+        var probe = await ProbeThroughProxyAsync(ct).ConfigureAwait(false);
+        if (!probe.Success)
+        {
+            await CleanupAsync(CancellationToken.None).ConfigureAwait(false);
+            return Update(VpnConnectionStatus.Failed(
+                "Connected, but no internet access was detected through the proxy. The connection was closed."));
+        }
+        return Update(BuildProxyConnectedStatus(server, directIp, probe));
+    }
+
+    private async Task<VpnProbeResult> ProbeThroughProxyAsync(CancellationToken ct)
+    {
+        VpnProbeResult probe = new(false, "", "No probe attempt");
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            if (attempt > 0) await Task.Delay(1500, ct).ConfigureAwait(false);
+            probe = await VpnInternetProbe.ProbeAsync(12000, ct, _proxyPort).ConfigureAwait(false);
+            if (probe.Success) break;
+        }
+        return probe;
+    }
+
     /// <summary>Re-runs the HTTPS internet probe while connected and updates the tunnel status.</summary>
     public async Task<VpnConnectionStatus> RefreshInternetAsync(CancellationToken ct = default)
     {
@@ -151,13 +244,16 @@ public sealed class VpnConnectionService
             var current = Status;
             if (current.State != VpnConnectionState.Connected || current.Server is null) return current;
             Update(current with { Message = "Checking internet through the VPN tunnel…" });
-            var probe = await VpnInternetProbe.ProbeAsync(10000, ct).ConfigureAwait(false);
+            var probe = _proxyPort > 0
+                ? await VpnInternetProbe.ProbeAsync(12000, ct, _proxyPort).ConfigureAwait(false)
+                : await VpnInternetProbe.ProbeAsync(10000, ct).ConfigureAwait(false);
             if (!probe.Success)
             {
                 await CleanupAsync(CancellationToken.None).ConfigureAwait(false);
                 return Update(VpnConnectionStatus.Failed(
                     "Internet access through the VPN was lost. The VPN connection was closed."));
             }
+            if (_proxyPort > 0) return Update(BuildProxyConnectedStatus(current.Server, current.DirectIp, probe));
             var protocol = current.Protocol ?? VpnProtocol.L2tp;
             return Update(BuildConnectedStatus(current.Server, protocol, current.DirectIp, probe));
         }
@@ -198,6 +294,12 @@ public sealed class VpnConnectionService
             _openVpn.StopOnExit();
             _softEther.StopOnExit();
             _wireGuard.StopOnExit();
+            _proxy.StopOnExit();
+            if (_proxySystemProxySet)
+            {
+                SystemProxyManager.Restore();
+                _proxySystemProxySet = false;
+            }
             VpnRasConnector.StopOnExit();
         }
         catch (Exception)
@@ -212,6 +314,27 @@ public sealed class VpnConnectionService
         await _softEther.DisconnectAsync(ct).ConfigureAwait(false);
         await _wireGuard.DisconnectAsync(ct).ConfigureAwait(false);
         await VpnRasConnector.DisconnectAsync(ct).ConfigureAwait(false);
+        _proxy.Stop();
+        _proxyPort = 0;
+        if (_proxySystemProxySet)
+        {
+            try { SystemProxyManager.Restore(); } catch (Exception) { /* best effort */ }
+            _proxySystemProxySet = false;
+        }
+    }
+
+    private static VpnConnectionStatus BuildProxyConnectedStatus(VpnServer server, string directIp, VpnProbeResult probe)
+    {
+        var internetOk = probe.Success;
+        var verified = internetOk && directIp.Length > 0 && !string.Equals(probe.Ip, directIp, StringComparison.OrdinalIgnoreCase);
+        var message = (verified, internetOk) switch
+        {
+            (true, _) => $"Connected through the {server.CatalogProtocol} proxy using Windows system proxy. The exit IP differs from the direct IP. Apps that ignore Windows proxy settings are not tunneled.",
+            (false, true) => $"Connected through the {server.CatalogProtocol} proxy using Windows system proxy, but the exit IP was not verified. Apps that ignore Windows proxy settings are not tunneled.",
+            _ => $"Connected through the {server.CatalogProtocol} proxy, but the internet check failed.",
+        };
+        return new VpnConnectionStatus(VpnConnectionState.Connected, server, directIp, probe.Ip, true, internetOk, verified,
+            message, DateTimeOffset.UtcNow, null);
     }
 
     private static VpnConnectionStatus BuildConnectedStatus(VpnServer server, VpnProtocol protocol, string directIp, VpnProbeResult probe)

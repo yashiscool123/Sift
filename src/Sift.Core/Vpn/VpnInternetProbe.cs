@@ -15,12 +15,15 @@ public static class VpnInternetProbe
     ];
 
     /// <summary>Uses a fresh connection each time so the result is not cached from before a tunnel change.</summary>
-    public static async Task<VpnProbeResult> ProbeAsync(int timeoutMs = 10000, CancellationToken ct = default)
+    public static async Task<VpnProbeResult> ProbeAsync(int timeoutMs = 10000, CancellationToken ct = default, int? localProxyPort = null)
     {
         string? lastError = null;
         using var handler = new SocketsHttpHandler
         {
-            UseProxy = false,
+            UseProxy = localProxyPort is not null,
+            Proxy = localProxyPort is { } port
+                ? new WebProxy($"http://127.0.0.1:{port}") { BypassProxyOnLocal = false }
+                : null,
             PooledConnectionLifetime = TimeSpan.Zero,
             ConnectTimeout = TimeSpan.FromMilliseconds(timeoutMs),
         };

@@ -20,6 +20,7 @@ public sealed class VpnServerRow
     public VpnProtocol? SelectedProtocol { get; }
     public VpnProtocol? MissingClient { get; }
     public bool CanAutoInstall => MissingClient is { } protocol && VpnClientTools.CanAutoInstall(protocol);
+    public bool IsProxyServer => VpnProtocolPlanner.IsProxyOnlyCatalogEntry(Server);
     public bool IsCustomProfile => Server.IsCustomProfile;
     public bool IsPublicConfig => Server.IsPublicConfig;
     private bool IsImported => Server.IsImportedProfile;
@@ -62,7 +63,9 @@ public sealed class VpnServerRow
             : $"Protocols: {Server.ProtocolList} · Logging: {Server.LogPolicy}";
     public string ConnectProtocolLine => SelectedProtocol is { } protocol
         ? $"Connect with: {VpnProtocolPlanner.DisplayName(protocol)}"
-        : $"Not connectable: {UnavailableLabel}";
+        : IsProxyServer
+            ? $"Connect with: {Server.CatalogProtocol} proxy (Windows system proxy)"
+            : $"Not connectable: {UnavailableLabel}";
     public string OperatorLine => Server.IsCustomProfile ? "Stored only on this PC" : Server.IsPublicConfig ? "Public config from the internet · read the disclaimer before connect" : IsCatalogMetadata ? (Server.DetailUrl.Length > 0 ? $"Details: {Server.DetailUrl}" : "Public catalog server") : string.IsNullOrWhiteSpace(Server.Operator) ? "" : $"Operator: {Server.Operator}";
     public string ScanLine => Server.IsCustomProfile
         ? "Custom profile · not removed by VPN Gate refresh or purge"
@@ -84,11 +87,19 @@ public sealed class VpnServerRow
         false => $"offline · {Server.LastCheckedUtc?.ToLocalTime():HH:mm}",
         _ => "not checked yet",
     };
-    public bool CanConnect => SelectedProtocol is not null || CanAutoInstall;
+    public bool CanConnect => SelectedProtocol is not null || CanAutoInstall || IsProxyServer;
     public string UnavailableLabel => IsCatalogMetadata
-        ? "Profile not downloaded"
+        ? IsProxyServer
+            ? $"Connect downloads the {Server.CatalogProtocol} config and uses Windows system proxy"
+            : "Profile not downloaded"
         : _preferred is { } preferred
             ? VpnClientTools.PreferredUnavailableLabel(Server, preferred)
             : VpnClientTools.NoProtocolLabel(Server);
-    public string ConnectLabel => SelectedProtocol is not null ? "Connect" : IsCatalogMetadata ? "Profile needed" : CanAutoInstall ? "Resolve & connect" : UnavailableLabel;
+    public string ConnectLabel => SelectedProtocol is not null
+        ? "Connect"
+        : IsProxyServer
+            ? "Connect"
+            : IsCatalogMetadata
+                ? "Profile needed"
+                : CanAutoInstall ? "Resolve & connect" : UnavailableLabel;
 }

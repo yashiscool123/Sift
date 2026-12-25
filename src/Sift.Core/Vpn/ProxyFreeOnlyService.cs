@@ -102,7 +102,7 @@ public static class ProxyFreeOnlyParser
             ApiPingMs = latency is null ? 0 : (int)Math.Round(latency.Value),
             SpeedMbps = 0,
             OpenVpnRemote = host,
-            OpenVpnPort = 1194,
+            OpenVpnPort = VpnCatalogConfigResolver.ProxyFreeOnlyOpenVpnPort,
             SupportsOpenVpn = true,
             HasOpenVpnConfig = false,
             LogPolicy = "Not verified",

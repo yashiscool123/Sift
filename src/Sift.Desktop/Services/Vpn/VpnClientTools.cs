@@ -99,7 +99,7 @@ internal static class VpnClientTools
             return "WireGuard is not installed. Install WireGuard for Windows or set SIFT_WIREGUARD_PATH.";
         if (preferred == VpnProtocol.WireGuard && string.IsNullOrWhiteSpace(server.WireGuardConfig))
             return "This profile has no WireGuard configuration.";
-        if (preferred == VpnProtocol.OpenVpn && string.IsNullOrWhiteSpace(server.OpenVpnConfig))
+        if (preferred == VpnProtocol.OpenVpn && string.IsNullOrWhiteSpace(server.OpenVpnConfig) && !VpnProtocolPlanner.CanResolveOpenVpn(server))
             return "This server list entry has no OpenVPN profile. Refresh the server list.";
         if (preferred is { } wanted)
             return $"This server does not offer {VpnProtocolPlanner.DisplayName(wanted)}.";
@@ -109,7 +109,7 @@ internal static class VpnClientTools
             return "SoftEther VPN Client is not installed. Install SoftEther VPN Client or set SIFT_VPNCMD_PATH.";
         if (server.SupportsWireGuard && WireGuardPath.Value is null)
             return "WireGuard is not installed. Install WireGuard for Windows or set SIFT_WIREGUARD_PATH.";
-        if (wantsOpenVpn && OpenVpnPath.Value is not null && string.IsNullOrWhiteSpace(server.OpenVpnConfig))
+        if (wantsOpenVpn && OpenVpnPath.Value is not null && string.IsNullOrWhiteSpace(server.OpenVpnConfig) && !VpnProtocolPlanner.CanResolveOpenVpn(server))
             return "This server list entry has no OpenVPN profile. Refresh the server list.";
         if (wantsOpenVpn && OpenVpnPath.Value is null)
             return "OpenVPN is not installed. Install OpenVPN or set SIFT_OPENVPN_PATH.";

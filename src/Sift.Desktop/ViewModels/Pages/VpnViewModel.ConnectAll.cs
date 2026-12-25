@@ -57,8 +57,16 @@ public sealed partial class VpnViewModel
                 var detail = $"Trying server {index + 1}/{total}: {ServerLabel(server)}…";
                 ConnectionProgress.Report(basePercent, detail);
                 State.App.Activities.Report(activityId, basePercent, detail);
-                var protocol = VpnClientTools.SelectProtocol(server, PreferredProtocol);
-                if (protocol is null)
+                var isProxy = VpnProtocolPlanner.IsProxyOnlyCatalogEntry(server);
+                if (isProxy && State.App.HttpsFiltering.GetStatus().Enabled)
+                {
+                    lastError = "Turn off HTTPS filtering before connecting to a proxy server.";
+                    continue;
+                }
+                VpnProtocol? protocol = null;
+                if (!isProxy)
+                    protocol = VpnClientTools.SelectProtocol(server, PreferredProtocol);
+                if (!isProxy && protocol is null)
                 {
                     var missing = VpnClientTools.MissingClient(server, PreferredProtocol);
                     if (missing is null || !VpnClientTools.CanAutoInstall(missing.Value))
@@ -96,7 +104,8 @@ public sealed partial class VpnViewModel
                 ConnectionProgress.Report(basePercent, connecting);
                 State.App.Activities.Report(activityId, basePercent, connecting);
                 _lastFilteringError = "";
-                var status = await _vpn.ConnectAsync(server, protocol, StartCombinedFilteringAsync, ct);
+                var status = await _vpn.ConnectAsync(server, protocol, isProxy ? StartFilteringForProxyAsync : StartCombinedFilteringAsync, ct);
+                if (!string.IsNullOrWhiteSpace(server.OpenVpnConfig) || !string.IsNullOrWhiteSpace(server.ProxyConfig)) SaveCatalog();
                 ApplyStatus(status);
                 UpdateFilteringStatus();
                 if (ct.IsCancellationRequested) throw new OperationCanceledException(ct);
@@ -201,6 +210,32 @@ public sealed partial class VpnViewModel
         {
             _bulkSetupActive = false;
         }
+    }
+
+    private async Task<bool> StartFilteringForProxyAsync()
+    {
+        _lastFilteringError = "";
+        if (!State.App.LocalTunnelActive)
+        {
+            var tunnel = await State.App.StartLocalTunnelAsync();
+            if (!tunnel.Success)
+            {
+                _lastFilteringError = tunnel.Message;
+                return false;
+            }
+            _startedLocalForVpn = true;
+        }
+        else
+        {
+            var refresh = await State.App.RefreshLocalTunnelAsync();
+            if (!refresh.Success)
+            {
+                _lastFilteringError = refresh.Message;
+                return false;
+            }
+            await State.App.RefreshEngineIfRunningAsync();
+        }
+        return true;
     }
 
     private async Task<bool> StartCombinedFilteringAsync()

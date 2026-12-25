@@ -301,6 +301,7 @@ class SettingsBackupManager(
         // A scheduler failure must not undo a completed restore.
         try {
             FilterUpdateScheduler.scheduleFilterUpdate(context, appPrefs)
+            app.ys.sift.worker.VpnCatalogUpdateScheduler.schedule(context, appPrefs)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (_: Exception) {

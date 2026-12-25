@@ -36,6 +36,7 @@ public sealed class VpnServer
     public bool SupportsSoftEther { get; set; }
     public bool SupportsWireGuard { get; set; }
     public string WireGuardConfig { get; set; } = "";
+    public string ProxyConfig { get; set; } = "";
     public bool IsCustomProfile { get; set; }
     public bool IsPublicConfig { get; set; }
     public string ProfileName { get; set; } = "";

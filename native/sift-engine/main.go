@@ -99,7 +99,15 @@ func main() {
 	compileInput := flag.String("compile-input", "", "compile a raw filter list file to trie and bloom")
 	compileTrie := flag.String("compile-trie", "", "output .trie path for -compile-input")
 	compileBloom := flag.String("compile-bloom", "", "output .bloom path for -compile-input")
+	proxyConfig, proxyProtocol, proxyListen := addProxyFlags()
 	flag.Parse()
+	if strings.TrimSpace(*proxyConfig) != "" {
+		if strings.TrimSpace(*proxyProtocol) == "" {
+			fmt.Fprintln(os.Stderr, "-proxy-protocol is required with -proxy-config")
+			os.Exit(2)
+		}
+		os.Exit(runProxyMode(*proxyConfig, *proxyProtocol, *proxyListen))
+	}
 
 	if *compileInput != "" {
 		if *compileTrie == "" || *compileBloom == "" {

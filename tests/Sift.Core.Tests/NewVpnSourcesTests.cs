@@ -97,7 +97,7 @@ public class NewVpnSourcesTests : IDisposable
         Assert.Equal("OpenVPN", server.CatalogProtocol);
         Assert.True(server.SupportsOpenVpn);
         Assert.False(server.HasOpenVpnConfig);
-        Assert.Equal(1194, server.OpenVpnPort);
+        Assert.Equal(443, server.OpenVpnPort);
         Assert.Equal(9, server.ApiPingMs);
         Assert.Equal(95, server.SuccessRate, 1);
         Assert.Equal("Online", server.VerificationLabel);
@@ -147,5 +147,61 @@ public class NewVpnSourcesTests : IDisposable
         Assert.Equal("Not in latest PublicVPNList all-servers list", missingAll.CatalogNote);
         var gate = Assert.Single(merged, s => s.Id == "gate-1");
         Assert.False(gate.IsMissingFromCatalog);
+    }
+
+    [Fact]
+    public void ConfigResolver_BuildProxyFreeOnlyConfigRewritesRemoteAndProto()
+    {
+        const string template = "client\ndev tun\nproto udp\nremote 219.100.37.7 1194\ncipher AES-128-CBC\n<ca>\nCERT\n</ca>\n";
+        var config = VpnCatalogConfigResolver.BuildProxyFreeOnlyConfig(template, "vpn839780674.opengw.net");
+        Assert.Contains("remote vpn839780674.opengw.net 443", config);
+        Assert.Contains("proto tcp", config);
+        Assert.DoesNotContain("remote 219.100.37.7 1194", config);
+        Assert.DoesNotContain("proto udp", config);
+        Assert.Contains("<ca>", config);
+        Assert.EndsWith("\n", config);
+        Assert.Throws<ArgumentException>(() => VpnCatalogConfigResolver.BuildProxyFreeOnlyConfig(template, "bad host"));
+    }
+
+    [Fact]
+    public void ConfigResolver_ReadsNumericIdFromIdOrDetailUrl()
+    {
+        var fromId = new VpnServer { Id = "publicvpnlist:3733528", Source = VpnServer.PublicVpnListSource };
+        Assert.Equal("3733528", VpnCatalogConfigResolver.NumericId(fromId));
+        var fromUrl = new VpnServer { Id = "custom:abc", DetailUrl = "https://publicvpnlist.com/server/915221/" };
+        Assert.Equal("915221", VpnCatalogConfigResolver.NumericId(fromUrl));
+    }
+
+    [Fact]
+    public void ProtocolPlanner_SelectsOpenVpnForDownloadableCatalogEntries()
+    {
+        var publicVpnList = new VpnServer
+        {
+            Id = "publicvpnlist:3733528",
+            Source = VpnServer.PublicVpnListSource,
+            SupportsOpenVpn = true,
+            HasOpenVpnConfig = false,
+        };
+        var proxyFreeOnly = new VpnServer
+        {
+            Id = "proxyfreeonly:vpn1.opengw.net",
+            Source = VpnServer.ProxyFreeOnlySource,
+            SupportsOpenVpn = true,
+            HasOpenVpnConfig = false,
+        };
+        var proxyOnly = new VpnServer
+        {
+            Id = "publicvpnlist:pvlp_abc",
+            Source = VpnServer.PublicVpnListAllSource,
+            CatalogProtocol = "VLESS",
+            SupportsOpenVpn = false,
+        };
+
+        Assert.Equal(new[] { VpnProtocol.OpenVpn }, VpnProtocolPlanner.Select(publicVpnList, hasOpenVpnTool: true, hasSoftEtherTool: false));
+        Assert.Equal(new[] { VpnProtocol.OpenVpn }, VpnProtocolPlanner.Select(proxyFreeOnly, hasOpenVpnTool: true, hasSoftEtherTool: false));
+        Assert.Equal<VpnProtocol?>(VpnProtocol.OpenVpn, VpnProtocolPlanner.MissingTool(publicVpnList, null, hasOpenVpnTool: false, hasSoftEtherTool: false));
+        Assert.Empty(VpnProtocolPlanner.Select(proxyOnly, hasOpenVpnTool: true, hasSoftEtherTool: false));
+        Assert.True(VpnProtocolPlanner.IsProxyOnlyCatalogEntry(proxyOnly));
+        Assert.False(VpnProtocolPlanner.IsProxyOnlyCatalogEntry(publicVpnList));
     }
 }

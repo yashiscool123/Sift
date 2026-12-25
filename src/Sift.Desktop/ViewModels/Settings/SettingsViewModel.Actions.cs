@@ -54,7 +54,7 @@ public sealed partial class SettingsViewModel
                 string.Equals(f, Settings.VpnUpdateFrequency, StringComparison.OrdinalIgnoreCase)))
             .ToList();
         Host.ShowOverlay(new ChoiceSheetViewModel("VPN update frequency",
-            "How often Sift refreshes the VPN Gate server list when Enable VPN auto-update is on. Updates run at app startup and then at this interval.",
+            "How often Sift refreshes the VPN and proxy catalogs when Enable VPN auto-update is on. Updates run at app start, on the app timer and from a background Windows task.",
             options, choice =>
             {
                 Settings.VpnUpdateFrequency = choice;

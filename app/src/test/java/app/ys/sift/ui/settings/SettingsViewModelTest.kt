@@ -25,6 +25,7 @@ import app.ys.sift.utils.CrashReportingManager
 import app.ys.sift.worker.ConfigUpdateScheduler
 import app.ys.sift.worker.DailySummaryScheduler
 import app.ys.sift.worker.FilterUpdateScheduler
+import app.ys.sift.worker.VpnCatalogUpdateScheduler
 import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -63,10 +64,11 @@ class SettingsViewModelTest {
 
     @Before
     fun setUp() {
-        mockkObject(ServiceController, FilterUpdateScheduler, ConfigUpdateScheduler, DailySummaryScheduler, CrashReportingManager, IptablesManager)
+        mockkObject(ServiceController, FilterUpdateScheduler, ConfigUpdateScheduler, VpnCatalogUpdateScheduler, DailySummaryScheduler, CrashReportingManager, IptablesManager)
         every { ServiceController.requestRestart(any()) } just Runs
         coEvery { FilterUpdateScheduler.scheduleFilterUpdate(any(), any()) } just Runs
         coEvery { ConfigUpdateScheduler.scheduleConfigUpdate(any(), any()) } just Runs
+        coEvery { VpnCatalogUpdateScheduler.schedule(any(), any()) } just Runs
         every { DailySummaryScheduler.scheduleDailySummary(any()) } just Runs
         every { DailySummaryScheduler.cancelDailySummary(any()) } just Runs
         every { CrashReportingManager.toggleSentry(any(), any()) } just Runs

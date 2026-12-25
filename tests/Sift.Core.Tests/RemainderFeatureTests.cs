@@ -198,6 +198,39 @@ public class RemainderFeatureTests
     }
 
     [Fact]
+    public void VpnCatalogRefreshSchedule_BuildsHourlyTaskArguments()
+    {
+        Assert.Equal(6, VpnCatalogRefreshSchedule.IntervalHours("6 hours"));
+        Assert.Equal(12, VpnCatalogRefreshSchedule.IntervalHours("12 hours"));
+        Assert.Equal(24, VpnCatalogRefreshSchedule.IntervalHours("24 hours"));
+        Assert.Equal(48, VpnCatalogRefreshSchedule.IntervalHours("48 hours"));
+        Assert.Equal(0, VpnCatalogRefreshSchedule.IntervalHours("Manual"));
+        Assert.Equal("SiftVpnCatalogRefresh_AliceSmith", VpnCatalogRefreshSchedule.TaskNameFor("Alice Smith"));
+        Assert.Equal("SiftVpnCatalogRefresh", VpnCatalogRefreshSchedule.TaskNameFor(""));
+
+        var args = VpnCatalogRefreshSchedule.BuildCreateArguments(
+            "SiftVpnCatalogRefresh_AliceSmith", @"C:\Program Files\Sift\Sift.exe", 12,
+            new DateTime(2026, 12, 25, 14, 20, 0));
+        Assert.Equal(new[]
+        {
+            "/Create", "/F",
+            "/TN", "SiftVpnCatalogRefresh_AliceSmith",
+            "/SC", "HOURLY",
+            "/MO", "12",
+            "/ST", "15:20",
+            "/TR", "\"C:\\Program Files\\Sift\\Sift.exe\" --refresh-vpn-catalogs",
+        }, args);
+        Assert.Equal(new[] { "/Delete", "/TN", "SiftVpnCatalogRefresh_AliceSmith", "/F" },
+            VpnCatalogRefreshSchedule.BuildDeleteArguments("SiftVpnCatalogRefresh_AliceSmith"));
+
+        const string csv = "\"\\SiftVpnCatalogRefresh_AliceSmith\",\"N/A\",\"Ready\"\r\n\"\\SiftVpnCatalogRefresh\",\"N/A\",\"Disabled\"\r\n\"\\Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan\",\"N/A\",\"Ready\"\r\n";
+        Assert.Equal(new[] { "SiftVpnCatalogRefresh_AliceSmith", "SiftVpnCatalogRefresh" },
+            VpnCatalogRefreshSchedule.ParseTaskNamesFromCsv(csv));
+        Assert.True(VpnCatalogRefreshSchedule.IsCatalogTaskName("\\SiftVpnCatalogRefresh_Bob"));
+        Assert.False(VpnCatalogRefreshSchedule.IsCatalogTaskName("SiftOther"));
+    }
+
+    [Fact]
     public void UpdateCheck_ParsesReleasesAndMatchesChannel()
     {
         const string json = """

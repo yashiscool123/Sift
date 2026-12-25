@@ -165,6 +165,7 @@ class PlatformRepository(private val context: Context) {
     suspend fun scheduleUpdates(appPrefs: AppPreferences) {
         FilterUpdateScheduler.scheduleFilterUpdate(appContext, appPrefs)
         ConfigUpdateScheduler.scheduleConfigUpdate(appContext, appPrefs)
+        app.ys.sift.worker.VpnCatalogUpdateScheduler.schedule(appContext, appPrefs)
     }
 
     fun scheduleDailySummary() = DailySummaryScheduler.scheduleDailySummary(appContext)

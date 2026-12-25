@@ -82,7 +82,7 @@ class NewVpnSourcesParserTest {
         assertEquals("ProxyFreeOnly (VPN Gate)", entry.application)
         assertEquals("RU", entry.countryCode)
         assertEquals("vpn255126195.opengw.net", entry.host)
-        assertEquals(1194, entry.port)
+        assertEquals(443, entry.port)
         assertEquals("openvpn", entry.protocol)
         assertEquals(9L, entry.latencyMs)
         assertEquals(95, entry.availabilityPercent)

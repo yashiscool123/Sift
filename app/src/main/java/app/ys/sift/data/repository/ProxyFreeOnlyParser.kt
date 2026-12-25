@@ -62,7 +62,7 @@ object ProxyFreeOnlyParser {
             country = countryName,
             countryCode = countryCode,
             host = host,
-            port = 1194,
+            port = VpnCatalogConfigSupport.PROXY_FREE_ONLY_OPENVPN_PORT,
             protocol = "openvpn",
             requiresAuth = row.username.isNotBlank() || row.password.isNotBlank(),
             zeroLogging = false,

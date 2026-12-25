@@ -1,4 +1,5 @@
 using System.Windows;
+using Sift.Core.Vpn;
 using Sift.Desktop.Infrastructure;
 using Sift.Desktop.Services;
 using Sift.Desktop.ViewModels;
@@ -7,6 +8,7 @@ namespace Sift.Desktop;
 
 public partial class App : Application
 {
+    private const string RefreshVpnCatalogsArgument = VpnCatalogRefreshSchedule.RefreshArgument;
     private AppState? _state;
     private TrayService? _tray;
     private NotificationScheduler? _notifications;
@@ -16,12 +18,20 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (e.Args.Any(arg => arg.Equals(RefreshVpnCatalogsArgument, StringComparison.OrdinalIgnoreCase)))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            _ = RunHeadlessCatalogRefreshAsync();
+            return;
+        }
 
         var state = new AppState();
         _state = state;
         CrashReporter.Install(state);
         ThemeManager.Apply(state.Settings);
         state.SettingsChanged += () => ThemeManager.Apply(state.Settings);
+        state.SettingsChanged += () => VpnCatalogTaskScheduler.Sync(state.Settings);
+        VpnCatalogTaskScheduler.Sync(state.Settings);
         SystemParameters.StaticPropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(SystemParameters.HighContrast))
@@ -47,6 +57,22 @@ public partial class App : Application
             state.TriggerStartupAutoUpdatesInBackground();
         else
             state.TriggerAdditionalVpnStartupSync();
+    }
+
+    private async Task RunHeadlessCatalogRefreshAsync()
+    {
+        var exitCode = 1;
+        try
+        {
+            var state = new AppState();
+            var result = await state.RunScheduledVpnAutoUpdateAsync().ConfigureAwait(false);
+            exitCode = result.Success ? 0 : 1;
+        }
+        catch (Exception)
+        {
+            // Scheduled runs are silent; the exit code reports failure.
+        }
+        Dispatcher.Invoke(() => Shutdown(exitCode));
     }
 
     protected override void OnExit(ExitEventArgs e)

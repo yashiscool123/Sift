@@ -191,6 +191,7 @@ public static class VpnServerScanner
         SupportsSoftEther = s.SupportsSoftEther,
         SupportsWireGuard = s.SupportsWireGuard,
         WireGuardConfig = s.WireGuardConfig,
+        ProxyConfig = s.ProxyConfig,
         IsCustomProfile = s.IsCustomProfile,
         IsPublicConfig = s.IsPublicConfig,
         ProfileName = s.ProfileName,
