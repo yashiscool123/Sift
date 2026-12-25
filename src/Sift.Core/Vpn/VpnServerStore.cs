@@ -19,6 +19,10 @@ public sealed class VpnServerStore
         IEnumerable<VpnServer> fetched)
     {
         var oldList = existing.ToList();
+        var newList = fetched.ToList();
+        var fetchedSources = newList
+            .Select(s => NormalizeSource(s.Source))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var oldById = oldList
             .Where(s => Key(s).Length > 0)
             .GroupBy(Key, StringComparer.OrdinalIgnoreCase)
@@ -26,7 +30,7 @@ public sealed class VpnServerStore
         var merged = new List<VpnServer>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        foreach (var server in fetched)
+        foreach (var server in newList)
         {
             var key = Key(server);
             if (key.Length == 0 || !seen.Add(key)) continue;
@@ -46,8 +50,21 @@ public sealed class VpnServerStore
         {
             var key = Key(old);
             if (key.Length == 0 || !seen.Add(key)) continue;
-            if (!old.IsImportedProfile) old.CatalogNote = "Not in latest VPN Gate list";
-            else old.CatalogNote = "";
+            if (old.IsImportedProfile)
+            {
+                old.CatalogNote = "";
+            }
+            else if (fetchedSources.Contains(NormalizeSource(old.Source)))
+            {
+                var label = NormalizeSource(old.Source) switch
+                {
+                    VpnServer.PublicVpnListSource => "PublicVPNList",
+                    VpnServer.PublicVpnListAllSource => "PublicVPNList all-servers",
+                    VpnServer.ProxyFreeOnlySource => "ProxyFreeOnly",
+                    _ => "VPN Gate",
+                };
+                old.CatalogNote = $"Not in latest {label} list";
+            }
             merged.Add(old);
         }
         return merged;
@@ -73,4 +90,7 @@ public sealed class VpnServerStore
 
     private static string Key(VpnServer server) =>
         string.IsNullOrWhiteSpace(server.Id) ? server.IP.Trim() : server.Id.Trim();
+
+    private static string NormalizeSource(string? source) =>
+        string.IsNullOrWhiteSpace(source) ? VpnServer.VpnGateSource : source.Trim();
 }

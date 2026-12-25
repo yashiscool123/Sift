@@ -2,6 +2,7 @@ package app.ys.sift
 
 import android.app.Application
 import app.ys.sift.data.datastore.AppPreferences
+import app.ys.sift.data.repository.VpnCatalogSyncManager
 import app.ys.sift.di.appModule
 import app.ys.sift.protonvpn.protonVpnModule
 import app.ys.sift.update.updateModule
@@ -55,6 +56,13 @@ class SiftApplication : Application() {
         // Schedule auto-update for filter lists after Koin is initialized
         val appPreferences: AppPreferences by inject()
         val geoIpManager: app.ys.sift.data.geoip.GeoIpManager by inject()
+        val vpnCatalogSyncManager: VpnCatalogSyncManager by inject()
+        applicationScope.launch {
+            val summary = vpnCatalogSyncManager.syncAll()
+            if (summary.errors.isNotEmpty()) {
+                Timber.w("VPN catalog startup sync issues: %s", summary.errors.joinToString("; "))
+            }
+        }
         applicationScope.launch {
             // Restore Crash Reporting & Diagnostic File Logging state dynamically
             val isCrashReportingEnabled = appPreferences.crashReportingEnabled.first()

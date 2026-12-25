@@ -12,7 +12,11 @@ import app.ys.sift.data.repository.CustomFilterManager
 import app.ys.sift.data.repository.FilterListRepository
 import app.ys.sift.data.repository.FilterCatalogRepository
 import app.ys.sift.data.repository.PlatformRepository
+import app.ys.sift.data.repository.ProxyFreeOnlyRepository
+import app.ys.sift.data.repository.PublicVpnListRepository
 import app.ys.sift.data.repository.VpnCatalogRepository
+import app.ys.sift.data.repository.VpnCatalogSyncManager
+import app.ys.sift.data.repository.X4BNetRepository
 import app.ys.sift.service.tailscale.TailscalePeerNotifier
 import app.ys.sift.ui.dnsprovider.DnsProviderViewModel
 import app.ys.sift.ui.filter.detail.FilterDetailViewModel
@@ -154,6 +158,17 @@ val appModule = module {
             dao = get(),
             appPrefs = get(),
             platform = get()
+        )
+    }
+    single { PublicVpnListRepository(client = get(), dao = get()) }
+    single { ProxyFreeOnlyRepository(client = get(), dao = get()) }
+    single { X4BNetRepository(context = androidContext(), client = get()) }
+    single {
+        VpnCatalogSyncManager(
+            repository = get(),
+            publicVpnListRepository = get(),
+            proxyFreeOnlyRepository = get(),
+            x4BNetRepository = get()
         )
     }
     single {
@@ -343,7 +358,8 @@ val appModule = module {
     }
     viewModel {
         VpnCatalogViewModel(
-            repository = get()
+            repository = get(),
+            syncManager = get()
         )
     }
     viewModel {

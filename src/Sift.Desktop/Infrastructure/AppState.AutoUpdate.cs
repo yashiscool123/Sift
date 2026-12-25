@@ -15,20 +15,58 @@ public sealed partial class AppState
     private readonly SemaphoreSlim _vpnUpdateGate = new(1, 1);
     private int _filterAutoUpdateRunning;
     private int _vpnAutoUpdateRunning;
+    private int _additionalVpnStartupRunning;
 
     public string LastFilterAutoUpdateError { get; private set; } = "";
     public string LastVpnAutoUpdateError { get; private set; } = "";
     public string LastVpnAutoUpdateNote { get; private set; } = "";
+    public int LastX4BNetRangeCount { get; private set; }
+    public string LastX4BNetError { get; private set; } = "";
     public DateTimeOffset? LastVpnUpdateUtc { get; private set; }
     public event EventHandler? FilterListsChanged;
     public event EventHandler? VpnServersChanged;
     public SemaphoreSlim FilterUpdateGate => _filterUpdateGate;
 
-    /// <summary>Runs the application-start update for all enabled filters and the VPN server list.</summary>
+    /// <summary>Runs the application-start update for all enabled filters and the VPN server lists.</summary>
     public void TriggerStartupAutoUpdatesInBackground()
     {
         TriggerFilterAutoUpdateInBackground(force: true);
-        TriggerVpnAutoUpdateInBackground(force: true);
+        if (VpnAutoUpdate.ShouldRun(Settings.VpnAutoUpdate, Settings.VpnUpdateFrequency))
+            TriggerVpnAutoUpdateInBackground(force: true);
+        else
+            TriggerAdditionalVpnStartupSync();
+    }
+
+    /// <summary>Always refreshes PublicVPNList, ProxyFreeOnly and X4BNet on start, even when timed VPN updates are off.</summary>
+    public void TriggerAdditionalVpnStartupSync()
+    {
+        if (Interlocked.Exchange(ref _additionalVpnStartupRunning, 1) == 1) return;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var result = await UpdateAdditionalCatalogAsync(background: true).ConfigureAwait(false);
+                if (result.Success)
+                {
+                    LastVpnAutoUpdateError = "";
+                    LastVpnAutoUpdateNote = $"VPN catalog updated: {result.Count} server(s) · {DateTime.Now:HH:mm}";
+                }
+                else
+                {
+                    LastVpnAutoUpdateError = result.Message;
+                    LastVpnAutoUpdateNote = "";
+                }
+                VpnServersChanged?.Invoke(this, EventArgs.Empty);
+            }
+            catch (Exception)
+            {
+                // Background updates must not crash the app.
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _additionalVpnStartupRunning, 0);
+            }
+        });
     }
 
     /// <summary>Called by the timer. Runs only when the saved interval has elapsed.</summary>
@@ -234,31 +272,76 @@ public sealed partial class AppState
         VpnServersChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Fetches VPN Gate with parallel endpoints, merges into the local store and reports real errors.</summary>
-    public async Task<VpnCatalogUpdateResult> UpdateVpnCatalogAsync(CancellationToken ct = default, bool background = false)
+    /// <summary>Fetches all VPN and proxy catalogs, merges servers into the local store and saves X4BNet ranges.</summary>
+    public async Task<VpnCatalogUpdateResult> UpdateVpnCatalogAsync(CancellationToken ct = default, bool background = false) =>
+        await UpdateCatalogsAsync(includeVpnGate: true, ct, background).ConfigureAwait(false);
+
+    /// <summary>Fetches PublicVPNList, ProxyFreeOnly and X4BNet without VPN Gate.</summary>
+    public async Task<VpnCatalogUpdateResult> UpdateAdditionalCatalogAsync(CancellationToken ct = default, bool background = false) =>
+        await UpdateCatalogsAsync(includeVpnGate: false, ct, background).ConfigureAwait(false);
+
+    private async Task<VpnCatalogUpdateResult> UpdateCatalogsAsync(bool includeVpnGate, CancellationToken ct, bool background)
     {
         var activityId = background ? "vpn-auto" : "vpn-refresh";
         var activityTitle = background ? "VPN server auto-update" : "VPN server refresh";
-        Activities.Begin(activityId, activityTitle, "Downloading VPN Gate server list…", indeterminate: true, isBackground: background);
+        var startDetail = includeVpnGate
+            ? "Downloading VPN Gate and public VPN/proxy catalogs…"
+            : "Downloading PublicVPNList, ProxyFreeOnly and X4BNet lists…";
+        Activities.Begin(activityId, activityTitle, startDetail, indeterminate: true, isBackground: background);
         await _vpnUpdateGate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            var result = await VpnCatalog.FetchAsync(ct).ConfigureAwait(false);
-            if (result.Error is not null)
+            var gateTask = includeVpnGate ? VpnCatalog.FetchAsync(ct) : null;
+            var publicTask = PublicVpnList.FetchAsync(ct);
+            var proxyTask = ProxyFreeOnly.FetchAsync(ct);
+            var rangesTask = X4BNet.FetchAndSaveAsync(ct);
+            if (gateTask is not null) await gateTask.ConfigureAwait(false);
+            await publicTask.ConfigureAwait(false);
+            await proxyTask.ConfigureAwait(false);
+            await rangesTask.ConfigureAwait(false);
+            var gateResult = gateTask?.Result;
+            var publicResult = publicTask.Result;
+            var proxyResult = proxyTask.Result;
+            var rangesResult = rangesTask.Result;
+            LastX4BNetRangeCount = rangesResult.RangeCount;
+            LastX4BNetError = rangesResult.Error ?? "";
+            var fetched = new Dictionary<string, VpnServer>(StringComparer.OrdinalIgnoreCase);
+            var errors = new List<string>();
+            if (gateResult is not null)
             {
-                LastVpnAutoUpdateError = result.Error;
-                Activities.Fail(activityId, result.Error);
+                if (gateResult.Error is not null) errors.Add(gateResult.Error);
+                foreach (var server in gateResult.Servers) fetched[server.Id] = server;
+            }
+            if (publicResult.Error is not null) errors.Add(publicResult.Error);
+            foreach (var server in publicResult.Servers) fetched.TryAdd(server.Id, server);
+            if (proxyResult.Error is not null) errors.Add(proxyResult.Error);
+            foreach (var server in proxyResult.Servers) fetched.TryAdd(server.Id, server);
+            if (rangesResult.Error is not null) errors.Add(rangesResult.Error);
+            if (fetched.Count == 0)
+            {
+                var failure = errors.Count > 0
+                    ? string.Join("; ", errors.Distinct())
+                    : "VPN catalog returned no servers.";
+                LastVpnAutoUpdateError = failure;
+                Activities.Fail(activityId, failure);
                 VpnServersChanged?.Invoke(this, EventArgs.Empty);
-                return new VpnCatalogUpdateResult(false, 0, 0, result.Error);
+                return new VpnCatalogUpdateResult(false, 0, 0, failure);
             }
             Activities.ReportIndeterminate(activityId, "Saving the VPN server list…");
             var existing = VpnStore.Load();
-            var merged = VpnServerStore.Merge(existing, result.Servers);
+            var merged = VpnServerStore.Merge(existing, fetched.Values);
             VpnStore.Save(merged);
-            LastVpnAutoUpdateError = "";
+            LastVpnAutoUpdateError = errors.Count == 0 ? "" : string.Join("; ", errors.Distinct());
             LastVpnUpdateUtc = DateTimeOffset.UtcNow;
             var added = Math.Max(0, merged.Count - existing.Count);
-            var message = $"Updated {merged.Count} VPN server(s) from VPN Gate.";
+            var parts = new List<string>();
+            if (gateResult is { Servers.Count: > 0 }) parts.Add($"{gateResult.Servers.Count} from VPN Gate");
+            if (publicResult.Servers.Count > 0) parts.Add($"{publicResult.Servers.Count} from PublicVPNList");
+            if (proxyResult.Servers.Count > 0) parts.Add($"{proxyResult.Servers.Count} from ProxyFreeOnly");
+            if (rangesResult.RangeCount > 0) parts.Add($"{rangesResult.RangeCount} X4BNet VPN ranges");
+            var message = $"Updated {merged.Count} VPN server(s)" +
+                          (parts.Count > 0 ? $" ({string.Join(", ", parts)})" : "") + ".";
+            if (errors.Count > 0) message += " " + string.Join("; ", errors.Distinct());
             Activities.Complete(activityId, message);
             VpnServersChanged?.Invoke(this, EventArgs.Empty);
             return new VpnCatalogUpdateResult(true, merged.Count, added, message);
@@ -270,7 +353,7 @@ public sealed partial class AppState
             {
                 IOException or UnauthorizedAccessException => "Could not save the VPN server list: " + ex.Message,
                 OperationCanceledException => "VPN server list update was cancelled or timed out.",
-                _ => "Could not download the VPN Gate list: " + ex.Message,
+                _ => "Could not download the VPN server lists: " + ex.Message,
             };
             LastVpnAutoUpdateError = message;
             Activities.Fail(activityId, message);

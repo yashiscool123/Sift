@@ -12,14 +12,19 @@ public sealed partial class VpnViewModel
     {
         var custom = _all.Count(s => s.IsCustomProfile);
         var publicConfigs = _all.Count(s => s.IsPublicConfig);
-        var gate = _all.Where(s => !s.IsImportedProfile).ToList();
+        var gate = _all.Where(s => !s.IsImportedProfile && s.Source == VpnServer.VpnGateSource).ToList();
+        var publicListCount = _all.Count(s => !s.IsImportedProfile &&
+            (s.Source == VpnServer.PublicVpnListSource || s.Source == VpnServer.PublicVpnListAllSource));
+        var proxyFreeOnlyCount = _all.Count(s => !s.IsImportedProfile && s.Source == VpnServer.ProxyFreeOnlySource);
         var sstp = gate.Count(s => s.SupportsSstp && VpnProtocolPlanner.SstpHost(s).Length > 0);
         var l2tp = gate.Count(s => s.SupportsL2tp);
         var openVpn = gate.Count(s => s.SupportsOpenVpn || s.HasOpenVpnConfig);
         var softEther = gate.Count(s => s.SupportsSoftEther);
         var customNote = custom > 0 ? $" · {custom} custom profile(s)" : "";
         var publicNote = publicConfigs > 0 ? $" · {publicConfigs} public config(s)" : "";
-        CatalogNote = $"{gate.Count} VPN Gate servers · {sstp} SSTP · {l2tp} L2TP · {openVpn} OpenVPN · {softEther} SSL-VPN{customNote}{publicNote}";
+        var publicListNote = publicListCount > 0 ? $" · {publicListCount} PublicVPNList" : "";
+        var proxyFreeOnlyNote = proxyFreeOnlyCount > 0 ? $" · {proxyFreeOnlyCount} ProxyFreeOnly" : "";
+        CatalogNote = $"{gate.Count} VPN Gate servers · {sstp} SSTP · {l2tp} L2TP · {openVpn} OpenVPN · {softEther} SSL-VPN{customNote}{publicNote}{publicListNote}{proxyFreeOnlyNote}";
     }
 
     [RelayCommand]
@@ -156,8 +161,8 @@ public sealed partial class VpnViewModel
     private async Task RefreshCatalogAsync()
     {
         IsBusy = true;
-        CatalogNote = "Downloading VPN Gate servers from both endpoints in parallel…";
-        Progress.Start("Refreshing VPN servers", "Downloading VPN Gate servers from both endpoints in parallel…");
+        CatalogNote = "Downloading VPN Gate, PublicVPNList, ProxyFreeOnly and X4BNet lists…";
+        Progress.Start("Refreshing VPN servers", "Downloading VPN Gate, PublicVPNList, ProxyFreeOnly and X4BNet lists…");
         var saved = false;
         try
         {

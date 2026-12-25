@@ -3,6 +3,7 @@ package app.ys.sift.ui.vpncatalog
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.ys.sift.data.repository.VpnCatalogRepository
+import app.ys.sift.data.repository.VpnCatalogSyncManager
 import app.ys.sift.utils.WireGuardConfigParser
 import app.ys.shared.data.entities.VpnServerEntry
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +16,8 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 
 class VpnCatalogViewModel(
-    private val repository: VpnCatalogRepository
+    private val repository: VpnCatalogRepository,
+    private val syncManager: VpnCatalogSyncManager
 ) : ViewModel() {
 
     private data class Filters(
@@ -139,10 +141,11 @@ class VpnCatalogViewModel(
         viewModelScope.launch {
             loading.value = true
             error.value = null
-            repository.refreshFromVpnGate().fold(
-                onSuccess = { message.value = "Loaded $it VPN servers from vpngate.net" },
-                onFailure = { error.value = it.message ?: "Failed to load VPN server list" }
-            )
+            val summary = syncManager.syncAll()
+            error.value = summary.errorMessage
+            if (summary.hasSuccess) {
+                message.value = summary.summaryMessage
+            }
             loading.value = false
         }
     }

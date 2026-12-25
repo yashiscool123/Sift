@@ -169,7 +169,7 @@ fun VpnCatalogScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "Public configs come from a third-party GitHub list: 9xN/auto-ovpn (OpenVPN .ovpn). Sift does not control them and does not guarantee that they work or are safe.",
+                        text = "Public configs come from a third-party GitHub list: 9xN/auto-ovpn (OpenVPN .ovpn). At app start, Sift also loads publicvpnlist.com (OpenVPN list and all-servers VPN/proxy protocols), proxyfreeonly.com/free-vpn-list, and X4BNet/lists_vpn VPN IP ranges. Sift does not control these lists and does not guarantee that servers work or are safe.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp)

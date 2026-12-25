@@ -5,7 +5,13 @@ namespace Sift.Core.Vpn;
 /// <summary>One free public VPN Gate relay server with its catalog attributes and scan result.</summary>
 public sealed class VpnServer
 {
+    public const string VpnGateSource = "vpngate.net";
+    public const string PublicVpnListSource = "publicvpnlist.com";
+    public const string PublicVpnListAllSource = "publicvpnlist.com/all-servers";
+    public const string ProxyFreeOnlySource = "proxyfreeonly.com";
+
     public string Id { get; set; } = "";
+    public string Source { get; set; } = VpnGateSource;
     public string HostName { get; set; } = "";
     public string IP { get; set; } = "";
     public int Score { get; set; }
@@ -34,6 +40,17 @@ public sealed class VpnServer
     public bool IsPublicConfig { get; set; }
     public string ProfileName { get; set; } = "";
 
+    // Details from third-party catalog entries. Empty for VPN Gate servers.
+    public string CatalogProtocol { get; set; } = "";
+    public string CatalogDetails { get; set; } = "";
+    public string Transport { get; set; } = "";
+    public string VerificationLabel { get; set; } = "";
+    public string Freshness { get; set; } = "";
+    public string SiteCheckedAt { get; set; } = "";
+    public double SuccessRate { get; set; }
+    public int Checks7d { get; set; }
+    public string DetailUrl { get; set; } = "";
+
     [JsonIgnore]
     public bool IsImportedProfile => IsCustomProfile || IsPublicConfig;
 
@@ -56,6 +73,7 @@ public sealed class VpnServer
     {
         get
         {
+            if (!string.IsNullOrWhiteSpace(CatalogProtocol)) return CatalogProtocol;
             var names = new List<string>();
             if (SupportsL2tp) names.Add("L2TP/IPsec");
             if (SupportsOpenVpn) names.Add("OpenVPN");

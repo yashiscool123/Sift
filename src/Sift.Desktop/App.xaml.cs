@@ -45,6 +45,8 @@ public partial class App : Application
         _autoUpdate = new AutoUpdateScheduler(state);
         if (state.Settings.OnboardingCompleted)
             state.TriggerStartupAutoUpdatesInBackground();
+        else
+            state.TriggerAdditionalVpnStartupSync();
     }
 
     protected override void OnExit(ExitEventArgs e)

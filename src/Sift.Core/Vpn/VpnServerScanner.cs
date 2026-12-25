@@ -166,6 +166,7 @@ public static class VpnServerScanner
     private static VpnServer Clone(VpnServer s) => new()
     {
         Id = s.Id,
+        Source = s.Source,
         HostName = s.HostName,
         IP = s.IP,
         Score = s.Score,
@@ -193,6 +194,15 @@ public static class VpnServerScanner
         IsCustomProfile = s.IsCustomProfile,
         IsPublicConfig = s.IsPublicConfig,
         ProfileName = s.ProfileName,
+        CatalogProtocol = s.CatalogProtocol,
+        CatalogDetails = s.CatalogDetails,
+        Transport = s.Transport,
+        VerificationLabel = s.VerificationLabel,
+        Freshness = s.Freshness,
+        SiteCheckedAt = s.SiteCheckedAt,
+        SuccessRate = s.SuccessRate,
+        Checks7d = s.Checks7d,
+        DetailUrl = s.DetailUrl,
         IsOnline = s.IsOnline,
         LatencyMs = s.LatencyMs,
         ScanNote = s.ScanNote,

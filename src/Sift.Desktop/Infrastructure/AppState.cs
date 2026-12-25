@@ -37,6 +37,9 @@ public sealed partial class AppState
         ElementRules = new Sift.Core.Browser.BrowserElementRuleStore();
         VpnStore = new VpnServerStore();
         VpnCatalog = new VpnCatalogService();
+        PublicVpnList = new PublicVpnListService();
+        ProxyFreeOnly = new ProxyFreeOnlyService();
+        X4BNet = new X4BNetService();
         Filters = new FilterListService();
         Filters.EnsureCatalogSeeded();
         GeoIp = new GeoIpService();
@@ -52,6 +55,9 @@ public sealed partial class AppState
     public Sift.Core.Browser.BrowserElementRuleStore ElementRules { get; }
     public VpnServerStore VpnStore { get; }
     public VpnCatalogService VpnCatalog { get; }
+    public PublicVpnListService PublicVpnList { get; }
+    public ProxyFreeOnlyService ProxyFreeOnly { get; }
+    public X4BNetService X4BNet { get; }
     public VpnConnectionService Vpn { get; } = new();
     private readonly LocalTunnelManager _localTunnel = new();
     public FilterListService Filters { get; }
