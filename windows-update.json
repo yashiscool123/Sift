@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "updatedUtc": "2026-12-25T09:31:12Z",
+  "updatedUtc": "2026-12-25T13:49:02Z",
   "channels": {
     "stable": {
-      "version": "0.5.5",
-      "tag": "win-0.5.5",
-      "name": "Sift 0.5.5",
-      "pageUrl": "https://github.com/yashiscool123/Sift/releases/tag/win-0.5.5",
-      "installerName": "SiftSetup-0.5.5.exe",
-      "installerUrl": "https://github.com/yashiscool123/Sift/releases/download/win-0.5.5/SiftSetup-0.5.5.exe",
-      "sha256": "35adabb2e2f4bf7dda8eb3fe5c12a799c940b7e08982c3393fc47274d5b546bc"
+      "version": "0.5.6",
+      "tag": "win-0.5.6",
+      "name": "Sift 0.5.6",
+      "pageUrl": "https://github.com/yashiscool123/Sift/releases/tag/win-0.5.6",
+      "installerName": "SiftSetup-0.5.6.exe",
+      "installerUrl": "https://github.com/yashiscool123/Sift/releases/download/win-0.5.6/SiftSetup-0.5.6.exe",
+      "sha256": "de75f78c27e62c5a8c0581814ecd0ec9c68113fa19f470118b84d1053561bc23"
     }
   }
 }
