@@ -314,7 +314,6 @@ type ScriptletRule = internal/scriptlet.Rule
 	field ScriptletRule.Args []string
 	field ScriptletRule.IsException bool
 var ServeLocalAsset func(req *net/http.Request) *net/http.Response
-func StartLocalProxy(protocol string, configJSON string, listenAddr string) (*LocalProxy, error)
 var SetCosmeticCSS func(css string)
 func SetModulesConfigJSON(jsonStr string) error
 var SetRuleManifestJSON func(jsonStr string) error
@@ -339,6 +338,7 @@ type ShadowsocksConfig = internal/shadowsocks.Config
 	method ShadowsocksConfig.ToJSON() string
 type SocketProtector interface
 	method SocketProtector.Protect(fd int) bool
+func StartLocalProxy(protocol string, configJSON string, listenAddr string) (*LocalProxy, error)
 type Stats struct
 	field Stats.TotalQueries int64
 	field Stats.BlockedQueries int64
