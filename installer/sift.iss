@@ -2,7 +2,7 @@
 ; Build inputs are produced by scripts/build-installer.ps1 into ..\build\sift-win.
 #define MyAppName "Sift"
 #ifndef MyAppVersion
-#define MyAppVersion "0.5.4"
+#define MyAppVersion "0.5.5"
 #endif
 #define MyAppPublisher "Sift"
 #define MyAppExeName "Sift.exe"
